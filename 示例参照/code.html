@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en" style="width: 1280px; height: 1024px; overflow: hidden; position: relative;"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Healing Sanctuary - New Tab</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+                  "inverse-on-surface": "#2f3131",
+                  "on-tertiary-fixed-variant": "#2a5007",
+                  "error-container": "#93000a",
+                  "secondary": "#bccf78",
+                  "background": "#121414",
+                  "primary": "#a0d0cb",
+                  "on-secondary-fixed-variant": "#3e4c00",
+                  "inverse-surface": "#e2e2e2",
+                  "outline-variant": "#404847",
+                  "on-background": "#e2e2e2",
+                  "surface-dim": "#121414",
+                  "tertiary-fixed": "#c1f197",
+                  "tertiary": "#a6d47e",
+                  "surface-container": "#1e2020",
+                  "inverse-primary": "#396663",
+                  "surface-variant": "#333535",
+                  "on-primary-fixed-variant": "#1f4e4b",
+                  "tertiary-fixed-dim": "#a6d47e",
+                  "on-error-container": "#ffdad6",
+                  "secondary-fixed": "#d8ec91",
+                  "on-secondary": "#2a3500",
+                  "on-primary-fixed": "#00201e",
+                  "secondary-fixed-dim": "#bccf78",
+                  "surface-tint": "#a0d0cb",
+                  "surface-container-lowest": "#0c0f0f",
+                  "on-surface": "#e2e2e2",
+                  "on-tertiary": "#193700",
+                  "primary-container": "#1e4d4a",
+                  "on-error": "#690005",
+                  "surface-bright": "#37393a",
+                  "on-tertiary-container": "#94c16d",
+                  "surface-container-low": "#1a1c1c",
+                  "on-secondary-container": "#aec16b",
+                  "primary-fixed": "#bcece7",
+                  "surface-container-highest": "#333535",
+                  "error": "#ffb4ab",
+                  "outline": "#8a9291",
+                  "on-surface-variant": "#c0c8c7",
+                  "tertiary-container": "#294f06",
+                  "primary-fixed-dim": "#a0d0cb",
+                  "secondary-container": "#404f02",
+                  "surface": "#121414",
+                  "on-primary": "#003734",
+                  "on-tertiary-fixed": "#0c2000",
+                  "on-secondary-fixed": "#171e00",
+                  "surface-container-high": "#282a2b",
+                  "on-primary-container": "#8ebdb8"
+          },
+          "borderRadius": {
+                  "DEFAULT": "0.25rem",
+                  "lg": "0.5rem",
+                  "xl": "0.75rem",
+                  "full": "9999px"
+          },
+          "spacing": {
+                  "icon-size": "64px",
+                  "section-gap": "48px",
+                  "sidebar-width": "64px",
+                  "grid-gutter": "24px",
+                  "widget-2x2": "148px"
+          },
+          "fontFamily": {
+                  "display-clock": ["Hanken Grotesk"],
+                  "search-text": ["Hanken Grotesk"],
+                  "app-label": ["Hanken Grotesk"],
+                  "quote-text": ["Hanken Grotesk"],
+                  "display-date": ["Hanken Grotesk"],
+                  "widget-title": ["Hanken Grotesk"]
+          },
+          "fontSize": {
+                  "display-clock": ["120px", {"lineHeight": "120px", "letterSpacing": "-0.04em", "fontWeight": "700"}],
+                  "search-text": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                  "app-label": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                  "quote-text": ["13px", {"lineHeight": "20px", "fontWeight": "300"}],
+                  "display-date": ["18px", {"lineHeight": "24px", "letterSpacing": "0.02em", "fontWeight": "500"}],
+                  "widget-title": ["16px", {"lineHeight": "20px", "fontWeight": "600"}]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 70% 20%, #fde047 0%, transparent 40%),
+                  radial-gradient(circle at 10% 10%, #86efac 0%, transparent 35%),
+                  radial-gradient(circle at 50% 80%, #0d9488 0%, transparent 60%),
+                  #111827;
+      height: 100vh;
+      width: 100vw;
+      background-attachment: fixed;
+      background-size: cover;
+    }
+
+    .glass {
+      backdrop-filter: blur(40px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .squircle {
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M100,50 C100,90 90,100 50,100 C10,100 0,90 0,50 C0,10 10,0 50,0 C90,0 100,10 100,50'/%3E%3C/svg%3E");
+      mask-size: contain;
+      mask-repeat: no-repeat;
+    }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+    }
+
+    /* Custom scrollbar if content overflows slightly on small screens */
+    ::-webkit-scrollbar {
+      width: 0px;
+      background: transparent;
+    }
+
+    /* Tab switching transitions */
+    .tab-content {
+      transition: opacity 0.4s ease-out, transform 0.4s ease-out;
+    }
+    .tab-content.hidden {
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    .tab-content.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Nav Item active state */
+    .nav-item.active {
+      opacity: 1 !important;
+      transform: scale(1.1) !important;
+      color: white !important;
+    }
+  </style>
+</head>
+<body class="font-app-label text-on-surface select-none overflow-hidden">
+<!-- Side Navigation Rail -->
+<aside class="fixed left-0 top-0 bottom-0 w-[64px] h-screen bg-surface/15 dark:bg-surface-container-lowest/15 backdrop-blur-[40px] border-r border-white/10 dark:border-white/5 flex flex-col items-center py-6 space-y-8 z-50">
+<!-- User Avatar -->
+<div class="w-10 h-10 rounded-full overflow-hidden border border-white/20 hover:scale-110 transition-transform cursor-pointer">
+<img alt="User profile" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCUv2Ljjc64AkP--cGig7Zbi4AiCKMPjEYmnD6pm-O3DOH5HlnH09IrAM_VaOuNxFH8pnWxzIVu2g-9jz2NuaNff7RcUsTqQcrpLpzpFgB5mmsiw33tGJsmKPYqEaEoO6CBCk976FKBbgpSdoHlCpYfp5k8qt26rmSDixiUeakUghGiXzKnabzuxllt59naO1zQiENjdXdnDp8jFYkmFuQ04C5evZwrljKy2nsDEnox00VFClbvhSOaD3bCZGgwWAYUpYFaUs1yLsYG"/>
+</div>
+<!-- Navigation Items -->
+<nav class="flex flex-col items-center space-y-6 w-full" id="sideNav">
+<button class="nav-item flex flex-col items-center text-on-surface/70 opacity-70 hover:scale-105 hover:opacity-100 transition-all duration-300" data-tab="search">
+<span class="material-symbols-outlined text-[24px]">search</span>
+</button>
+<button class="nav-item flex flex-col items-center text-on-surface/70 opacity-70 hover:scale-105 hover:opacity-100 transition-all duration-300" data-tab="favorite">
+<span class="material-symbols-outlined text-[24px]">favorite</span>
+</button>
+<button class="nav-item active flex flex-col items-center text-on-surface/70 opacity-70 hover:scale-105 hover:opacity-100 transition-all duration-300" data-tab="office">
+<span class="material-symbols-outlined text-[24px]">work</span>
+</button>
+<button class="nav-item flex flex-col items-center text-on-surface/70 opacity-70 hover:scale-105 hover:opacity-100 transition-all duration-300" data-tab="games">
+<span class="material-symbols-outlined text-[24px]">sports_esports</span>
+</button>
+<button class="nav-item flex flex-col items-center text-on-surface/70 opacity-70 hover:scale-105 hover:opacity-100 transition-all duration-300" data-tab="shopping">
+<span class="material-symbols-outlined text-[24px]">shopping_bag</span>
+</button>
+<button class="nav-item flex flex-col items-center text-on-surface/70 opacity-70 hover:scale-105 hover:opacity-100 transition-all duration-300" data-tab="code">
+<span class="material-symbols-outlined text-[24px]">code</span>
+</button>
+<button class="nav-item flex flex-col items-center text-on-surface/70 opacity-70 hover:scale-105 hover:opacity-100 transition-all duration-300" data-tab="cloud">
+<span class="material-symbols-outlined text-[24px]">cloud</span>
+</button>
+<button class="nav-item flex flex-col items-center text-on-surface/70 opacity-70 hover:scale-105 hover:opacity-100 transition-all duration-300" data-tab="school">
+<span class="material-symbols-outlined text-[24px]">school</span>
+</button>
+</nav>
+<!-- Bottom Action -->
+<div class="mt-auto flex flex-col items-center space-y-6">
+<button class="flex flex-col items-center text-on-surface/70 opacity-70 hover:scale-105 hover:opacity-100 transition-all duration-300">
+<span class="material-symbols-outlined text-[24px]">coffee</span>
+</button>
+<button class="flex flex-col items-center text-on-surface/70 opacity-70 hover:scale-105 hover:opacity-100 transition-all duration-300">
+<span class="material-symbols-outlined text-[24px]">settings</span>
+</button>
+</div>
+</aside>
+<!-- Top AppBar Trailing Actions -->
+<div class="fixed top-0 right-0 p-6 flex items-center space-x-4 z-50">
+<button class="p-2.5 rounded-full glass hover:bg-white/10 transition-colors">
+<span class="material-symbols-outlined text-on-surface text-[20px]" style='font-variation-settings: "FILL" 1;'>energy_savings_leaf</span>
+</button>
+</div>
+<!-- Main Canvas -->
+<main class="flex flex-col items-center justify-center min-h-screen w-full pl-[64px] relative">
+<!-- Persistent Header Section (Fixed across tabs) -->
+<div class="w-full max-w-[1200px] px-8 flex flex-col items-center">
+<!-- Clock Section -->
+<header class="text-center mb-10 flex flex-col items-center animate-in fade-in duration-1000">
+<h1 class="font-display-clock text-display-clock text-white drop-shadow-2xl mb-2" id="clock">10:57</h1>
+<p class="font-display-date text-display-date text-white opacity-90">
+          6月2日 星期二 农历四月十七
+        </p>
+</header>
+<!-- Search Section -->
+<div class="w-full max-w-[640px] px-4 mb-16 relative animate-in fade-in duration-1000">
+<div class="glass h-[56px] rounded-full flex items-center px-5 transition-all duration-500 hover:shadow-[0_0_30px_rgba(255,255,255,0.15)] group">
+<div class="flex items-center space-x-2 border-r border-white/10 pr-4 mr-4 cursor-pointer">
+<img alt="Google Search" class="w-5 h-5 rounded-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBw8suY9DdD_kLmjmfRFKT7KC4QFSNNZf63Ry5osWLzOLZyU1wlXUfKyQqUGcmQYpzJU9KK9lmCyy74D5FsjbGo4Pz_X-5XMJleRCcd4LnBXFrgONxdBEbO4WKIYkEn_nS_4DHRd0IOFzfCu40oboxMO34xa2IQ4WouBePWMYODP7V_P8oC0QO2doGPvQjBNiZ1ZIRzh5uxgSjpCKAF37hJCUPs2jMynqwhiNUf8K82OcMAnUtNboqgYJTXw9hhnxDBvhlP1SXgb5Ay"/>
+<span class="material-symbols-outlined text-on-surface/40 text-[18px]">expand_more</span>
+</div>
+<input class="bg-transparent border-none outline-none focus:ring-0 w-full font-search-text text-[16px] text-white placeholder-white/50" placeholder="输入搜索内容" type="text"/>
+<button class="flex items-center justify-center p-2 rounded-full hover:bg-white/10 transition-colors">
+<span class="material-symbols-outlined text-white text-[24px]">search</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Tabbed Content Areas -->
+<div class="w-full max-w-[1200px] px-8 relative overflow-visible h-[350px]">
+<!-- Tab: Office (Default Active) -->
+<section class="tab-content active flex flex-col lg:flex-row items-center lg:items-start justify-center gap-12 w-full absolute inset-x-0 mx-auto" id="tab-office">
+<!-- Notes Widget (2x2) -->
+<div class="w-[280px] h-[280px] rounded-[32px] glass bg-gradient-to-br from-tertiary-container/40 to-primary-container/20 overflow-hidden group hover:scale-[1.02] transition-transform duration-500 flex-shrink-0">
+<div class="p-6 h-full flex flex-col">
+<div class="flex items-center justify-between mb-5">
+<h3 class="font-widget-title text-widget-title text-tertiary">备忘录</h3>
+<span class="material-symbols-outlined text-tertiary/60 text-[20px]">sticky_note_2</span>
+</div>
+<div class="flex-1 space-y-3">
+<div class="p-3.5 rounded-2xl bg-white/5 border border-white/5">
+<p class="text-[12px] text-white/60 mb-1">2026-01-14</p>
+<p class="font-medium text-[15px] text-white">iTab 操作小技巧</p>
+</div>
+<div class="p-3.5 rounded-2xl bg-white/5 border border-white/5 opacity-60">
+<p class="text-[13px] text-white/70 italic">点击卡片编辑内容...</p>
+</div>
+</div>
+<div class="mt-4 pt-4 border-t border-white/5 flex justify-between items-center text-white/40">
+<span class="material-symbols-outlined text-[20px] hover:text-white transition-colors cursor-pointer">search</span>
+<span class="material-symbols-outlined text-[20px] hover:text-white transition-colors cursor-pointer">wallpaper</span>
+<span class="material-symbols-outlined text-[20px] hover:text-white transition-colors cursor-pointer">calendar_today</span>
+<span class="material-symbols-outlined text-[20px] hover:text-white transition-colors cursor-pointer">science</span>
+</div>
+</div>
+</div>
+<!-- App Grid -->
+<div class="flex-1 grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 py-2 gap-8">
+<!-- App Icon Items -->
+<div class="flex flex-col items-center group cursor-pointer">
+<div class="w-icon-size h-icon-size squircle glass bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center mb-2 shadow-lg group-hover:scale-110 transition-transform duration-300">
+<span class="text-white font-bold text-xl">B</span>
+</div>
+<span class="font-app-label text-app-label text-white/80 group-hover:text-white transition-colors">Bilibili</span>
+</div>
+<div class="flex flex-col items-center group cursor-pointer">
+<div class="w-icon-size h-icon-size squircle glass bg-white flex items-center justify-center mb-2 shadow-lg group-hover:scale-110 transition-transform duration-300" style="backdrop-filter: blur(40px) saturate(100%);">
+<img alt="Icon" class="w-10 h-10" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB7J_x6Uq1jo0phde-egCXk4i4i5tTRK8nV7cCJ94QVi11s6yaSVMF2kq6Ml0wJlzU52lKfuZmF47Pf2PWE3eOUMY3ZxzrtngnXhjeaw5jwgD7-23xFs8DYnNSbp0WMCUS4GX0fk0fMGxYG2PqHHeMgw-JBuoT7nYcsUvVKr0brPMxTXcW7MentotSWKYRDuiZIiAPA7k2L_-tSEoyf1i5VTLVDTzwyqEZ0bDA1IwMDjjYdU3s2msAS4imt76Ngoa6bROyeuBOgMsU2"/>
+</div>
+<span class="font-app-label text-app-label text-white/80 group-hover:text-white transition-colors">小众资源</span>
+</div>
+<div class="flex flex-col items-center group cursor-pointer">
+<div class="w-icon-size h-icon-size squircle glass bg-blue-600 flex items-center justify-center mb-2 shadow-lg group-hover:scale-110 transition-transform duration-300" style="backdrop-filter: blur(40px) saturate(100%);">
+<span class="text-white font-bold text-xl">知</span>
+</div>
+<span class="font-app-label text-app-label text-white/80 group-hover:text-white transition-colors">知乎</span>
+</div>
+<div class="flex flex-col items-center group cursor-pointer">
+<div class="w-icon-size h-icon-size squircle glass bg-sky-400 flex items-center justify-center mb-2 shadow-lg group-hover:scale-110 transition-transform duration-300" style="backdrop-filter: blur(40px) saturate(100%);">
+<span class="material-symbols-outlined text-white text-[32px]">chat</span>
+</div>
+<span class="font-app-label text-app-label text-white/80 group-hover:text-white transition-colors">微信读书</span>
+</div>
+<div class="flex flex-col items-center group cursor-pointer">
+<div class="w-icon-size h-icon-size squircle glass bg-yellow-400 flex items-center justify-center mb-2 shadow-lg group-hover:scale-110 transition-transform duration-300" style="backdrop-filter: blur(40px) saturate(100%);">
+<span class="material-symbols-outlined text-gray-800 text-[32px]">block</span>
+</div>
+<span class="font-app-label text-app-label text-white/80 group-hover:text-white transition-colors">果核剥壳</span>
+</div>
+<div class="flex flex-col items-center group cursor-pointer">
+<div class="w-icon-size h-icon-size squircle glass bg-emerald-100 flex items-center justify-center mb-2 shadow-lg group-hover:scale-110 transition-transform duration-300 overflow-hidden">
+<img alt="Emoji Icon" class="w-full h-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDx2aJrdvzKAoU7tmRupQMra8mnrg_XbnuMQ-ch-DM3CJw-8rszgnx5Ex1E80uCIGhfM21jwyUkJScox_wbHOoelT1rE0enaGskByqXDGU_Asku2V4bo7qMk6Hn8j7sFnB7nzsgpjF1iGm7Yw5egzYdhJLnBlqGe0qf2pQd995LOGifUgVuS93m3KMWkMGfEjNl-utjb3KB8f3RH91Rf1FPOo6qdR_MG0I0f49F5M6NfMK9edAk3E_ywpzVdqXib2e40YqMiW2PB0IG"/>
+</div>
+<span class="font-app-label text-app-label text-white/80 group-hover:text-white transition-colors">emoji合成</span>
+</div>
+<div class="flex flex-col items-center group cursor-pointer">
+<div class="w-icon-size h-icon-size squircle glass bg-orange-400 flex items-center justify-center mb-2 shadow-lg group-hover:scale-110 transition-transform duration-300">
+<span class="text-white font-black text-lg">2048</span>
+</div>
+<span class="font-app-label text-app-label text-white/80 group-hover:text-white transition-colors">2048</span>
+</div>
+<div class="flex flex-col items-center group cursor-pointer">
+<div class="w-icon-size h-icon-size squircle glass bg-stone-700 flex items-center justify-center mb-2 shadow-lg group-hover:scale-110 transition-transform duration-300" style="backdrop-filter: blur(40px) saturate(100%);">
+<span class="text-stone-300 font-serif text-2xl">此</span>
+</div>
+<span class="font-app-label text-app-label text-white/80 group-hover:text-white transition-colors">此刻电影</span>
+</div>
+<div class="flex flex-col items-center group cursor-pointer">
+<div class="w-icon-size h-icon-size squircle glass bg-orange-100 flex items-center justify-center mb-2 shadow-lg group-hover:scale-110 transition-transform duration-300 overflow-hidden">
+<img alt="Pixel Art" class="w-full h-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD-3kMyqHHYjJA1XJkT1xaCNyTTzc8Mhhrkwm3FIhdQNWSaes1C-K0LbMzbP4ZO2oZRsP9SXKdlntKnauFH7ldxRdjMMmhLE-kLqYQLv8JWztfdfxhbQZu1VgoWx2fFxQzPmR-p9PMasS90Y8XD4VppE7tFmYiL6jmyTSiUMZwFafP8mshRdb3OSAkpA3MaDMRxnceniP2ZmzJELN99-DDdopGYthC7rxa7eBQXPdTBfFgf7xbjUEQOkcWXyxMPOceuHgUlMj8R_zw6"/>
+</div>
+<span class="font-app-label text-app-label text-white/80 group-hover:text-white transition-colors">恰鹿后花园</span>
+</div>
+<div class="flex flex-col items-center group cursor-pointer">
+<div class="w-icon-size h-icon-size squircle glass bg-white flex items-center justify-center mb-2 shadow-lg group-hover:scale-110 transition-transform duration-300" style="backdrop-filter: blur(40px) saturate(100%);">
+<span class="material-symbols-outlined text-orange-600 text-[32px]" style='font-variation-settings: "FILL" 1;'>cloud_queue</span>
+</div>
+<span class="font-app-label text-app-label text-white/80 group-hover:text-white transition-colors">CAX服务站</span>
+</div>
+<div class="flex flex-col items-center group cursor-pointer">
+<div class="w-icon-size h-icon-size squircle glass border-dashed border-white/20 bg-white/5 flex items-center justify-center mb-2 shadow-lg group-hover:scale-110 group-hover:bg-white/10 transition-all duration-300" style="backdrop-filter: blur(40px) saturate(100%);">
+<span class="material-symbols-outlined text-white/40 group-hover:text-white/80 text-[32px]">add</span>
+</div>
+<span class="font-app-label text-app-label text-white/40">添加图标</span>
+</div>
+</div>
+</section>
+<!-- Placeholder Tabs for demonstration -->
+<section class="tab-content hidden flex-col items-center justify-center w-full absolute inset-x-0 mx-auto" id="tab-search">
+<div class="glass p-12 rounded-[40px] bg-white/5 flex flex-col items-center space-y-4">
+<span class="material-symbols-outlined text-white/20 text-[80px]">travel_explore</span>
+<h2 class="text-2xl text-white font-medium">探索搜索</h2>
+<p class="text-white/50">这里可以放置定制的搜索源与资讯卡片</p>
+</div>
+</section>
+<section class="tab-content hidden flex-col items-center justify-center w-full absolute inset-x-0 mx-auto" id="tab-favorite">
+<div class="glass p-12 rounded-[40px] bg-white/5 flex flex-col items-center space-y-4">
+<span class="material-symbols-outlined text-white/20 text-[80px]">star</span>
+<h2 class="text-2xl text-white font-medium">我的收藏</h2>
+<p class="text-white/50">快速访问您最喜爱的网站与链接</p>
+</div>
+</section>
+<section class="tab-content hidden flex-col items-center justify-center w-full absolute inset-x-0 mx-auto" id="tab-games">
+<div class="glass p-12 rounded-[40px] bg-white/5 flex flex-col items-center space-y-4">
+<span class="material-symbols-outlined text-white/20 text-[80px]">sports_esports</span>
+<h2 class="text-2xl text-white font-medium">游戏娱乐</h2>
+<p class="text-white/50">汇集在线小游戏与相关娱乐资源</p>
+</div>
+</section>
+</div>
+<!-- Footer Quote (Persistent) -->
+<footer class="absolute bottom-10 left-0 right-0 flex justify-center px-8 text-center pointer-events-none">
+<p class="font-quote-text text-quote-text text-white/60 max-w-2xl italic backdrop-blur-sm px-6 py-2.5 rounded-full glass border-none">
+        「 努力的意义从来不在于它一定要带来什么结果，而在于那个主动自发地发挥与实践潜能的过程。 」
+      </p>
+</footer>
+</main>
+<script>
+    // Live Clock Update
+    function updateClock() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const clockElement = document.getElementById('clock');
+      if (clockElement) clockElement.textContent = `${hours}:${minutes}`;
+    }
+    
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Hover Interaction for App Icons
+    document.querySelectorAll('.squircle').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        el.style.backdropFilter = 'blur(60px) saturate(150%)';
+      });
+      el.addEventListener('mouseleave', () => {
+        el.style.backdropFilter = 'blur(40px) saturate(100%)';
+      });
+    });
+
+    // Tab Switching Logic
+    const navButtons = document.querySelectorAll('.nav-item');
+    const tabContents = document.querySelectorAll('.tab-content');
+
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetTab = btn.getAttribute('data-tab');
+        
+        // Update active state of buttons
+        navButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        // Switch visible content with transition
+        tabContents.forEach(content => {
+          if (content.id === `tab-${targetTab}`) {
+            content.classList.remove('hidden');
+            setTimeout(() => content.classList.add('active'), 10);
+          } else {
+            content.classList.remove('active');
+            setTimeout(() => {
+              if (!content.classList.contains('active')) {
+                content.classList.add('hidden');
+              }
+            }, 400); // Matches transition duration
+          }
+        });
+      });
+    });
+  </script>
+</body></html>

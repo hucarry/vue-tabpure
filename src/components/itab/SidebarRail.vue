@@ -1,0 +1,137 @@
+<script setup lang="ts">
+import type { NavItem, TabId } from '../../types/itab'
+
+defineProps<{
+  activeTab: TabId
+  items: NavItem[]
+}>()
+
+defineEmits<{
+  selectTab: [tabId: TabId]
+}>()
+</script>
+
+<template>
+  <aside class="sidebar-rail">
+    <button class="avatar-button" aria-label="用户资料">
+      <span class="avatar-screen"></span>
+    </button>
+
+    <nav class="nav-list" aria-label="主导航">
+      <button
+        v-for="item in items"
+        :key="item.id"
+        class="nav-button"
+        :class="{ 'nav-button-active': item.id === activeTab }"
+        :aria-label="item.id"
+        @click="$emit('selectTab', item.id)"
+      >
+        <span class="material-symbols-outlined">{{ item.icon }}</span>
+      </button>
+    </nav>
+
+    <div class="bottom-actions">
+      <button class="nav-button" aria-label="休息">
+        <span class="material-symbols-outlined">coffee</span>
+      </button>
+      <button class="nav-button" aria-label="设置">
+        <span class="material-symbols-outlined">settings</span>
+      </button>
+    </div>
+  </aside>
+</template>
+
+<style scoped>
+.sidebar-rail {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 20;
+  display: flex;
+  width: 64px;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  padding: 26px 8px;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.13);
+  backdrop-filter: blur(40px);
+}
+
+.avatar-button,
+.nav-button {
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.62);
+  cursor: pointer;
+}
+
+.avatar-button {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: #07111b;
+  transition: transform 260ms ease;
+}
+
+.avatar-screen {
+  width: 24px;
+  height: 31px;
+  border-radius: 5px;
+  background:
+    linear-gradient(90deg, rgba(160, 208, 203, 0.25) 1px, transparent 1px) 0 0 / 7px 7px,
+    linear-gradient(rgba(160, 208, 203, 0.22) 1px, transparent 1px) 0 0 / 7px 7px,
+    linear-gradient(180deg, #182638, #05080d);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.nav-list,
+.bottom-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+
+.bottom-actions {
+  margin-top: auto;
+}
+
+.nav-button {
+  display: grid;
+  width: 42px;
+  height: 38px;
+  place-items: center;
+  opacity: 0.68;
+  transition:
+    color 240ms ease,
+    opacity 240ms ease,
+    transform 240ms ease;
+}
+
+.nav-button:hover,
+.avatar-button:hover {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+.avatar-button:focus-visible,
+.nav-button:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.52);
+  outline-offset: 3px;
+}
+
+.nav-button-active {
+  color: #fff;
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+.material-symbols-outlined {
+  font-size: 25px;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+}
+</style>

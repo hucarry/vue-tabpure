@@ -1,0 +1,322 @@
+<script setup lang="ts">
+import type { AppLink } from '../../types/itab'
+
+defineProps<{
+  link: AppLink
+  layoutSize: string
+}>()
+</script>
+
+<template>
+  <button class="app-link" :class="`app-link-${layoutSize}`" type="button">
+    <span
+      class="app-icon"
+      :class="[link.className, { 'app-icon-add': link.isAdd }]"
+      :title="link.label"
+      :style="{ '--icon-bg-color': link.imageBgColor ?? 'transparent', '--icon-fit': link.imageFit ?? 'contain' }"
+    >
+      <img
+        v-if="link.image"
+        class="app-item-img mask-100"
+        :alt="link.label"
+        :src="link.image"
+        draggable="false"
+      />
+      <span v-else-if="link.symbol" class="material-symbols-outlined">{{ link.symbol }}</span>
+      <span v-else class="icon-text">{{ link.iconText }}</span>
+    </span>
+    <span class="app-label" :class="{ 'app-label-muted': link.isAdd }">{{ link.label }}</span>
+  </button>
+</template>
+
+<style scoped>
+.app-link {
+  position: relative;
+  display: grid;
+  place-items: center;
+  --icon-radius: 18.4px;
+  --icon-unit-size: 88px;
+  --grid-row-gap: 32px;
+  --col-w: calc((100cqw - 11 * var(--grid-row-gap)) / 12);
+  --icon-w: min(var(--col-w, var(--icon-unit-size)), var(--icon-unit-size));
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.app-link::before {
+  display: block;
+  width: var(--icon-w);
+  height: var(--icon-w);
+  content: '';
+  grid-area: 1 / 1;
+}
+
+.app-icon {
+  position: relative;
+  display: grid;
+  grid-area: 1 / 1;
+  width: var(--icon-w);
+  height: var(--icon-w);
+  aspect-ratio: 1;
+  min-height: 0;
+  place-items: center;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--icon-radius);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  overflow: hidden;
+  list-style: none;
+  list-style-type: none;
+  pointer-events: auto;
+  user-select: none;
+  vertical-align: baseline;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.22));
+  transition:
+    transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    filter 260ms ease;
+}
+
+.app-item-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: var(--icon-bg-color);
+  object-fit: var(--icon-fit);
+  pointer-events: none;
+  user-select: none;
+}
+
+.mask-100 {
+  border-radius: inherit;
+}
+
+.app-link-1x2 .app-icon,
+.app-link-2x1 .app-icon,
+.app-link-2x2 .app-icon,
+.app-link-2x4 .app-icon {
+  border-radius: 24px;
+}
+
+.app-link-1x2 .app-icon {
+  width: var(--icon-w);
+  height: calc(var(--icon-unit-size) + var(--grid-row-gap) + var(--icon-w));
+  aspect-ratio: auto;
+}
+
+.app-link-2x1 .app-icon {
+  width: 100%;
+  height: var(--icon-w);
+  aspect-ratio: auto;
+}
+
+.app-link-2x2 .app-icon {
+  width: 100%;
+  height: calc(var(--icon-unit-size) + var(--grid-row-gap) + var(--icon-w));
+  aspect-ratio: auto;
+}
+
+.app-link-2x4 .app-icon {
+  width: 100%;
+  height: calc((var(--icon-unit-size) * 3) + (var(--grid-row-gap) * 3) + var(--icon-w));
+  aspect-ratio: auto;
+}
+
+.app-link-1x1 .app-icon {
+  border-radius: 0;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M 50,0 L 74.5,0 C 88.5,0 100,11.5 100,25.5 L 100,74.5 C 100,88.5 88.5,100 74.5,100 L 25.5,100 C 11.5,100 0,88.5 0,74.5 L 0,25.5 C 0,11.5 11.5,0 25.5,0 Z'/%3E%3C/svg%3E");
+  mask-size: contain;
+  mask-repeat: no-repeat;
+}
+
+.app-link:hover .app-icon {
+  transform: scale(1.05);
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.28)) saturate(1.12);
+}
+
+.app-label {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: calc(var(--icon-w) / 2);
+  width: max-content;
+  max-width: calc(100% + 32px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 22px;
+  text-overflow: ellipsis;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.app-link-2x1 .app-label,
+.app-link-2x2 .app-label,
+.app-link-2x4 .app-label {
+  left: 50%;
+}
+
+.app-link:hover .app-label {
+  color: #fff;
+}
+
+.app-label-muted {
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.icon-text {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.app-link-1x2 .icon-text,
+.app-link-2x1 .icon-text,
+.app-link-2x2 .icon-text,
+.app-link-2x4 .icon-text {
+  font-size: 34px;
+}
+
+.app-link-1x2 .material-symbols-outlined,
+.app-link-2x1 .material-symbols-outlined,
+.app-link-2x2 .material-symbols-outlined,
+.app-link-2x4 .material-symbols-outlined {
+  font-size: 46px;
+}
+
+.material-symbols-outlined {
+  font-size: 36px;
+  font-variation-settings: 'FILL' 0, 'wght' 350, 'GRAD' 0, 'opsz' 32;
+}
+
+.icon-bilibili {
+  background: linear-gradient(145deg, #f73886, #d91562);
+}
+
+.icon-image {
+  background: var(--icon-bg-color);
+}
+
+.icon-resource {
+  background: #f7fbf8;
+  color: #0f172a;
+}
+
+.icon-resource .icon-text {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 4px;
+  background: linear-gradient(145deg, #0b1324, #02050a);
+  color: #42d0ff;
+  font-size: 15px;
+}
+
+.icon-zhihu {
+  background: #2563eb;
+}
+
+.icon-weread {
+  background: #38bdf8;
+}
+
+.icon-shell {
+  background: #facc15;
+  color: #1f2937;
+}
+
+.icon-emoji {
+  background: linear-gradient(145deg, #111827, #000);
+  font-size: 28px;
+}
+
+.icon-2048 {
+  border: 0;
+  border-radius: var(--icon-radius);
+  background:
+    radial-gradient(circle at 28% 16%, rgba(255, 255, 255, 0.42) 0 12%, transparent 34%),
+    radial-gradient(circle at 76% 88%, rgba(196, 57, 18, 0.55) 0 26%, transparent 56%),
+    linear-gradient(145deg, #ffb44f 0%, #ff7a1a 48%, #e84d22 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -12px 24px rgba(156, 44, 16, 0.2),
+    0 0 5px #0000001a;
+}
+
+.icon-2048::before {
+  position: absolute;
+  inset: 8px 10px auto;
+  height: 26px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0));
+  content: '';
+  filter: blur(4px);
+}
+
+.icon-2048::after {
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+  content: '';
+  pointer-events: none;
+}
+
+.icon-2048 .icon-text {
+  position: relative;
+  z-index: 1;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 0;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.18),
+    0 5px 14px rgba(108, 34, 9, 0.28);
+}
+
+.app-link-1x2 .icon-2048 .icon-text,
+.app-link-2x1 .icon-2048 .icon-text,
+.app-link-2x2 .icon-2048 .icon-text,
+.app-link-2x4 .icon-2048 .icon-text {
+  font-size: 34px;
+}
+
+.icon-movie {
+  background: #3f352f;
+  color: #e7ddd3;
+}
+
+.icon-garden {
+  background: linear-gradient(145deg, #0a0f14, #000);
+  color: #ff62dc;
+}
+
+.icon-cax {
+  background: #fff;
+  color: #ea580c;
+}
+
+.icon-add {
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.48);
+}
+</style>
