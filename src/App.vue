@@ -4,175 +4,37 @@ import ClockSearch from './components/itab/ClockSearch.vue'
 import NoteWidget from './components/itab/NoteWidget.vue'
 import SidebarRail from './components/itab/SidebarRail.vue'
 import StatusButton from './components/itab/StatusButton.vue'
+import ContextMenu from './components/itab/ContextMenu.vue'
 import { useClock } from './composables/useClock'
+import { useResponsive } from './composables/useResponsive'
+import { useContextMenu } from './composables/useContextMenu'
+import { useItabStore } from './stores/itab'
 import { appLinksByTab, navItems } from './data/itab'
 import { GridItem, GridLayout, type Layout } from 'grid-layout-plus'
-import type { AppLink, LayoutSize, TabId } from './types/itab'
-import { computed, onMounted, onUnmounted, shallowRef, watch } from 'vue'
+import type { LayoutSize, TabId } from './types/itab'
+import { computed, shallowRef, watch } from 'vue'
 
-interface LayoutContextMenu {
-  itemId: string
-  x: number
-  y: number
-}
-
-const layoutOptions: LayoutSize[] = ['1x1', '1x2', '2x1', '2x2', '2x4']
 const officeGridRowHeight = 88
 
-const colNum = shallowRef(12)
-const tabStageRef = shallowRef<HTMLElement | null>(null)
+const itabStore = useItabStore()
+const { colNum, officeGridGap } = useResponsive()
+const { contextMenu, openLayoutMenu, closeLayoutMenu } = useContextMenu()
 
-function updateColNum() {
-  const width = window.innerWidth
-  if (width >= 1340) {
-    colNum.value = 12
-  } else if (width >= 1080) {
-    colNum.value = 8
-  } else if (width >= 820) {
-    colNum.value = 6
-  } else if (width >= 560) {
-    colNum.value = 4
-  } else {
-    colNum.value = 3
-  }
-}
-
-const officeGridGap = computed(() => {
-  if (colNum.value >= 12) return 32
-  if (colNum.value >= 8) return 24
-  if (colNum.value >= 6) return 16
-  return 12
-})
-
-const layoutSizeMap: Record<LayoutSize, Pick<Layout[number], 'w' | 'h'>> = {
-  '1x1': { w: 1, h: 1 },
-  '1x2': { w: 1, h: 2 },
-  '2x1': { w: 2, h: 1 },
-  '2x2': { w: 2, h: 2 },
-  '2x4': { w: 2, h: 4 },
-}
-
-const activeTab = shallowRef<TabId>('office')
-const { clockLabel, dateLabel } = useClock()
-const tabOrder = navItems.map((item) => item.id)
-
-function generateLayout(links: AppLink[], cols: number, hasNotes: boolean, existingLayout?: Layout): Layout {
-  const layoutItems: Layout = []
-  const occupied = new Set<string>()
-
-  function getItemSize(id: string, defaultW: number, defaultH: number) {
-    const existing = existingLayout?.find((item) => item.i === id)
-    if (existing) {
-      return { w: existing.w, h: existing.h }
-    }
-    return { w: defaultW, h: defaultH }
-  }
-
-  if (hasNotes) {
-    const { w, h } = getItemSize('component:notes', 2, 2)
-    layoutItems.push({ i: 'component:notes', x: 0, y: 0, w, h, minW: 1, minH: 1 })
-    for (let dy = 0; dy < h; dy++) {
-      for (let dx = 0; dx < w; dx++) {
-        occupied.add(`${dx},${dy}`)
-      }
-    }
-  }
-
-  let currentX = 0
-  let currentY = 0
-
-  links.forEach((link) => {
-    const itemId = `app:${link.id}`
-    const { w, h } = getItemSize(itemId, 1, 1)
-
-    let found = false
-    while (!found) {
-      let canPlace = true
-      for (let dy = 0; dy < h; dy++) {
-        for (let dx = 0; dx < w; dx++) {
-          const targetX = currentX + dx
-          const targetY = currentY + dy
-          if (targetX >= cols || occupied.has(`${targetX},${targetY}`)) {
-            canPlace = false
-            break
-          }
-        }
-        if (!canPlace) break
-      }
-
-      if (canPlace) {
-        found = true
-      } else {
-        currentX++
-        if (currentX >= cols) {
-          currentX = 0
-          currentY++
-        }
-      }
-    }
-
-    layoutItems.push({
-      i: itemId,
-      x: currentX,
-      y: currentY,
-      w,
-      h,
-      minW: 1,
-      minH: 1,
-    })
-
-    for (let dy = 0; dy < h; dy++) {
-      for (let dx = 0; dx < w; dx++) {
-        occupied.add(`${currentX + dx},${currentY + dy}`)
-      }
-    }
-
-    currentX += w
-    if (currentX >= cols) {
-      currentX = 0
-      currentY++
-    }
-  })
-
-  return layoutItems
-}
-
-const layouts = shallowRef<Record<TabId, Layout>>({
-  office: [],
-  search: [],
-  favorite: [],
-  games: [],
-  shopping: [],
-  code: [],
-  cloud: [],
-  school: [],
-})
-
-watch(
-  colNum,
-  (newCols) => {
-    layouts.value = Object.fromEntries(
-      Object.entries(appLinksByTab).map(([tabId, links]) => {
-        const existing = layouts.value ? layouts.value[tabId as TabId] : undefined
-        return [tabId, generateLayout(links, newCols, tabId === 'office', existing)]
-      })
-    ) as Record<TabId, Layout>
-  },
-  { immediate: true }
-)
+// Sync layout grid column adjustments with Pinia store
+watch(colNum, (newCols) => {
+  itabStore.updateLayoutCols(newCols)
+}, { immediate: true })
 
 const currentLayout = computed<Layout>({
   get() {
-    return layouts.value[activeTab.value] ?? []
+    return itabStore.layouts[itabStore.activeTab] ?? []
   },
   set(val) {
-    layouts.value = {
-      ...layouts.value,
-      [activeTab.value]: val,
-    }
+    itabStore.updateLayout(itabStore.activeTab, val)
   },
 })
 
+// Tab banner banner visibility / triggering
 const showTabBanner = shallowRef(false)
 const bannerTabName = shallowRef('')
 const bannerTabIcon = shallowRef('')
@@ -205,32 +67,25 @@ function triggerTabBanner(tabId: TabId) {
   }, 900)
 }
 
-watch(activeTab, (newTab) => {
+const tabStageRef = shallowRef<HTMLElement | null>(null)
+
+watch(() => itabStore.activeTab, (newTab) => {
   triggerTabBanner(newTab)
   if (tabStageRef.value) {
     tabStageRef.value.scrollTop = 0
   }
 })
 
-const contextMenu = shallowRef<LayoutContextMenu | null>(null)
-
-const activeLayoutSize = computed(() => {
-  const item = currentLayout.value.find((layoutItem) => layoutItem.i === contextMenu.value?.itemId)
-
-  return (
-    layoutOptions.find((option) => {
-      const size = layoutSizeMap[option]
-      return size.w === item?.w && size.h === item?.h
-    }) ?? '1x1'
-  )
-})
+// Clock composable
+const { clockLabel, dateLabel } = useClock()
+const tabOrder = navItems.map((item) => item.id)
 
 function selectTab(tabId: TabId) {
-  activeTab.value = tabId
+  itabStore.activeTab = tabId
 }
 
 function selectAdjacentTab(direction: 1 | -1) {
-  const currentIndex = tabOrder.indexOf(activeTab.value)
+  const currentIndex = tabOrder.indexOf(itabStore.activeTab)
   if (currentIndex === -1) {
     return
   }
@@ -238,7 +93,7 @@ function selectAdjacentTab(direction: 1 | -1) {
   const nextIndex = currentIndex + direction
   const nextTab = tabOrder[nextIndex]
   if (nextTab) {
-    activeTab.value = nextTab
+    itabStore.activeTab = nextTab
   }
 }
 
@@ -248,56 +103,38 @@ function getAppLink(itemId: string) {
   }
 
   const id = itemId.replace('app:', '')
-  return appLinksByTab[activeTab.value]?.find((link) => link.id === id) ?? null
+  return appLinksByTab[itabStore.activeTab]?.find((link) => link.id === id) ?? null
+}
+
+const layoutSizeMap: Record<LayoutSize, Pick<Layout[number], 'w' | 'h'>> = {
+  '1x1': { w: 1, h: 1 },
+  '1x2': { w: 1, h: 2 },
+  '2x1': { w: 2, h: 1 },
+  '2x2': { w: 2, h: 2 },
+  '2x4': { w: 2, h: 4 },
 }
 
 function getLayoutSize(item: Layout[number]) {
   return (
-    layoutOptions.find((option) => {
+    (Object.keys(layoutSizeMap) as LayoutSize[]).find((option) => {
       const size = layoutSizeMap[option]
       return size.w === item.w && size.h === item.h
     }) ?? '1x1'
   )
 }
 
-function openLayoutMenu(event: MouseEvent, itemId: string) {
-  contextMenu.value = {
-    itemId,
-    x: event.clientX,
-    y: event.clientY,
-  }
+const activeLayoutSize = computed(() => {
+  const item = currentLayout.value.find((layoutItem) => layoutItem.i === contextMenu.value?.itemId)
+  return item ? getLayoutSize(item) : '1x1'
+})
+
+function handleSetLayoutSize(size: LayoutSize) {
+  if (!contextMenu.value) return
+  itabStore.setItemSize(itabStore.activeTab, contextMenu.value.itemId, size)
+  closeLayoutMenu()
 }
 
-function setLayoutSize(size: LayoutSize) {
-  if (!contextMenu.value) {
-    return
-  }
-
-  const targetId = contextMenu.value.itemId
-  const targetSize = layoutSizeMap[size]
-
-  currentLayout.value = currentLayout.value.map((item) =>
-    item.i === targetId
-      ? {
-          ...item,
-          ...targetSize,
-        }
-      : item,
-  )
-  contextMenu.value = null
-}
-
-
-function closeLayoutMenu() {
-  contextMenu.value = null
-}
-
-function closeLayoutMenuOnEscape(event: KeyboardEvent) {
-  if (event.key === 'Escape') {
-    closeLayoutMenu()
-  }
-}
-
+// Mouse Wheel switching tabs logic
 let lastScrollTime = 0
 const scrollCooldown = 900 // Cooldown in ms between tab switches
 let accumulatedDelta = 0
@@ -363,26 +200,11 @@ function handleTabStageWheel(event: WheelEvent) {
     }
   }
 }
-
-onMounted(() => {
-  updateColNum()
-  window.addEventListener('resize', updateColNum)
-  window.addEventListener('click', closeLayoutMenu)
-  window.addEventListener('resize', closeLayoutMenu)
-  window.addEventListener('keydown', closeLayoutMenuOnEscape)
-})
-
-onUnmounted(() => {
-  window.removeEventListener('resize', updateColNum)
-  window.removeEventListener('click', closeLayoutMenu)
-  window.removeEventListener('resize', closeLayoutMenu)
-  window.removeEventListener('keydown', closeLayoutMenuOnEscape)
-})
 </script>
 
 <template>
   <div class="itab-page grid h-dvh w-screen overflow-hidden text-white">
-    <SidebarRail :active-tab="activeTab" :items="navItems" @select-tab="selectTab" />
+    <SidebarRail :active-tab="itabStore.activeTab" :items="navItems" @select-tab="selectTab" />
 
     <main class="main-canvas relative grid min-h-0 overflow-hidden">
       <StatusButton />
@@ -399,7 +221,7 @@ onUnmounted(() => {
       <section ref="tabStageRef" class="tab-stage" aria-live="polite" @wheel="handleTabStageWheel">
         <Transition name="tab-slide" mode="out-in">
           <GridLayout
-            :key="activeTab"
+            :key="itabStore.activeTab"
             v-model:layout="currentLayout"
             class="office-layout"
             :col-num="colNum"
@@ -435,32 +257,13 @@ onUnmounted(() => {
           </GridLayout>
         </Transition>
 
-        <div
+        <ContextMenu
           v-if="contextMenu"
-          class="itab-context-menu"
-          :style="{ left: `${contextMenu.x}px`, top: `${contextMenu.y}px` }"
-          role="menu"
-          @click.stop
-          @contextmenu.prevent
-        >
-          <div class="context-menu-title">
-            <span class="material-symbols-outlined">dashboard</span>
-            <span>布局</span>
-          </div>
-          <div class="layout-size-list">
-            <button
-              v-for="option in layoutOptions"
-              :key="option"
-              class="layout-size-button"
-              :class="{ 'layout-size-button-active': option === activeLayoutSize }"
-              type="button"
-              role="menuitem"
-              @click="setLayoutSize(option)"
-            >
-              {{ option }}
-            </button>
-          </div>
-        </div>
+          :x="contextMenu.x"
+          :y="contextMenu.y"
+          :active-size="activeLayoutSize"
+          @select-size="handleSetLayoutSize"
+        />
       </section>
 
       <footer class="footer-quote">
@@ -635,6 +438,7 @@ onUnmounted(() => {
 .tab-slide-enter-active,
 .tab-slide-leave-active {
   transition: opacity 320ms ease, transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
 }
 
 .tab-slide-enter-from {
