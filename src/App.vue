@@ -106,6 +106,26 @@ function getAppLink(itemId: string) {
   return appLinksByTab[itabStore.activeTab]?.find((link) => link.id === id) ?? null
 }
 
+const widgetRegistry: Record<string, any> = {
+  'component:notes': NoteWidget,
+}
+
+function getWidgetComponent(itemId: string) {
+  if (itemId.startsWith('component:')) {
+    return widgetRegistry[itemId] || null
+  }
+  return AppIconTile
+}
+
+function getWidgetProps(item: Layout[number]) {
+  if (String(item.i).startsWith('component:')) {
+    return {}
+  }
+  return {
+    link: getAppLink(String(item.i))
+  }
+}
+
 const layoutSizeMap: Record<LayoutSize, Pick<Layout[number], 'w' | 'h'>> = {
   '1x1': { w: 1, h: 1 },
   '1x2': { w: 1, h: 2 },
@@ -242,16 +262,11 @@ function handleTabStageWheel(event: WheelEvent) {
               drag-ignore-from="input, .layout-context-menu"
               @contextmenu.prevent.stop="openLayoutMenu($event, String(item.i))"
             >
-              <NoteWidget
-                v-if="item.i === 'component:notes'"
+              <component
+                :is="getWidgetComponent(String(item.i))"
                 class="grid-content"
                 :layout-size="getLayoutSize(item)"
-              />
-              <AppIconTile
-                v-else-if="getAppLink(String(item.i))"
-                class="grid-content"
-                :layout-size="getLayoutSize(item)"
-                :link="getAppLink(String(item.i))!"
+                v-bind="getWidgetProps(item)"
               />
             </GridItem>
           </GridLayout>
