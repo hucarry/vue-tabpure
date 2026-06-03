@@ -216,11 +216,15 @@ function handleCloseModal() {
   editingLink.value = null
 }
 
-function handleStageClick(event: MouseEvent) {
+function handleGlobalClick(event: MouseEvent) {
   if (!itabStore.isEditingHomepage) return
-  // Find if clicked inside a grid item
-  const clickedGridItem = (event.target as HTMLElement).closest('.office-grid-item')
-  if (!clickedGridItem) {
+  
+  const target = event.target as HTMLElement
+  const clickedGridItem = target.closest('.office-grid-item')
+  const clickedContextMenu = target.closest('.itab-context-menu')
+  const clickedModal = target.closest('.modal-container')
+  
+  if (!clickedGridItem && !clickedContextMenu && !clickedModal) {
     itabStore.isEditingHomepage = false
   }
 }
@@ -235,10 +239,12 @@ function handleGlobalKeydown(event: KeyboardEvent) {
 
 onMounted(() => {
   window.addEventListener('keydown', handleGlobalKeydown)
+  window.addEventListener('click', handleGlobalClick, true) // capture click to catch it before layout engine halts it
 })
 
 onUnmounted(() => {
   window.removeEventListener('keydown', handleGlobalKeydown)
+  window.removeEventListener('click', handleGlobalClick, true)
 })
 
 // Mouse Wheel switching tabs logic
@@ -325,7 +331,7 @@ function handleTabStageWheel(event: WheelEvent) {
         </div>
       </Transition>
 
-      <section ref="tabStageRef" class="tab-stage" aria-live="polite" @wheel="handleTabStageWheel" @click="handleStageClick">
+      <section ref="tabStageRef" class="tab-stage" aria-live="polite" @wheel="handleTabStageWheel">
         <Transition name="tab-slide" mode="out-in">
           <GridLayout
             :key="itabStore.activeTab"
