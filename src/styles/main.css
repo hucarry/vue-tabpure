@@ -144,3 +144,20 @@ input {
   transform: translateY(-1px);
 }
 
+/* Debug Layout Wireframes - 方便显示和调试，不需要时可整个删除或注释掉 */
+.sidebar-rail {
+  outline: 2px solid #3b82f6 !important; /* 蓝色: 侧边栏容器 */
+}
+.main-canvas {
+  outline: 2px solid #10b981 !important; /* 绿色: 主内容画布 */
+}
+.tab-stage {
+  outline: 2px solid #f59e0b !important; /* 橙色: 频道滚动的舞台容器 */
+}
+.office-layout {
+  outline: 2px dashed #ef4444 !important; /* 红色虚线: 网格布局器区域 */
+}
+.office-grid-item {
+  outline: 1px solid #ec4899 !important; /* 粉色: 单个网格卡片项 */
+}
+
