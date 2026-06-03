@@ -1,18 +1,45 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 
 const props = defineProps<{
   isOpen: boolean
   activeTabName: string
+  editingLink?: any
 }>()
 
 const emit = defineEmits<{
   (e: 'close'): void
-  (e: 'add-link', payload: { label: string; url: string; iconText?: string; symbol?: string }): void
+  (e: 'add-link', payload: { label: string; url: string; iconText?: string; symbol?: string; imageBgColor?: string }): void
+  (e: 'update-link', payload: { id: string; label: string; url: string; iconText?: string; symbol?: string; imageBgColor?: string }): void
 }>()
 
 // Left sidebar tabs
 const activeSidebarTab = ref<'widget' | 'nav' | 'custom'>('nav')
+
+// Watch opening / editingLink change to prefill custom tab
+watch(() => props.isOpen, (newVal) => {
+  if (newVal) {
+    if (props.editingLink) {
+      activeSidebarTab.value = 'custom'
+      customName.value = props.editingLink.label || ''
+      customUrl.value = props.editingLink.url || ''
+      customIconText.value = props.editingLink.iconText || ''
+      selectedColor.value = props.editingLink.imageBgColor || '#3b82f6'
+      if (props.editingLink.image) {
+        iconType.value = 'image'
+      } else {
+        iconType.value = 'text'
+      }
+    } else {
+      activeSidebarTab.value = 'nav'
+      customName.value = ''
+      customUrl.value = ''
+      customIconText.value = ''
+      selectedColor.value = '#3b82f6'
+      iconType.value = 'text'
+    }
+  }
+})
 
 // Search & Categories
 const searchQuery = ref('')
@@ -67,22 +94,32 @@ function handleFetchIcon() {
 function handleAddCustom(keepOpen = false) {
   if (!customName.value || !customUrl.value) return
   
-  emit('add-link', {
+  const payload = {
     label: customName.value,
     url: customUrl.value.startsWith('http') ? customUrl.value : `https://${customUrl.value}`,
     iconText: computedIconText.value,
-    // @ts-ignore
     imageBgColor: selectedColor.value
-  })
+  }
+
+  if (props.editingLink) {
+    emit('update-link', {
+      id: props.editingLink.id,
+      ...payload
+    })
+  } else {
+    emit('add-link', payload)
+  }
 
   if (!keepOpen) {
     emit('close')
   }
 
-  // Reset custom form
-  customName.value = ''
-  customUrl.value = ''
-  customIconText.value = ''
+  // Reset custom form if not keeping open or not editing
+  if (!props.editingLink) {
+    customName.value = ''
+    customUrl.value = ''
+    customIconText.value = ''
+  }
 }
 
 // Predefined recommendations data
@@ -330,6 +367,7 @@ function handleAddWebsite(item: typeof predefinedWebsites['热门'][0]) {
                     保存
                   </button>
                   <button 
+                    v-if="!props.editingLink"
                     class="designer-btn continue-btn" 
                     type="button"
                     :disabled="!customName || !customUrl"

@@ -12,7 +12,7 @@ import { useItabStore } from './stores/itab'
 import { appLinksByTab, navItems } from './data/itab'
 import { GridItem, GridLayout, type Layout } from 'grid-layout-plus'
 import type { LayoutSize, TabId } from './types/itab'
-import { computed, shallowRef, watch } from 'vue'
+import { ref, computed, shallowRef, watch, onMounted, onUnmounted } from 'vue'
 import AddIconModal from './components/itab/AddIconModal.vue'
 
 const officeGridRowHeight = 88
@@ -171,11 +171,66 @@ const activeLayoutSize = computed(() => {
   return item ? getLayoutSize(item) : '1x1'
 })
 
+const editingLink = ref<any>(null)
+
 function handleSetLayoutSize(size: LayoutSize) {
   if (!contextMenu.value) return
   itabStore.setItemSize(itabStore.activeTab, contextMenu.value.itemId, size)
   closeLayoutMenu()
 }
+
+function handleOpenTab() {
+  if (!contextMenu.value) return
+  const link = getAppLink(contextMenu.value.itemId)
+  if (link && link.url) {
+    window.open(link.url, '_blank', 'noopener,noreferrer')
+  }
+  closeLayoutMenu()
+}
+
+function handleEditIcon() {
+  if (!contextMenu.value) return
+  const link = getAppLink(contextMenu.value.itemId)
+  if (link) {
+    editingLink.value = link
+    isAddModalOpen.value = true
+  }
+  closeLayoutMenu()
+}
+
+function handleDeleteItem(itemId?: string) {
+  const targetId = itemId || contextMenu.value?.itemId
+  if (!targetId) return
+  itabStore.removeItem(itabStore.activeTab, targetId)
+  closeLayoutMenu()
+}
+
+function handleUpdateLink(payload: { id: string; label: string; url: string; iconText?: string; symbol?: string; imageBgColor?: string }) {
+  itabStore.updateLinkInTab(itabStore.activeTab, payload.id, payload)
+  isAddModalOpen.value = false
+  editingLink.value = null
+}
+
+function handleCloseModal() {
+  isAddModalOpen.value = false
+  editingLink.value = null
+}
+
+function handleGlobalKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') {
+    if (itabStore.isEditingHomepage) {
+      itabStore.isEditingHomepage = false
+    }
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', handleGlobalKeydown)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleGlobalKeydown)
+})
 
 // Mouse Wheel switching tabs logic
 let lastScrollTime = 0
@@ -282,9 +337,21 @@ function handleTabStageWheel(event: WheelEvent) {
               :key="item.i"
               class="office-grid-item"
               v-bind="item"
-              drag-ignore-from="input, .layout-context-menu, .add-hover-menu, .add-menu-item"
-              @contextmenu.prevent.stop="openLayoutMenu($event, String(item.i))"
+              drag-ignore-from="input, .layout-context-menu, .add-hover-menu, .add-menu-item, .delete-btn-overlay"
+              @contextmenu.prevent.stop="String(item.i) !== 'app:add' && openLayoutMenu($event, String(item.i))"
             >
+              <!-- Delete/Close Button for Edit Homepage mode -->
+              <button
+                v-if="itabStore.isEditingHomepage && String(item.i) !== 'app:add'"
+                class="delete-btn-overlay"
+                type="button"
+                @pointerdown.stop
+                @mousedown.stop
+                @click.stop.prevent="handleDeleteItem(String(item.i))"
+              >
+                <span class="material-symbols-outlined delete-icon">close</span>
+              </button>
+
               <component
                 :is="getWidgetComponent(String(item.i))"
                 class="grid-content"
@@ -302,8 +369,24 @@ function handleTabStageWheel(event: WheelEvent) {
           :x="contextMenu.x"
           :y="contextMenu.y"
           :active-size="activeLayoutSize"
+          :is-component="contextMenu.itemId.startsWith('component:')"
           @select-size="handleSetLayoutSize"
+          @open-tab="handleOpenTab"
+          @edit-icon="handleEditIcon"
+          @edit-homepage="itabStore.isEditingHomepage = true"
+          @delete-item="handleDeleteItem"
         />
+
+        <!-- Edit Homepage Finish Button Bar -->
+        <Transition name="banner-fade">
+          <div v-if="itabStore.isEditingHomepage" class="edit-homepage-bar" @pointerdown.stop @mousedown.stop>
+            <span class="edit-bar-text">主页编辑中</span>
+            <button class="edit-finish-btn" type="button" @click="itabStore.isEditingHomepage = false">
+              <span class="material-symbols-outlined">done</span>
+              <span>完成</span>
+            </button>
+          </div>
+        </Transition>
       </section>
 
       <footer class="footer-quote">
@@ -311,12 +394,14 @@ function handleTabStageWheel(event: WheelEvent) {
       </footer>
     </main>
 
-    <!-- Glassmorphic Add Website/Widget Modal -->
+    <!-- Glassmorphic Add/Edit Website/Widget Modal -->
     <AddIconModal
       :is-open="isAddModalOpen"
       :active-tab-name="activeTabChineseName"
-      @close="isAddModalOpen = false"
+      :editing-link="editingLink"
+      @close="handleCloseModal"
       @add-link="handleAddLink"
+      @update-link="handleUpdateLink"
     />
   </div>
 </template>
@@ -498,5 +583,87 @@ function handleTabStageWheel(event: WheelEvent) {
 .tab-slide-leave-to {
   opacity: 0;
   transform: translateY(-20px);
+}
+
+/* Edit homepage mode and delete overlay styles */
+.delete-btn-overlay {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(30, 41, 59, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  z-index: 100;
+  transition: all 180ms ease;
+  padding: 0;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.delete-btn-overlay:hover {
+  background: rgba(239, 68, 68, 0.95);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: scale(1.1);
+}
+
+.delete-icon {
+  font-size: 14px !important;
+  font-weight: bold;
+}
+
+.edit-homepage-bar {
+  position: fixed;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(18, 18, 18, 0.76);
+  backdrop-filter: blur(30px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.edit-bar-text {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.edit-finish-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: #3b82f6;
+  border: 0;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms;
+}
+
+.edit-finish-btn:hover {
+  background: #2563eb;
+}
+
+.edit-finish-btn .material-symbols-outlined {
+  font-size: 16px !important;
 }
 </style>

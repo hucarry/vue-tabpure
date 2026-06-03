@@ -168,6 +168,8 @@ function generateLayout(links: any[], cols: number, hasNotes: boolean, existingL
 
 export const useItabStore = defineStore('itab', () => {
   const activeTab = ref<TabId>('office')
+  const isEditingHomepage = ref(false)
+  const showNotes = ref(true)
 
   const layouts = ref<Record<TabId, Layout>>({
     office: [],
@@ -183,7 +185,7 @@ export const useItabStore = defineStore('itab', () => {
   function updateLayoutCols(colNum: number) {
     layouts.value = Object.fromEntries(
       Object.entries(appLinksByTab).map(([tabId, links]) => {
-        return [tabId, generateLayout(links, colNum, tabId === 'office')]
+        return [tabId, generateLayout(links, colNum, tabId === 'office' && showNotes.value)]
       })
     ) as Record<TabId, Layout>
   }
@@ -199,6 +201,43 @@ export const useItabStore = defineStore('itab', () => {
 
   function updateLayout(tabId: TabId, newLayout: Layout) {
     layouts.value[tabId] = newLayout
+  }
+
+  function removeItem(tabId: TabId, itemId: string) {
+    if (itemId === 'component:notes') {
+      showNotes.value = false
+    }
+    if (layouts.value[tabId]) {
+      layouts.value[tabId] = layouts.value[tabId].filter((item) => item.i !== itemId)
+    }
+    if (itemId.startsWith('app:')) {
+      const appId = itemId.replace('app:', '')
+      if (appLinksByTab[tabId]) {
+        appLinksByTab[tabId] = appLinksByTab[tabId].filter((link) => link.id !== appId)
+      }
+    }
+  }
+
+  function updateLinkInTab(
+    tabId: TabId,
+    linkId: string,
+    updatedFields: { label: string; url: string; iconText?: string; symbol?: string; imageBgColor?: string }
+  ) {
+    if (appLinksByTab[tabId]) {
+      appLinksByTab[tabId] = appLinksByTab[tabId].map((l) => {
+        if (l.id === linkId) {
+          return {
+            ...l,
+            label: updatedFields.label,
+            url: updatedFields.url,
+            iconText: updatedFields.iconText,
+            symbol: updatedFields.symbol,
+            imageBgColor: updatedFields.imageBgColor,
+          }
+        }
+        return l
+      })
+    }
   }
 
   function addLinkToTab(tabId: TabId, link: { label: string; url: string; iconText?: string; symbol?: string; imageBgColor?: string }) {
@@ -251,16 +290,20 @@ export const useItabStore = defineStore('itab', () => {
       // Or we can just append it:
       const updatedList = appLinksByTab[tabId]
       const colNum = layouts.value[tabId].length > 0 ? (window.innerWidth >= 1340 ? 12 : 8) : 12 // approximate
-      layouts.value[tabId] = generateLayout(updatedList, colNum, tabId === 'office', layouts.value[tabId])
+      layouts.value[tabId] = generateLayout(updatedList, colNum, tabId === 'office' && showNotes.value, layouts.value[tabId])
     }
   }
 
   return {
     activeTab,
+    isEditingHomepage,
+    showNotes,
     layouts,
     updateLayoutCols,
     setItemSize,
     updateLayout,
+    removeItem,
+    updateLinkInTab,
     addLinkToTab,
   }
 })
