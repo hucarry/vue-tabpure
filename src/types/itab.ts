@@ -13,6 +13,7 @@ export type LayoutSize = '1x1' | '1x2' | '2x1' | '2x2' | '2x4'
 export interface NavItem {
   id: TabId
   icon: string
+  label: string
 }
 
 export interface AppLink {

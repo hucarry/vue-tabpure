@@ -1,14 +1,14 @@
 import type { AppLink, NavItem, PlaceholderTab, TabId } from '../types/itab'
 
 export const navItems: NavItem[] = [
-  { id: 'search', icon: 'search' },
-  { id: 'favorite', icon: 'favorite' },
-  { id: 'office', icon: 'work' },
-  { id: 'games', icon: 'sports_esports' },
-  { id: 'shopping', icon: 'shopping_bag' },
-  { id: 'code', icon: 'code' },
-  { id: 'cloud', icon: 'cloud' },
-  { id: 'school', icon: 'school' },
+  { id: 'office', icon: 'home', label: '主页' },
+  { id: 'code', icon: 'build', label: '职业' },
+  { id: 'games', icon: 'sports_esports', label: '摸鱼' },
+  { id: 'favorite', icon: 'thumb_up', label: '产品' },
+  { id: 'search', icon: 'code', label: '程序员' },
+  { id: 'school', icon: 'favorite', label: '开发' },
+  { id: 'cloud', icon: 'download', label: '下载' },
+  { id: 'shopping', icon: 'school', label: '学习' },
 ]
 
 export const appLinksByTab: Record<TabId, AppLink[]> = {

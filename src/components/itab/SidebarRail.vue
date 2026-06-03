@@ -21,15 +21,16 @@ defineEmits<{
       <button
         v-for="item in items"
         :key="item.id"
-        class="nav-button"
+        class="nav-button nav-button-with-label"
         :class="{ 'nav-button-active': item.id === activeTab }"
-        :aria-label="`切换到 ${item.id} 内容区`"
+        :aria-label="`切换到 ${item.label} 内容区`"
         :aria-selected="item.id === activeTab"
         role="tab"
         type="button"
         @click="$emit('selectTab', item.id)"
       >
         <span class="material-symbols-outlined" aria-hidden="true">{{ item.icon }}</span>
+        <span class="nav-label">{{ item.label }}</span>
       </button>
     </nav>
 
@@ -120,6 +121,23 @@ defineEmits<{
     box-shadow 240ms ease;
 }
 
+.nav-button-with-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 54px;
+  height: 54px;
+}
+
+.nav-label {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.1;
+  opacity: 0.82;
+}
+
 .nav-button:hover,
 .avatar-button:hover {
   opacity: 1;
@@ -141,6 +159,10 @@ defineEmits<{
   box-shadow:
     inset 0 1px 3px rgba(0, 0, 0, 0.45),
     0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.nav-button-active .nav-label {
+  opacity: 1;
 }
 
 .material-symbols-outlined {
