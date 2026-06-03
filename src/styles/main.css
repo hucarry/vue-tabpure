@@ -160,4 +160,7 @@ input {
 .office-grid-item {
   outline: 1px solid #ec4899 !important; /* 粉色: 单个网格卡片项 */
 }
+.footer-quote {
+  outline: 2px solid #a855f7 !important; /* 紫色: 底部留言区域 */
+}
 
