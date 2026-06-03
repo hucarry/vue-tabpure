@@ -505,6 +505,11 @@ onUnmounted(() => {
   scrollbar-gutter: stable;
 }
 
+.tab-stage:has(.tab-slide-enter-active),
+.tab-stage:has(.tab-slide-leave-active) {
+  overflow: visible;
+}
+
 .office-layout {
   min-height: var(--office-grid-height);
   overflow: visible;
