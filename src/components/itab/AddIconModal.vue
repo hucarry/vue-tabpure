@@ -143,7 +143,7 @@ function handleAddCustom(keepOpen = false) {
     payload.image = undefined
   } else if (iconType.value === 'official') {
     payload.image = officialIconUrl.value
-    payload.imageBgColor = '#ffffff'
+    payload.imageBgColor = selectedColor.value
     payload.iconText = undefined
   } else {
     payload.imageBgColor = selectedColor.value
@@ -397,7 +397,7 @@ function handleAddWebsite(item: typeof predefinedWebsites['热门'][0]) {
                     </div>
 
                     <div v-if="officialIconUrl" class="preview-option-card" :class="{ selected: iconType === 'official' }" @click="iconType = 'official'">
-                      <div class="preview-box official-preview" style="background: #fff; padding: 12px; display: flex; align-items: center; justify-content: center;">
+                      <div class="preview-box official-preview" :style="{ background: selectedColor, padding: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }">
                         <img :src="officialIconUrl" alt="官方图标" style="max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none;" />
                       </div>
                       <span class="preview-label">官方图标</span>
