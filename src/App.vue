@@ -13,12 +13,35 @@ import { appLinksByTab, navItems } from './data/itab'
 import { GridItem, GridLayout, type Layout } from 'grid-layout-plus'
 import type { LayoutSize, TabId } from './types/itab'
 import { computed, shallowRef, watch } from 'vue'
+import AddIconModal from './components/itab/AddIconModal.vue'
 
 const officeGridRowHeight = 88
 
 const itabStore = useItabStore()
 const { colNum, officeGridGap } = useResponsive()
 const { contextMenu, openLayoutMenu, closeLayoutMenu } = useContextMenu()
+
+// Add Modal States
+const isAddModalOpen = shallowRef(false)
+
+const activeTabChineseName = computed(() => {
+  const names: Record<TabId, string> = {
+    search: '搜索探索',
+    favorite: '我的收藏',
+    office: '主页办公',
+    games: '游戏娱乐',
+    shopping: '购物清单',
+    code: '开发工具',
+    cloud: '云端空间',
+    school: '学习资料',
+  }
+  return names[itabStore.activeTab] || itabStore.activeTab
+})
+
+function handleAddLink(payload: { label: string; url: string; iconText?: string; symbol?: string; imageBgColor?: string }) {
+  itabStore.addLinkToTab(itabStore.activeTab, payload)
+  isAddModalOpen.value = false
+}
 
 // Sync layout grid column adjustments with Pinia store
 watch(colNum, (newCols) => {
@@ -259,7 +282,7 @@ function handleTabStageWheel(event: WheelEvent) {
               :key="item.i"
               class="office-grid-item"
               v-bind="item"
-              drag-ignore-from="input, .layout-context-menu"
+              drag-ignore-from="input, .layout-context-menu, .add-hover-menu, .add-menu-item"
               @contextmenu.prevent.stop="openLayoutMenu($event, String(item.i))"
             >
               <component
@@ -267,6 +290,8 @@ function handleTabStageWheel(event: WheelEvent) {
                 class="grid-content"
                 :layout-size="getLayoutSize(item)"
                 v-bind="getWidgetProps(item)"
+                @add-url="isAddModalOpen = true"
+                @add-component="isAddModalOpen = true"
               />
             </GridItem>
           </GridLayout>
@@ -285,6 +310,14 @@ function handleTabStageWheel(event: WheelEvent) {
         <p>「 努力的意义从来不在于它一定要带来什么结果，而在于那个主动自发地发挥与实践潜能的过程。 」</p>
       </footer>
     </main>
+
+    <!-- Glassmorphic Add Website/Widget Modal -->
+    <AddIconModal
+      :is-open="isAddModalOpen"
+      :active-tab-name="activeTabChineseName"
+      @close="isAddModalOpen = false"
+      @add-link="handleAddLink"
+    />
   </div>
 </template>
 

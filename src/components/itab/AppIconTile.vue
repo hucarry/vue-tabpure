@@ -1,32 +1,149 @@
 <script setup lang="ts">
+import { computed, shallowRef } from 'vue'
 import type { AppLink } from '../../types/itab'
 
-defineProps<{
+const props = defineProps<{
   link: AppLink
   layoutSize: string
 }>()
-</script>
 
+const fallbackUrls: Record<string, string> = {
+  aliyun: 'https://www.aliyun.com/',
+  baidu: 'https://www.baidu.com/',
+  baiduyun: 'https://pan.baidu.com/',
+  bilibili: 'https://www.bilibili.com/',
+  bing: 'https://www.bing.com/',
+  canva: 'https://www.canva.com/',
+  chatgpt: 'https://chatgpt.com/',
+  deepl: 'https://www.deepl.com/translator',
+  dingtalk: 'https://www.dingtalk.com/',
+  douban: 'https://www.douban.com/',
+  douyin: 'https://www.douyin.com/',
+  feishu: 'https://www.feishu.cn/',
+  figma: 'https://www.figma.com/',
+  gitee: 'https://gitee.com/',
+  github: 'https://github.com/',
+  google: 'https://www.google.com/',
+  iconfont: 'https://www.iconfont.cn/',
+  jd: 'https://www.jd.com/',
+  juejin: 'https://juejin.cn/',
+  mdn: 'https://developer.mozilla.org/',
+  minecraft: 'https://www.minecraft.net/',
+  netease_music: 'https://music.163.com/',
+  notion: 'https://www.notion.so/',
+  npm: 'https://www.npmjs.com/',
+  qqmusic: 'https://y.qq.com/',
+  stackoverflow: 'https://stackoverflow.com/',
+  steam: 'https://store.steampowered.com/',
+  taobao: 'https://www.taobao.com/',
+  tencent_cloud: 'https://cloud.tencent.com/',
+  v2ex: 'https://www.v2ex.com/',
+  vscode: 'https://code.visualstudio.com/',
+  weibo: 'https://weibo.com/',
+  weread: 'https://weread.qq.com/',
+  wikipedia: 'https://www.wikipedia.org/',
+  wikicn: 'https://zh.wikipedia.org/',
+  xiaohongshu: 'https://www.xiaohongshu.com/',
+  zhihu: 'https://www.zhihu.com/',
+}
+
+const targetUrl = computed(() => props.link.url ?? fallbackUrls[props.link.id])
+const pointerStart = shallowRef<{ x: number; y: number } | null>(null)
+const hasDragged = shallowRef(false)
+
+const dragClickThreshold = 6
+
+function getPointerDistance(event: MouseEvent | PointerEvent) {
+  if (!pointerStart.value) {
+    return 0
+  }
+
+  return Math.hypot(event.clientX - pointerStart.value.x, event.clientY - pointerStart.value.y)
+}
+
+function handlePointerDown(event: PointerEvent) {
+  pointerStart.value = {
+    x: event.clientX,
+    y: event.clientY,
+  }
+  hasDragged.value = false
+}
+
+function handlePointerMove(event: PointerEvent) {
+  if (getPointerDistance(event) > dragClickThreshold) {
+    hasDragged.value = true
+  }
+}
+
+function openLink(event: MouseEvent) {
+  const isDragClick = hasDragged.value || getPointerDistance(event) > dragClickThreshold
+  pointerStart.value = null
+  hasDragged.value = false
+
+  if (isDragClick) {
+    event.preventDefault()
+    event.stopPropagation()
+    return
+  }
+
+  if (props.link.isAdd || !targetUrl.value) {
+    return
+  }
+ 
+  window.open(targetUrl.value, '_blank', 'noopener,noreferrer')
+}
+
+const emit = defineEmits<{
+  (e: 'add-component'): void
+  (e: 'add-url'): void
+}>()
+</script>
+ 
 <template>
-  <button class="app-link" :class="`app-link-${layoutSize}`" type="button">
-    <span
-      class="app-icon"
-      :class="[link.className, { 'app-icon-add': link.isAdd }]"
-      :title="link.label"
-      :style="{ '--icon-bg-color': link.imageBgColor ?? 'transparent', '--icon-fit': link.imageFit ?? 'contain' }"
+  <div
+    class="app-link-container"
+    :class="{ 'has-hover-menu': link.isAdd }"
+  >
+    <button
+      class="app-link"
+      :class="`app-link-${layoutSize}`"
+      type="button"
+      :title="link.isAdd ? '' : (targetUrl ? `${link.label} - ${targetUrl}` : link.label)"
+      @pointerdown="handlePointerDown"
+      @pointermove="handlePointerMove"
+      @click="openLink"
     >
-      <img
-        v-if="link.image"
-        class="app-item-img mask-100"
-        :alt="link.label"
-        :src="link.image"
-        draggable="false"
-      />
-      <span v-else-if="link.symbol" class="material-symbols-outlined">{{ link.symbol }}</span>
-      <span v-else class="icon-text">{{ link.iconText }}</span>
-    </span>
-    <span class="app-label" :class="{ 'app-label-muted': link.isAdd }">{{ link.label }}</span>
-  </button>
+      <span
+        class="app-icon"
+        :class="[link.className, { 'app-icon-add': link.isAdd }]"
+        :title="link.label"
+        :style="{ '--icon-bg-color': link.imageBgColor ?? 'transparent', '--icon-fit': link.imageFit ?? 'contain' }"
+      >
+        <img
+          v-if="link.image"
+          class="app-item-img mask-100"
+          :alt="link.label"
+          :src="link.image"
+          draggable="false"
+        />
+        <span v-else-if="link.symbol" class="material-symbols-outlined">{{ link.symbol }}</span>
+        <span v-else class="icon-text">{{ link.iconText }}</span>
+      </span>
+      <span class="app-label" :class="{ 'app-label-muted': link.isAdd }">{{ link.label }}</span>
+    </button>
+
+    <!-- Hover menu for Add button -->
+    <div v-if="link.isAdd" class="add-hover-menu" @pointerdown.stop @mousedown.stop>
+      <button class="add-menu-item" type="button" @click.stop.prevent="emit('add-component')">
+        <span class="material-symbols-outlined menu-item-icon">widgets</span>
+        <span>添加组件</span>
+      </button>
+      <button class="add-menu-item" type="button" @click.stop.prevent="emit('add-url')">
+        <span class="material-symbols-outlined menu-item-icon">link</span>
+        <span>添加网址</span>
+      </button>
+    </div>
+  </div>
 </template>
 
 <style scoped>
@@ -317,5 +434,87 @@ defineProps<{
   border-color: rgba(255, 255, 255, 0.22);
   background: rgba(255, 255, 255, 0.07);
   color: rgba(255, 255, 255, 0.48);
+}
+
+/* Hover Menu Styles */
+.app-link-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.add-hover-menu {
+  position: absolute;
+  left: calc(100% - 10px); /* Position on the right side */
+  top: 50%;
+  transform: translateY(-50%) translateX(-10px);
+  display: flex;
+  flex-direction: column;
+  background: rgba(30, 41, 59, 0.85);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 6px;
+  min-width: 120px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+  z-index: 99;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.app-link-container.has-hover-menu:hover .add-hover-menu {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* Provide invisible bridge for mouse to traverse from icon to menu on the right */
+.app-link-container.has-hover-menu::after {
+  content: '';
+  position: absolute;
+  left: calc(100% - 15px);
+  top: 0;
+  bottom: 0;
+  width: 25px;
+  pointer-events: none;
+}
+.app-link-container.has-hover-menu:hover::after {
+  pointer-events: auto;
+}
+
+.add-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.add-menu-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.menu-item-icon {
+  font-size: 18px !important;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.add-menu-item:hover .menu-item-icon {
+  color: #a0d0cb;
 }
 </style>

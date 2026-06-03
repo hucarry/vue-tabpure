@@ -19,6 +19,7 @@ export interface NavItem {
 export interface AppLink {
   id: string
   label: string
+  url?: string
   iconText?: string
   symbol?: string
   image?: string
