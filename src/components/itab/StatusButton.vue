@@ -6,7 +6,7 @@
 
 <style scoped>
 .status-button {
-  position: fixed;
+  position: absolute;
   top: 24px;
   right: 24px;
   z-index: 20;

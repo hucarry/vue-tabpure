@@ -35,10 +35,12 @@ defineProps<{
   display: grid;
   place-items: center;
   --icon-radius: 18.4px;
+  --tile-scale: 0.9;
   --icon-unit-size: 88px;
   --grid-row-gap: 32px;
   --col-w: calc((100cqw - 11 * var(--grid-row-gap)) / 12);
-  --icon-w: min(var(--col-w, var(--icon-unit-size)), var(--icon-unit-size));
+  --icon-base-w: var(--icon-unit-size);
+  --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
   width: 100%;
   height: 100%;
   min-width: 0;
@@ -110,7 +112,7 @@ defineProps<{
 
 .app-link-1x2 .app-icon {
   width: var(--icon-w);
-  height: calc(var(--icon-unit-size) + var(--grid-row-gap) + var(--icon-w));
+  height: calc(100% - (var(--icon-unit-size) - var(--icon-w)));
   aspect-ratio: auto;
 }
 
@@ -122,13 +124,13 @@ defineProps<{
 
 .app-link-2x2 .app-icon {
   width: 100%;
-  height: calc(var(--icon-unit-size) + var(--grid-row-gap) + var(--icon-w));
+  height: calc(100% - (var(--icon-unit-size) - var(--icon-w)));
   aspect-ratio: auto;
 }
 
 .app-link-2x4 .app-icon {
   width: 100%;
-  height: calc((var(--icon-unit-size) * 3) + (var(--grid-row-gap) * 3) + var(--icon-w));
+  height: calc(100% - (var(--icon-unit-size) - var(--icon-w)));
   aspect-ratio: auto;
 }
 
@@ -146,8 +148,8 @@ defineProps<{
 
 .app-label {
   position: absolute;
-  top: calc(100% + 8px);
-  left: calc(var(--icon-w) / 2);
+  top: calc(100% + 0px);
+  left: 50%;
   width: max-content;
   max-width: calc(100% + 32px);
   display: flex;
@@ -155,18 +157,12 @@ defineProps<{
   align-items: center;
   overflow: hidden;
   color: rgba(255, 255, 255, 0.92);
-  font-size: 14px;
+  font-size: 11.2px;
   font-weight: 700;
-  line-height: 22px;
+  line-height: 17.6px;
   text-overflow: ellipsis;
   transform: translateX(-50%);
   white-space: nowrap;
-}
-
-.app-link-2x1 .app-label,
-.app-link-2x2 .app-label,
-.app-link-2x4 .app-label {
-  left: 50%;
 }
 
 .app-link:hover .app-label {

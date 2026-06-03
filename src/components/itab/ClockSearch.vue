@@ -26,10 +26,12 @@ defineProps<{
 <style scoped>
 .clock-search {
   display: flex;
+  grid-row: 2;
   width: min(760px, 100%);
   flex-direction: column;
   align-items: center;
-  margin-bottom: 78px;
+  align-self: center;
+  margin: 0;
   text-align: center;
 }
 
@@ -57,10 +59,12 @@ defineProps<{
   height: 56px;
   align-items: center;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1.5px solid rgba(255, 64, 64, 0.9);
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(40px);
-  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.14),
+    0 0 0 1px rgba(127, 29, 29, 0.32);
   transition: box-shadow 300ms ease;
 }
 
@@ -154,10 +158,6 @@ defineProps<{
 }
 
 @media (max-height: 820px) and (min-width: 900px) {
-  .clock-search {
-    margin-bottom: 42px;
-  }
-
   .clock-title {
     font-size: 92px;
   }

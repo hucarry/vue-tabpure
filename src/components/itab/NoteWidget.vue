@@ -1,155 +1,250 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import type { LayoutSize } from '../../types/itab'
+
+const props = defineProps<{
+  layoutSize: LayoutSize
+}>()
+
+const title = '\u5907\u5fd8\u5f55'
+const dateText = '2026-01-14'
+const contentText = 'iTab\u64cd\u4f5c\u5c0f\u6280\u5de7'
+
+const isTitleOnly = computed(() => props.layoutSize === '1x1' || props.layoutSize === '2x1')
+const isNarrowTall = computed(() => props.layoutSize === '1x2')
+const dateLabel = computed(() => (isNarrowTall.value ? '2026-01-...' : dateText))
+const contentLabel = computed(() => (isNarrowTall.value ? 'iTab\u64cd\u4f5c...' : contentText))
+</script>
+
 <template>
-  <article class="note-widget" aria-label="备忘录">
-    <header class="note-header">
-      <h2>备忘录</h2>
-      <span class="material-symbols-outlined">sticky_note_2</span>
-    </header>
+  <div class="note-widget-shell" :class="`note-widget-shell-${layoutSize}`">
+    <article class="note-widget" :class="`note-widget-${layoutSize}`" :aria-label="title">
+      <header class="note-title-bar">
+        <h2>{{ title }}</h2>
+      </header>
 
-    <div class="note-list">
-      <button class="note-card note-card-primary">
-        <span class="note-date">2026-01-14</span>
-        <strong>iTab 操作小技巧</strong>
-      </button>
+      <div class="note-body">
+        <span class="note-rule"></span>
+        <span class="note-rule"></span>
 
-      <button class="note-card note-card-empty">点击卡片编辑内容...</button>
-    </div>
+        <template v-if="!isTitleOnly">
+          <p class="note-row note-row-date">{{ dateLabel }}</p>
+          <p class="note-row note-row-content">{{ contentLabel }}</p>
+        </template>
+      </div>
+    </article>
 
-    <footer class="note-actions">
-      <button aria-label="搜索备忘录">
-        <span class="material-symbols-outlined">search</span>
-      </button>
-      <button aria-label="壁纸">
-        <span class="material-symbols-outlined">wallpaper</span>
-      </button>
-      <button aria-label="日历">
-        <span class="material-symbols-outlined">calendar_today</span>
-      </button>
-      <button aria-label="实验室">
-        <span class="material-symbols-outlined">science</span>
-      </button>
-    </footer>
-  </article>
+    <span class="note-widget-label">{{ title }}</span>
+  </div>
 </template>
 
 <style scoped>
-.note-widget {
-  display: flex;
+.note-widget-shell {
+  --tile-scale: 0.9;
+  --icon-unit-size: 88px;
+  --grid-row-gap: 32px;
+  --col-w: calc((100cqw - 11 * var(--grid-row-gap)) / 12);
+  --icon-base-w: var(--icon-unit-size);
+  --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
+
+  position: relative;
+  display: grid;
   width: 100%;
   height: 100%;
+  place-items: center;
+}
+
+.note-widget {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
   flex-direction: column;
+  overflow: hidden;
   box-sizing: border-box;
-  padding: 30px 32px 28px;
+  border: 0;
   border-radius: 32px;
-  border: 1px solid rgba(166, 212, 126, 0.24);
-  background:
-    linear-gradient(145deg, rgba(41, 79, 6, 0.5), rgba(30, 77, 74, 0.18)),
-    rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(40px) saturate(125%);
+  background: rgba(203, 220, 210, 0.82);
+  color: #51675f;
   box-shadow:
-    inset 1px 1px 0 rgba(255, 255, 255, 0.12),
-    0 22px 70px rgba(0, 0, 0, 0.13);
-  transition: transform 320ms ease;
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 20px 48px rgba(0, 0, 0, 0.12);
+  transition:
+    filter 220ms ease,
+    transform 220ms ease;
 }
 
 .note-widget:hover {
+  filter: saturate(1.05);
   transform: scale(1.02);
 }
 
-.note-header {
+.note-widget-label {
+  position: absolute;
+  top: calc(100% + 0px);
+  left: 50%;
   display: flex;
+  max-width: calc(100% + 32px);
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 22px;
-  color: #a6d47e;
-}
-
-.note-header h2 {
-  margin: 0;
-  font-size: 19px;
+  justify-content: center;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 11.2px;
   font-weight: 700;
-  line-height: 22px;
+  line-height: 17.6px;
+  text-overflow: ellipsis;
+  transform: translateX(-50%);
+  white-space: nowrap;
 }
 
-.note-header .material-symbols-outlined {
-  color: rgba(166, 212, 126, 0.7);
-  font-size: 24px;
+.note-title-bar {
+  display: grid;
+  flex: 0 0 auto;
+  height: 68px;
+  place-items: center;
+  background: linear-gradient(135deg, #c3c35d 0%, #d8ae33 100%);
+  color: rgba(218, 238, 225, 0.9);
 }
 
-.note-list {
+.note-title-bar h2 {
+  margin: 0;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0 12px;
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1.1;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.note-body {
+  position: relative;
   display: flex;
+  min-height: 0;
   flex: 1;
   flex-direction: column;
-  gap: 14px;
+  padding: 20px 18px;
+  background: linear-gradient(135deg, rgba(198, 224, 216, 0.92), rgba(205, 210, 192, 0.88));
 }
 
-.note-card {
-  min-height: 74px;
-  border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  background: rgba(255, 255, 255, 0.07);
-  color: rgba(255, 255, 255, 0.68);
-  cursor: pointer;
-  text-align: left;
+.note-rule {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: rgba(78, 102, 94, 0.11);
 }
 
-.note-card-primary {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 14px 18px;
+.note-rule:nth-child(1) {
+  top: 34%;
 }
 
-.note-date {
-  margin-bottom: 6px;
-  color: rgba(255, 255, 255, 0.62);
-  font-size: 14px;
-  line-height: 20px;
+.note-rule:nth-child(2) {
+  top: 66%;
 }
 
-.note-card strong {
-  color: #fff;
-  font-size: 18px;
-  line-height: 24px;
+.note-row {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  overflow: hidden;
+  color: #51675f;
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.note-card-empty {
-  padding: 0 18px;
+.note-row-content {
+  margin-top: 30px;
+}
+
+.note-widget-1x1 {
+  width: var(--icon-w) !important;
+  min-width: var(--icon-w);
+  height: var(--icon-w) !important;
+  min-height: var(--icon-w);
+  border-radius: 18.4px;
+}
+
+.note-widget-1x1 .note-title-bar {
+  height: 28px;
+}
+
+.note-widget-1x1 .note-title-bar h2 {
   font-size: 15px;
-  font-style: italic;
 }
 
-.note-actions {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+.note-widget-1x1 .note-body {
+  padding: 0;
 }
 
-.note-actions button {
-  display: grid;
-  width: 30px;
-  height: 30px;
-  place-items: center;
-  border: 0;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.44);
-  cursor: pointer;
-  transition: color 220ms ease;
+.note-widget-2x1 {
+  width: calc((var(--icon-unit-size) * 2 + var(--grid-row-gap)) * var(--tile-scale)) !important;
+  height: var(--icon-w) !important;
+  border-radius: 28px;
 }
 
-.note-actions button:hover {
-  color: #fff;
+.note-widget-2x1 .note-title-bar {
+  height: 56px;
 }
 
-.material-symbols-outlined {
-  font-size: 22px;
-  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+.note-widget-2x1 .note-title-bar h2 {
+  font-size: 21px;
 }
 
-@media (max-width: 720px) {
-  .note-widget {
-    height: 300px;
-  }
+.note-widget-2x1 .note-body {
+  padding: 0;
+}
+
+.note-widget-1x2 {
+  width: var(--icon-w) !important;
+  height: calc((var(--icon-unit-size) * 2 + var(--grid-row-gap)) * var(--tile-scale)) !important;
+  border-radius: 30px;
+}
+
+.note-widget-1x2 .note-title-bar {
+  height: 72px;
+}
+
+.note-widget-1x2 .note-title-bar h2 {
+  font-size: 28px;
+}
+
+.note-widget-1x2 .note-body {
+  padding: 18px 12px;
+}
+
+.note-widget-1x2 .note-row {
+  font-size: 18px;
+}
+
+.note-widget-1x2 .note-row-content {
+  margin-top: 32px;
+}
+
+.note-widget-2x2 {
+  width: calc((var(--icon-unit-size) * 2 + var(--grid-row-gap)) * var(--tile-scale)) !important;
+  height: calc((var(--icon-unit-size) * 2 + var(--grid-row-gap)) * var(--tile-scale)) !important;
+  border-radius: 32px;
+}
+
+.note-widget-2x4 {
+  width: calc((var(--icon-unit-size) * 2 + var(--grid-row-gap)) * var(--tile-scale)) !important;
+  height: calc((var(--icon-unit-size) * 4 + var(--grid-row-gap) * 3) * var(--tile-scale)) !important;
+  border-radius: 32px;
+}
+
+.note-widget-2x2 .note-body,
+.note-widget-2x4 .note-body {
+  padding: 22px;
+}
+
+.note-widget-2x4 .note-title-bar {
+  height: 68px;
 }
 </style>

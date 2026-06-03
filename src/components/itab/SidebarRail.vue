@@ -13,29 +13,32 @@ defineEmits<{
 
 <template>
   <aside class="sidebar-rail">
-    <button class="avatar-button" aria-label="用户资料">
+    <button class="avatar-button" aria-label="用户资料" type="button">
       <span class="avatar-screen"></span>
     </button>
 
-    <nav class="nav-list" aria-label="主导航">
+    <nav class="nav-list" aria-label="内容区导航" role="tablist">
       <button
         v-for="item in items"
         :key="item.id"
         class="nav-button"
         :class="{ 'nav-button-active': item.id === activeTab }"
-        :aria-label="item.id"
+        :aria-label="`切换到 ${item.id} 内容区`"
+        :aria-selected="item.id === activeTab"
+        role="tab"
+        type="button"
         @click="$emit('selectTab', item.id)"
       >
-        <span class="material-symbols-outlined">{{ item.icon }}</span>
+        <span class="material-symbols-outlined" aria-hidden="true">{{ item.icon }}</span>
       </button>
     </nav>
 
     <div class="bottom-actions">
-      <button class="nav-button" aria-label="休息">
-        <span class="material-symbols-outlined">coffee</span>
+      <button class="nav-button" aria-label="休息" type="button">
+        <span class="material-symbols-outlined" aria-hidden="true">coffee</span>
       </button>
-      <button class="nav-button" aria-label="设置">
-        <span class="material-symbols-outlined">settings</span>
+      <button class="nav-button" aria-label="设置" type="button">
+        <span class="material-symbols-outlined" aria-hidden="true">settings</span>
       </button>
     </div>
   </aside>
@@ -43,11 +46,11 @@ defineEmits<{
 
 <style scoped>
 .sidebar-rail {
-  position: fixed;
-  inset: 0 auto 0 0;
+  position: relative;
   z-index: 20;
   display: flex;
-  width: 64px;
+  width: var(--app-sidebar-width);
+  height: 100dvh;
   flex-direction: column;
   align-items: center;
   gap: 28px;
@@ -106,10 +109,15 @@ defineEmits<{
   height: 38px;
   place-items: center;
   opacity: 0.68;
+  border: 1px solid transparent;
+  border-radius: 10px;
   transition:
     color 240ms ease,
     opacity 240ms ease,
-    transform 240ms ease;
+    transform 240ms ease,
+    background-color 240ms ease,
+    border-color 240ms ease,
+    box-shadow 240ms ease;
 }
 
 .nav-button:hover,
@@ -128,6 +136,11 @@ defineEmits<{
   color: #fff;
   opacity: 1;
   transform: scale(1.12);
+  background-color: rgba(0, 0, 0, 0.32);
+  border-color: rgba(0, 0, 0, 0.5);
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.45),
+    0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .material-symbols-outlined {
