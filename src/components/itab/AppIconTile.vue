@@ -41,6 +41,8 @@ defineProps<{
   --col-w: calc((100cqw - 11 * var(--grid-row-gap)) / 12);
   --icon-base-w: var(--icon-unit-size);
   --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
+  --widget-2x: calc(var(--icon-unit-size) * 2 - var(--icon-unit-size) * (1 - var(--tile-scale)) + var(--grid-row-gap, 32px));
+  --widget-4x: calc(var(--icon-unit-size) * 4 - var(--icon-unit-size) * (1 - var(--tile-scale)) + var(--grid-row-gap, 32px) * 3);
   width: 100%;
   height: 100%;
   min-width: 0;
@@ -111,26 +113,26 @@ defineProps<{
 }
 
 .app-link-1x2 .app-icon {
-  width: 100%;
-  height: var(--icon-w);
+  width: var(--widget-2x) !important;
+  height: var(--icon-w) !important;
   aspect-ratio: auto;
 }
 
 .app-link-2x1 .app-icon {
-  width: var(--icon-w);
-  height: calc(100% - (var(--icon-unit-size) - var(--icon-w)));
+  width: var(--icon-w) !important;
+  height: var(--widget-2x) !important;
   aspect-ratio: auto;
 }
 
 .app-link-2x2 .app-icon {
-  width: 100%;
-  height: calc(100% - (var(--icon-unit-size) - var(--icon-w)));
+  width: var(--widget-2x) !important;
+  height: var(--widget-2x) !important;
   aspect-ratio: auto;
 }
 
 .app-link-2x4 .app-icon {
-  width: 100%;
-  height: calc(100% - (var(--icon-unit-size) - var(--icon-w)));
+  width: var(--widget-4x) !important;
+  height: var(--widget-2x) !important;
   aspect-ratio: auto;
 }
 
