@@ -247,7 +247,7 @@ function handleTabStageWheel(event: WheelEvent) {
             :col-num="colNum"
             :row-height="officeGridRowHeight"
             :margin="[officeGridGap, officeGridGap]"
-            :style="{ '--grid-row-gap': `${officeGridGap}px` }"
+            :style="{ '--grid-row-gap': `${officeGridGap}px`, '--col-num': colNum }"
             :is-bounded="true"
             :is-draggable="true"
             :is-resizable="false"

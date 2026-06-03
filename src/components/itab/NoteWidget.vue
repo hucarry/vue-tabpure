@@ -87,8 +87,11 @@ function handleKeydown(event: KeyboardEvent) {
   --icon-unit-size: 88px;
   --icon-base-w: var(--icon-unit-size);
   --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
-  --widget-2x: calc(var(--icon-unit-size) * 2 - var(--icon-unit-size) * (1 - var(--tile-scale)) + var(--grid-row-gap, 32px));
-  --widget-4x: calc(var(--icon-unit-size) * 4 - var(--icon-unit-size) * (1 - var(--tile-scale)) + var(--grid-row-gap, 32px) * 3);
+  --col-w: calc((100cqw - (var(--col-num) - 1) * var(--grid-row-gap)) / var(--col-num));
+  --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
+  --widget-w-4: calc(3 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
+  --widget-h-2: calc(1 * (var(--icon-unit-size) + var(--grid-row-gap)) + var(--icon-w));
+  --widget-h-4: calc(3 * (var(--icon-unit-size) + var(--grid-row-gap)) + var(--icon-w));
 
   position: relative;
   display: grid;
@@ -227,7 +230,7 @@ function handleKeydown(event: KeyboardEvent) {
 }
 
 .note-widget-1x2 {
-  width: var(--widget-2x) !important;
+  width: var(--widget-w-2) !important;
   height: var(--icon-w) !important;
   border-radius: 28px;
 }
@@ -246,7 +249,7 @@ function handleKeydown(event: KeyboardEvent) {
 
 .note-widget-2x1 {
   width: var(--icon-w) !important;
-  height: var(--widget-2x) !important;
+  height: var(--widget-h-2) !important;
   border-radius: 30px;
 }
 
@@ -271,14 +274,14 @@ function handleKeydown(event: KeyboardEvent) {
 }
 
 .note-widget-2x2 {
-  width: var(--widget-2x) !important;
-  height: var(--widget-2x) !important;
+  width: var(--widget-w-2) !important;
+  height: var(--widget-h-2) !important;
   border-radius: 32px;
 }
 
 .note-widget-2x4 {
-  width: var(--widget-4x) !important;
-  height: var(--widget-2x) !important;
+  width: var(--widget-w-4) !important;
+  height: var(--widget-h-2) !important;
   border-radius: 32px;
 }
 

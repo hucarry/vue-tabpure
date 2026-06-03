@@ -38,11 +38,12 @@ defineProps<{
   --tile-scale: 0.9;
   --icon-unit-size: 88px;
   --grid-row-gap: 32px;
-  --col-w: calc((100cqw - 11 * var(--grid-row-gap)) / 12);
+  --col-w: calc((100cqw - (var(--col-num) - 1) * var(--grid-row-gap)) / var(--col-num));
   --icon-base-w: var(--icon-unit-size);
   --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
-  --widget-2x: calc(var(--icon-unit-size) * 2 - var(--icon-unit-size) * (1 - var(--tile-scale)) + var(--grid-row-gap, 32px));
-  --widget-4x: calc(var(--icon-unit-size) * 4 - var(--icon-unit-size) * (1 - var(--tile-scale)) + var(--grid-row-gap, 32px) * 3);
+  --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
+  --widget-w-4: calc(3 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
+  --widget-h-2: calc(1 * (var(--icon-unit-size) + var(--grid-row-gap)) + var(--icon-w));
   width: 100%;
   height: 100%;
   min-width: 0;
@@ -113,26 +114,26 @@ defineProps<{
 }
 
 .app-link-1x2 .app-icon {
-  width: var(--widget-2x) !important;
+  width: var(--widget-w-2) !important;
   height: var(--icon-w) !important;
   aspect-ratio: auto;
 }
 
 .app-link-2x1 .app-icon {
   width: var(--icon-w) !important;
-  height: var(--widget-2x) !important;
+  height: var(--widget-h-2) !important;
   aspect-ratio: auto;
 }
 
 .app-link-2x2 .app-icon {
-  width: var(--widget-2x) !important;
-  height: var(--widget-2x) !important;
+  width: var(--widget-w-2) !important;
+  height: var(--widget-h-2) !important;
   aspect-ratio: auto;
 }
 
 .app-link-2x4 .app-icon {
-  width: var(--widget-4x) !important;
-  height: var(--widget-2x) !important;
+  width: var(--widget-w-4) !important;
+  height: var(--widget-h-2) !important;
   aspect-ratio: auto;
 }
 
