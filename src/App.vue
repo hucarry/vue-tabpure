@@ -216,6 +216,15 @@ function handleCloseModal() {
   editingLink.value = null
 }
 
+function handleStageClick(event: MouseEvent) {
+  if (!itabStore.isEditingHomepage) return
+  // Find if clicked inside a grid item
+  const clickedGridItem = (event.target as HTMLElement).closest('.office-grid-item')
+  if (!clickedGridItem) {
+    itabStore.isEditingHomepage = false
+  }
+}
+
 function handleGlobalKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape') {
     if (itabStore.isEditingHomepage) {
@@ -316,7 +325,7 @@ function handleTabStageWheel(event: WheelEvent) {
         </div>
       </Transition>
 
-      <section ref="tabStageRef" class="tab-stage" aria-live="polite" @wheel="handleTabStageWheel">
+      <section ref="tabStageRef" class="tab-stage" aria-live="polite" @wheel="handleTabStageWheel" @click="handleStageClick">
         <Transition name="tab-slide" mode="out-in">
           <GridLayout
             :key="itabStore.activeTab"
@@ -355,6 +364,7 @@ function handleTabStageWheel(event: WheelEvent) {
               <component
                 :is="getWidgetComponent(String(item.i))"
                 class="grid-content"
+                :class="{ 'jiggle-animation': itabStore.isEditingHomepage && String(item.i) !== 'app:add' }"
                 :layout-size="getLayoutSize(item)"
                 v-bind="getWidgetProps(item)"
                 @add-url="isAddModalOpen = true"
@@ -665,5 +675,33 @@ function handleTabStageWheel(event: WheelEvent) {
 
 .edit-finish-btn .material-symbols-outlined {
   font-size: 16px !important;
+}
+
+/* iOS Jiggle/Shake Animation */
+@keyframes jiggle {
+  0% {
+    transform: rotate(-1deg);
+  }
+  50% {
+    transform: rotate(1deg);
+  }
+  100% {
+    transform: rotate(-1deg);
+  }
+}
+
+.jiggle-animation {
+  animation: jiggle 0.24s ease-in-out infinite;
+}
+
+/* Add slight timing variations to alternate children for organic jiggle feel */
+.office-grid-item:nth-child(even) .jiggle-animation {
+  animation-duration: 0.27s;
+  animation-delay: -0.06s;
+}
+
+.office-grid-item:nth-child(3n) .jiggle-animation {
+  animation-duration: 0.22s;
+  animation-delay: -0.15s;
 }
 </style>
