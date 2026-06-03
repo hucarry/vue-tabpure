@@ -16,6 +16,8 @@ const emit = defineEmits<{
 // Left sidebar tabs
 const activeSidebarTab = ref<'widget' | 'nav' | 'custom'>('nav')
 
+const officialIconUrl = ref('')
+
 // Watch opening / editingLink change to prefill custom tab
 watch(() => props.isOpen, (newVal) => {
   if (newVal) {
@@ -26,9 +28,11 @@ watch(() => props.isOpen, (newVal) => {
       customIconText.value = props.editingLink.iconText || ''
       selectedColor.value = props.editingLink.imageBgColor || '#3b82f6'
       if (props.editingLink.image) {
-        iconType.value = 'image'
+        officialIconUrl.value = props.editingLink.image
+        iconType.value = 'official'
       } else {
         iconType.value = 'text'
+        officialIconUrl.value = ''
       }
     } else {
       activeSidebarTab.value = 'nav'
@@ -37,6 +41,7 @@ watch(() => props.isOpen, (newVal) => {
       customIconText.value = ''
       selectedColor.value = '#3b82f6'
       iconType.value = 'text'
+      officialIconUrl.value = ''
     }
   }
 })
@@ -51,7 +56,7 @@ const customName = ref('')
 const customUrl = ref('')
 const customIconText = ref('')
 const selectedColor = ref('#3b82f6')
-const iconType = ref<'text' | 'image'>('text')
+const iconType = ref<'text' | 'image' | 'official'>('text')
 
 const iconColors = [
   '#3b82f6', // Blue
@@ -75,30 +80,73 @@ const computedIconText = computed(() => {
   return customName.value ? customName.value.slice(0, 1) : 'A'
 })
 
-// Simulated fetch icon action
+function extractDomain(url: string): string {
+  try {
+    let cleanUrl = url.trim()
+    if (!cleanUrl.startsWith('http://') && !cleanUrl.startsWith('https://')) {
+      cleanUrl = 'https://' + cleanUrl
+    }
+    const parsed = new URL(cleanUrl)
+    return parsed.hostname
+  } catch (e) {
+    const match = url.match(/^(?:https?:\/\/)?(?:www\.)?([^\/]+)/i)
+    return match ? match[1] : url
+  }
+}
+
+// Fetch icon action using Scheme A (Google Favicon API with DuckDuckGo fallback)
 const isFetchingIcon = ref(false)
 function handleFetchIcon() {
   if (!customUrl.value) return
   isFetchingIcon.value = true
-  // Mocking network lookup
-  setTimeout(() => {
+  
+  const domain = extractDomain(customUrl.value)
+  const targetIcon = `https://www.google.com/s2/favicons?sz=128&domain=${domain}`
+  
+  const img = new Image()
+  img.onload = () => {
+    officialIconUrl.value = targetIcon
+    iconType.value = 'official'
     isFetchingIcon.value = false
+    
     if (!customName.value) {
-      // Guess name from URL
-      const host = customUrl.value.replace(/^(https?:\/\/)?(www\.)?/, '').split('/')[0]
-      customName.value = host.charAt(0).toUpperCase() + host.slice(1).split('.')[0]
+      const parts = domain.split('.')
+      const name = parts.length > 2 ? parts[1] : parts[0]
+      customName.value = name.charAt(0).toUpperCase() + name.slice(1)
     }
-  }, 600)
+  }
+  img.onerror = () => {
+    officialIconUrl.value = `https://icons.duckduckgo.com/ip3/${domain}.ico`
+    iconType.value = 'official'
+    isFetchingIcon.value = false
+    
+    if (!customName.value) {
+      const parts = domain.split('.')
+      const name = parts.length > 2 ? parts[1] : parts[0]
+      customName.value = name.charAt(0).toUpperCase() + name.slice(1)
+    }
+  }
+  img.src = targetIcon
 }
 
 function handleAddCustom(keepOpen = false) {
   if (!customName.value || !customUrl.value) return
   
-  const payload = {
+  const payload: any = {
     label: customName.value,
     url: customUrl.value.startsWith('http') ? customUrl.value : `https://${customUrl.value}`,
-    iconText: computedIconText.value,
-    imageBgColor: selectedColor.value
+  }
+
+  if (iconType.value === 'text') {
+    payload.iconText = computedIconText.value
+    payload.imageBgColor = selectedColor.value
+    payload.image = undefined
+  } else if (iconType.value === 'official') {
+    payload.image = officialIconUrl.value
+    payload.imageBgColor = '#ffffff'
+    payload.iconText = undefined
+  } else {
+    payload.imageBgColor = selectedColor.value
   }
 
   if (props.editingLink) {
@@ -119,6 +167,7 @@ function handleAddCustom(keepOpen = false) {
     customName.value = ''
     customUrl.value = ''
     customIconText.value = ''
+    officialIconUrl.value = ''
   }
 }
 
@@ -345,6 +394,14 @@ function handleAddWebsite(item: typeof predefinedWebsites['热门'][0]) {
                       </div>
                       <span class="preview-label">文字图标</span>
                       <span v-if="iconType === 'text'" class="checkmark-badge">✓</span>
+                    </div>
+
+                    <div v-if="officialIconUrl" class="preview-option-card" :class="{ selected: iconType === 'official' }" @click="iconType = 'official'">
+                      <div class="preview-box official-preview" style="background: #fff; padding: 12px; display: flex; align-items: center; justify-content: center;">
+                        <img :src="officialIconUrl" alt="官方图标" style="max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none;" />
+                      </div>
+                      <span class="preview-label">官方图标</span>
+                      <span v-if="iconType === 'official'" class="checkmark-badge">✓</span>
                     </div>
 
                     <div class="preview-option-card upload-trigger" :class="{ selected: iconType === 'image' }" @click="iconType = 'image'">
