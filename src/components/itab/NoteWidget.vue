@@ -42,10 +42,10 @@ const contentLabel = computed(() => (isNarrowTall.value ? 'iTab\u64cd\u4f5c...' 
 .note-widget-shell {
   --tile-scale: 0.9;
   --icon-unit-size: 88px;
-  --grid-row-gap: 32px;
-  --col-w: calc((100cqw - 11 * var(--grid-row-gap)) / 12);
   --icon-base-w: var(--icon-unit-size);
   --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
+  --widget-2x: calc(var(--icon-unit-size) * 2 - var(--icon-unit-size) * (1 - var(--tile-scale)) + var(--grid-row-gap, 32px));
+  --widget-4x: calc(var(--icon-unit-size) * 4 - var(--icon-unit-size) * (1 - var(--tile-scale)) + var(--grid-row-gap, 32px) * 3);
 
   position: relative;
   display: grid;
@@ -184,7 +184,7 @@ const contentLabel = computed(() => (isNarrowTall.value ? 'iTab\u64cd\u4f5c...' 
 }
 
 .note-widget-2x1 {
-  width: calc((var(--icon-unit-size) * 2 + var(--grid-row-gap)) * var(--tile-scale)) !important;
+  width: var(--widget-2x) !important;
   height: var(--icon-w) !important;
   border-radius: 28px;
 }
@@ -203,7 +203,7 @@ const contentLabel = computed(() => (isNarrowTall.value ? 'iTab\u64cd\u4f5c...' 
 
 .note-widget-1x2 {
   width: var(--icon-w) !important;
-  height: calc((var(--icon-unit-size) * 2 + var(--grid-row-gap)) * var(--tile-scale)) !important;
+  height: var(--widget-2x) !important;
   border-radius: 30px;
 }
 
@@ -228,14 +228,14 @@ const contentLabel = computed(() => (isNarrowTall.value ? 'iTab\u64cd\u4f5c...' 
 }
 
 .note-widget-2x2 {
-  width: calc((var(--icon-unit-size) * 2 + var(--grid-row-gap)) * var(--tile-scale)) !important;
-  height: calc((var(--icon-unit-size) * 2 + var(--grid-row-gap)) * var(--tile-scale)) !important;
+  width: var(--widget-2x) !important;
+  height: var(--widget-2x) !important;
   border-radius: 32px;
 }
 
 .note-widget-2x4 {
-  width: calc((var(--icon-unit-size) * 2 + var(--grid-row-gap)) * var(--tile-scale)) !important;
-  height: calc((var(--icon-unit-size) * 4 + var(--grid-row-gap) * 3) * var(--tile-scale)) !important;
+  width: var(--widget-2x) !important;
+  height: var(--widget-4x) !important;
   border-radius: 32px;
 }
 
