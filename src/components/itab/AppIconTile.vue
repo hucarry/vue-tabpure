@@ -111,14 +111,14 @@ defineProps<{
 }
 
 .app-link-1x2 .app-icon {
-  width: var(--icon-w);
-  height: calc(100% - (var(--icon-unit-size) - var(--icon-w)));
+  width: 100%;
+  height: var(--icon-w);
   aspect-ratio: auto;
 }
 
 .app-link-2x1 .app-icon {
-  width: 100%;
-  height: var(--icon-w);
+  width: var(--icon-w);
+  height: calc(100% - (var(--icon-unit-size) - var(--icon-w)));
   aspect-ratio: auto;
 }
 

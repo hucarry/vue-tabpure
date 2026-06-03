@@ -128,10 +128,10 @@ function getWidgetProps(item: Layout[number]) {
 
 const layoutSizeMap: Record<LayoutSize, Pick<Layout[number], 'w' | 'h'>> = {
   '1x1': { w: 1, h: 1 },
-  '1x2': { w: 1, h: 2 },
-  '2x1': { w: 2, h: 1 },
+  '1x2': { w: 2, h: 1 },
+  '2x1': { w: 1, h: 2 },
   '2x2': { w: 2, h: 2 },
-  '2x4': { w: 2, h: 4 },
+  '2x4': { w: 4, h: 2 },
 }
 
 function getLayoutSize(item: Layout[number]) {

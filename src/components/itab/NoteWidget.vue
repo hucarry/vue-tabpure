@@ -12,8 +12,8 @@ const contentText = ref(localStorage.getItem('itab-note-content') || '双击卡�
 
 const isEditing = ref(false)
 
-const isTitleOnly = computed(() => props.layoutSize === '1x1' || props.layoutSize === '2x1')
-const isNarrowTall = computed(() => props.layoutSize === '1x2')
+const isTitleOnly = computed(() => props.layoutSize === '1x1' || props.layoutSize === '1x2')
+const isNarrowTall = computed(() => props.layoutSize === '2x1')
 
 const dateLabel = computed(() => {
   if (isNarrowTall.value) {
@@ -226,47 +226,47 @@ function handleKeydown(event: KeyboardEvent) {
   padding: 0;
 }
 
-.note-widget-2x1 {
+.note-widget-1x2 {
   width: var(--widget-2x) !important;
   height: var(--icon-w) !important;
   border-radius: 28px;
 }
 
-.note-widget-2x1 .note-title-bar {
+.note-widget-1x2 .note-title-bar {
   height: 56px;
 }
 
-.note-widget-2x1 .note-title-bar h2 {
+.note-widget-1x2 .note-title-bar h2 {
   font-size: 21px;
 }
 
-.note-widget-2x1 .note-body {
+.note-widget-1x2 .note-body {
   padding: 0;
 }
 
-.note-widget-1x2 {
+.note-widget-2x1 {
   width: var(--icon-w) !important;
   height: var(--widget-2x) !important;
   border-radius: 30px;
 }
 
-.note-widget-1x2 .note-title-bar {
+.note-widget-2x1 .note-title-bar {
   height: 72px;
 }
 
-.note-widget-1x2 .note-title-bar h2 {
+.note-widget-2x1 .note-title-bar h2 {
   font-size: 28px;
 }
 
-.note-widget-1x2 .note-body {
+.note-widget-2x1 .note-body {
   padding: 18px 12px;
 }
 
-.note-widget-1x2 .note-row {
+.note-widget-2x1 .note-row {
   font-size: 18px;
 }
 
-.note-widget-1x2 .note-row-content {
+.note-widget-2x1 .note-row-content {
   margin-top: 32px;
 }
 
@@ -277,8 +277,8 @@ function handleKeydown(event: KeyboardEvent) {
 }
 
 .note-widget-2x4 {
-  width: var(--widget-2x) !important;
-  height: var(--widget-4x) !important;
+  width: var(--widget-4x) !important;
+  height: var(--widget-2x) !important;
   border-radius: 32px;
 }
 
