@@ -1,19 +1,45 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 
 const props = defineProps<{
   layoutSize: LayoutSize
 }>()
 
-const title = '\u5907\u5fd8\u5f55'
-const dateText = '2026-01-14'
-const contentText = 'iTab\u64cd\u4f5c\u5c0f\u6280\u5de7'
+const title = '备忘录'
+const dateText = ref(localStorage.getItem('itab-note-date') || '2026-06-03')
+const contentText = ref(localStorage.getItem('itab-note-content') || '双击卡片即可编辑备忘内容')
+
+const isEditing = ref(false)
 
 const isTitleOnly = computed(() => props.layoutSize === '1x1' || props.layoutSize === '2x1')
 const isNarrowTall = computed(() => props.layoutSize === '1x2')
-const dateLabel = computed(() => (isNarrowTall.value ? '2026-01-...' : dateText))
-const contentLabel = computed(() => (isNarrowTall.value ? 'iTab\u64cd\u4f5c...' : contentText))
+
+const dateLabel = computed(() => {
+  if (isNarrowTall.value) {
+    return dateText.value.length > 10 ? dateText.value.slice(0, 8) + '...' : dateText.value
+  }
+  return dateText.value
+})
+
+const contentLabel = computed(() => {
+  if (isNarrowTall.value) {
+    return contentText.value.length > 7 ? contentText.value.slice(0, 5) + '...' : contentText.value
+  }
+  return contentText.value
+})
+
+function saveNote() {
+  isEditing.value = false
+  localStorage.setItem('itab-note-date', dateText.value)
+  localStorage.setItem('itab-note-content', contentText.value)
+}
+
+function handleKeydown(event: KeyboardEvent) {
+  if (event.key === 'Enter' && !event.shiftKey) {
+    saveNote()
+  }
+}
 </script>
 
 <template>
@@ -23,13 +49,30 @@ const contentLabel = computed(() => (isNarrowTall.value ? 'iTab\u64cd\u4f5c...' 
         <h2>{{ title }}</h2>
       </header>
 
-      <div class="note-body">
+      <div class="note-body" @dblclick="isEditing = true">
         <span class="note-rule"></span>
         <span class="note-rule"></span>
 
         <template v-if="!isTitleOnly">
-          <p class="note-row note-row-date">{{ dateLabel }}</p>
-          <p class="note-row note-row-content">{{ contentLabel }}</p>
+          <input
+            v-if="isEditing"
+            v-model="dateText"
+            class="note-input note-row-date"
+            placeholder="日期"
+            @blur="saveNote"
+            @keydown="handleKeydown"
+          />
+          <p v-else class="note-row note-row-date">{{ dateLabel }}</p>
+
+          <textarea
+            v-if="isEditing"
+            v-model="contentText"
+            class="note-textarea note-row-content"
+            placeholder="备忘内容"
+            @blur="saveNote"
+            @keydown="handleKeydown"
+          />
+          <p v-else class="note-row note-row-content">{{ contentLabel }}</p>
         </template>
       </div>
     </article>
@@ -246,5 +289,23 @@ const contentLabel = computed(() => (isNarrowTall.value ? 'iTab\u64cd\u4f5c...' 
 
 .note-widget-2x4 .note-title-bar {
   height: 68px;
+}
+
+.note-input,
+.note-textarea {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #51675f;
+  font: inherit;
+  resize: none;
+  padding: 0;
+  margin: 0;
+}
+.note-textarea {
+  height: 80px;
 }
 </style>
