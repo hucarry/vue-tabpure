@@ -387,16 +387,6 @@ function handleTabStageWheel(event: WheelEvent) {
           @delete-item="handleDeleteItem"
         />
 
-        <!-- Edit Homepage Finish Button Bar -->
-        <Transition name="banner-fade">
-          <div v-if="itabStore.isEditingHomepage" class="edit-homepage-bar" @pointerdown.stop @mousedown.stop>
-            <span class="edit-bar-text">主页编辑中</span>
-            <button class="edit-finish-btn" type="button" @click="itabStore.isEditingHomepage = false">
-              <span class="material-symbols-outlined">done</span>
-              <span>完成</span>
-            </button>
-          </div>
-        </Transition>
       </section>
 
       <footer class="footer-quote">
@@ -629,53 +619,7 @@ function handleTabStageWheel(event: WheelEvent) {
   font-weight: bold;
 }
 
-.edit-homepage-bar {
-  position: fixed;
-  bottom: 40px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 10px 20px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(18, 18, 18, 0.76);
-  backdrop-filter: blur(30px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 20px 50px rgba(0, 0, 0, 0.45);
-}
 
-.edit-bar-text {
-  font-size: 13.5px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.edit-finish-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 16px;
-  border-radius: 999px;
-  background: #3b82f6;
-  border: 0;
-  color: #fff;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 150ms;
-}
-
-.edit-finish-btn:hover {
-  background: #2563eb;
-}
-
-.edit-finish-btn .material-symbols-outlined {
-  font-size: 16px !important;
-}
 
 /* iOS Jiggle/Shake Animation */
 @keyframes jiggle {
