@@ -20,6 +20,7 @@ const layoutOptions: LayoutSize[] = ['1x1', '1x2', '2x1', '2x2', '2x4']
 const officeGridRowHeight = 88
 
 const colNum = shallowRef(12)
+const tabStageRef = shallowRef<HTMLElement | null>(null)
 
 function updateColNum() {
   const width = window.innerWidth
@@ -206,6 +207,9 @@ function triggerTabBanner(tabId: TabId) {
 
 watch(activeTab, (newTab) => {
   triggerTabBanner(newTab)
+  if (tabStageRef.value) {
+    tabStageRef.value.scrollTop = 0
+  }
 })
 
 const contextMenu = shallowRef<LayoutContextMenu | null>(null)
@@ -392,7 +396,7 @@ onUnmounted(() => {
         </div>
       </Transition>
 
-      <section class="tab-stage" aria-live="polite" @wheel="handleTabStageWheel">
+      <section ref="tabStageRef" class="tab-stage" aria-live="polite" @wheel="handleTabStageWheel">
         <Transition name="tab-slide" mode="out-in">
           <GridLayout
             :key="activeTab"
@@ -503,6 +507,8 @@ onUnmounted(() => {
   overflow-y: auto;
   scrollbar-width: none;
   scrollbar-gutter: stable;
+  padding-top: 24px;
+  padding-bottom: 24px;
 }
 
 .tab-stage:has(.tab-slide-enter-active),
