@@ -182,7 +182,10 @@ export const useItabStore = defineStore('itab', () => {
     school: [],
   })
 
+  const currentCols = ref(12)
+
   function updateLayoutCols(colNum: number) {
+    currentCols.value = colNum
     layouts.value = Object.fromEntries(
       Object.entries(appLinksByTab).map(([tabId, links]) => {
         return [tabId, generateLayout(links, colNum, tabId === 'office' && showNotes.value)]
@@ -207,15 +210,18 @@ export const useItabStore = defineStore('itab', () => {
     if (itemId === 'component:notes') {
       showNotes.value = false
     }
-    if (layouts.value[tabId]) {
-      layouts.value[tabId] = layouts.value[tabId].filter((item) => item.i !== itemId)
-    }
     if (itemId.startsWith('app:')) {
       const appId = itemId.replace('app:', '')
       if (appLinksByTab[tabId]) {
         appLinksByTab[tabId] = appLinksByTab[tabId].filter((link) => link.id !== appId)
       }
     }
+    // Regenerate layout to repack all remaining items and place 'add' button at the end
+    layouts.value[tabId] = generateLayout(
+      appLinksByTab[tabId] || [],
+      currentCols.value,
+      tabId === 'office' && showNotes.value
+    )
   }
 
   function updateLinkInTab(
