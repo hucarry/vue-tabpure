@@ -6,9 +6,9 @@
 
 <style scoped>
 .status-button {
-  position: absolute;
-  top: 24px;
-  right: 24px;
+  grid-row: 1;
+  justify-self: end;
+  position: relative;
   z-index: 20;
   display: grid;
   width: 52px;

@@ -307,12 +307,13 @@ function handleTabStageWheel(event: WheelEvent) {
 
 .main-canvas {
   grid-template-rows:
-    var(--main-top-row)
-    var(--main-search-row)
+    4dvh
+    28dvh
     var(--main-content-row)
-    var(--main-footer-row);
+    2dvh
+    5dvh;
   justify-items: center;
-  padding: var(--app-main-padding-top) var(--app-main-padding-x) var(--app-main-padding-bottom);
+  padding: var(--app-main-padding-top) var(--app-main-padding-x) 0;
 }
 
 .tab-stage {
@@ -325,7 +326,7 @@ function handleTabStageWheel(event: WheelEvent) {
   overflow-y: auto;
   scrollbar-width: none;
   scrollbar-gutter: stable;
-  padding-top: 24px;
+  padding-top: 0;
   padding-bottom: 24px;
 }
 
@@ -356,7 +357,7 @@ function handleTabStageWheel(event: WheelEvent) {
 }
 
 .footer-quote {
-  grid-row: 4;
+  grid-row: 5;
   display: flex;
   width: min(var(--app-content-max-width), 100%);
   align-items: center;

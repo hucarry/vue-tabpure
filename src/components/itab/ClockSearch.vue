@@ -28,8 +28,10 @@ defineProps<{
   display: flex;
   grid-row: 2;
   width: min(760px, 100%);
+  height: 100%;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   align-self: center;
   margin: 0;
   text-align: center;
@@ -46,7 +48,7 @@ defineProps<{
 }
 
 .date-label {
-  margin: 0 0 58px;
+  margin: 0 0 20px;
   color: rgba(255, 255, 255, 0.92);
   font-size: 19px;
   font-weight: 600;
