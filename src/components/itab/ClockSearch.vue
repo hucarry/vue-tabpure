@@ -59,12 +59,12 @@ defineProps<{
   height: 56px;
   align-items: center;
   border-radius: 999px;
-  border: 1.5px solid rgba(255, 64, 64, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(40px);
   box-shadow:
-    inset 1px 1px 0 rgba(255, 255, 255, 0.14),
-    0 0 0 1px rgba(127, 29, 29, 0.32);
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 10px 30px rgba(0, 0, 0, 0.15);
   transition: box-shadow 300ms ease;
 }
 
