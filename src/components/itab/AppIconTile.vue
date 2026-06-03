@@ -38,7 +38,7 @@ defineProps<{
   --tile-scale: 0.9;
   --icon-unit-size: 88px;
   --grid-row-gap: 32px;
-  --col-w: calc((100cqw - (var(--col-num) - 1) * var(--grid-row-gap)) / var(--col-num));
+  --col-w: calc((100cqw - (var(--col-num) + 1) * var(--grid-row-gap)) / var(--col-num));
   --icon-base-w: var(--icon-unit-size);
   --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
   --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
