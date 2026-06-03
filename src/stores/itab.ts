@@ -183,11 +183,12 @@ export const useItabStore = defineStore('itab', () => {
   })
 
   const currentCols = ref(12)
+  const linksByTab = ref(appLinksByTab)
 
   function updateLayoutCols(colNum: number) {
     currentCols.value = colNum
     layouts.value = Object.fromEntries(
-      Object.entries(appLinksByTab).map(([tabId, links]) => {
+      Object.entries(linksByTab.value).map(([tabId, links]) => {
         return [tabId, generateLayout(links, colNum, tabId === 'office' && showNotes.value)]
       })
     ) as Record<TabId, Layout>
@@ -212,13 +213,13 @@ export const useItabStore = defineStore('itab', () => {
     }
     if (itemId.startsWith('app:')) {
       const appId = itemId.replace('app:', '')
-      if (appLinksByTab[tabId]) {
-        appLinksByTab[tabId] = appLinksByTab[tabId].filter((link) => link.id !== appId)
+      if (linksByTab.value[tabId]) {
+        linksByTab.value[tabId] = linksByTab.value[tabId].filter((link) => link.id !== appId)
       }
     }
     // Regenerate layout to repack all remaining items and place 'add' button at the end
     layouts.value[tabId] = generateLayout(
-      appLinksByTab[tabId] || [],
+      linksByTab.value[tabId] || [],
       currentCols.value,
       tabId === 'office' && showNotes.value
     )
@@ -229,8 +230,8 @@ export const useItabStore = defineStore('itab', () => {
     linkId: string,
     updatedFields: { label: string; url: string; iconText?: string; symbol?: string; image?: string; imageBgColor?: string }
   ) {
-    if (appLinksByTab[tabId]) {
-      appLinksByTab[tabId] = appLinksByTab[tabId].map((l) => {
+    if (linksByTab.value[tabId]) {
+      linksByTab.value[tabId] = linksByTab.value[tabId].map((l) => {
         if (l.id === linkId) {
           return {
             ...l,
@@ -266,16 +267,16 @@ export const useItabStore = defineStore('itab', () => {
     // Dynamic import appLinksByTab update:
     // To make sure appLinksByTab persists, we should store custom items in LocalStorage too.
     // However, as a quick approach for now, we add it to the active memory array:
-    if (!appLinksByTab[tabId]) {
-      appLinksByTab[tabId] = []
+    if (!linksByTab.value[tabId]) {
+      linksByTab.value[tabId] = []
     }
 
     // Insert before 'add' button if it exists
-    const addIndex = appLinksByTab[tabId].findIndex(l => l.id === 'add')
+    const addIndex = linksByTab.value[tabId].findIndex(l => l.id === 'add')
     if (addIndex !== -1) {
-      appLinksByTab[tabId].splice(addIndex, 0, newLink)
+      linksByTab.value[tabId].splice(addIndex, 0, newLink)
     } else {
-      appLinksByTab[tabId].push(newLink)
+      linksByTab.value[tabId].push(newLink)
     }
 
     // Now append to layout
@@ -296,7 +297,7 @@ export const useItabStore = defineStore('itab', () => {
       // If 'add' item was there, move it out of the way or let generateLayout handle the col calculations again:
       // A clean way is calling updateLayoutCols to recalculate correctly preserving coordinates.
       // Or we can just append it:
-      const updatedList = appLinksByTab[tabId]
+      const updatedList = linksByTab.value[tabId]
       const colNum = layouts.value[tabId].length > 0 ? (window.innerWidth >= 1340 ? 12 : 8) : 12 // approximate
       layouts.value[tabId] = generateLayout(updatedList, colNum, tabId === 'office' && showNotes.value, layouts.value[tabId])
     }
@@ -307,6 +308,7 @@ export const useItabStore = defineStore('itab', () => {
     isEditingHomepage,
     showNotes,
     layouts,
+    linksByTab,
     updateLayoutCols,
     setItemSize,
     updateLayout,

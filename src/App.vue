@@ -9,7 +9,7 @@ import { useClock } from './composables/useClock'
 import { useResponsive } from './composables/useResponsive'
 import { useContextMenu } from './composables/useContextMenu'
 import { useItabStore } from './stores/itab'
-import { appLinksByTab, navItems } from './data/itab'
+import { navItems } from './data/itab'
 import { GridItem, GridLayout, type Layout } from 'grid-layout-plus'
 import type { LayoutSize, TabId } from './types/itab'
 import { ref, computed, shallowRef, watch, onMounted, onUnmounted } from 'vue'
@@ -126,7 +126,7 @@ function getAppLink(itemId: string) {
   }
 
   const id = itemId.replace('app:', '')
-  return appLinksByTab[itabStore.activeTab]?.find((link) => link.id === id) ?? null
+  return itabStore.linksByTab[itabStore.activeTab]?.find((link) => link.id === id) ?? null
 }
 
 const widgetRegistry: Record<string, any> = {
