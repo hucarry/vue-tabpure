@@ -3,7 +3,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap');
 
 :root {
-  --app-sidebar-width: 64px;
+  --app-sidebar-width: 56px;
   --app-main-padding-x: 56px;
   --app-main-padding-top: 28px;
   --app-main-padding-bottom: 64px;
@@ -60,7 +60,7 @@ input {
 
 @media (max-width: 720px) {
   :root {
-    --app-sidebar-width: 64px;
+    --app-sidebar-width: 56px;
     --app-main-padding-x: 18px;
     --app-main-padding-top: 56px;
     --app-main-padding-bottom: 48px;

@@ -54,8 +54,8 @@ defineEmits<{
   height: 100dvh;
   flex-direction: column;
   align-items: center;
-  gap: 28px;
-  padding: 26px 8px;
+  gap: 20px;
+  padding: 22px 4px;
   border-right: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(255, 255, 255, 0.13);
   backdrop-filter: blur(40px);
@@ -71,8 +71,8 @@ defineEmits<{
 
 .avatar-button {
   display: grid;
-  width: 42px;
-  height: 42px;
+  width: 36px;
+  height: 36px;
   place-items: center;
   overflow: hidden;
   border-radius: 999px;
@@ -82,8 +82,8 @@ defineEmits<{
 }
 
 .avatar-screen {
-  width: 24px;
-  height: 31px;
+  width: 20px;
+  height: 26px;
   border-radius: 5px;
   background:
     linear-gradient(90deg, rgba(160, 208, 203, 0.25) 1px, transparent 1px) 0 0 / 7px 7px,
@@ -97,7 +97,7 @@ defineEmits<{
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 22px;
+  gap: 14px;
 }
 
 .bottom-actions {
@@ -106,8 +106,8 @@ defineEmits<{
 
 .nav-button {
   display: grid;
-  width: 42px;
-  height: 38px;
+  width: 36px;
+  height: 34px;
   place-items: center;
   opacity: 0.68;
   border: 1px solid transparent;
@@ -126,13 +126,13 @@ defineEmits<{
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  width: 54px;
-  height: 54px;
+  gap: 2px;
+  width: 48px;
+  height: 48px;
 }
 
 .nav-label {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
   line-height: 1.1;
   opacity: 0.82;
@@ -166,7 +166,7 @@ defineEmits<{
 }
 
 .material-symbols-outlined {
-  font-size: 25px;
+  font-size: 21px;
   font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
 }
 </style>
