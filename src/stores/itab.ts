@@ -227,7 +227,7 @@ export const useItabStore = defineStore('itab', () => {
   function updateLinkInTab(
     tabId: TabId,
     linkId: string,
-    updatedFields: { label: string; url: string; iconText?: string; symbol?: string; imageBgColor?: string }
+    updatedFields: { label: string; url: string; iconText?: string; symbol?: string; image?: string; imageBgColor?: string }
   ) {
     if (appLinksByTab[tabId]) {
       appLinksByTab[tabId] = appLinksByTab[tabId].map((l) => {
@@ -238,6 +238,7 @@ export const useItabStore = defineStore('itab', () => {
             url: updatedFields.url,
             iconText: updatedFields.iconText,
             symbol: updatedFields.symbol,
+            image: updatedFields.image,
             imageBgColor: updatedFields.imageBgColor,
           }
         }
@@ -246,7 +247,7 @@ export const useItabStore = defineStore('itab', () => {
     }
   }
 
-  function addLinkToTab(tabId: TabId, link: { label: string; url: string; iconText?: string; symbol?: string; imageBgColor?: string }) {
+  function addLinkToTab(tabId: TabId, link: { label: string; url: string; iconText?: string; symbol?: string; image?: string; imageBgColor?: string }) {
     // Generate a unique ID
     const newId = `custom_${Date.now()}`
     
@@ -257,6 +258,7 @@ export const useItabStore = defineStore('itab', () => {
       url: link.url,
       iconText: link.iconText,
       symbol: link.symbol,
+      image: link.image,
       className: 'icon-image',
       imageBgColor: link.imageBgColor ?? 'rgba(59, 130, 246, 0.4)'
     }
