@@ -1,17 +1,13 @@
 import type { Component } from 'vue'
 import type { Layout } from 'grid-layout-plus'
 import AppIconTile from '../components/itab/AppIconTile.vue'
-import NoteWidget from '../components/itab/NoteWidget.vue'
 import { layoutSizeMap } from '../constants/itab'
 import type { AppLink, LayoutSize, TabId } from '../types/itab'
+import { widgetComponentRegistry } from '../widgets/registry'
 
 interface GridItemsStore {
   activeTab: TabId
   linksByTab: Record<TabId, AppLink[]>
-}
-
-const widgetRegistry: Record<string, Component> = {
-  'component:notes': NoteWidget,
 }
 
 export function useGridItems(store: GridItemsStore) {
@@ -26,7 +22,7 @@ export function useGridItems(store: GridItemsStore) {
 
   function getWidgetComponent(itemId: string) {
     if (itemId.startsWith('component:')) {
-      return widgetRegistry[itemId] || null
+      return widgetComponentRegistry[itemId as keyof typeof widgetComponentRegistry] || null
     }
     return AppIconTile
   }

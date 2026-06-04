@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 
-import NoteWidget from '../components/itab/NoteWidget.vue'
+import NoteWidget from '../widgets/notes/NotesWidget.vue'
 import type { LayoutSize } from '../types/itab'
 
 function mountNote(layoutSize: LayoutSize) {

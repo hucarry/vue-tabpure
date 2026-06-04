@@ -60,13 +60,23 @@ describe('useItabStore', () => {
     expect(store.layouts.search.some((item) => item.i === 'app:google')).toBe(false)
   })
 
-  it('hides the notes widget when removing the notes component', () => {
+  it('adds widgets through the generic widget path', () => {
+    const store = useItabStore()
+
+    store.removeItem('office', 'component:notes')
+    store.addWidgetToTab('office', 'component:notes')
+
+    expect(store.widgetsByTab.office).toContain('component:notes')
+    expect(store.layouts.office.some((item) => item.i === 'component:notes')).toBe(true)
+  })
+
+  it('hides widgets when removing component items', () => {
     const store = useItabStore()
     store.updateLayoutCols(4)
 
     store.removeItem('office', 'component:notes')
 
-    expect(store.showNotes).toBe(false)
+    expect(store.widgetsByTab.office).not.toContain('component:notes')
     expect(store.layouts.office.some((item) => item.i === 'component:notes')).toBe(false)
   })
 })

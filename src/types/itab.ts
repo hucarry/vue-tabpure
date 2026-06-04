@@ -9,6 +9,7 @@ export type TabId =
   | 'school'
 
 export type LayoutSize = '1x1' | '1x2' | '2x1' | '2x2' | '2x4'
+export type WidgetId = `component:${string}`
 
 export interface NavItem {
   id: TabId
@@ -34,4 +35,13 @@ export interface PlaceholderTab {
   icon: string
   title: string
   description: string
+}
+
+export interface WidgetDefinition {
+  id: WidgetId
+  title: string
+  description: string
+  icon: string
+  defaultSize: LayoutSize
+  defaultTabs?: TabId[]
 }

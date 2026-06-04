@@ -1,5 +1,11 @@
 import type { Layout } from 'grid-layout-plus'
-import type { AppLink } from '../types/itab'
+import type { AppLink, WidgetId } from '../types/itab'
+
+export interface WidgetLayoutDefinition {
+  id: WidgetId
+  w: number
+  h: number
+}
 
 interface LayoutItemToPlace {
   id: string
@@ -10,7 +16,12 @@ interface LayoutItemToPlace {
   existingItem?: Layout[number]
 }
 
-export function generateLayout(links: AppLink[], cols: number, hasNotes: boolean, existingLayout?: Layout): Layout {
+export function generateLayout(
+  links: AppLink[],
+  cols: number,
+  widgets: WidgetLayoutDefinition[] = [],
+  existingLayout?: Layout
+): Layout {
   const hasExistingLayout = existingLayout && existingLayout.length > 0
 
   if (hasExistingLayout) {
@@ -24,7 +35,7 @@ export function generateLayout(links: AppLink[], cols: number, hasNotes: boolean
 
     if (!needsRegen) {
       const expectedIds = new Set<string>()
-      if (hasNotes) expectedIds.add('component:notes')
+      widgets.forEach((widget) => expectedIds.add(widget.id))
       links.forEach((link) => expectedIds.add(`app:${link.id}`))
 
       const currentIds = new Set(mapped.map((item) => String(item.i)))
@@ -61,17 +72,17 @@ export function generateLayout(links: AppLink[], cols: number, hasNotes: boolean
   const itemsToPlace: LayoutItemToPlace[] = []
   let addItemToPlace: LayoutItemToPlace | null = null
 
-  if (hasNotes) {
-    const existing = existingLayout?.find((item) => item.i === 'component:notes')
+  widgets.forEach((widget) => {
+    const existing = existingLayout?.find((item) => item.i === widget.id)
     itemsToPlace.push({
-      id: 'component:notes',
-      w: existing?.w ?? 2,
-      h: existing?.h ?? 2,
-      defaultW: 2,
-      defaultH: 2,
+      id: widget.id,
+      w: existing?.w ?? widget.w,
+      h: existing?.h ?? widget.h,
+      defaultW: widget.w,
+      defaultH: widget.h,
       existingItem: existing,
     })
-  }
+  })
 
   links.forEach((link) => {
     const itemId = `app:${link.id}`

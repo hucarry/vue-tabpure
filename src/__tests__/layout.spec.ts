@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import type { Layout } from 'grid-layout-plus'
 import type { AppLink } from '../types/itab'
-import { generateLayout } from '../utils/layout'
+import { generateLayout, type WidgetLayoutDefinition } from '../utils/layout'
 
 const links: AppLink[] = [
   { id: 'alpha', label: 'Alpha', className: 'icon-image' },
   { id: 'beta', label: 'Beta', className: 'icon-image' },
   { id: 'add', label: '添加图标', className: 'icon-add', isAdd: true },
 ]
+
+const widgets: WidgetLayoutDefinition[] = [{ id: 'component:notes', w: 2, h: 2 }]
 
 describe('generateLayout', () => {
   it('keeps existing valid item positions', () => {
@@ -18,7 +20,7 @@ describe('generateLayout', () => {
       { i: 'app:add', x: 4, y: 0, w: 1, h: 1 },
     ]
 
-    const layout = generateLayout(links, 6, true, existingLayout)
+    const layout = generateLayout(links, 6, widgets, existingLayout)
 
     expect(layout.find((item) => item.i === 'component:notes')).toMatchObject({ x: 0, y: 0, w: 2, h: 2 })
     expect(layout.find((item) => item.i === 'app:alpha')).toMatchObject({ x: 2, y: 0 })
@@ -30,14 +32,14 @@ describe('generateLayout', () => {
       { i: 'app:add', x: 2, y: 0, w: 1, h: 1 },
     ]
 
-    const layout = generateLayout(links, 4, false, existingLayout)
+    const layout = generateLayout(links, 4, [], existingLayout)
 
     expect(layout.find((item) => item.i === 'app:alpha')).toMatchObject({ w: 2, h: 1 })
     expect(layout.some((item) => item.i === 'app:beta')).toBe(true)
   })
 
   it('places the add button after regular app links', () => {
-    const layout = generateLayout(links, 4, false)
+    const layout = generateLayout(links, 4)
     const addIndex = layout.findIndex((item) => item.i === 'app:add')
     const betaIndex = layout.findIndex((item) => item.i === 'app:beta')
 

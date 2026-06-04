@@ -15,6 +15,7 @@ import { useItabStore } from './stores/itab'
 import { navItems } from './data/itab'
 import { GridItem, GridLayout, type Layout } from 'grid-layout-plus'
 import type { LayoutSize, TabId } from './types/itab'
+import type { WidgetId } from './types/itab'
 import { computed, shallowRef, watch } from 'vue'
 import AddIconModal from './components/itab/AddIconModal.vue'
 
@@ -122,6 +123,10 @@ function handleDeleteItem(itemId?: string) {
   closeLayoutMenu()
 }
 
+function handleAddComponent(widgetId: WidgetId) {
+  itabStore.addWidgetToTab(itabStore.activeTab, widgetId)
+}
+
 </script>
 
 <template>
@@ -217,6 +222,7 @@ function handleDeleteItem(itemId?: string) {
       @close="closeModal"
       @add-link="handleAddLink"
       @update-link="handleUpdateLink"
+      @add-component="handleAddComponent"
     />
   </div>
 </template>

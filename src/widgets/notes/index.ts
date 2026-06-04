@@ -1,0 +1,12 @@
+import NotesWidget from './NotesWidget.vue'
+import type { WidgetModule } from '../types'
+
+export default {
+  id: 'component:notes',
+  title: '备忘录',
+  description: '记录日期、提示和临时想法',
+  icon: 'edit_note',
+  defaultSize: '2x2',
+  defaultTabs: ['office'],
+  component: NotesWidget,
+} satisfies WidgetModule

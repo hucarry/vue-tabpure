@@ -1,15 +1,16 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { Layout } from 'grid-layout-plus'
-import type { AppLink, LayoutSize, TabId } from '../types/itab'
+import type { AppLink, LayoutSize, TabId, WidgetId } from '../types/itab'
 import { layoutSizeMap } from '../constants/itab'
 import { generateLayout } from '../utils/layout'
 import { loadLinksByTab, saveLinksByTab } from '../utils/linkStorage'
+import { getDefaultWidgetsByTab, getWidgetLayoutDefinition } from '../widgets/registry'
 
 export const useItabStore = defineStore('itab', () => {
   const activeTab = ref<TabId>('office')
   const isEditingHomepage = ref(false)
-  const showNotes = ref(true)
+  const widgetsByTab = ref<Record<TabId, WidgetId[]>>(getDefaultWidgetsByTab())
 
   const layouts = ref<Record<TabId, Layout>>({
     office: [],
@@ -25,6 +26,12 @@ export const useItabStore = defineStore('itab', () => {
   const currentCols = ref(12)
   const linksByTab = ref(loadLinksByTab())
 
+  function getWidgetLayouts(tabId: TabId) {
+    return widgetsByTab.value[tabId]
+      .map((widgetId) => getWidgetLayoutDefinition(widgetId))
+      .filter((widget): widget is NonNullable<typeof widget> => Boolean(widget))
+  }
+
   function updateLayoutCols(colNum: number) {
     currentCols.value = colNum
     layouts.value = Object.fromEntries(
@@ -32,7 +39,7 @@ export const useItabStore = defineStore('itab', () => {
         const typedTabId = tabId as TabId
         return [
           typedTabId,
-          generateLayout(links, colNum, typedTabId === 'office' && showNotes.value, layouts.value[typedTabId]),
+          generateLayout(links, colNum, getWidgetLayouts(typedTabId), layouts.value[typedTabId]),
         ]
       })
     ) as Record<TabId, Layout>
@@ -52,8 +59,8 @@ export const useItabStore = defineStore('itab', () => {
   }
 
   function removeItem(tabId: TabId, itemId: string) {
-    if (itemId === 'component:notes') {
-      showNotes.value = false
+    if (itemId.startsWith('component:')) {
+      widgetsByTab.value[tabId] = widgetsByTab.value[tabId].filter((widgetId) => widgetId !== itemId)
     }
     if (itemId.startsWith('app:')) {
       const appId = itemId.replace('app:', '')
@@ -66,7 +73,20 @@ export const useItabStore = defineStore('itab', () => {
     layouts.value[tabId] = generateLayout(
       linksByTab.value[tabId] || [],
       currentCols.value,
-      tabId === 'office' && showNotes.value
+      getWidgetLayouts(tabId)
+    )
+  }
+
+  function addWidgetToTab(tabId: TabId, widgetId: WidgetId) {
+    if (!widgetsByTab.value[tabId].includes(widgetId)) {
+      widgetsByTab.value[tabId] = [...widgetsByTab.value[tabId], widgetId]
+    }
+
+    layouts.value[tabId] = generateLayout(
+      linksByTab.value[tabId] || [],
+      currentCols.value,
+      getWidgetLayouts(tabId),
+      layouts.value[tabId]
     )
   }
 
@@ -132,7 +152,7 @@ export const useItabStore = defineStore('itab', () => {
       layouts.value[tabId] = generateLayout(
         updatedList,
         currentCols.value,
-        tabId === 'office' && showNotes.value,
+        getWidgetLayouts(tabId),
         layouts.value[tabId]
       )
     }
@@ -141,13 +161,14 @@ export const useItabStore = defineStore('itab', () => {
   return {
     activeTab,
     isEditingHomepage,
-    showNotes,
+    widgetsByTab,
     layouts,
     linksByTab,
     updateLayoutCols,
     setItemSize,
     updateLayout,
     removeItem,
+    addWidgetToTab,
     updateLinkInTab,
     addLinkToTab,
   }

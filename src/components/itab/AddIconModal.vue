@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
-import type { AppLink } from '../../types/itab'
+import type { AppLink, WidgetId } from '../../types/itab'
+import { widgetDefinitions } from '../../widgets/registry'
 
 type LinkPayload = Pick<AppLink, 'label' | 'url' | 'iconText' | 'symbol' | 'image' | 'imageBgColor'>
 
@@ -14,6 +15,7 @@ const emit = defineEmits<{
   close: []
   'add-link': [payload: LinkPayload]
   'update-link': [payload: LinkPayload & { id: string }]
+  'add-component': [widgetId: WidgetId]
 }>()
 
 // Left sidebar tabs
@@ -218,6 +220,11 @@ function handleAddWebsite(item: typeof predefinedWebsites['热门'][0]) {
     iconText: item.iconText,
     symbol: item.symbol
   })
+}
+
+function handleAddWidget(widgetId: WidgetId) {
+  emit('add-component', widgetId)
+  emit('close')
 }
 </script>
 
@@ -446,10 +453,21 @@ function handleAddWebsite(item: typeof predefinedWebsites['热门'][0]) {
 
           <!-- Category 3: Widgets (Placeholder) -->
           <template v-else>
-            <div class="widgets-placeholder-view">
-              <span class="material-symbols-outlined placeholder-icon">widgets</span>
-              <h3>小组件中心</h3>
-              <p>备忘录、天气、时钟等更多小组件正在开发中...</p>
+            <div class="widgets-list-view">
+              <button
+                v-for="widget in widgetDefinitions"
+                :key="widget.id"
+                class="widget-card"
+                type="button"
+                @click="handleAddWidget(widget.id)"
+              >
+                <span class="material-symbols-outlined widget-card-icon">{{ widget.icon }}</span>
+                <span class="widget-card-copy">
+                  <span class="widget-card-title">{{ widget.title }}</span>
+                  <span class="widget-card-desc">{{ widget.description }}</span>
+                </span>
+                <span class="material-symbols-outlined widget-card-action">add</span>
+              </button>
             </div>
           </template>
 
@@ -980,30 +998,72 @@ function handleAddWebsite(item: typeof predefinedWebsites['热门'][0]) {
 }
 
 /* Widgets center */
-.widgets-placeholder-view {
+.widgets-list-view {
   flex: 1;
   display: flex;
   flex-direction: column;
+  gap: 12px;
+  padding-top: 10px;
+}
+
+.widget-card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 24px;
   align-items: center;
-  justify-content: center;
-  color: rgba(255, 255, 255, 0.55);
-}
-
-.placeholder-icon {
-  font-size: 48px;
-  color: rgba(255, 255, 255, 0.25);
-  margin-bottom: 12px;
-}
-
-.widgets-placeholder-view h3 {
-  margin: 0 0 6px 0;
+  gap: 12px;
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.04);
   color: #fff;
-  font-size: 16px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 150ms ease, border-color 150ms ease;
 }
 
-.widgets-placeholder-view p {
-  margin: 0;
+.widget-card:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.widget-card-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 10px;
+  background: rgba(160, 208, 203, 0.16);
+  color: #a0d0cb;
+  font-size: 24px;
+}
+
+.widget-card-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.widget-card-title {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.widget-card-desc {
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.48);
   font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.widget-card-action {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 20px;
 }
 
 .empty-state {
