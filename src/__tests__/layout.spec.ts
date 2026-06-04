@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest'
+import type { Layout } from 'grid-layout-plus'
+import type { AppLink } from '../types/itab'
+import { generateLayout } from '../utils/layout'
+
+const links: AppLink[] = [
+  { id: 'alpha', label: 'Alpha', className: 'icon-image' },
+  { id: 'beta', label: 'Beta', className: 'icon-image' },
+  { id: 'add', label: '添加图标', className: 'icon-add', isAdd: true },
+]
+
+describe('generateLayout', () => {
+  it('keeps existing valid item positions', () => {
+    const existingLayout: Layout = [
+      { i: 'component:notes', x: 0, y: 0, w: 2, h: 2 },
+      { i: 'app:alpha', x: 2, y: 0, w: 1, h: 1 },
+      { i: 'app:beta', x: 3, y: 0, w: 1, h: 1 },
+      { i: 'app:add', x: 4, y: 0, w: 1, h: 1 },
+    ]
+
+    const layout = generateLayout(links, 6, true, existingLayout)
+
+    expect(layout.find((item) => item.i === 'component:notes')).toMatchObject({ x: 0, y: 0, w: 2, h: 2 })
+    expect(layout.find((item) => item.i === 'app:alpha')).toMatchObject({ x: 2, y: 0 })
+  })
+
+  it('adds missing links without discarding preserved item sizes', () => {
+    const existingLayout: Layout = [
+      { i: 'app:alpha', x: 0, y: 0, w: 2, h: 1 },
+      { i: 'app:add', x: 2, y: 0, w: 1, h: 1 },
+    ]
+
+    const layout = generateLayout(links, 4, false, existingLayout)
+
+    expect(layout.find((item) => item.i === 'app:alpha')).toMatchObject({ w: 2, h: 1 })
+    expect(layout.some((item) => item.i === 'app:beta')).toBe(true)
+  })
+
+  it('places the add button after regular app links', () => {
+    const layout = generateLayout(links, 4, false)
+    const addIndex = layout.findIndex((item) => item.i === 'app:add')
+    const betaIndex = layout.findIndex((item) => item.i === 'app:beta')
+
+    expect(addIndex).toBeGreaterThan(betaIndex)
+  })
+})

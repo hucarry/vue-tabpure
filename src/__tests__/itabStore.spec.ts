@@ -1,0 +1,72 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { useItabStore } from '../stores/itab'
+import { linksStorageKey } from '../utils/linkStorage'
+
+describe('useItabStore', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    setActivePinia(createPinia())
+  })
+
+  it('adds custom links before the add tile and persists them', () => {
+    vi.spyOn(Date, 'now').mockReturnValue(12345)
+    const store = useItabStore()
+
+    store.addLinkToTab('search', {
+      label: 'Example',
+      url: 'https://example.com',
+      iconText: 'E',
+    })
+
+    const ids = store.linksByTab.search.map((link) => link.id)
+    expect(ids.indexOf('custom_12345')).toBe(ids.indexOf('add') - 1)
+    expect(JSON.parse(localStorage.getItem(linksStorageKey) ?? '{}').search).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: 'custom_12345',
+          label: 'Example',
+          url: 'https://example.com',
+        }),
+      ])
+    )
+  })
+
+  it('updates an existing link and persists the result', () => {
+    const store = useItabStore()
+
+    store.updateLinkInTab('search', 'google', {
+      label: 'Google Search',
+      url: 'https://google.com',
+      symbol: 'search',
+    })
+
+    expect(store.linksByTab.search.find((link) => link.id === 'google')).toMatchObject({
+      label: 'Google Search',
+      url: 'https://google.com',
+    })
+    expect(JSON.parse(localStorage.getItem(linksStorageKey) ?? '{}').search).toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: 'google', label: 'Google Search' })])
+    )
+  })
+
+  it('removes app links and regenerates the tab layout', () => {
+    const store = useItabStore()
+    store.updateLayoutCols(4)
+
+    store.removeItem('search', 'app:google')
+
+    expect(store.linksByTab.search.some((link) => link.id === 'google')).toBe(false)
+    expect(store.layouts.search.some((item) => item.i === 'app:google')).toBe(false)
+  })
+
+  it('hides the notes widget when removing the notes component', () => {
+    const store = useItabStore()
+    store.updateLayoutCols(4)
+
+    store.removeItem('office', 'component:notes')
+
+    expect(store.showNotes).toBe(false)
+    expect(store.layouts.office.some((item) => item.i === 'component:notes')).toBe(false)
+  })
+})

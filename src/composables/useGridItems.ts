@@ -1,0 +1,58 @@
+import type { Component } from 'vue'
+import type { Layout } from 'grid-layout-plus'
+import AppIconTile from '../components/itab/AppIconTile.vue'
+import NoteWidget from '../components/itab/NoteWidget.vue'
+import { layoutSizeMap } from '../constants/itab'
+import type { AppLink, LayoutSize, TabId } from '../types/itab'
+
+interface GridItemsStore {
+  activeTab: TabId
+  linksByTab: Record<TabId, AppLink[]>
+}
+
+const widgetRegistry: Record<string, Component> = {
+  'component:notes': NoteWidget,
+}
+
+export function useGridItems(store: GridItemsStore) {
+  function getAppLink(itemId: string) {
+    if (!itemId.startsWith('app:')) {
+      return null
+    }
+
+    const id = itemId.replace('app:', '')
+    return store.linksByTab[store.activeTab]?.find((link) => link.id === id) ?? null
+  }
+
+  function getWidgetComponent(itemId: string) {
+    if (itemId.startsWith('component:')) {
+      return widgetRegistry[itemId] || null
+    }
+    return AppIconTile
+  }
+
+  function getWidgetProps(item: Layout[number]) {
+    if (String(item.i).startsWith('component:')) {
+      return {}
+    }
+    return {
+      link: getAppLink(String(item.i)),
+    }
+  }
+
+  function getLayoutSize(item: Layout[number]) {
+    return (
+      (Object.keys(layoutSizeMap) as LayoutSize[]).find((option) => {
+        const size = layoutSizeMap[option]
+        return size.w === item.w && size.h === item.h
+      }) ?? '1x1'
+    )
+  }
+
+  return {
+    getAppLink,
+    getWidgetComponent,
+    getWidgetProps,
+    getLayoutSize,
+  }
+}

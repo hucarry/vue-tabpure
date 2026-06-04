@@ -1,18 +1,21 @@
 <script setup lang="ts">
-import AppIconTile from './components/itab/AppIconTile.vue'
 import ClockSearch from './components/itab/ClockSearch.vue'
-import NoteWidget from './components/itab/NoteWidget.vue'
 import SidebarRail from './components/itab/SidebarRail.vue'
 import StatusButton from './components/itab/StatusButton.vue'
 import ContextMenu from './components/itab/ContextMenu.vue'
 import { useClock } from './composables/useClock'
 import { useResponsive } from './composables/useResponsive'
 import { useContextMenu } from './composables/useContextMenu'
+import { useGridItems } from './composables/useGridItems'
+import { useHomepageEditingExit } from './composables/useHomepageEditingExit'
+import { useIconModal } from './composables/useIconModal'
+import { useTabBanner } from './composables/useTabBanner'
+import { useTabWheelNavigation } from './composables/useTabWheelNavigation'
 import { useItabStore } from './stores/itab'
 import { navItems } from './data/itab'
 import { GridItem, GridLayout, type Layout } from 'grid-layout-plus'
 import type { LayoutSize, TabId } from './types/itab'
-import { ref, computed, shallowRef, watch, onMounted, onUnmounted } from 'vue'
+import { computed, shallowRef, watch } from 'vue'
 import AddIconModal from './components/itab/AddIconModal.vue'
 
 const officeGridRowHeight = 88
@@ -20,28 +23,18 @@ const officeGridRowHeight = 88
 const itabStore = useItabStore()
 const { colNum, officeGridGap } = useResponsive()
 const { contextMenu, openLayoutMenu, closeLayoutMenu } = useContextMenu()
-
-// Add Modal States
-const isAddModalOpen = shallowRef(false)
-
-const activeTabChineseName = computed(() => {
-  const names: Record<TabId, string> = {
-    search: '搜索探索',
-    favorite: '我的收藏',
-    office: '主页办公',
-    games: '游戏娱乐',
-    shopping: '购物清单',
-    code: '开发工具',
-    cloud: '云端空间',
-    school: '学习资料',
-  }
-  return names[itabStore.activeTab] || itabStore.activeTab
-})
-
-function handleAddLink(payload: { label: string; url: string; iconText?: string; symbol?: string; imageBgColor?: string }) {
-  itabStore.addLinkToTab(itabStore.activeTab, payload)
-  isAddModalOpen.value = false
-}
+const { getAppLink, getWidgetComponent, getWidgetProps, getLayoutSize } = useGridItems(itabStore)
+const {
+  isAddModalOpen,
+  activeTabChineseName,
+  editingLink,
+  openAddModal,
+  openEditModal,
+  closeModal,
+  handleAddLink,
+  handleUpdateLink,
+} = useIconModal(itabStore)
+useHomepageEditingExit(itabStore)
 
 // Sync layout grid column adjustments with Pinia store
 watch(colNum, (newCols) => {
@@ -57,38 +50,7 @@ const currentLayout = computed<Layout>({
   },
 })
 
-// Tab banner banner visibility / triggering
-const showTabBanner = shallowRef(false)
-const bannerTabName = shallowRef('')
-const bannerTabIcon = shallowRef('')
-let bannerTimeoutId: number | undefined
-
-function triggerTabBanner(tabId: TabId) {
-  const navItem = navItems.find((item) => item.id === tabId)
-  if (!navItem) return
-
-  const names: Record<TabId, string> = {
-    search: '搜索探索',
-    favorite: '我的收藏',
-    office: '主页办公',
-    games: '游戏娱乐',
-    shopping: '购物清单',
-    code: '开发工具',
-    cloud: '云端空间',
-    school: '学习资料',
-  }
-
-  bannerTabName.value = names[tabId] || tabId
-  bannerTabIcon.value = navItem.icon
-  showTabBanner.value = true
-
-  if (bannerTimeoutId) {
-    clearTimeout(bannerTimeoutId)
-  }
-  bannerTimeoutId = window.setTimeout(() => {
-    showTabBanner.value = false
-  }, 900)
-}
+const { showTabBanner, bannerTabName, bannerTabIcon, triggerTabBanner } = useTabBanner(navItems)
 
 const tabStageRef = shallowRef<HTMLElement | null>(null)
 
@@ -120,58 +82,14 @@ function selectAdjacentTab(direction: 1 | -1) {
   }
 }
 
-function getAppLink(itemId: string) {
-  if (!itemId.startsWith('app:')) {
-    return null
-  }
-
-  const id = itemId.replace('app:', '')
-  return itabStore.linksByTab[itabStore.activeTab]?.find((link) => link.id === id) ?? null
-}
-
-const widgetRegistry: Record<string, any> = {
-  'component:notes': NoteWidget,
-}
-
-function getWidgetComponent(itemId: string) {
-  if (itemId.startsWith('component:')) {
-    return widgetRegistry[itemId] || null
-  }
-  return AppIconTile
-}
-
-function getWidgetProps(item: Layout[number]) {
-  if (String(item.i).startsWith('component:')) {
-    return {}
-  }
-  return {
-    link: getAppLink(String(item.i))
-  }
-}
-
-const layoutSizeMap: Record<LayoutSize, Pick<Layout[number], 'w' | 'h'>> = {
-  '1x1': { w: 1, h: 1 },
-  '1x2': { w: 2, h: 1 },
-  '2x1': { w: 1, h: 2 },
-  '2x2': { w: 2, h: 2 },
-  '2x4': { w: 4, h: 2 },
-}
-
-function getLayoutSize(item: Layout[number]) {
-  return (
-    (Object.keys(layoutSizeMap) as LayoutSize[]).find((option) => {
-      const size = layoutSizeMap[option]
-      return size.w === item.w && size.h === item.h
-    }) ?? '1x1'
-  )
-}
+const { handleTabStageWheel } = useTabWheelNavigation({
+  onSwitchTab: selectAdjacentTab,
+})
 
 const activeLayoutSize = computed(() => {
   const item = currentLayout.value.find((layoutItem) => layoutItem.i === contextMenu.value?.itemId)
   return item ? getLayoutSize(item) : '1x1'
 })
-
-const editingLink = ref<any>(null)
 
 function handleSetLayoutSize(size: LayoutSize) {
   if (!contextMenu.value) return
@@ -192,8 +110,7 @@ function handleEditIcon() {
   if (!contextMenu.value) return
   const link = getAppLink(contextMenu.value.itemId)
   if (link) {
-    editingLink.value = link
-    isAddModalOpen.value = true
+    openEditModal(link)
   }
   closeLayoutMenu()
 }
@@ -205,114 +122,6 @@ function handleDeleteItem(itemId?: string) {
   closeLayoutMenu()
 }
 
-function handleUpdateLink(payload: { id: string; label: string; url: string; iconText?: string; symbol?: string; imageBgColor?: string }) {
-  itabStore.updateLinkInTab(itabStore.activeTab, payload.id, payload)
-  isAddModalOpen.value = false
-  editingLink.value = null
-}
-
-function handleCloseModal() {
-  isAddModalOpen.value = false
-  editingLink.value = null
-}
-
-function handleGlobalClick(event: MouseEvent) {
-  if (!itabStore.isEditingHomepage) return
-  
-  const target = event.target as HTMLElement
-  const clickedGridItem = target.closest('.office-grid-item')
-  const clickedContextMenu = target.closest('.itab-context-menu')
-  const clickedModal = target.closest('.modal-container')
-  
-  if (!clickedGridItem && !clickedContextMenu && !clickedModal) {
-    itabStore.isEditingHomepage = false
-  }
-}
-
-function handleGlobalKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') {
-    if (itabStore.isEditingHomepage) {
-      itabStore.isEditingHomepage = false
-    }
-  }
-}
-
-onMounted(() => {
-  window.addEventListener('keydown', handleGlobalKeydown)
-  window.addEventListener('click', handleGlobalClick, true) // capture click to catch it before layout engine halts it
-})
-
-onUnmounted(() => {
-  window.removeEventListener('keydown', handleGlobalKeydown)
-  window.removeEventListener('click', handleGlobalClick, true)
-})
-
-// Mouse Wheel switching tabs logic
-let lastScrollTime = 0
-const scrollCooldown = 900 // Cooldown in ms between tab switches
-let accumulatedDelta = 0
-const SWITCH_THRESHOLD = 180 // Scroll threshold (resistance) to switch tabs
-
-function handleTabStageWheel(event: WheelEvent) {
-  const stage = event.currentTarget as HTMLElement | null
-  if (!stage) {
-    return
-  }
-
-  const now = Date.now()
-  const scrollingDown = event.deltaY > 0
-  const scrollingUp = event.deltaY < 0
-
-  const canScroll = stage.scrollHeight > stage.clientHeight + 1
-  const atTop = stage.scrollTop <= 0
-  const atBottom = stage.scrollTop + stage.clientHeight >= stage.scrollHeight - 1
-
-  let borderReached = false
-  let direction: 1 | -1 = 1
-
-  if (!canScroll) {
-    borderReached = true
-    direction = scrollingDown ? 1 : -1
-  } else if (scrollingDown && atBottom) {
-    borderReached = true
-    direction = 1
-  } else if (scrollingUp && atTop) {
-    borderReached = true
-    direction = -1
-  }
-
-  if (borderReached) {
-    event.preventDefault()
-
-    // If cooldown is active, reset accumulator and do nothing
-    if (now - lastScrollTime < scrollCooldown) {
-      accumulatedDelta = 0
-      return
-    }
-
-    // Accumulate scroll delta
-    accumulatedDelta += event.deltaY
-
-    // Reset if scroll direction changes
-    if ((direction === 1 && accumulatedDelta < 0) || (direction === -1 && accumulatedDelta > 0)) {
-      accumulatedDelta = event.deltaY
-    }
-
-    // Check if threshold is met
-    if (Math.abs(accumulatedDelta) >= SWITCH_THRESHOLD) {
-      accumulatedDelta = 0
-      lastScrollTime = now
-      selectAdjacentTab(direction)
-    }
-  } else {
-    // Normal scrolling reset accumulator
-    accumulatedDelta = 0
-    if (canScroll && !(atTop && scrollingUp) && !(atBottom && scrollingDown)) {
-      event.preventDefault()
-      stage.scrollTop += event.deltaY
-    }
-  }
-}
 </script>
 
 <template>
@@ -373,8 +182,8 @@ function handleTabStageWheel(event: WheelEvent) {
                 :class="{ 'jiggle-animation': itabStore.isEditingHomepage && String(item.i) !== 'app:add' }"
                 :layout-size="getLayoutSize(item)"
                 v-bind="getWidgetProps(item)"
-                @add-url="isAddModalOpen = true"
-                @add-component="isAddModalOpen = true"
+                @add-url="openAddModal"
+                @add-component="openAddModal"
               />
             </GridItem>
           </GridLayout>
@@ -405,7 +214,7 @@ function handleTabStageWheel(event: WheelEvent) {
       :is-open="isAddModalOpen"
       :active-tab-name="activeTabChineseName"
       :editing-link="editingLink"
-      @close="handleCloseModal"
+      @close="closeModal"
       @add-link="handleAddLink"
       @update-link="handleUpdateLink"
     />

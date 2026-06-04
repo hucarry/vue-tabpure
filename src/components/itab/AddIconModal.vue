@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
+import type { AppLink } from '../../types/itab'
+
+type LinkPayload = Pick<AppLink, 'label' | 'url' | 'iconText' | 'symbol' | 'image' | 'imageBgColor'>
 
 const props = defineProps<{
   isOpen: boolean
   activeTabName: string
-  editingLink?: any
+  editingLink?: AppLink | null
 }>()
 
 const emit = defineEmits<{
-  (e: 'close'): void
-  (e: 'add-link', payload: { label: string; url: string; iconText?: string; symbol?: string; imageBgColor?: string }): void
-  (e: 'update-link', payload: { id: string; label: string; url: string; iconText?: string; symbol?: string; imageBgColor?: string }): void
+  close: []
+  'add-link': [payload: LinkPayload]
+  'update-link': [payload: LinkPayload & { id: string }]
 }>()
 
 // Left sidebar tabs
@@ -90,8 +93,14 @@ function extractDomain(url: string): string {
     return parsed.hostname
   } catch (e) {
     const match = url.match(/^(?:https?:\/\/)?(?:www\.)?([^\/]+)/i)
-    return match ? match[1] : url
+    return match?.[1] ?? url
   }
+}
+
+function getDomainName(domain: string) {
+  const parts = domain.split('.').filter(Boolean)
+  const name = (parts.length > 2 ? parts[1] : parts[0]) ?? domain
+  return name ? name.charAt(0).toUpperCase() + name.slice(1) : ''
 }
 
 // Fetch icon action using Scheme A (Google Favicon API with DuckDuckGo fallback)
@@ -110,9 +119,7 @@ function handleFetchIcon() {
     isFetchingIcon.value = false
     
     if (!customName.value) {
-      const parts = domain.split('.')
-      const name = parts.length > 2 ? parts[1] : parts[0]
-      customName.value = name.charAt(0).toUpperCase() + name.slice(1)
+      customName.value = getDomainName(domain)
     }
   }
   img.onerror = () => {
@@ -121,9 +128,7 @@ function handleFetchIcon() {
     isFetchingIcon.value = false
     
     if (!customName.value) {
-      const parts = domain.split('.')
-      const name = parts.length > 2 ? parts[1] : parts[0]
-      customName.value = name.charAt(0).toUpperCase() + name.slice(1)
+      customName.value = getDomainName(domain)
     }
   }
   img.src = targetIcon
@@ -132,7 +137,7 @@ function handleFetchIcon() {
 function handleAddCustom(keepOpen = false) {
   if (!customName.value || !customUrl.value) return
   
-  const payload: any = {
+  const payload: LinkPayload = {
     label: customName.value,
     url: customUrl.value.startsWith('http') ? customUrl.value : `https://${customUrl.value}`,
   }

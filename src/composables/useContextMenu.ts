@@ -1,4 +1,4 @@
-import { ref, onMounted, onUnmounted } from 'vue'
+import { onMounted, onUnmounted, readonly, shallowRef } from 'vue'
 
 interface LayoutContextMenu {
   itemId: string
@@ -7,7 +7,7 @@ interface LayoutContextMenu {
 }
 
 export function useContextMenu() {
-  const contextMenu = ref<LayoutContextMenu | null>(null)
+  const contextMenu = shallowRef<LayoutContextMenu | null>(null)
 
   function openLayoutMenu(event: MouseEvent, itemId: string) {
     const menuWidth = 160
@@ -44,16 +44,18 @@ export function useContextMenu() {
 
   onMounted(() => {
     window.addEventListener('click', closeLayoutMenu)
+    window.addEventListener('resize', closeLayoutMenu)
     window.addEventListener('keydown', closeLayoutMenuOnEscape)
   })
 
   onUnmounted(() => {
     window.removeEventListener('click', closeLayoutMenu)
+    window.removeEventListener('resize', closeLayoutMenu)
     window.removeEventListener('keydown', closeLayoutMenuOnEscape)
   })
 
   return {
-    contextMenu,
+    contextMenu: readonly(contextMenu),
     openLayoutMenu,
     closeLayoutMenu,
   }

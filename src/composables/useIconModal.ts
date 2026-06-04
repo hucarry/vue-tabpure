@@ -1,0 +1,63 @@
+import { computed, shallowRef } from 'vue'
+import { tabDisplayNames } from '../constants/itab'
+import type { AppLink, TabId } from '../types/itab'
+
+export type LinkPayload = {
+  label: string
+  url?: string
+  iconText?: string
+  symbol?: string
+  image?: string
+  imageBgColor?: string
+}
+
+interface IconModalStore {
+  activeTab: TabId
+  addLinkToTab(tabId: TabId, link: LinkPayload): void
+  updateLinkInTab(tabId: TabId, linkId: string, updatedFields: LinkPayload): void
+}
+
+export function useIconModal(store: IconModalStore) {
+  const isAddModalOpen = shallowRef(false)
+  const editingLink = shallowRef<AppLink | null>(null)
+
+  const activeTabChineseName = computed(() => {
+    return tabDisplayNames[store.activeTab] || store.activeTab
+  })
+
+  function openAddModal() {
+    editingLink.value = null
+    isAddModalOpen.value = true
+  }
+
+  function openEditModal(link: AppLink) {
+    editingLink.value = link
+    isAddModalOpen.value = true
+  }
+
+  function closeModal() {
+    isAddModalOpen.value = false
+    editingLink.value = null
+  }
+
+  function handleAddLink(payload: LinkPayload) {
+    store.addLinkToTab(store.activeTab, payload)
+    isAddModalOpen.value = false
+  }
+
+  function handleUpdateLink(payload: LinkPayload & { id: string }) {
+    store.updateLinkInTab(store.activeTab, payload.id, payload)
+    closeModal()
+  }
+
+  return {
+    isAddModalOpen,
+    activeTabChineseName,
+    editingLink,
+    openAddModal,
+    openEditModal,
+    closeModal,
+    handleAddLink,
+    handleUpdateLink,
+  }
+}
