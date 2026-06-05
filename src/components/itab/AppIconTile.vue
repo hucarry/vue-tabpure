@@ -124,7 +124,7 @@ const emit = defineEmits<{
         :style="{ 
           '--icon-bg-color': link.imageBgColor ?? 'transparent', 
           '--icon-fit': link.imageFit ?? 'contain',
-          borderRadius: itabStore.settings.iconStyle === 'circle' ? '50%' : `${itabStore.settings.iconRadius}px`,
+          borderRadius: `var(--widget-radius-${layoutSize})`,
           opacity: itabStore.settings.iconOpacity
         }"
       >
@@ -167,17 +167,15 @@ const emit = defineEmits<{
 .app-link {
   position: relative;
   display: grid;
-  place-items: center;
+  place-items: start;
   --icon-radius: 18.4px;
   --tile-scale: 0.9;
   --icon-unit-size: 88px;
-  --grid-row-gap: 32px;
-  --col-w: calc((100cqw - (var(--col-num) + 1) * var(--grid-row-gap)) / var(--col-num));
   --icon-base-w: var(--icon-unit-size);
   --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
-  --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-w-4: calc(3 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-2: calc(1 * (var(--icon-unit-size) + var(--grid-row-gap)) + var(--icon-w));
+  --tile-w: var(--icon-w);
+  --tile-h: var(--icon-w);
+  --label-center-x: calc(var(--tile-w) / 2);
   width: 100%;
   height: 100%;
   min-width: 0;
@@ -190,8 +188,8 @@ const emit = defineEmits<{
 
 .app-link::before {
   display: block;
-  width: var(--icon-w);
-  height: var(--icon-w);
+  width: var(--tile-w);
+  height: var(--tile-h);
   content: '';
   grid-area: 1 / 1;
 }
@@ -200,8 +198,8 @@ const emit = defineEmits<{
   position: relative;
   display: grid;
   grid-area: 1 / 1;
-  width: var(--icon-w);
-  height: var(--icon-w);
+  width: var(--tile-w);
+  height: var(--tile-h);
   aspect-ratio: 1;
   min-height: 0;
   place-items: center;
@@ -221,6 +219,7 @@ const emit = defineEmits<{
   user-select: none;
   vertical-align: baseline;
   filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.22));
+  transform-origin: left top;
   transition:
     transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
     filter 260ms ease;
@@ -244,38 +243,35 @@ const emit = defineEmits<{
 .app-link-2x1 .app-icon,
 .app-link-2x2 .app-icon,
 .app-link-2x4 .app-icon {
-  border-radius: 24px;
-}
-
-.app-link-1x2 .app-icon {
-  width: var(--widget-w-2) !important;
-  height: var(--icon-w) !important;
   aspect-ratio: auto;
 }
 
-.app-link-2x1 .app-icon {
-  width: var(--icon-w) !important;
-  height: var(--widget-h-2) !important;
-  aspect-ratio: auto;
+.app-link-1x2 {
+  --tile-w: var(--widget-w-2);
+  --tile-h: var(--icon-w);
+  --label-center-x: calc(var(--tile-w) / 2);
 }
 
-.app-link-2x2 .app-icon {
-  width: var(--widget-w-2) !important;
-  height: var(--widget-h-2) !important;
-  aspect-ratio: auto;
+.app-link-2x1 {
+  --tile-w: var(--icon-w);
+  --tile-h: var(--widget-h-2);
+  --label-center-x: calc(var(--tile-w) / 2);
 }
 
-.app-link-2x4 .app-icon {
-  width: var(--widget-w-4) !important;
-  height: var(--widget-h-2) !important;
-  aspect-ratio: auto;
+.app-link-2x2 {
+  --tile-w: var(--widget-w-2);
+  --tile-h: var(--widget-h-2);
+  --label-center-x: calc(var(--tile-w) / 2);
+}
+
+.app-link-2x4 {
+  --tile-w: var(--widget-w-4);
+  --tile-h: var(--widget-h-2);
+  --label-center-x: calc(var(--tile-w) / 2);
 }
 
 .app-link-1x1 .app-icon {
-  border-radius: 0;
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M 50,0 L 74.5,0 C 88.5,0 100,11.5 100,25.5 L 100,74.5 C 100,88.5 88.5,100 74.5,100 L 25.5,100 C 11.5,100 0,88.5 0,74.5 L 0,25.5 C 0,11.5 11.5,0 25.5,0 Z'/%3E%3C/svg%3E");
-  mask-size: contain;
-  mask-repeat: no-repeat;
+  aspect-ratio: auto;
 }
 
 .app-link:hover .app-icon {
@@ -286,7 +282,7 @@ const emit = defineEmits<{
 .app-label {
   position: absolute;
   top: calc(100% + 0px);
-  left: 50%;
+  left: var(--label-center-x);
   width: max-content;
   max-width: calc(100% + 32px);
   display: flex;
@@ -459,8 +455,8 @@ const emit = defineEmits<{
   width: 100%;
   height: 100%;
   display: flex;
-  justify-content: center;
-  align-items: center;
+  justify-content: flex-start;
+  align-items: flex-start;
 }
 
 .add-hover-menu {

@@ -464,20 +464,22 @@ function deleteNote(noteId: string) {
 .note-widget-shell {
   /* 基础网格系统及自适应磁贴比例的 CSS 变量声明 */
   --tile-scale: 0.9;
-  --icon-unit-size: 88px;
-  --icon-base-w: var(--icon-unit-size);
+  --icon-base-w: var(--icon-unit-size, 88px);
   --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
+  --tile-w: var(--icon-w);
+  --tile-h: var(--icon-w);
+  --label-center-x: calc(var(--tile-w) / 2);
   --col-w: calc((100cqw - (var(--col-num) + 1) * var(--grid-row-gap)) / var(--col-num));
   --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
   --widget-w-4: calc(3 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-2: calc(1 * (var(--icon-unit-size) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-4: calc(3 * (var(--icon-unit-size) + var(--grid-row-gap)) + var(--icon-w));
+  --widget-h-2: calc(1 * (var(--icon-base-w) + var(--grid-row-gap)) + var(--icon-w));
+  --widget-h-4: calc(3 * (var(--icon-base-w) + var(--grid-row-gap)) + var(--icon-w));
 
   position: relative;
   display: grid;
   width: 100%;
   height: 100%;
-  place-items: center;
+  place-items: start;
 }
 
 /* 备忘录卡片基础样式 */
@@ -511,7 +513,7 @@ function deleteNote(noteId: string) {
 .note-widget-label {
   position: absolute;
   top: calc(100% + 0px);
-  left: 50%;
+  left: var(--label-center-x);
   display: flex;
   max-width: calc(100% + 32px);
   align-items: center;
@@ -614,7 +616,7 @@ function deleteNote(noteId: string) {
   min-width: var(--icon-w);
   height: var(--icon-w) !important;
   min-height: var(--icon-w);
-  border-radius: 18.4px;
+  border-radius: var(--widget-radius-1x1, 18.4px) !important;
 }
 
 .note-widget-1x1 .note-title-bar {
@@ -633,7 +635,7 @@ function deleteNote(noteId: string) {
 .note-widget-1x2 {
   width: var(--widget-w-2) !important;
   height: var(--icon-w) !important;
-  border-radius: 28px;
+  border-radius: var(--widget-radius-1x2, 28px);
 }
 
 .note-widget-1x2 .note-title-bar {
@@ -652,7 +654,7 @@ function deleteNote(noteId: string) {
 .note-widget-2x1 {
   width: var(--icon-w) !important;
   height: var(--widget-h-2) !important;
-  border-radius: 30px;
+  border-radius: var(--widget-radius-2x1, 30px);
 }
 
 .note-widget-2x1 .note-title-bar {
@@ -680,13 +682,13 @@ function deleteNote(noteId: string) {
 .note-widget-2x2 {
   width: var(--widget-w-2) !important;
   height: var(--widget-h-2) !important;
-  border-radius: 32px;
+  border-radius: var(--widget-radius-2x2, 32px);
 }
 
 .note-widget-2x4 {
   width: var(--widget-w-4) !important;
   height: var(--widget-h-2) !important;
-  border-radius: 32px;
+  border-radius: var(--widget-radius-2x4, 32px);
 }
 
 .note-widget-2x2 .note-body,

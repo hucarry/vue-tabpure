@@ -136,7 +136,12 @@ function handleAddComponent(widgetId: WidgetId) {
     class="itab-page grid h-dvh w-screen overflow-hidden text-white relative z-10"
     :style="{
       gridTemplateColumns: itabStore.settings.sidebarPosition === 'right' ? 'minmax(0, 1fr) var(--app-sidebar-width)' : 'var(--app-sidebar-width) minmax(0, 1fr)',
-      '--app-sidebar-width': `${itabStore.settings.sidebarWidth}px`
+      '--app-sidebar-width': `${itabStore.settings.sidebarWidth}px`,
+      '--widget-radius-1x1': itabStore.settings.iconStyle === 'circle' ? '50%' : `${itabStore.settings.iconRadius}px`,
+      '--widget-radius-1x2': itabStore.settings.iconStyle === 'circle' ? '20px' : `${Math.round(itabStore.settings.iconRadius * 1.2)}px`,
+      '--widget-radius-2x1': itabStore.settings.iconStyle === 'circle' ? '22px' : `${Math.round(itabStore.settings.iconRadius * 1.3)}px`,
+      '--widget-radius-2x2': itabStore.settings.iconStyle === 'circle' ? '24px' : `${Math.round(itabStore.settings.iconRadius * 1.4)}px`,
+      '--widget-radius-2x4': itabStore.settings.iconStyle === 'circle' ? '24px' : `${Math.round(itabStore.settings.iconRadius * 1.4)}px`
     }"
   >
     <!-- Wallpaper & mask layer -->
@@ -200,7 +205,8 @@ function handleAddComponent(widgetId: WidgetId) {
             ]"
             :style="{ 
               '--grid-row-gap': `${itabStore.settings.syncSpacing ? itabStore.settings.iconSpacing : officeGridGap}px`, 
-              '--col-num': colNum 
+              '--col-num': colNum,
+              '--icon-unit-size': `${itabStore.settings.iconSize}px`
             }"
             :is-bounded="true"
             :is-draggable="true"
@@ -232,6 +238,7 @@ function handleAddComponent(widgetId: WidgetId) {
                 :is="getWidgetComponent(String(item.i))"
                 class="grid-content"
                 :class="{ 'jiggle-animation': itabStore.isEditingHomepage && String(item.i) !== 'app:add' }"
+                :style="{ '--icon-unit-size': `${itabStore.settings.iconSize}px` }"
                 :layout-size="getLayoutSize(item)"
                 v-bind="getWidgetProps(item)"
                 @add-url="openAddModal"
@@ -349,6 +356,19 @@ function handleAddComponent(widgetId: WidgetId) {
   min-height: var(--office-grid-height);
   overflow: visible;
   container-type: inline-size;
+
+  /* 基础网格系统及自适应磁贴比例的 CSS 变量声明 */
+  --tile-scale: 0.9;
+  --icon-base-w: var(--icon-unit-size, 88px);
+  --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
+  --tile-w: var(--icon-w);
+  --tile-h: var(--icon-w);
+  --label-center-x: calc(var(--tile-w) / 2);
+  --col-w: calc((100cqw - (var(--col-num) + 1) * var(--grid-row-gap)) / var(--col-num));
+  --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
+  --widget-w-4: calc(3 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
+  --widget-h-2: calc(1 * (var(--icon-base-w) + var(--grid-row-gap)) + var(--icon-w));
+  --widget-h-4: calc(3 * (var(--icon-base-w) + var(--grid-row-gap)) + var(--icon-w));
 }
 
 .tab-stage::-webkit-scrollbar {

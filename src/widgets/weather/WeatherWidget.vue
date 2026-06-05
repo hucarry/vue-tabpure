@@ -587,20 +587,22 @@ const weatherThemeClass = computed(() => {
 <style scoped>
 .weather-widget-shell {
   --tile-scale: 0.9;
-  --icon-unit-size: 88px;
-  --icon-base-w: var(--icon-unit-size);
+  --icon-base-w: var(--icon-unit-size, 88px);
   --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
+  --tile-w: var(--icon-w);
+  --tile-h: var(--icon-w);
+  --label-center-x: calc(var(--tile-w) / 2);
   --col-w: calc((100cqw - (var(--col-num) + 1) * var(--grid-row-gap)) / var(--col-num));
   --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
   --widget-w-4: calc(3 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-2: calc(1 * (var(--icon-unit-size) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-4: calc(3 * (var(--icon-unit-size) + var(--grid-row-gap)) + var(--icon-w));
+  --widget-h-2: calc(1 * (var(--icon-base-w) + var(--grid-row-gap)) + var(--icon-w));
+  --widget-h-4: calc(3 * (var(--icon-base-w) + var(--grid-row-gap)) + var(--icon-w));
 
   position: relative;
   display: grid;
   width: 100%;
   height: 100%;
-  place-items: center;
+  place-items: start;
 }
 
 .weather-widget {
@@ -611,7 +613,7 @@ const weatherThemeClass = computed(() => {
   overflow: hidden;
   box-sizing: border-box;
   border: 0;
-  border-radius: 32px;
+  border-radius: var(--widget-radius-2x2, 32px);
   color: #ffffff;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.25),
@@ -619,6 +621,7 @@ const weatherThemeClass = computed(() => {
   transition:
     filter 220ms ease,
     transform 220ms ease;
+  transform-origin: left top;
   cursor: pointer;
 }
 
@@ -651,7 +654,7 @@ const weatherThemeClass = computed(() => {
 .note-widget-label {
   position: absolute;
   top: calc(100% + 0px);
-  left: 50%;
+  left: var(--label-center-x);
   display: flex;
   max-width: calc(100% + 32px);
   align-items: center;
@@ -672,7 +675,7 @@ const weatherThemeClass = computed(() => {
   min-width: var(--icon-w);
   height: var(--icon-w) !important;
   min-height: var(--icon-w);
-  border-radius: 18.4px;
+  border-radius: var(--widget-radius-1x1, 18.4px) !important;
 }
 .layout-body-1x1 {
   display: flex;
@@ -694,7 +697,7 @@ const weatherThemeClass = computed(() => {
 .weather-widget-1x2 {
   width: var(--widget-w-2) !important;
   height: var(--icon-w) !important;
-  border-radius: 28px;
+  border-radius: var(--widget-radius-1x2, 28px);
 }
 .layout-body-1x2 {
   display: flex;
@@ -719,7 +722,7 @@ const weatherThemeClass = computed(() => {
 .weather-widget-2x1 {
   width: var(--icon-w) !important;
   height: var(--widget-h-2) !important;
-  border-radius: 30px;
+  border-radius: var(--widget-radius-2x1, 30px);
 }
 .layout-body-2x1 {
   display: flex;
@@ -746,7 +749,7 @@ const weatherThemeClass = computed(() => {
 .weather-widget-2x2 {
   width: var(--widget-w-2) !important;
   height: var(--widget-h-2) !important;
-  border-radius: 32px;
+  border-radius: var(--widget-radius-2x2, 32px);
 }
 .layout-body-2x2 {
   display: flex;
@@ -842,7 +845,7 @@ const weatherThemeClass = computed(() => {
 .weather-widget-2x4 {
   width: var(--widget-w-4) !important;
   height: var(--widget-h-2) !important;
-  border-radius: 32px;
+  border-radius: var(--widget-radius-2x4, 32px);
 }
 .layout-body-2x4 {
   display: grid;
