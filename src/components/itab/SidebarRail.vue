@@ -53,14 +53,16 @@ defineEmits<{
   display: flex;
   width: var(--app-sidebar-width);
   height: 100dvh;
+  box-sizing: border-box;
   flex-direction: column;
   align-items: center;
   gap: 20px;
-  padding: 22px 4px;
+  padding: 22px 0;
   border-right: var(--sidebar-border-right, 1px solid rgba(255, 255, 255, 0.08));
   border-left: var(--sidebar-border-left, 0);
   background: rgba(255, 255, 255, var(--sidebar-opacity, 0.13));
   backdrop-filter: blur(40px);
+  overflow: hidden;
 }
 
 .avatar-button,
@@ -97,8 +99,9 @@ defineEmits<{
 .nav-list,
 .bottom-actions {
   display: flex;
+  width: 100%;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: 14px;
 }
 
@@ -107,9 +110,11 @@ defineEmits<{
 }
 
 .nav-button {
+  position: relative;
   display: grid;
   width: 36px;
   height: 34px;
+  box-sizing: border-box;
   place-items: center;
   opacity: 0.68;
   border: 1px solid transparent;
@@ -129,11 +134,14 @@ defineEmits<{
   align-items: center;
   justify-content: center;
   gap: 2px;
-  width: 48px;
+  width: var(--app-sidebar-width);
   height: 48px;
+  border-radius: 0;
 }
 
 .nav-label {
+  position: relative;
+  z-index: 1;
   font-size: 10px;
   font-weight: 600;
   line-height: 1.1;
@@ -155,12 +163,19 @@ defineEmits<{
 .nav-button-active {
   color: #fff;
   opacity: 1;
-  transform: scale(1.12);
-  background-color: rgba(0, 0, 0, 0.32);
-  border-color: rgba(0, 0, 0, 0.5);
+  background-color: transparent;
+  border-color: transparent;
   box-shadow:
-    inset 0 1px 3px rgba(0, 0, 0, 0.45),
     0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.nav-button-active::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(0, 0, 0, 0.32);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+  content: '';
 }
 
 .nav-button-active .nav-label {
@@ -168,6 +183,8 @@ defineEmits<{
 }
 
 .material-symbols-outlined {
+  position: relative;
+  z-index: 1;
   font-size: 21px;
   font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
 }

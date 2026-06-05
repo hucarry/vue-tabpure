@@ -16,7 +16,7 @@ import { navItems } from './data/itab'
 import { GridItem, GridLayout, type Layout } from 'grid-layout-plus'
 import type { LayoutSize, TabId } from './types/itab'
 import type { WidgetId } from './types/itab'
-import { computed, shallowRef, watch } from 'vue'
+import { computed, onMounted, shallowRef, watch } from 'vue'
 import AddIconModal from './components/itab/AddIconModal.vue'
 import SettingsModal from './components/itab/SettingsModal.vue'
 
@@ -56,6 +56,85 @@ const currentLayout = computed<Layout>({
 const { showTabBanner, bannerTabName, bannerTabIcon, triggerTabBanner } = useTabBanner(navItems)
 
 const tabStageRef = shallowRef<HTMLElement | null>(null)
+const isSwitchingWallpaper = shallowRef(false)
+const wallpaperLastSwitchKey = 'itab-wallpaper-last-switch'
+const pexelsApiKey = ((import.meta as unknown as { env?: Record<string, string> }).env?.VITE_PEXELS_API_KEY || '').trim()
+const wallpaperBackgroundStyle = computed(() => ({
+  backgroundImage: itabStore.settings.wallpaperUrl ? `url("${itabStore.settings.wallpaperUrl}")` : undefined,
+  backgroundSize: itabStore.settings.wallpaperUrl ? 'cover' : undefined,
+  backgroundPosition: itabStore.settings.wallpaperUrl ? 'center' : undefined,
+  filter: `blur(${itabStore.settings.wallpaperBlur}px)`,
+  transform: `scale(${1 + itabStore.settings.wallpaperBlur / 150})`,
+}))
+
+interface PexelsPhoto {
+  photographer: string
+  photographer_url: string
+  url: string
+  src: {
+    landscape: string
+    large2x: string
+    original: string
+  }
+}
+
+interface PexelsSearchResponse {
+  photos: PexelsPhoto[]
+}
+
+async function switchOnlineWallpaper() {
+  if (!pexelsApiKey || isSwitchingWallpaper.value) {
+    return
+  }
+
+  isSwitchingWallpaper.value = true
+  try {
+    const page = Math.max(1, Math.floor(Math.random() * 30))
+    const response = await fetch(`https://api.pexels.com/v1/search?query=nature%20wallpaper&orientation=landscape&per_page=1&page=${page}`, {
+      headers: {
+        Authorization: pexelsApiKey,
+      },
+    })
+
+    if (!response.ok) {
+      return
+    }
+
+    const data = await response.json() as PexelsSearchResponse
+    const photo = data.photos[0]
+    if (!photo) {
+      return
+    }
+
+    itabStore.settings.wallpaperUrl = photo.src.large2x || photo.src.landscape || photo.src.original
+    itabStore.settings.wallpaperSource = 'pexels'
+    itabStore.settings.wallpaperAuthor = photo.photographer
+    itabStore.settings.wallpaperAuthorUrl = photo.photographer_url
+    itabStore.settings.wallpaperDownloadUrl = photo.src.original || photo.url
+    localStorage.setItem(wallpaperLastSwitchKey, String(Date.now()))
+  } finally {
+    isSwitchingWallpaper.value = false
+  }
+}
+
+function refreshAutoWallpaperIfNeeded() {
+  if (itabStore.settings.autoWallpaper === 'none' || !pexelsApiKey) {
+    return
+  }
+
+  const lastSwitch = Number(localStorage.getItem(wallpaperLastSwitchKey) || 0)
+  const interval = itabStore.settings.autoWallpaper === 'hourly' ? 60 * 60 * 1000 : 24 * 60 * 60 * 1000
+  if (Date.now() - lastSwitch >= interval) {
+    void switchOnlineWallpaper()
+  }
+}
+
+onMounted(refreshAutoWallpaperIfNeeded)
+
+watch(
+  () => itabStore.settings.autoWallpaper,
+  refreshAutoWallpaperIfNeeded
+)
 
 watch(() => itabStore.activeTab, (newTab) => {
   triggerTabBanner(newTab)
@@ -147,10 +226,7 @@ function handleAddComponent(widgetId: WidgetId) {
     <!-- Wallpaper & mask layer -->
     <div 
       class="wallpaper-background" 
-      :style="{
-        filter: `blur(${itabStore.settings.wallpaperBlur}px)`,
-        transform: `scale(${1 + itabStore.settings.wallpaperBlur / 150})`
-      }"
+      :style="wallpaperBackgroundStyle"
     ></div>
     <div 
       class="wallpaper-mask" 
@@ -173,7 +249,19 @@ function handleAddComponent(widgetId: WidgetId) {
     />
 
     <main class="main-canvas relative grid min-h-0 overflow-hidden">
-      <StatusButton />
+      <div class="top-action-cluster">
+        <StatusButton />
+        <button
+          v-if="itabStore.settings.showWallpaperSwitch"
+          class="wallpaper-switch-btn"
+          type="button"
+          :disabled="isSwitchingWallpaper || !pexelsApiKey"
+          title="切换壁纸"
+          @click="switchOnlineWallpaper"
+        >
+          <span class="material-symbols-outlined">wallpaper</span>
+        </button>
+      </div>
       <ClockSearch />
 
       <!-- Tab Change Banner -->
@@ -318,6 +406,50 @@ function handleAddComponent(widgetId: WidgetId) {
   z-index: 2;
   pointer-events: none;
   transition: background-color 200ms ease;
+}
+
+.top-action-cluster {
+  grid-row: 1;
+  justify-self: end;
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.top-action-cluster :deep(.status-button) {
+  grid-row: auto;
+  justify-self: auto;
+}
+
+.wallpaper-switch-btn {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.86);
+  cursor: pointer;
+  backdrop-filter: blur(36px);
+  transition: background 220ms ease, transform 220ms ease, opacity 160ms ease;
+}
+
+.wallpaper-switch-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  transform: scale(1.05);
+}
+
+.wallpaper-switch-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.wallpaper-switch-btn .material-symbols-outlined {
+  font-size: 22px;
+  font-variation-settings: 'FILL' 1, 'wght' 300, 'GRAD' 0, 'opsz' 24;
 }
 
 .main-canvas {

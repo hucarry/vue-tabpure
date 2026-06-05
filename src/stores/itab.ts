@@ -42,6 +42,11 @@ export const useItabStore = defineStore('itab', () => {
     darkMode: false,
     followSystem: true,
     themeColor: '#3b82f6',
+    wallpaperUrl: '',
+    wallpaperSource: 'default',
+    wallpaperAuthor: '',
+    wallpaperAuthorUrl: '',
+    wallpaperDownloadUrl: '',
     wallpaperMask: 0.28,
     wallpaperBlur: 2,
     autoWallpaper: 'none',
@@ -111,6 +116,11 @@ export const useItabStore = defineStore('itab', () => {
     settings.value.darkMode = defaultSettings.darkMode
     settings.value.followSystem = defaultSettings.followSystem
     settings.value.themeColor = defaultSettings.themeColor
+    settings.value.wallpaperUrl = defaultSettings.wallpaperUrl
+    settings.value.wallpaperSource = defaultSettings.wallpaperSource
+    settings.value.wallpaperAuthor = defaultSettings.wallpaperAuthor
+    settings.value.wallpaperAuthorUrl = defaultSettings.wallpaperAuthorUrl
+    settings.value.wallpaperDownloadUrl = defaultSettings.wallpaperDownloadUrl
     settings.value.wallpaperMask = defaultSettings.wallpaperMask
     settings.value.wallpaperBlur = defaultSettings.wallpaperBlur
     settings.value.autoWallpaper = defaultSettings.autoWallpaper

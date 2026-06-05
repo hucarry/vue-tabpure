@@ -79,6 +79,11 @@ export interface ItabSettings {
   darkMode: boolean
   followSystem: boolean
   themeColor: string
+  wallpaperUrl: string
+  wallpaperSource: 'default' | 'local' | 'pexels'
+  wallpaperAuthor?: string
+  wallpaperAuthorUrl?: string
+  wallpaperDownloadUrl?: string
   wallpaperMask: number
   wallpaperBlur: number
   autoWallpaper: string
@@ -96,4 +101,3 @@ export interface ItabSettings {
   sidebarOpacity: number
   sidebarWidth: number
 }
-

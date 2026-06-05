@@ -173,6 +173,126 @@ const showWallpaperSwitch = computed({
   get: () => itabStore.settings.showWallpaperSwitch,
   set: (val) => { itabStore.settings.showWallpaperSwitch = val }
 })
+const wallpaperUrl = computed({
+  get: () => itabStore.settings.wallpaperUrl,
+  set: (val) => { itabStore.settings.wallpaperUrl = val }
+})
+const wallpaperSource = computed({
+  get: () => itabStore.settings.wallpaperSource,
+  set: (val) => { itabStore.settings.wallpaperSource = val }
+})
+const wallpaperAuthor = computed({
+  get: () => itabStore.settings.wallpaperAuthor || '',
+  set: (val) => { itabStore.settings.wallpaperAuthor = val }
+})
+const wallpaperAuthorUrl = computed({
+  get: () => itabStore.settings.wallpaperAuthorUrl || '',
+  set: (val) => { itabStore.settings.wallpaperAuthorUrl = val }
+})
+const wallpaperDownloadUrl = computed({
+  get: () => itabStore.settings.wallpaperDownloadUrl || '',
+  set: (val) => { itabStore.settings.wallpaperDownloadUrl = val }
+})
+const defaultWallpaperUrl = 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80'
+const wallpaperFileInputRef = ref<HTMLInputElement | null>(null)
+const wallpaperStatus = ref('')
+const isFetchingWallpaper = ref(false)
+const wallpaperPreviewUrl = computed(() => wallpaperUrl.value || defaultWallpaperUrl)
+const pexelsApiKey = ((import.meta as unknown as { env?: Record<string, string> }).env?.VITE_PEXELS_API_KEY || '').trim()
+
+interface PexelsPhoto {
+  photographer: string
+  photographer_url: string
+  url: string
+  src: {
+    landscape: string
+    large2x: string
+    original: string
+  }
+}
+
+interface PexelsSearchResponse {
+  photos: PexelsPhoto[]
+}
+
+function openWallpaperFilePicker() {
+  wallpaperFileInputRef.value?.click()
+}
+
+function handleWallpaperFileChange(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+
+  const reader = new FileReader()
+  reader.onload = () => {
+    wallpaperUrl.value = String(reader.result || '')
+    wallpaperSource.value = 'local'
+    wallpaperAuthor.value = ''
+    wallpaperAuthorUrl.value = ''
+    wallpaperDownloadUrl.value = ''
+    wallpaperStatus.value = '已应用本地壁纸'
+    input.value = ''
+  }
+  reader.readAsDataURL(file)
+}
+
+async function fetchPexelsWallpaper() {
+  if (!pexelsApiKey) {
+    wallpaperStatus.value = '请先配置 VITE_PEXELS_API_KEY'
+    return
+  }
+
+  isFetchingWallpaper.value = true
+  wallpaperStatus.value = '正在获取在线壁纸'
+
+  try {
+    const page = Math.max(1, Math.floor(Math.random() * 30))
+    const response = await fetch(`https://api.pexels.com/v1/search?query=nature%20wallpaper&orientation=landscape&per_page=1&page=${page}`, {
+      headers: {
+        Authorization: pexelsApiKey,
+      },
+    })
+
+    if (!response.ok) {
+      throw new Error('Pexels request failed')
+    }
+
+    const data = await response.json() as PexelsSearchResponse
+    const photo = data.photos[0]
+    if (!photo) {
+      throw new Error('No wallpaper found')
+    }
+
+    wallpaperUrl.value = photo.src.large2x || photo.src.landscape || photo.src.original
+    wallpaperSource.value = 'pexels'
+    wallpaperAuthor.value = photo.photographer
+    wallpaperAuthorUrl.value = photo.photographer_url
+    wallpaperDownloadUrl.value = photo.src.original || photo.url
+    wallpaperStatus.value = `来自 Pexels · ${photo.photographer}`
+  } catch {
+    wallpaperStatus.value = '在线壁纸获取失败'
+  } finally {
+    isFetchingWallpaper.value = false
+  }
+}
+
+function downloadWallpaper() {
+  const url = wallpaperDownloadUrl.value || wallpaperUrl.value
+  if (!url) {
+    wallpaperStatus.value = '当前没有可下载的壁纸'
+    return
+  }
+
+  const link = document.createElement('a')
+  link.href = url
+  link.download = wallpaperSource.value === 'local' ? 'itab-wallpaper.png' : 'itab-wallpaper.jpg'
+  link.target = '_blank'
+  link.rel = 'noopener noreferrer'
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+}
 
 // layout
 const layoutMode = computed({
@@ -875,12 +995,43 @@ function handleClose() {
                 
                 <!-- Wallpaper preview card -->
                 <div class="relative w-full h-[180px] rounded-xl overflow-hidden bg-slate-900 border border-gray-200/50 flex flex-col justify-end p-4">
-                  <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80" alt="Wallpaper Preview" class="absolute inset-0 w-full h-full object-cover" />
+                  <img :src="wallpaperPreviewUrl" alt="Wallpaper Preview" class="absolute inset-0 w-full h-full object-cover" />
                   <div class="absolute inset-0 bg-black/20"></div>
-                  <div class="relative z-10 flex gap-4 w-full">
-                    <button class="flex-grow py-2 bg-white/95 hover:bg-white text-gray-800 text-xs font-semibold rounded-lg shadow transition-all text-center">更换壁纸</button>
-                    <button class="flex-grow py-2 bg-white/95 hover:bg-white text-gray-800 text-xs font-semibold rounded-lg shadow transition-all text-center">下载壁纸</button>
+                  <input
+                    ref="wallpaperFileInputRef"
+                    type="file"
+                    accept="image/*"
+                    class="hidden"
+                    @change="handleWallpaperFileChange"
+                  />
+                  <div class="relative z-10 flex gap-3 w-full">
+                    <button
+                      class="flex-1 py-2 bg-white/95 hover:bg-white text-gray-800 text-xs font-semibold rounded-lg shadow transition-all text-center"
+                      type="button"
+                      @click="openWallpaperFilePicker"
+                    >更换壁纸</button>
+                    <button
+                      class="flex-1 py-2 bg-white/95 hover:bg-white text-gray-800 text-xs font-semibold rounded-lg shadow transition-all text-center disabled:opacity-60"
+                      type="button"
+                      :disabled="isFetchingWallpaper"
+                      @click="fetchPexelsWallpaper"
+                    >{{ isFetchingWallpaper ? '获取中' : '在线壁纸' }}</button>
+                    <button
+                      class="flex-1 py-2 bg-white/95 hover:bg-white text-gray-800 text-xs font-semibold rounded-lg shadow transition-all text-center"
+                      type="button"
+                      @click="downloadWallpaper"
+                    >下载壁纸</button>
                   </div>
+                </div>
+                <div v-if="wallpaperStatus || wallpaperAuthor" class="text-xs text-gray-400">
+                  <a
+                    v-if="wallpaperAuthor && wallpaperAuthorUrl"
+                    :href="wallpaperAuthorUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="hover:text-blue-500"
+                  >{{ wallpaperStatus || `来自 Pexels · ${wallpaperAuthor}` }}</a>
+                  <span v-else>{{ wallpaperStatus }}</span>
                 </div>
 
                 <!-- Sliders for mask and blur -->
