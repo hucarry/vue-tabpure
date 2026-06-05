@@ -8,6 +8,7 @@ defineProps<{
 
 defineEmits<{
   selectTab: [tabId: TabId]
+  'open-settings': []
 }>()
 </script>
 
@@ -38,7 +39,7 @@ defineEmits<{
       <button class="nav-button" aria-label="休息" type="button">
         <span class="material-symbols-outlined" aria-hidden="true">coffee</span>
       </button>
-      <button class="nav-button" aria-label="设置" type="button">
+      <button class="nav-button" aria-label="设置" type="button" @click="$emit('open-settings')">
         <span class="material-symbols-outlined" aria-hidden="true">settings</span>
       </button>
     </div>
@@ -56,8 +57,9 @@ defineEmits<{
   align-items: center;
   gap: 20px;
   padding: 22px 4px;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.13);
+  border-right: var(--sidebar-border-right, 1px solid rgba(255, 255, 255, 0.08));
+  border-left: var(--sidebar-border-left, 0);
+  background: rgba(255, 255, 255, var(--sidebar-opacity, 0.13));
   backdrop-filter: blur(40px);
 }
 

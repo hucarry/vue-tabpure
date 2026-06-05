@@ -1,0 +1,1652 @@
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+import { useItabStore } from '../../stores/itab'
+
+const props = defineProps<{
+  isOpen: boolean
+}>()
+
+const emit = defineEmits<{
+  close: []
+}>()
+
+const itabStore = useItabStore()
+
+type SettingsTab =
+  | 'user'
+  | 'subscribe'
+  | 'openMethod'
+  | 'searchBar'
+  | 'icon'
+  | 'dateTime'
+  | 'themeWallpaper'
+  | 'layout'
+  | 'sidebar'
+  | 'backup'
+  | 'reset'
+  | 'about'
+
+const activeSidebarTab = ref<SettingsTab>('subscribe')
+
+// Form reactive values computed map to store
+const newTabSearch = computed({
+  get: () => itabStore.settings.newTabSearch,
+  set: (val) => { itabStore.settings.newTabSearch = val }
+})
+const newTabIcon = computed({
+  get: () => itabStore.settings.newTabIcon,
+  set: (val) => { itabStore.settings.newTabIcon = val }
+})
+
+const showSearch = computed({
+  get: () => itabStore.settings.showSearch,
+  set: (val) => { itabStore.settings.showSearch = val }
+})
+const searchHeight = computed({
+  get: () => itabStore.settings.searchHeight,
+  set: (val) => { itabStore.settings.searchHeight = Number(val) }
+})
+const searchRadius = computed({
+  get: () => itabStore.settings.searchRadius,
+  set: (val) => { itabStore.settings.searchRadius = Number(val) }
+})
+const searchOpacity = computed({
+  get: () => itabStore.settings.searchOpacity,
+  set: (val) => { itabStore.settings.searchOpacity = Number(val) }
+})
+const searchHistory = computed({
+  get: () => itabStore.settings.searchHistory,
+  set: (val) => { itabStore.settings.searchHistory = val }
+})
+const autoTranslate = computed({
+  get: () => itabStore.settings.autoTranslate,
+  set: (val) => { itabStore.settings.autoTranslate = val }
+})
+const searchSuggestion = computed({
+  get: () => itabStore.settings.searchSuggestion,
+  set: (val) => { itabStore.settings.searchSuggestion = val }
+})
+
+const iconStyle = computed({
+  get: () => itabStore.settings.iconStyle,
+  set: (val) => { itabStore.settings.iconStyle = val }
+})
+const iconSize = computed({
+  get: () => itabStore.settings.iconSize,
+  set: (val) => { itabStore.settings.iconSize = Number(val) }
+})
+const iconRadius = computed({
+  get: () => itabStore.settings.iconRadius,
+  set: (val) => { itabStore.settings.iconRadius = Number(val) }
+})
+const iconOpacity = computed({
+  get: () => itabStore.settings.iconOpacity,
+  set: (val) => { itabStore.settings.iconOpacity = Number(val) }
+})
+const syncSpacing = computed({
+  get: () => itabStore.settings.syncSpacing,
+  set: (val) => { itabStore.settings.syncSpacing = val }
+})
+const iconSpacing = computed({
+  get: () => itabStore.settings.iconSpacing,
+  set: (val) => { itabStore.settings.iconSpacing = Number(val) }
+})
+const showIconName = computed({
+  get: () => itabStore.settings.showIconName,
+  set: (val) => { itabStore.settings.showIconName = val }
+})
+const iconTextSize = computed({
+  get: () => itabStore.settings.iconTextSize,
+  set: (val) => { itabStore.settings.iconTextSize = Number(val) }
+})
+const iconNameColor = computed({
+  get: () => itabStore.settings.iconNameColor,
+  set: (val) => { itabStore.settings.iconNameColor = val }
+})
+const iconUnit = computed({
+  get: () => itabStore.settings.iconUnit,
+  set: (val) => { itabStore.settings.iconUnit = val }
+})
+const iconMaxWidth = computed({
+  get: () => itabStore.settings.iconMaxWidth,
+  set: (val) => { itabStore.settings.iconMaxWidth = Number(val) }
+})
+
+// dateTime
+const showTime = computed({
+  get: () => itabStore.settings.showTime,
+  set: (val) => { itabStore.settings.showTime = val }
+})
+const timeFields = computed({
+  get: () => itabStore.settings.timeFields || [],
+  set: (val) => { itabStore.settings.timeFields = val }
+})
+const timeSize = computed({
+  get: () => itabStore.settings.timeSize,
+  set: (val) => { itabStore.settings.timeSize = Number(val) }
+})
+const timeFont = computed({
+  get: () => itabStore.settings.timeFont,
+  set: (val) => { itabStore.settings.timeFont = val }
+})
+const timeColor = computed({
+  get: () => itabStore.settings.timeColor,
+  set: (val) => { itabStore.settings.timeColor = val }
+})
+
+function toggleTimeField(field: string) {
+  const fields = [...timeFields.value]
+  const idx = fields.indexOf(field)
+  if (idx !== -1) {
+    timeFields.value = fields.filter(f => f !== field)
+  } else {
+    timeFields.value = [...fields, field]
+  }
+}
+
+// themeWallpaper
+const darkMode = computed({
+  get: () => itabStore.settings.darkMode,
+  set: (val) => { itabStore.settings.darkMode = val }
+})
+const followSystem = computed({
+  get: () => itabStore.settings.followSystem,
+  set: (val) => { itabStore.settings.followSystem = val }
+})
+const themeColor = computed({
+  get: () => itabStore.settings.themeColor,
+  set: (val) => { itabStore.settings.themeColor = val }
+})
+const wallpaperMask = computed({
+  get: () => itabStore.settings.wallpaperMask,
+  set: (val) => { itabStore.settings.wallpaperMask = Number(val) }
+})
+const wallpaperBlur = computed({
+  get: () => itabStore.settings.wallpaperBlur,
+  set: (val) => { itabStore.settings.wallpaperBlur = Number(val) }
+})
+const autoWallpaper = computed({
+  get: () => itabStore.settings.autoWallpaper,
+  set: (val) => { itabStore.settings.autoWallpaper = val }
+})
+const showWallpaperSwitch = computed({
+  get: () => itabStore.settings.showWallpaperSwitch,
+  set: (val) => { itabStore.settings.showWallpaperSwitch = val }
+})
+
+// layout
+const layoutMode = computed({
+  get: () => itabStore.settings.layoutMode,
+  set: (val) => { itabStore.settings.layoutMode = val }
+})
+const showQuote = computed({
+  get: () => itabStore.settings.showQuote,
+  set: (val) => { itabStore.settings.showQuote = val }
+})
+
+// sidebar
+const sidebarPosition = computed({
+  get: () => itabStore.settings.sidebarPosition,
+  set: (val) => { itabStore.settings.sidebarPosition = val }
+})
+const sidebarAutoHide = computed({
+  get: () => itabStore.settings.sidebarAutoHide,
+  set: (val) => { itabStore.settings.sidebarAutoHide = val }
+})
+const sidebarRememberGroup = computed({
+  get: () => itabStore.settings.sidebarRememberGroup,
+  set: (val) => { itabStore.settings.sidebarRememberGroup = val }
+})
+const sidebarScrollGroup = computed({
+  get: () => itabStore.settings.sidebarScrollGroup,
+  set: (val) => { itabStore.settings.sidebarScrollGroup = val }
+})
+const sidebarOpacity = computed({
+  get: () => itabStore.settings.sidebarOpacity,
+  set: (val) => { itabStore.settings.sidebarOpacity = Number(val) }
+})
+const sidebarWidth = computed({
+  get: () => itabStore.settings.sidebarWidth,
+  set: (val) => { itabStore.settings.sidebarWidth = Number(val) }
+})
+
+const timeColors = [
+  '#ffffff',
+  '#93c5fd',
+  '#a5b4fc',
+  '#fca5a5',
+  '#c084fc',
+  '#e879f9',
+  '#fef08a',
+  '#fef9c3',
+  '#bbf7d0',
+  'linear-gradient(135deg, #ec4899, #3b82f6)'
+]
+
+const themeColors = [
+  '#3b82f6',
+  '#f59e0b',
+  '#ef4444',
+  '#10b981',
+  '#06b6d4',
+  '#8b5cf6',
+  '#eab308',
+  '#f97316',
+  '#dc2626',
+  'linear-gradient(135deg, #3b82f6, #8b5cf6)'
+]
+
+const iconColors = [
+  '#ffffff',
+  '#22c55e',
+  '#06b6d4',
+  '#a855f7',
+  '#eab308',
+  '#f97316',
+  '#ef4444',
+  'linear-gradient(135deg, #f43f5e, #10b981)'
+]
+
+function handleClose() {
+  emit('close')
+}
+</script>
+
+<template>
+  <Transition name="drawer">
+    <div v-if="isOpen" class="modal-overlay" @click.self="handleClose">
+      <!-- Left overlay close button -->
+      <button class="overlay-close-btn" type="button" @click="handleClose" aria-label="关闭设置">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+
+      <div class="modal-container">
+        <!-- Sidebar Navigation -->
+        <aside class="modal-sidebar">
+          <!-- User Profile Icon Section -->
+          <div 
+            class="user-profile-header" 
+            :class="{ active: activeSidebarTab === 'user' }"
+            @click="activeSidebarTab = 'user'"
+          >
+            <div class="user-avatar-wrap">
+              <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCUv2Ljjc64AkP--cGig7Zbi4AiCKMPjEYmnD6pm-O3DOH5HlnH09IrAM_VaOuNxFH8pnWxzIVu2g-9jz2NuaNff7RcUsTqQcrpLpzpFgB5mmsiw33tGJsmKPYqEaEoO6CBCk976FKBbgpSdoHlCpYfp5k8qt26rmSDixiUeakUghGiXzKnabzuxllt59naO1zQiENjdXdnDp8jFYkmFuQ04C5evZwrljKy2nsDEnox00VFClbvhSOaD3bCZGgwWAYUpYFaUs1yLsYG" alt="用户头像" class="user-avatar" />
+            </div>
+            <span class="user-profile-name">葫芦</span>
+          </div>
+
+          <div class="sidebar-divider"></div>
+
+          <!-- Rest of the tabs -->
+          <div class="sidebar-menu-list">
+            <button 
+              class="sidebar-item" 
+              :class="{ active: activeSidebarTab === 'subscribe' }"
+              @click="activeSidebarTab = 'subscribe'"
+            >
+              <span class="material-symbols-outlined">stars</span>
+              <span>订阅中心</span>
+            </button>
+            <button 
+              class="sidebar-item" 
+              :class="{ active: activeSidebarTab === 'openMethod' }"
+              @click="activeSidebarTab = 'openMethod'"
+            >
+              <span class="material-symbols-outlined">open_in_new</span>
+              <span>打开方式</span>
+            </button>
+            <button 
+              class="sidebar-item" 
+              :class="{ active: activeSidebarTab === 'searchBar' }"
+              @click="activeSidebarTab = 'searchBar'"
+            >
+              <span class="material-symbols-outlined">search</span>
+              <span>搜索栏</span>
+            </button>
+            <button 
+              class="sidebar-item" 
+              :class="{ active: activeSidebarTab === 'icon' }"
+              @click="activeSidebarTab = 'icon'"
+            >
+              <span class="material-symbols-outlined">crop_square</span>
+              <span>图标</span>
+            </button>
+            <button 
+              class="sidebar-item" 
+              :class="{ active: activeSidebarTab === 'dateTime' }"
+              @click="activeSidebarTab = 'dateTime'"
+            >
+              <span class="material-symbols-outlined">schedule</span>
+              <span>时间/日期</span>
+            </button>
+            <button 
+              class="sidebar-item" 
+              :class="{ active: activeSidebarTab === 'themeWallpaper' }"
+              @click="activeSidebarTab = 'themeWallpaper'"
+            >
+              <span class="material-symbols-outlined">palette</span>
+              <span>主题/壁纸</span>
+            </button>
+            <button 
+              class="sidebar-item" 
+              :class="{ active: activeSidebarTab === 'layout' }"
+              @click="activeSidebarTab = 'layout'"
+            >
+              <span class="material-symbols-outlined">grid_view</span>
+              <span>布局</span>
+            </button>
+            <button 
+              class="sidebar-item" 
+              :class="{ active: activeSidebarTab === 'sidebar' }"
+              @click="activeSidebarTab = 'sidebar'"
+            >
+              <span class="material-symbols-outlined">dock_to_left</span>
+              <span>侧边栏</span>
+            </button>
+            <button 
+              class="sidebar-item" 
+              :class="{ active: activeSidebarTab === 'backup' }"
+              @click="activeSidebarTab = 'backup'"
+            >
+              <span class="material-symbols-outlined">cloud_sync</span>
+              <span>备份与恢复</span>
+            </button>
+            <button 
+              class="sidebar-item" 
+              :class="{ active: activeSidebarTab === 'reset' }"
+              @click="activeSidebarTab = 'reset'"
+            >
+              <span class="material-symbols-outlined">settings_backup_restore</span>
+              <span>重置设置</span>
+            </button>
+            <button 
+              class="sidebar-item" 
+              :class="{ active: activeSidebarTab === 'about' }"
+              @click="activeSidebarTab = 'about'"
+            >
+              <span class="material-symbols-outlined">info</span>
+              <span>关于</span>
+            </button>
+          </div>
+        </aside>
+
+        <!-- Right Content Layout -->
+        <div class="modal-right-layout">
+          <!-- Top Header Section -->
+          <header class="modal-top-header">
+            <div class="header-titles">
+              <h2 class="settings-panel-title">
+                {{ activeSidebarTab === 'user' ? '个人信息' :
+                   activeSidebarTab === 'subscribe' ? '订阅中心' :
+                   activeSidebarTab === 'openMethod' ? '打开方式' :
+                   activeSidebarTab === 'searchBar' ? '搜索栏' :
+                   activeSidebarTab === 'icon' ? '图标' : '选项设置' }}
+              </h2>
+              <p class="settings-panel-subtitle">
+                {{ activeSidebarTab === 'subscribe' ? '订阅更多丰富功能' :
+                   activeSidebarTab === 'openMethod' ? '图标、搜索结果' :
+                   activeSidebarTab === 'searchBar' ? '搜索栏样式、翻译' :
+                   activeSidebarTab === 'icon' ? '图标样式、图标间距、宽度' : '' }}
+              </p>
+            </div>
+            <!-- Close Button -->
+            <button class="modal-close-btn" type="button" @click="handleClose">
+              <span class="material-symbols-outlined">close</span>
+            </button>
+          </header>
+
+          <!-- Main Scroll Content Area -->
+          <main class="modal-content-area">
+            
+            <!-- PANEL 1: USER PROFILE -->
+            <div v-if="activeSidebarTab === 'user'" class="settings-group-stack">
+              <div class="settings-card user-info-card">
+                <div class="user-avatar-row">
+                  <div class="avatar-large-wrap">
+                    <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCUv2Ljjc64AkP--cGig7Zbi4AiCKMPjEYmnD6pm-O3DOH5HlnH09IrAM_VaOuNxFH8pnWxzIVu2g-9jz2NuaNff7RcUsTqQcrpLpzpFgB5mmsiw33tGJsmKPYqEaEoO6CBCk976FKBbgpSdoHlCpYfp5k8qt26rmSDixiUeakUghGiXzKnabzuxllt59naO1zQiENjdXdnDp8jFYkmFuQ04C5evZwrljKy2nsDEnox00VFClbvhSOaD3bCZGgwWAYUpYFaUs1yLsYG" alt="Avatar" class="avatar-large" />
+                  </div>
+                  <button class="avatar-more-btn">
+                    <span class="material-symbols-outlined">more_horiz</span>
+                  </button>
+                </div>
+
+                <div class="info-row">
+                  <span class="info-label">昵称</span>
+                  <span class="info-value">葫芦</span>
+                  <span class="info-action">编辑</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">邮箱</span>
+                  <span class="info-value">893522807@qq.com</span>
+                  <span class="info-action">修改</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">手机</span>
+                  <span class="info-value value-dim">未绑定</span>
+                  <span class="info-action">绑定</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">密码</span>
+                  <span class="info-value">••••••</span>
+                  <span class="info-action">修改</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">微信</span>
+                  <span class="info-value">已绑定</span>
+                  <span class="info-action action-dim">解绑</span>
+                </div>
+              </div>
+
+              <!-- Action Card 1 -->
+              <button class="settings-card action-single-card flex justify-center text-blue-400 font-semibold">
+                同步到本地
+              </button>
+
+              <div class="backup-label">上次备份: 2026-06-03 10:59:55</div>
+
+              <!-- Action Card 2 -->
+              <div class="settings-card flex flex-col gap-4 p-5">
+                <button class="text-left text-blue-400 font-semibold hover:opacity-80">立即备份</button>
+                <div class="card-inner-divider"></div>
+                <button class="text-left text-blue-400 font-semibold hover:opacity-80">恢复历史数据</button>
+              </div>
+
+              <!-- Action Card 3 -->
+              <div class="settings-card flex flex-col gap-4 p-5">
+                <button class="text-left text-blue-400 font-semibold hover:opacity-80">导出本地数据</button>
+                <div class="card-inner-divider"></div>
+                <button class="text-left text-blue-400 font-semibold hover:opacity-80">导入备份数据</button>
+              </div>
+
+              <!-- Logout -->
+              <button class="settings-card action-single-card flex justify-center text-red-500 font-semibold">
+                退出登录
+              </button>
+            </div>
+
+            <!-- PANEL 2: SUBSCRIBE CENTER -->
+            <div v-else-if="activeSidebarTab === 'subscribe'" class="settings-group-stack">
+              <div class="settings-card p-5">
+                <h3 class="card-section-title">我的权益</h3>
+                <div class="rights-list-row mt-4">
+                  <span class="rights-label">PDF转换大师</span>
+                  <span class="rights-val">10/10</span>
+                </div>
+                <div class="card-inner-divider my-3"></div>
+                <div class="rights-list-row">
+                  <span class="rights-label">AiPPT</span>
+                  <span class="rights-val">1/1</span>
+                </div>
+              </div>
+
+              <!-- Orders button -->
+              <button class="settings-card p-5 flex justify-between items-center text-left hover:bg-white/5 transition-colors">
+                <span class="font-semibold text-[15px] text-white">我的订单</span>
+                <span class="material-symbols-outlined text-white/40">chevron_right</span>
+              </button>
+            </div>
+
+            <!-- PANEL 3: OPEN METHOD -->
+            <div v-else-if="activeSidebarTab === 'openMethod'" class="settings-group-stack">
+              <div class="settings-card p-5 flex justify-between items-center">
+                <span class="font-medium text-[14px]">新标签页打开搜索结果</span>
+                <label class="switch-toggle">
+                  <input type="checkbox" v-model="newTabSearch" />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+
+              <div class="settings-card p-5 flex justify-between items-center">
+                <span class="font-medium text-[14px]">新标签页打开图标</span>
+                <label class="switch-toggle">
+                  <input type="checkbox" v-model="newTabIcon" />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- PANEL 4: SEARCH BAR SETTINGS -->
+            <div v-else-if="activeSidebarTab === 'searchBar'" class="settings-group-stack">
+              <div class="settings-card p-5 flex flex-col gap-6">
+                <!-- Toggle show search -->
+                <div class="flex justify-between items-center">
+                  <span class="font-medium text-[14px]">显示搜索栏</span>
+                  <label class="switch-toggle">
+                    <input type="checkbox" v-model="showSearch" />
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+
+                <!-- Slider 1 -->
+                <div class="slider-row-item">
+                  <div class="slider-meta">
+                    <span class="slider-title">搜索栏高度</span>
+                    <span class="slider-val">{{ searchHeight }} px</span>
+                  </div>
+                  <input type="range" min="30" max="80" v-model="searchHeight" class="settings-range-slider" />
+                </div>
+
+                <!-- Slider 2 -->
+                <div class="slider-row-item">
+                  <div class="slider-meta">
+                    <span class="slider-title">搜索栏圆角</span>
+                    <span class="slider-val">{{ searchRadius }} px</span>
+                  </div>
+                  <input type="range" min="0" max="40" v-model="searchRadius" class="settings-range-slider" />
+                </div>
+
+                <!-- Slider 3 -->
+                <div class="slider-row-item">
+                  <div class="slider-meta">
+                    <span class="slider-title">搜索栏透明</span>
+                    <span class="slider-val">{{ parseFloat(String(searchOpacity)).toFixed(2) }}</span>
+                  </div>
+                  <input type="range" min="0" max="1" step="0.05" v-model="searchOpacity" class="settings-range-slider" />
+                </div>
+              </div>
+
+              <!-- History Toggle -->
+              <div class="settings-card p-5 flex justify-between items-center">
+                <span class="font-medium text-[14px]">搜索历史</span>
+                <label class="switch-toggle">
+                  <input type="checkbox" v-model="searchHistory" />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+
+              <!-- Translation Toggle -->
+              <div class="settings-card p-5 flex justify-between items-center">
+                <span class="font-medium text-[14px]">关闭翻译</span>
+                <label class="switch-toggle">
+                  <input type="checkbox" v-model="autoTranslate" />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+
+              <!-- Suggestion Toggle -->
+              <div class="settings-card p-5 flex justify-between items-center">
+                <span class="font-medium text-[14px]">开启搜索建议</span>
+                <button class="bg-blue-500 text-white font-semibold text-xs px-4 py-1.5 rounded-lg hover:bg-blue-600 transition-colors">
+                  开启
+                </button>
+              </div>
+
+              <!-- Language selector -->
+              <div class="settings-card p-5 flex justify-between items-center">
+                <span class="font-medium text-[14px]">默认翻译</span>
+                <div class="select-box-mock">
+                  <span>Select</span>
+                  <span class="material-symbols-outlined text-[18px] opacity-40">expand_more</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- PANEL 5: APP ICONS SETTINGS -->
+            <div v-else-if="activeSidebarTab === 'icon'" class="settings-group-stack">
+              <div class="settings-card p-5 flex flex-col gap-6">
+                <!-- Icon type toggles (Default vs Circular) -->
+                <div class="flex gap-4">
+                  <button 
+                    class="icon-layout-option flex-1 flex flex-col items-center gap-3 p-4 rounded-xl border border-white/5 bg-white/5"
+                    :class="{ active: iconStyle === 'default' }"
+                    @click="iconStyle = 'default'"
+                  >
+                    <div class="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center">
+                      <span class="material-symbols-outlined text-white/80">pets</span>
+                    </div>
+                    <span class="text-xs font-semibold">默认</span>
+                  </button>
+
+                  <button 
+                    class="icon-layout-option flex-1 flex flex-col items-center gap-3 p-4 rounded-xl border border-white/5 bg-white/5"
+                    :class="{ active: iconStyle === 'circle' }"
+                    @click="iconStyle = 'circle'"
+                  >
+                    <div class="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center">
+                      <span class="material-symbols-outlined text-white/80">pets</span>
+                    </div>
+                    <span class="text-xs font-semibold">圆形</span>
+                  </button>
+                </div>
+
+                <!-- Sliders for icon styles -->
+                <div class="slider-row-item">
+                  <div class="slider-meta">
+                    <span class="slider-title">图标大小</span>
+                    <span class="slider-val">{{ iconSize }} px</span>
+                  </div>
+                  <input type="range" min="40" max="96" v-model="iconSize" class="settings-range-slider" />
+                </div>
+
+                <div class="slider-row-item">
+                  <div class="slider-meta">
+                    <span class="slider-title">图标圆角</span>
+                    <span class="slider-val">{{ iconRadius }} px</span>
+                  </div>
+                  <input type="range" min="0" max="48" v-model="iconRadius" class="settings-range-slider" />
+                </div>
+
+                <div class="slider-row-item">
+                  <div class="slider-meta">
+                    <span class="slider-title">不透明度</span>
+                    <span class="slider-val">{{ parseFloat(String(iconOpacity)).toFixed(2) }} %</span>
+                  </div>
+                  <input type="range" min="0.1" max="1" step="0.05" v-model="iconOpacity" class="settings-range-slider" />
+                </div>
+              </div>
+
+              <!-- Icon spacing settings -->
+              <div class="settings-card p-5 flex flex-col gap-6">
+                <div class="flex justify-between items-center">
+                  <span class="font-medium text-[14px]">间距</span>
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs text-white/40">同步</span>
+                    <label class="switch-toggle">
+                      <input type="checkbox" v-model="syncSpacing" />
+                      <span class="switch-slider"></span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="slider-row-item">
+                  <div class="slider-meta">
+                    <span class="slider-title">图标间距</span>
+                    <span class="slider-val">{{ iconSpacing }} px</span>
+                  </div>
+                  <input type="range" min="10" max="64" v-model="iconSpacing" class="settings-range-slider" />
+                </div>
+              </div>
+
+              <!-- Icon Labels naming settings -->
+              <div class="settings-card p-5 flex flex-col gap-6">
+                <div class="flex justify-between items-center">
+                  <span class="font-medium text-[14px]">图标名称</span>
+                  <label class="switch-toggle">
+                    <input type="checkbox" v-model="showIconName" />
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+
+                <div class="slider-row-item">
+                  <div class="slider-meta">
+                    <span class="slider-title">文字大小</span>
+                    <span class="slider-val">{{ iconTextSize }} px</span>
+                  </div>
+                  <input type="range" min="10" max="24" v-model="iconTextSize" class="settings-range-slider" />
+                </div>
+
+                <div class="flex flex-col gap-2">
+                  <span class="text-xs text-white/50 font-medium">名称颜色</span>
+                  <div class="color-palette-horizontal mt-1">
+                    <button 
+                      v-for="c in iconColors" 
+                      :key="c" 
+                      class="color-swatch-item flex items-center justify-center border border-white/10" 
+                      :style="{ background: c }"
+                      @click="iconNameColor = c"
+                    >
+                      <span v-if="iconNameColor === c" class="material-symbols-outlined text-[14px]" :style="{ color: c === '#ffffff' ? '#000000' : '#ffffff' }">done</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Max Width settings -->
+              <div class="settings-card p-5 flex flex-col gap-6">
+                <span class="font-medium text-[14px]">图标最大宽度</span>
+                
+                <div class="flex items-center justify-between">
+                  <span class="text-xs text-white/50">单位</span>
+                  <div class="toggle-unit-bar">
+                    <button 
+                      class="unit-btn" 
+                      :class="{ active: iconUnit === 'px' }"
+                      @click="iconUnit = 'px'"
+                    >px</button>
+                    <button 
+                      class="unit-btn" 
+                      :class="{ active: iconUnit === '%' }"
+                      @click="iconUnit = '%'"
+                    >%</button>
+                  </div>
+                </div>
+
+                <div class="slider-row-item">
+                  <input 
+                    type="range" 
+                    :min="iconUnit === '%' ? 50 : 600" 
+                    :max="iconUnit === '%' ? 100 : 1800" 
+                    :step="iconUnit === '%' ? 5 : 50" 
+                    v-model="iconMaxWidth" 
+                    class="settings-range-slider" 
+                  />
+                  <div class="flex justify-between mt-2 text-[12px] text-white/50">
+                    <span>{{ iconMaxWidth }} {{ iconUnit }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Reset Layout button -->
+              <button 
+                class="settings-card p-5 flex justify-center text-red-500 font-semibold hover:bg-white/5 transition-colors"
+                @click="itabStore.resetIconSettings"
+              >
+                重置图标布局
+              </button>
+            </div>
+
+            <!-- PANEL: DATE TIME -->
+            <div v-else-if="activeSidebarTab === 'dateTime'" class="settings-group-stack">
+              <div class="settings-card p-5 flex flex-col gap-6">
+                <!-- Toggle showTime -->
+                <div class="flex justify-between items-center">
+                  <span class="font-medium text-[14px]">显示时间</span>
+                  <label class="switch-toggle">
+                    <input type="checkbox" v-model="showTime" />
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+
+                <!-- Fields grid selectors -->
+                <div class="grid grid-cols-3 gap-3 p-4 bg-gray-50/50 rounded-xl">
+                  <button 
+                    class="py-2.5 px-4 text-xs font-semibold rounded-lg border transition-all text-center"
+                    :class="timeFields.includes('date') ? 'border-blue-500 bg-blue-50/20 text-blue-500' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'"
+                    @click="toggleTimeField('date')"
+                  >
+                    月日
+                  </button>
+                  <button 
+                    class="py-2.5 px-4 text-xs font-semibold rounded-lg border transition-all text-center"
+                    :class="timeFields.includes('week') ? 'border-blue-500 bg-blue-50/20 text-blue-500' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'"
+                    @click="toggleTimeField('week')"
+                  >
+                    周
+                  </button>
+                  <button 
+                    class="py-2.5 px-4 text-xs font-semibold rounded-lg border transition-all text-center"
+                    :class="timeFields.includes('lunar') ? 'border-blue-500 bg-blue-50/20 text-blue-500' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'"
+                    @click="toggleTimeField('lunar')"
+                  >
+                    农历
+                  </button>
+                  <button 
+                    class="py-2.5 px-4 text-xs font-semibold rounded-lg border transition-all text-center"
+                    :class="timeFields.includes('hour24') ? 'border-blue-500 bg-blue-50/20 text-blue-500' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'"
+                    @click="toggleTimeField('hour24')"
+                  >
+                    24
+                  </button>
+                  <button 
+                    class="py-2.5 px-4 text-xs font-semibold rounded-lg border transition-all text-center"
+                    :class="timeFields.includes('seconds') ? 'border-blue-500 bg-blue-50/20 text-blue-500' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'"
+                    @click="toggleTimeField('seconds')"
+                  >
+                    秒
+                  </button>
+                  <button 
+                    class="py-2.5 px-4 text-xs font-semibold rounded-lg border transition-all text-center"
+                    :class="timeFields.includes('bold') ? 'border-blue-500 bg-blue-50/20 text-blue-500' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'"
+                    @click="toggleTimeField('bold')"
+                  >
+                    粗体
+                  </button>
+                </div>
+
+                <!-- Text Size Slider -->
+                <div class="slider-row-item">
+                  <div class="slider-meta">
+                    <span class="slider-title">大小</span>
+                    <span class="slider-val">{{ timeSize }} px</span>
+                  </div>
+                  <input type="range" min="30" max="150" v-model="timeSize" class="settings-range-slider" />
+                </div>
+
+                <!-- Font Select Box -->
+                <div class="flex justify-between items-center">
+                  <span class="font-medium text-[14px]">字体</span>
+                  <div class="relative">
+                    <select v-model="timeFont" class="bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 text-xs text-gray-700 focus:outline-none focus:border-blue-500 cursor-pointer">
+                      <option value="HarmonyOS">HarmonyOS</option>
+                      <option value="system-ui">系统默认</option>
+                      <option value="serif">宋体/衬线</option>
+                      <option value="monospace">等宽字体</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Time Colors Swatch -->
+                <div class="flex flex-col gap-2">
+                  <span class="text-xs text-gray-500 font-medium">颜色</span>
+                  <div class="color-palette-horizontal">
+                    <button 
+                      v-for="c in timeColors" 
+                      :key="c" 
+                      class="color-swatch-item flex items-center justify-center border border-gray-200" 
+                      :style="{ background: c }"
+                      @click="timeColor = c"
+                    >
+                      <span v-if="timeColor === c" class="material-symbols-outlined text-[14px]" :style="{ color: c === '#ffffff' ? '#000000' : '#ffffff' }">done</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PANEL: THEME WALLPAPER -->
+            <div v-else-if="activeSidebarTab === 'themeWallpaper'" class="settings-group-stack">
+              <div class="settings-card p-5 flex flex-col gap-6">
+                <!-- darkMode toggles -->
+                <div class="flex justify-between items-center">
+                  <span class="font-medium text-[14px]">深色模式</span>
+                  <label class="switch-toggle">
+                    <input type="checkbox" v-model="darkMode" />
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="font-medium text-[14px]">跟随系统</span>
+                  <label class="switch-toggle">
+                    <input type="checkbox" v-model="followSystem" />
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+
+                <!-- themeColors Swatch -->
+                <div class="flex flex-col gap-2">
+                  <span class="text-xs text-gray-500 font-medium">主题色</span>
+                  <div class="color-palette-horizontal">
+                    <button 
+                      v-for="c in themeColors" 
+                      :key="c" 
+                      class="color-swatch-item flex items-center justify-center border border-gray-200" 
+                      :style="{ background: c }"
+                      @click="themeColor = c"
+                    >
+                      <span v-if="themeColor === c" class="material-symbols-outlined text-[14px]" :style="{ color: c === '#ffffff' ? '#000000' : '#ffffff' }">done</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Wallpaper settings -->
+              <div class="settings-card p-5 flex flex-col gap-5">
+                <span class="font-medium text-[14px]">壁纸</span>
+                
+                <!-- Wallpaper preview card -->
+                <div class="relative w-full h-[180px] rounded-xl overflow-hidden bg-slate-900 border border-gray-200/50 flex flex-col justify-end p-4">
+                  <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80" alt="Wallpaper Preview" class="absolute inset-0 w-full h-full object-cover" />
+                  <div class="absolute inset-0 bg-black/20"></div>
+                  <div class="relative z-10 flex gap-4 w-full">
+                    <button class="flex-grow py-2 bg-white/95 hover:bg-white text-gray-800 text-xs font-semibold rounded-lg shadow transition-all text-center">更换壁纸</button>
+                    <button class="flex-grow py-2 bg-white/95 hover:bg-white text-gray-800 text-xs font-semibold rounded-lg shadow transition-all text-center">下载壁纸</button>
+                  </div>
+                </div>
+
+                <!-- Sliders for mask and blur -->
+                <div class="slider-row-item">
+                  <div class="slider-meta">
+                    <span class="slider-title">遮罩浓度</span>
+                    <span class="slider-val">{{ (wallpaperMask * 100).toFixed(0) }} %</span>
+                  </div>
+                  <input type="range" min="0" max="1" step="0.05" v-model="wallpaperMask" class="settings-range-slider" />
+                </div>
+
+                <div class="slider-row-item">
+                  <div class="slider-meta">
+                    <span class="slider-title">模糊度</span>
+                    <span class="slider-val">{{ wallpaperBlur }} %</span>
+                  </div>
+                  <input type="range" min="0" max="20" v-model="wallpaperBlur" class="settings-range-slider" />
+                </div>
+              </div>
+
+              <!-- Auto Wallpaper -->
+              <div class="settings-card p-5 flex justify-between items-center">
+                <span class="font-medium text-[14px]">自动壁纸</span>
+                <div>
+                  <select v-model="autoWallpaper" class="bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 text-xs text-gray-700 focus:outline-none focus:border-blue-500 cursor-pointer">
+                    <option value="none">不自动切换</option>
+                    <option value="daily">每日切换</option>
+                    <option value="hourly">每小时切换</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Wallpaper Switch Button -->
+              <div class="settings-card p-5 flex justify-between items-center">
+                <span class="font-medium text-[14px]">桌面显示壁纸切换按钮</span>
+                <label class="switch-toggle">
+                  <input type="checkbox" v-model="showWallpaperSwitch" />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- PANEL: LAYOUT -->
+            <div v-else-if="activeSidebarTab === 'layout'" class="settings-group-stack">
+              <div class="settings-card p-5 flex flex-col gap-6">
+                <span class="text-xs text-gray-500 font-semibold text-center mb-1">点击桌面时间也可以快速切换极简模式</span>
+                
+                <div class="flex gap-4">
+                  <!-- Widget layout card -->
+                  <button 
+                    class="flex-1 flex flex-col items-center gap-3 p-4 rounded-xl border transition-all bg-gray-50/50"
+                    :class="layoutMode === 'widget' ? 'border-blue-500 bg-blue-50/20 text-blue-600' : 'border-gray-200 text-gray-500 hover:bg-gray-100/30'"
+                    @click="layoutMode = 'widget'"
+                  >
+                    <!-- Layout schematic (Widget) -->
+                    <div class="w-full h-24 rounded-lg bg-gray-200/50 flex flex-col items-center justify-center gap-2 p-3">
+                      <div class="w-16 h-4 bg-gray-400/30 rounded"></div>
+                      <div class="grid grid-cols-4 gap-1 w-full mt-2">
+                        <div v-for="n in 8" :key="n" class="h-4 bg-gray-400/40 rounded-sm"></div>
+                      </div>
+                    </div>
+                    <span class="px-5 py-1 text-xs font-semibold rounded-full" :class="layoutMode === 'widget' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-600'">组件</span>
+                  </button>
+
+                  <!-- Simple layout card -->
+                  <button 
+                    class="flex-1 flex flex-col items-center gap-3 p-4 rounded-xl border transition-all bg-gray-50/50"
+                    :class="layoutMode === 'simple' ? 'border-blue-500 bg-blue-50/20 text-blue-600' : 'border-gray-200 text-gray-500 hover:bg-gray-100/30'"
+                    @click="layoutMode = 'simple'"
+                  >
+                    <!-- Layout schematic (Simple) -->
+                    <div class="w-full h-24 rounded-lg bg-gray-200/50 flex flex-col items-center justify-center p-3">
+                      <div class="w-20 h-6 bg-gray-400/40 rounded mb-2"></div>
+                      <div class="w-28 h-1 bg-gray-400/30 rounded mt-2"></div>
+                    </div>
+                    <span class="px-5 py-1 text-xs font-semibold rounded-full" :class="layoutMode === 'simple' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-600'">极简</span>
+                  </button>
+                </div>
+
+                <div class="card-inner-divider my-2"></div>
+
+                <div class="flex justify-between items-center">
+                  <span class="font-medium text-[14px]">底部显示一言</span>
+                  <label class="switch-toggle">
+                    <input type="checkbox" v-model="showQuote" />
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- PANEL: SIDEBAR -->
+            <div v-else-if="activeSidebarTab === 'sidebar'" class="settings-group-stack">
+              <div class="settings-card p-5 flex flex-col gap-6">
+                
+                <div class="flex gap-4">
+                  <!-- Left Sidebar Option -->
+                  <button 
+                    class="flex-1 flex flex-col items-center gap-3 p-4 rounded-xl border transition-all bg-gray-50/50"
+                    :class="sidebarPosition === 'left' ? 'border-blue-500 bg-blue-50/20 text-blue-600' : 'border-gray-200 text-gray-500 hover:bg-gray-100/30'"
+                    @click="sidebarPosition = 'left'"
+                  >
+                    <!-- Left Sidebar schematic -->
+                    <div class="w-full h-20 rounded-lg bg-gray-200/50 flex p-1.5 gap-2.5">
+                      <div class="w-3.5 h-full bg-blue-500/70 rounded-sm flex flex-col gap-1.5 p-1 items-center">
+                        <div class="w-1.5 h-1.5 rounded-full bg-white"></div>
+                        <div class="w-1.5 h-1.5 rounded-full bg-white/60"></div>
+                        <div class="w-1.5 h-1.5 rounded-full bg-white/60"></div>
+                      </div>
+                      <div class="flex-1 h-full bg-gray-400/20 rounded-sm"></div>
+                    </div>
+                    <span class="px-5 py-1 text-xs font-semibold rounded-full" :class="sidebarPosition === 'left' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-600'">左侧</span>
+                  </button>
+
+                  <!-- Right Sidebar Option -->
+                  <button 
+                    class="flex-1 flex flex-col items-center gap-3 p-4 rounded-xl border transition-all bg-gray-50/50"
+                    :class="sidebarPosition === 'right' ? 'border-blue-500 bg-blue-50/20 text-blue-600' : 'border-gray-200 text-gray-500 hover:bg-gray-100/30'"
+                    @click="sidebarPosition = 'right'"
+                  >
+                    <!-- Right Sidebar schematic -->
+                    <div class="w-full h-20 rounded-lg bg-gray-200/50 flex p-1.5 gap-2.5">
+                      <div class="flex-1 h-full bg-gray-400/20 rounded-sm"></div>
+                      <div class="w-3.5 h-full bg-blue-500/70 rounded-sm flex flex-col gap-1.5 p-1 items-center">
+                        <div class="w-1.5 h-1.5 rounded-full bg-white"></div>
+                        <div class="w-1.5 h-1.5 rounded-full bg-white/60"></div>
+                        <div class="w-1.5 h-1.5 rounded-full bg-white/60"></div>
+                      </div>
+                    </div>
+                    <span class="px-5 py-1 text-xs font-semibold rounded-full" :class="sidebarPosition === 'right' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-600'">右侧</span>
+                  </button>
+                </div>
+
+                <div class="card-inner-divider my-1"></div>
+
+                <div class="flex justify-between items-center">
+                  <span class="font-medium text-[14px]">自动隐藏</span>
+                  <label class="switch-toggle">
+                    <input type="checkbox" v-model="sidebarAutoHide" />
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+
+                <div class="flex justify-between items-center">
+                  <span class="font-medium text-[14px]">记住上次分组</span>
+                  <label class="switch-toggle">
+                    <input type="checkbox" v-model="sidebarRememberGroup" />
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+
+                <div class="flex justify-between items-center">
+                  <span class="font-medium text-[14px]">鼠标滚轮滚动分组</span>
+                  <label class="switch-toggle">
+                    <input type="checkbox" v-model="sidebarScrollGroup" />
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+
+                <div class="slider-row-item">
+                  <div class="slider-meta">
+                    <span class="slider-title">透明度</span>
+                    <span class="slider-val">{{ parseFloat(String(sidebarOpacity)).toFixed(2) }}</span>
+                  </div>
+                  <input type="range" min="0.05" max="0.9" step="0.05" v-model="sidebarOpacity" class="settings-range-slider" />
+                </div>
+
+                <div class="slider-row-item">
+                  <div class="slider-meta">
+                    <span class="slider-title">宽度</span>
+                    <span class="slider-val">{{ sidebarWidth }} px</span>
+                  </div>
+                  <input type="range" min="30" max="80" v-model="sidebarWidth" class="settings-range-slider" />
+                </div>
+              </div>
+            </div>
+
+            <!-- PANEL: RESET SETTINGS -->
+            <div v-else-if="activeSidebarTab === 'reset'" class="settings-group-stack">
+              <div class="settings-card p-5 flex justify-between items-center bg-white border border-gray-200/50">
+                <div class="flex flex-col gap-1 max-w-[280px]">
+                  <span class="font-medium text-[14px] text-gray-800">重置设置</span>
+                  <span class="text-xs text-gray-400">重置成默认配置，如壁纸、布局，但不会重置图标</span>
+                </div>
+                <button 
+                  class="bg-blue-500 hover:bg-blue-600 text-white font-semibold text-xs px-5 py-2 rounded-lg transition-colors"
+                  @click="itabStore.resetConfigSettings"
+                >
+                  重置
+                </button>
+              </div>
+
+              <div class="settings-card p-5 flex justify-between items-center bg-white border border-gray-200/50">
+                <div class="flex flex-col gap-1 max-w-[280px]">
+                  <span class="font-medium text-[14px] text-gray-800">重置图标</span>
+                  <span class="text-xs text-gray-400">重置您的图标成默认</span>
+                </div>
+                <button 
+                  class="bg-blue-500 hover:bg-blue-600 text-white font-semibold text-xs px-5 py-2 rounded-lg transition-colors"
+                  @click="itabStore.resetIconSettings"
+                >
+                  重置
+                </button>
+              </div>
+            </div>
+
+            <!-- PLACEHOLDERS FOR OTHERS -->
+            <div v-else class="settings-card p-8 text-center text-white/40">
+              <span class="material-symbols-outlined text-[48px] opacity-30">construction</span>
+              <p class="mt-4 text-[14px]">该面板正在建设中...</p>
+            </div>
+
+          </main>
+        </div>
+      </div>
+    </div>
+  </Transition>
+</template>
+
+<style scoped>
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.15);
+  z-index: 9999;
+  display: flex;
+  justify-content: flex-end;
+  align-items: stretch;
+}
+
+/* Overlay close button on the left of the drawer */
+.overlay-close-btn {
+  position: absolute;
+  left: calc(100vw - 520px - 64px);
+  top: 24px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
+  cursor: pointer;
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 200ms ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.overlay-close-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  transform: scale(1.08);
+}
+
+.overlay-close-btn .material-symbols-outlined {
+  font-size: 22px;
+}
+
+@media (max-width: 640px) {
+  .overlay-close-btn {
+    left: 16px;
+    top: 16px;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 10001;
+  }
+}
+
+.modal-container {
+  position: relative;
+  width: 520px;
+  max-width: 100%;
+  height: 100vh;
+  background: rgba(243, 244, 246, 0.96);
+  backdrop-filter: blur(40px);
+  border-left: 1px solid rgba(0, 0, 0, 0.08);
+  border-top-left-radius: 28px;
+  border-bottom-left-radius: 28px;
+  box-shadow: -12px 0 48px rgba(0, 0, 0, 0.15);
+  display: flex;
+  overflow: hidden;
+  color: #1f2937;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+/* Sidebar styles */
+.modal-sidebar {
+  width: 180px;
+  background: rgba(255, 255, 255, 0.35);
+  border-right: 1px solid rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  flex-shrink: 0;
+}
+
+.user-profile-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 24px 16px;
+  cursor: pointer;
+  transition: background 150ms ease;
+  border-left: 3px solid transparent;
+  color: #1f2937;
+}
+
+.user-profile-header:hover {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+.user-profile-header.active {
+  background: rgba(59, 130, 246, 0.08);
+  color: #3b82f6;
+  font-weight: 600;
+  border-left-color: #3b82f6;
+}
+
+.user-avatar-wrap {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.user-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.user-profile-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: inherit;
+}
+
+.sidebar-divider {
+  height: 1px;
+  background: rgba(0, 0, 0, 0.06);
+  margin: 0 12px;
+}
+
+.sidebar-menu-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: transparent;
+  border: 0;
+  border-radius: 0 12px 12px 0;
+  color: rgba(31, 41, 55, 0.75);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: all 180ms ease;
+  border-left: 3px solid transparent;
+}
+
+.sidebar-item:hover {
+  background: rgba(0, 0, 0, 0.03);
+  color: #000;
+}
+
+.sidebar-item.active {
+  background: rgba(59, 130, 246, 0.08);
+  color: #3b82f6;
+  font-weight: 600;
+  border-left-color: #3b82f6;
+}
+
+.sidebar-item .material-symbols-outlined {
+  font-size: 18px;
+}
+
+/* Right content layouts */
+.modal-right-layout {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+}
+
+.modal-top-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 24px 16px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.header-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings-panel-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.settings-panel-subtitle {
+  font-size: 11px;
+  color: rgba(17, 24, 39, 0.45);
+}
+
+.modal-close-btn {
+  background: transparent;
+  border: 0;
+  color: rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 150ms ease;
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .modal-close-btn {
+    display: flex;
+  }
+}
+
+.modal-content-area {
+  flex: 1;
+  padding: 20px 24px;
+  overflow-y: auto;
+  background: rgba(235, 237, 241, 0.45);
+}
+
+/* Form Styles & Cards */
+.settings-group-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.settings-card {
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+  color: #1f2937;
+}
+
+.card-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.rights-list-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+
+.rights-label {
+  color: rgba(31, 41, 55, 0.8);
+}
+
+.rights-val {
+  color: rgba(31, 41, 55, 0.5);
+  font-family: monospace;
+}
+
+.card-inner-divider {
+  height: 1px;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.action-single-card {
+  height: 44px;
+  width: 100%;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  border-radius: 16px;
+  background: #ffffff;
+  transition: background 150ms;
+}
+
+.action-single-card:hover {
+  background: rgba(0, 0, 0, 0.02);
+}
+
+/* User information fields */
+.user-info-card {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.user-avatar-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.avatar-large-wrap {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.avatar-large {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-more-btn {
+  background: transparent;
+  border: 0;
+  color: rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+}
+
+.info-label {
+  width: 70px;
+  color: rgba(31, 41, 55, 0.5);
+}
+
+.info-value {
+  flex: 1;
+  color: #111827;
+  font-weight: 500;
+}
+
+.info-value.value-dim {
+  color: rgba(31, 41, 55, 0.35);
+}
+
+.info-action {
+  color: #3b82f6;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+
+.info-action.action-dim {
+  color: rgba(31, 41, 55, 0.45);
+}
+
+.backup-label {
+  font-size: 11px;
+  color: rgba(0, 0, 0, 0.4);
+  text-align: center;
+  margin-top: 2px;
+}
+
+/* Switch toggle element */
+.switch-toggle {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 22px;
+}
+
+.switch-toggle input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.switch-slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.08);
+  transition: .2s;
+  border-radius: 22px;
+}
+
+.switch-slider:before {
+  position: absolute;
+  content: "";
+  height: 16px;
+  width: 16px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: .2s;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+input:checked + .switch-slider {
+  background-color: #3b82f6;
+}
+
+input:checked + .switch-slider:before {
+  transform: translateX(18px);
+}
+
+/* Range input sliders */
+.slider-row-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.slider-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.slider-title {
+  color: rgba(31, 41, 55, 0.85);
+}
+
+.slider-val {
+  color: rgba(31, 41, 55, 0.5);
+}
+
+.settings-range-slider {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.08);
+  outline: none;
+}
+
+.settings-range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #3b82f6;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(59, 130, 246, 0.3);
+}
+
+/* Dropdown select box */
+.select-box-mock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100px;
+  height: 28px;
+  background: rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(0, 0, 0, 0.03);
+  border-radius: 6px;
+  padding: 0 10px;
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.7);
+  cursor: pointer;
+}
+
+/* Icon layout options */
+.icon-layout-option {
+  cursor: pointer;
+  transition: all 180ms;
+  background: rgba(0, 0, 0, 0.02);
+  color: #4b5563;
+}
+
+.icon-layout-option.active {
+  border-color: #3b82f6;
+  background: rgba(59, 130, 246, 0.08);
+  color: #3b82f6;
+}
+
+/* Color swatches inside list label settings */
+.color-palette-horizontal {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.color-swatch-item {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 0;
+  cursor: pointer;
+  transition: transform 120ms;
+}
+
+.color-swatch-item:hover {
+  transform: scale(1.15);
+}
+
+/* Unit button selectors */
+.toggle-unit-bar {
+  display: flex;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 6px;
+  padding: 2px;
+}
+
+.unit-btn {
+  padding: 3px 10px;
+  font-size: 10px;
+  font-weight: 600;
+  border: 0;
+  background: transparent;
+  color: rgba(0, 0, 0, 0.5);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.unit-btn.active {
+  background: #ffffff;
+  color: #111827;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+
+/* Drawer Transitions */
+.drawer-enter-active,
+.drawer-leave-active {
+  transition: opacity 300ms ease;
+}
+
+.drawer-enter-active .modal-container,
+.drawer-leave-active .modal-container {
+  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.drawer-enter-from {
+  opacity: 0;
+}
+.drawer-enter-from .modal-container {
+  transform: translateX(100%);
+}
+
+.drawer-leave-to {
+  opacity: 0;
+}
+.drawer-leave-to .modal-container {
+  transform: translateX(100%);
+}
+</style>

@@ -1,21 +1,124 @@
 <script setup lang="ts">
-defineProps<{
-  clockLabel: string
-  dateLabel: string
-}>()
+import { ref, computed, onMounted, onUnmounted, shallowRef } from 'vue'
+import solarLunar from 'solarlunar'
+import { useItabStore } from '../../stores/itab'
+
+const itabStore = useItabStore()
+const searchQuery = ref('')
+
+const now = shallowRef(new Date())
+let timerId: number | undefined
+
+onMounted(() => {
+  timerId = window.setInterval(() => {
+    now.value = new Date()
+  }, 500)
+})
+
+onUnmounted(() => {
+  if (timerId !== undefined) {
+    window.clearInterval(timerId)
+  }
+})
+
+const weekdayLabels = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六']
+
+const displayClock = computed(() => {
+  let hoursNum = now.value.getHours()
+  const is24 = itabStore.settings.timeFields.includes('hour24')
+  let ampm = ''
+  if (!is24) {
+    ampm = hoursNum >= 12 ? '下午' : '上午'
+    hoursNum = hoursNum % 12
+    if (hoursNum === 0) hoursNum = 12
+  }
+  
+  const hours = String(hoursNum).padStart(2, '0')
+  const minutes = String(now.value.getMinutes()).padStart(2, '0')
+  const showSec = itabStore.settings.timeFields.includes('seconds')
+  const seconds = showSec ? ':' + String(now.value.getSeconds()).padStart(2, '0') : ''
+  
+  return `${ampm}${hours}:${minutes}${seconds}`
+})
+
+const displayDate = computed(() => {
+  const parts: string[] = []
+  const year = now.value.getFullYear()
+  const month = now.value.getMonth() + 1
+  const date = now.value.getDate()
+  
+  if (itabStore.settings.timeFields.includes('date')) {
+    parts.push(`${month}月${date}日`)
+  }
+  if (itabStore.settings.timeFields.includes('week')) {
+    parts.push(weekdayLabels[now.value.getDay()] || '')
+  }
+  if (itabStore.settings.timeFields.includes('lunar')) {
+    const lunar = solarLunar.solar2lunar(year, month, date)
+    const lunarLabel = (typeof lunar === 'object' && lunar.monthCn && lunar.dayCn) 
+      ? `农历${lunar.monthCn}${lunar.dayCn}` 
+      : ''
+    if (lunarLabel) parts.push(lunarLabel)
+  }
+  
+  return parts.join(' ')
+})
+
+function handleSearch() {
+  if (!searchQuery.value.trim()) return
+  const searchUrl = `https://www.bing.com/search?q=${encodeURIComponent(searchQuery.value.trim())}`
+  window.open(searchUrl, itabStore.settings.newTabSearch ? '_blank' : '_self')
+}
 </script>
 
 <template>
   <header class="clock-search">
-    <h1 class="clock-title">{{ clockLabel }}</h1>
-    <p class="date-label">{{ dateLabel }}</p>
+    <h1 
+      v-if="itabStore.settings.showTime"
+      class="clock-title" 
+      :style="{ 
+        fontSize: `${itabStore.settings.timeSize}px`,
+        fontFamily: itabStore.settings.timeFont === 'system-ui' ? 'system-ui' : itabStore.settings.timeFont,
+        color: itabStore.settings.timeColor,
+        fontWeight: itabStore.settings.timeFields.includes('bold') ? 'bold' : 'normal'
+      }"
+    >
+      {{ displayClock }}
+    </h1>
+    
+    <p 
+      v-if="itabStore.settings.showTime && displayDate" 
+      class="date-label"
+      :style="{
+        fontFamily: itabStore.settings.timeFont === 'system-ui' ? 'system-ui' : itabStore.settings.timeFont,
+        fontWeight: itabStore.settings.timeFields.includes('bold') ? 'bold' : 'normal'
+      }"
+    >
+      {{ displayDate }}
+    </p>
 
-    <form class="search-capsule" role="search">
+    <form 
+      v-if="itabStore.settings.showSearch"
+      class="search-capsule" 
+      role="search"
+      @submit.prevent="handleSearch"
+      :style="{
+        height: `${itabStore.settings.searchHeight}px`,
+        borderRadius: `${itabStore.settings.searchRadius}px`,
+        backgroundColor: `rgba(255, 255, 255, ${itabStore.settings.searchOpacity})`
+      }"
+    >
       <button class="source-button" type="button" aria-label="选择搜索源">
         <span class="source-logo">◆</span>
         <span class="material-symbols-outlined expand-icon">expand_more</span>
       </button>
-      <input class="search-input" type="search" placeholder="输入搜索内容" aria-label="搜索内容" />
+      <input 
+        class="search-input" 
+        type="search" 
+        placeholder="输入搜索内容" 
+        aria-label="搜索内容" 
+        v-model="searchQuery"
+      />
       <button class="search-button" type="submit" aria-label="搜索">
         <span class="material-symbols-outlined">search</span>
       </button>

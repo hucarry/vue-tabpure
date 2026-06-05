@@ -18,8 +18,10 @@ import type { LayoutSize, TabId } from './types/itab'
 import type { WidgetId } from './types/itab'
 import { computed, shallowRef, watch } from 'vue'
 import AddIconModal from './components/itab/AddIconModal.vue'
+import SettingsModal from './components/itab/SettingsModal.vue'
 
 const officeGridRowHeight = 88
+const isSettingsModalOpen = shallowRef(false)
 
 const itabStore = useItabStore()
 const { colNum, officeGridGap } = useResponsive()
@@ -130,12 +132,44 @@ function handleAddComponent(widgetId: WidgetId) {
 </script>
 
 <template>
-  <div class="itab-page grid h-dvh w-screen overflow-hidden text-white">
-    <SidebarRail :active-tab="itabStore.activeTab" :items="navItems" @select-tab="selectTab" />
+  <div 
+    class="itab-page grid h-dvh w-screen overflow-hidden text-white relative z-10"
+    :style="{
+      gridTemplateColumns: itabStore.settings.sidebarPosition === 'right' ? 'minmax(0, 1fr) var(--app-sidebar-width)' : 'var(--app-sidebar-width) minmax(0, 1fr)',
+      '--app-sidebar-width': `${itabStore.settings.sidebarWidth}px`
+    }"
+  >
+    <!-- Wallpaper & mask layer -->
+    <div 
+      class="wallpaper-background" 
+      :style="{
+        filter: `blur(${itabStore.settings.wallpaperBlur}px)`,
+        transform: `scale(${1 + itabStore.settings.wallpaperBlur / 150})`
+      }"
+    ></div>
+    <div 
+      class="wallpaper-mask" 
+      :style="{
+        backgroundColor: `rgba(0, 0, 0, ${itabStore.settings.wallpaperMask})`
+      }"
+    ></div>
+
+    <SidebarRail 
+      :active-tab="itabStore.activeTab" 
+      :items="navItems" 
+      @select-tab="selectTab" 
+      @open-settings="isSettingsModalOpen = true"
+      :style="{
+        order: itabStore.settings.sidebarPosition === 'right' ? 1 : 0,
+        '--sidebar-opacity': itabStore.settings.sidebarOpacity,
+        '--sidebar-border-right': itabStore.settings.sidebarPosition === 'right' ? '0' : '1px solid rgba(255, 255, 255, 0.08)',
+        '--sidebar-border-left': itabStore.settings.sidebarPosition === 'right' ? '1px solid rgba(255, 255, 255, 0.08)' : '0'
+      }"
+    />
 
     <main class="main-canvas relative grid min-h-0 overflow-hidden">
       <StatusButton />
-      <ClockSearch :clock-label="clockLabel" :date-label="dateLabel" />
+      <ClockSearch />
 
       <!-- Tab Change Banner -->
       <Transition name="banner-fade">
@@ -145,7 +179,14 @@ function handleAddComponent(widgetId: WidgetId) {
         </div>
       </Transition>
 
-      <section ref="tabStageRef" class="tab-stage" aria-live="polite" @wheel="handleTabStageWheel">
+      <section 
+        v-if="itabStore.settings.layoutMode === 'widget'"
+        ref="tabStageRef" 
+        class="tab-stage" 
+        aria-live="polite" 
+        @wheel="handleTabStageWheel"
+        :style="{ maxWidth: `${itabStore.settings.iconMaxWidth}${itabStore.settings.iconUnit}` }"
+      >
         <Transition name="tab-slide" mode="out-in">
           <GridLayout
             :key="itabStore.activeTab"
@@ -153,8 +194,14 @@ function handleAddComponent(widgetId: WidgetId) {
             class="office-layout"
             :col-num="colNum"
             :row-height="officeGridRowHeight"
-            :margin="[officeGridGap, officeGridGap]"
-            :style="{ '--grid-row-gap': `${officeGridGap}px`, '--col-num': colNum }"
+            :margin="[
+              itabStore.settings.syncSpacing ? itabStore.settings.iconSpacing : officeGridGap, 
+              itabStore.settings.syncSpacing ? itabStore.settings.iconSpacing : officeGridGap
+            ]"
+            :style="{ 
+              '--grid-row-gap': `${itabStore.settings.syncSpacing ? itabStore.settings.iconSpacing : officeGridGap}px`, 
+              '--col-num': colNum 
+            }"
             :is-bounded="true"
             :is-draggable="true"
             :is-resizable="false"
@@ -209,7 +256,7 @@ function handleAddComponent(widgetId: WidgetId) {
 
       </section>
 
-      <footer class="footer-quote">
+      <footer v-if="itabStore.settings.showQuote" class="footer-quote">
         <p>「 努力的意义从来不在于它一定要带来什么结果，而在于那个主动自发地发挥与实践潜能的过程。 」</p>
       </footer>
     </main>
@@ -224,17 +271,17 @@ function handleAddComponent(widgetId: WidgetId) {
       @update-link="handleUpdateLink"
       @add-component="handleAddComponent"
     />
+
+    <!-- Settings Dialog Modal -->
+    <SettingsModal
+      :is-open="isSettingsModalOpen"
+      @close="isSettingsModalOpen = false"
+    />
   </div>
 </template>
 
 <style scoped>
 .itab-page {
-  grid-template-columns: var(--app-sidebar-width) minmax(0, 1fr);
-  background:
-    radial-gradient(circle at 86% 18%, rgba(253, 224, 71, 0.92) 0, transparent 34%),
-    radial-gradient(circle at 9% 10%, rgba(134, 239, 172, 0.82) 0, transparent 34%),
-    radial-gradient(circle at 47% 80%, rgba(13, 148, 136, 0.9) 0, transparent 57%),
-    linear-gradient(135deg, #10213d 0%, #102b33 45%, #101827 100%);
   font-family:
     'Hanken Grotesk',
     system-ui,
@@ -242,9 +289,33 @@ function handleAddComponent(widgetId: WidgetId) {
     BlinkMacSystemFont,
     'Segoe UI',
     sans-serif;
+  position: relative;
+}
+
+.wallpaper-background {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(circle at 86% 18%, rgba(253, 224, 71, 0.92) 0, transparent 34%),
+    radial-gradient(circle at 9% 10%, rgba(134, 239, 172, 0.82) 0, transparent 34%),
+    radial-gradient(circle at 47% 80%, rgba(13, 148, 136, 0.9) 0, transparent 57%),
+    linear-gradient(135deg, #10213d 0%, #102b33 45%, #101827 100%);
+  pointer-events: none;
+  transition: filter 300ms ease, transform 300ms ease;
+}
+
+.wallpaper-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  transition: background-color 200ms ease;
 }
 
 .main-canvas {
+  position: relative;
+  z-index: 3;
   grid-template-rows:
     4dvh
     28dvh

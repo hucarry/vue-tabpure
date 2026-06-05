@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import type { Layout } from 'grid-layout-plus'
-import type { AppLink, LayoutSize, TabId, WidgetId } from '../types/itab'
+import type { AppLink, LayoutSize, TabId, WidgetId, ItabSettings } from '../types/itab'
 import { layoutSizeMap } from '../constants/itab'
 import { generateLayout } from '../utils/layout'
 import { loadLinksByTab, saveLinksByTab } from '../utils/linkStorage'
@@ -9,6 +9,124 @@ import { loadWidgetsByTab, saveWidgetsByTab } from '../utils/widgetStorage'
 import { getWidgetLayoutDefinition } from '../widgets/registry'
 
 export const useItabStore = defineStore('itab', () => {
+  const defaultSettings: ItabSettings = {
+    newTabSearch: false,
+    newTabIcon: false,
+    showSearch: true,
+    searchHeight: 48,
+    searchRadius: 25,
+    searchOpacity: 0.7,
+    searchHistory: false,
+    autoTranslate: false,
+    searchSuggestion: true,
+    iconStyle: 'default',
+    iconSize: 72,
+    iconRadius: 23,
+    iconOpacity: 0.47,
+    syncSpacing: true,
+    iconSpacing: 30,
+    showIconName: true,
+    iconTextSize: 12,
+    iconNameColor: '#ffffff',
+    iconUnit: 'px',
+    iconMaxWidth: 1350,
+
+    // dateTime defaults
+    showTime: true,
+    timeFields: ['date', 'week', 'lunar', 'hour24', 'bold'],
+    timeSize: 120,
+    timeFont: 'HarmonyOS',
+    timeColor: '#ffffff',
+
+    // themeWallpaper defaults
+    darkMode: false,
+    followSystem: true,
+    themeColor: '#3b82f6',
+    wallpaperMask: 0.28,
+    wallpaperBlur: 2,
+    autoWallpaper: 'none',
+    showWallpaperSwitch: false,
+
+    // layout defaults
+    layoutMode: 'widget',
+    showQuote: true,
+
+    // sidebar defaults
+    sidebarPosition: 'left',
+    sidebarAutoHide: false,
+    sidebarRememberGroup: false,
+    sidebarScrollGroup: true,
+    sidebarOpacity: 0.13,
+    sidebarWidth: 42
+  }
+
+  const savedSettings = localStorage.getItem('itab-settings')
+  const settings = ref<ItabSettings>(
+    savedSettings ? { ...defaultSettings, ...JSON.parse(savedSettings) } : { ...defaultSettings }
+  )
+
+  watch(
+    settings,
+    (newVal) => {
+      localStorage.setItem('itab-settings', JSON.stringify(newVal))
+    },
+    { deep: true }
+  )
+
+  function resetSettings() {
+    settings.value = { ...defaultSettings, timeFields: [...defaultSettings.timeFields] }
+  }
+
+  function resetIconSettings() {
+    settings.value.iconStyle = defaultSettings.iconStyle
+    settings.value.iconSize = defaultSettings.iconSize
+    settings.value.iconRadius = defaultSettings.iconRadius
+    settings.value.iconOpacity = defaultSettings.iconOpacity
+    settings.value.syncSpacing = defaultSettings.syncSpacing
+    settings.value.iconSpacing = defaultSettings.iconSpacing
+    settings.value.showIconName = defaultSettings.showIconName
+    settings.value.iconTextSize = defaultSettings.iconTextSize
+    settings.value.iconNameColor = defaultSettings.iconNameColor
+    settings.value.iconUnit = defaultSettings.iconUnit
+    settings.value.iconMaxWidth = defaultSettings.iconMaxWidth
+  }
+
+  function resetConfigSettings() {
+    settings.value.newTabSearch = defaultSettings.newTabSearch
+    settings.value.newTabIcon = defaultSettings.newTabIcon
+    settings.value.showSearch = defaultSettings.showSearch
+    settings.value.searchHeight = defaultSettings.searchHeight
+    settings.value.searchRadius = defaultSettings.searchRadius
+    settings.value.searchOpacity = defaultSettings.searchOpacity
+    settings.value.searchHistory = defaultSettings.searchHistory
+    settings.value.autoTranslate = defaultSettings.autoTranslate
+    settings.value.searchSuggestion = defaultSettings.searchSuggestion
+    
+    settings.value.showTime = defaultSettings.showTime
+    settings.value.timeFields = [...defaultSettings.timeFields]
+    settings.value.timeSize = defaultSettings.timeSize
+    settings.value.timeFont = defaultSettings.timeFont
+    settings.value.timeColor = defaultSettings.timeColor
+
+    settings.value.darkMode = defaultSettings.darkMode
+    settings.value.followSystem = defaultSettings.followSystem
+    settings.value.themeColor = defaultSettings.themeColor
+    settings.value.wallpaperMask = defaultSettings.wallpaperMask
+    settings.value.wallpaperBlur = defaultSettings.wallpaperBlur
+    settings.value.autoWallpaper = defaultSettings.autoWallpaper
+    settings.value.showWallpaperSwitch = defaultSettings.showWallpaperSwitch
+
+    settings.value.layoutMode = defaultSettings.layoutMode
+    settings.value.showQuote = defaultSettings.showQuote
+
+    settings.value.sidebarPosition = defaultSettings.sidebarPosition
+    settings.value.sidebarAutoHide = defaultSettings.sidebarAutoHide
+    settings.value.sidebarRememberGroup = defaultSettings.sidebarRememberGroup
+    settings.value.sidebarScrollGroup = defaultSettings.sidebarScrollGroup
+    settings.value.sidebarOpacity = defaultSettings.sidebarOpacity
+    settings.value.sidebarWidth = defaultSettings.sidebarWidth
+  }
+
   const activeTab = ref<TabId>('office')
   const isEditingHomepage = ref(false)
   const widgetsByTab = ref<Record<TabId, WidgetId[]>>(loadWidgetsByTab())
@@ -166,6 +284,10 @@ export const useItabStore = defineStore('itab', () => {
     widgetsByTab,
     layouts,
     linksByTab,
+    settings,
+    resetSettings,
+    resetIconSettings,
+    resetConfigSettings,
     updateLayoutCols,
     setItemSize,
     updateLayout,

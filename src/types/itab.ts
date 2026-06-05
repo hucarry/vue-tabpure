@@ -45,3 +45,55 @@ export interface WidgetDefinition {
   defaultSize: LayoutSize
   defaultTabs?: TabId[]
 }
+
+export interface ItabSettings {
+  newTabSearch: boolean
+  newTabIcon: boolean
+  showSearch: boolean
+  searchHeight: number
+  searchRadius: number
+  searchOpacity: number
+  searchHistory: boolean
+  autoTranslate: boolean
+  searchSuggestion: boolean
+  iconStyle: 'default' | 'circle'
+  iconSize: number
+  iconRadius: number
+  iconOpacity: number
+  syncSpacing: boolean
+  iconSpacing: number
+  showIconName: boolean
+  iconTextSize: number
+  iconNameColor: string
+  iconUnit: 'px' | '%'
+  iconMaxWidth: number
+  
+  // dateTime
+  showTime: boolean
+  timeFields: string[]
+  timeSize: number
+  timeFont: string
+  timeColor: string
+
+  // themeWallpaper
+  darkMode: boolean
+  followSystem: boolean
+  themeColor: string
+  wallpaperMask: number
+  wallpaperBlur: number
+  autoWallpaper: string
+  showWallpaperSwitch: boolean
+
+  // layout
+  layoutMode: 'widget' | 'simple'
+  showQuote: boolean
+
+  // sidebar
+  sidebarPosition: 'left' | 'right'
+  sidebarAutoHide: boolean
+  sidebarRememberGroup: boolean
+  sidebarScrollGroup: boolean
+  sidebarOpacity: number
+  sidebarWidth: number
+}
+

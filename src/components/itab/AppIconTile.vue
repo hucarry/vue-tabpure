@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue'
 import type { AppLink } from '../../types/itab'
+import { useItabStore } from '../../stores/itab'
+
+const itabStore = useItabStore()
 
 const props = defineProps<{
   link: AppLink
@@ -90,7 +93,7 @@ function openLink(event: MouseEvent) {
     return
   }
  
-  window.open(targetUrl.value, '_blank', 'noopener,noreferrer')
+  window.open(targetUrl.value, itabStore.settings.newTabIcon ? '_blank' : '_self', 'noopener,noreferrer')
 }
 
 const emit = defineEmits<{
@@ -112,12 +115,18 @@ const emit = defineEmits<{
       @pointerdown="handlePointerDown"
       @pointermove="handlePointerMove"
       @click="openLink"
+      :style="{ '--icon-unit-size': `${itabStore.settings.iconSize}px` }"
     >
       <span
         class="app-icon"
         :class="[link.className, { 'app-icon-add': link.isAdd }]"
         :title="link.label"
-        :style="{ '--icon-bg-color': link.imageBgColor ?? 'transparent', '--icon-fit': link.imageFit ?? 'contain' }"
+        :style="{ 
+          '--icon-bg-color': link.imageBgColor ?? 'transparent', 
+          '--icon-fit': link.imageFit ?? 'contain',
+          borderRadius: itabStore.settings.iconStyle === 'circle' ? '50%' : `${itabStore.settings.iconRadius}px`,
+          opacity: itabStore.settings.iconOpacity
+        }"
       >
         <img
           v-if="link.image"
@@ -129,7 +138,15 @@ const emit = defineEmits<{
         <span v-else-if="link.symbol" class="material-symbols-outlined">{{ link.symbol }}</span>
         <span v-else class="icon-text">{{ link.iconText }}</span>
       </span>
-      <span class="app-label" :class="{ 'app-label-muted': link.isAdd }">{{ link.label }}</span>
+      <span 
+        v-if="itabStore.settings.showIconName"
+        class="app-label" 
+        :class="{ 'app-label-muted': link.isAdd }"
+        :style="{
+          fontSize: `${itabStore.settings.iconTextSize}px`,
+          color: itabStore.settings.iconNameColor
+        }"
+      >{{ link.label }}</span>
     </button>
 
     <!-- Hover menu for Add button -->
