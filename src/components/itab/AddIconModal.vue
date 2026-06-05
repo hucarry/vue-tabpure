@@ -19,7 +19,7 @@ const emit = defineEmits<{
 }>()
 
 // Left sidebar tabs
-const activeSidebarTab = ref<'widget' | 'nav' | 'custom'>('nav')
+const activeSidebarTab = ref<'widget' | 'nav' | 'custom'>('widget')
 
 const {
   officialIconUrl,
@@ -43,7 +43,7 @@ watch(() => props.isOpen, (newVal) => {
       activeSidebarTab.value = 'custom'
       resetForEdit(props.editingLink)
     } else {
-      activeSidebarTab.value = 'nav'
+      activeSidebarTab.value = 'widget'
       resetForAdd()
     }
   }
@@ -107,62 +107,76 @@ function handleAddWidget(widgetId: WidgetId) {
   <Transition name="fade">
     <div v-if="isOpen" class="modal-overlay" @click.self="emit('close')">
       <div class="modal-container">
-        <!-- Close button top-right -->
-        <button class="modal-close-btn" type="button" @click="emit('close')">
-          <span class="material-symbols-outlined">close</span>
-        </button>
+        <!-- Split body layout: Left sidebar separately, Right layout houses Top Header & Main Content -->
+        <div class="modal-body-layout">
+          <!-- Left Sidebar Navigation (Standalone, no header above it) -->
+          <aside class="modal-sidebar">
+            <button 
+              class="sidebar-item" 
+              :class="{ active: activeSidebarTab === 'widget' }"
+              @click="activeSidebarTab = 'widget'"
+            >
+              <span class="material-symbols-outlined">widgets</span>
+              <span>小组件</span>
+            </button>
+            <button 
+              class="sidebar-item" 
+              :class="{ active: activeSidebarTab === 'nav' }"
+              @click="activeSidebarTab = 'nav'"
+            >
+              <span class="material-symbols-outlined">explore</span>
+              <span>网址导航</span>
+            </button>
+            <button 
+              class="sidebar-item" 
+              :class="{ active: activeSidebarTab === 'custom' }"
+              @click="activeSidebarTab = 'custom'"
+            >
+              <span class="material-symbols-outlined">edit</span>
+              <span>自定义图标</span>
+            </button>
+          </aside>
 
-        <!-- Left Sidebar Navigation -->
-        <aside class="modal-sidebar">
-          <button 
-            class="sidebar-item" 
-            :class="{ active: activeSidebarTab === 'widget' }"
-            @click="activeSidebarTab = 'widget'"
-          >
-            <span class="material-symbols-outlined">widgets</span>
-            <span>小组件</span>
-          </button>
-          <button 
-            class="sidebar-item" 
-            :class="{ active: activeSidebarTab === 'nav' }"
-            @click="activeSidebarTab = 'nav'"
-          >
-            <span class="material-symbols-outlined">explore</span>
-            <span>网址导航</span>
-          </button>
-          <button 
-            class="sidebar-item" 
-            :class="{ active: activeSidebarTab === 'custom' }"
-            @click="activeSidebarTab = 'custom'"
-          >
-            <span class="material-symbols-outlined">edit</span>
-            <span>自定义图标</span>
-          </button>
-        </aside>
-
-        <!-- Main Content Area -->
-        <main class="modal-content-area">
-          
-          <!-- Category 1: Web Navigation -->
-          <template v-if="activeSidebarTab === 'nav'">
-            <!-- Top search and select tools -->
-            <header class="content-header">
+          <!-- Right Content Area: Top Header + Dynamic Filters + Main scroll panel -->
+          <div class="modal-right-layout">
+            <!-- Header: Search bar & Added destination (Sits inside the right panel only) -->
+            <header class="modal-top-header">
               <div class="search-box-wrapper">
                 <span class="material-symbols-outlined search-icon">search</span>
                 <input 
                   v-model="searchQuery" 
                   type="text" 
-                  placeholder="输入并搜索..." 
+                  placeholder="输入并搜索" 
                   class="modal-search-input"
                 />
               </div>
-              <div class="target-tab-indicator">
-                添加到：<span class="tab-highlight">{{ activeTabName }}</span>
+              <div class="dest-selector">
+                <span>添加到：</span>
+                <div class="dest-select-btn">
+                  <span>{{ activeTabName }}</span>
+                  <span class="material-symbols-outlined expand-icon">expand_more</span>
+                </div>
               </div>
+              <!-- Close button -->
+              <button class="modal-close-btn" type="button" @click="emit('close')">
+                <span class="material-symbols-outlined">close</span>
+              </button>
             </header>
 
-            <!-- Horizontal Categories -->
-            <nav class="categories-bar">
+            <!-- Horizontal navigation filter bar -->
+            <nav v-if="activeSidebarTab === 'widget'" class="categories-bar">
+              <button class="category-btn active">探索</button>
+              <button class="category-btn">全部</button>
+              <button class="category-btn">效率</button>
+              <button class="category-btn">工具</button>
+              <button class="category-btn">开发</button>
+              <button class="category-btn">设计</button>
+              <button class="category-btn">创意</button>
+              <button class="category-btn">娱乐</button>
+              <button class="category-btn">其他</button>
+            </nav>
+
+            <nav v-else-if="activeSidebarTab === 'nav'" class="categories-bar">
               <button 
                 v-for="cat in categories" 
                 :key="cat" 
@@ -174,179 +188,309 @@ function handleAddWidget(widgetId: WidgetId) {
               </button>
             </nav>
 
-            <!-- Cards Grid -->
-            <div class="cards-scroll-container">
-              <div class="cards-grid">
-                <div v-for="item in displayedWebsites" :key="item.name" class="website-card">
-                  <div class="card-left">
-                    <span 
-                      class="card-icon"
-                      :class="{ 'has-bg': !item.symbol }"
-                    >
-                      <span v-if="item.symbol" class="material-symbols-outlined">{{ item.symbol }}</span>
-                      <span v-else class="card-icon-text">{{ item.iconText }}</span>
-                    </span>
-                    <div class="card-info">
-                      <h4 class="card-title">{{ item.name }}</h4>
-                      <p class="card-desc">{{ item.desc }}</p>
-                    </div>
-                  </div>
-                  <button 
-                    class="card-add-btn" 
-                    type="button" 
-                    :disabled="!item.url"
-                    @click="handleAddWebsite(item)"
-                  >
-                    添加
-                  </button>
-                </div>
-                <div v-if="displayedWebsites.length === 0" class="empty-state">
-                  暂无相关推荐，建议使用侧边栏「自定义图标」来手动创建
-                </div>
-              </div>
-            </div>
-          </template>
-
-          <!-- Category 2: Custom Site -->
-          <template v-else-if="activeSidebarTab === 'custom'">
-            <div class="custom-icon-designer">
-              
-              <!-- Form Fields -->
-              <div class="designer-form">
-                
-                <div class="designer-row">
-                  <label class="row-label">地址</label>
-                  <div class="input-with-action">
-                    <span class="material-symbols-outlined input-prefix-icon">link</span>
-                    <input 
-                      v-model="customUrl" 
-                      type="text" 
-                      placeholder="https://" 
-                      class="designer-input"
-                    />
-                    <button class="fetch-btn" type="button" @click="fetchIcon" :disabled="isFetchingIcon">
-                      {{ isFetchingIcon ? '获取中...' : '获取图标' }}
-                    </button>
-                  </div>
-                </div>
-
-                <div class="designer-row">
-                  <label class="row-label">名称</label>
-                  <div class="input-container">
-                    <span class="material-symbols-outlined input-prefix-icon">edit</span>
-                    <input 
-                      v-model="customName" 
-                      type="text" 
-                      placeholder="网站名称" 
-                      class="designer-input"
-                    />
-                  </div>
-                </div>
-
-                <div class="designer-row">
-                  <label class="row-label">图标颜色</label>
-                  <div class="color-palette">
-                    <button 
-                      v-for="color in iconColors" 
-                      :key="color" 
-                      class="color-swatch"
-                      :style="{ background: color }"
-                      :class="{ active: selectedColor === color }"
-                      type="button"
-                      @click="selectedColor = color"
-                    />
-                  </div>
-                </div>
-
-                <div class="designer-row">
-                  <label class="row-label">图标文字</label>
-                  <div class="input-container icon-text-input-wrap">
-                    <span class="material-symbols-outlined input-prefix-icon">edit_note</span>
-                    <input 
-                      v-model="customIconText" 
-                      type="text" 
-                      placeholder="A" 
-                      class="designer-input"
-                      maxlength="4"
-                    />
-                  </div>
-                </div>
-
-                <!-- Preview Options -->
-                <div class="designer-row select-preview-row">
-                  <div class="previews-group">
-                    <div class="preview-option-card" :class="{ selected: iconType === 'text' }" @click="iconType = 'text'">
-                      <div class="preview-box text-preview" :style="{ background: selectedColor }">
-                        {{ computedIconText }}
-                      </div>
-                      <span class="preview-label">文字图标</span>
-                      <span v-if="iconType === 'text'" class="checkmark-badge">✓</span>
-                    </div>
-
-                    <div v-if="officialIconUrl" class="preview-option-card" :class="{ selected: iconType === 'official' }" @click="iconType = 'official'">
-                      <div class="preview-box official-preview" :style="{ background: selectedColor, padding: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }">
-                        <img :src="officialIconUrl" alt="官方图标" style="max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none;" />
-                      </div>
-                      <span class="preview-label">官方图标</span>
-                      <span v-if="iconType === 'official'" class="checkmark-badge">✓</span>
-                    </div>
-
-                    <div class="preview-option-card upload-trigger" :class="{ selected: iconType === 'image' }" @click="iconType = 'image'">
-                      <div class="preview-box upload-box">
-                        <span class="material-symbols-outlined">add</span>
-                      </div>
-                      <span class="preview-label">上传</span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Form Submits -->
-                <div class="designer-row submit-actions-row">
-                  <button 
-                    class="designer-btn save-btn" 
-                    type="button"
-                    :disabled="!customName || !customUrl"
-                    @click="handleAddCustom(false)"
-                  >
-                    保存
-                  </button>
-                  <button 
-                    v-if="!props.editingLink"
-                    class="designer-btn continue-btn" 
-                    type="button"
-                    :disabled="!customName || !customUrl"
-                    @click="handleAddCustom(true)"
-                  >
-                    保存并继续
-                  </button>
-                </div>
-
-              </div>
-
-            </div>
-          </template>
-
-          <!-- Category 3: Widgets (Placeholder) -->
-          <template v-else>
-            <div class="widgets-list-view">
-              <button
-                v-for="widget in widgetDefinitions"
-                :key="widget.id"
-                class="widget-card"
-                type="button"
-                @click="handleAddWidget(widget.id)"
-              >
-                <span class="material-symbols-outlined widget-card-icon">{{ widget.icon }}</span>
-                <span class="widget-card-copy">
-                  <span class="widget-card-title">{{ widget.title }}</span>
-                  <span class="widget-card-desc">{{ widget.description }}</span>
-                </span>
-                <span class="material-symbols-outlined widget-card-action">add</span>
+            <!-- Main section divider / Title (Only for widget tab) -->
+            <div v-if="activeSidebarTab === 'widget'" class="section-title-row">
+              <span class="title-primary">今日推荐</span>
+              <span class="title-secondary">最近更新</span>
+              <span class="title-secondary">最受欢迎</span>
+              <button class="refresh-btn" type="button">
+                <span class="material-symbols-outlined refresh-icon">refresh</span>
+                <span>换一批</span>
               </button>
             </div>
-          </template>
 
-        </main>
+            <!-- Scrollable widgets/nav/custom content areas -->
+            <main class="modal-content-area">
+            
+            <!-- Category 1: Widgets Panel -->
+            <template v-if="activeSidebarTab === 'widget'">
+              <div class="widgets-cards-grid">
+                
+                <!-- Widget 1: PDF converter -->
+                <div class="widget-promo-card">
+                  <div class="promo-card-info">
+                    <h4 class="promo-title">PDF转换大师</h4>
+                    <p class="promo-desc">PDF转换大师</p>
+                  </div>
+                  <div class="promo-card-preview-area">
+                    <button class="arrow-btn left-arrow">
+                      <span class="material-symbols-outlined">chevron_left</span>
+                    </button>
+                    <div class="preview-device-mock">
+                      <div class="mock-bg" style="background: linear-gradient(135deg, #1e6091, #184e77);">
+                        <div class="plus-overlay-badge">
+                          <span class="material-symbols-outlined">add</span>
+                        </div>
+                        <div class="app-mock-icon">
+                          <span class="material-symbols-outlined file-pdf-icon" style="color: #fff; font-size: 38px;">picture_as_pdf</span>
+                        </div>
+                        <div class="mock-label-copy">
+                          <p class="mock-title">PDF转换大师</p>
+                          <p class="mock-desc">全能转换</p>
+                        </div>
+                      </div>
+                    </div>
+                    <button class="arrow-btn right-arrow">
+                      <span class="material-symbols-outlined">chevron_right</span>
+                    </button>
+                  </div>
+                  <!-- Dots indicators -->
+                  <div class="carousel-dots">
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot active"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                  </div>
+                  <div class="promo-footer">
+                    <span class="fire-hot">
+                      <span class="material-symbols-outlined fire-icon">local_fire_department</span>
+                      <span>2604</span>
+                    </span>
+                    <button class="add-widget-promo-btn" type="button" @click="handleAddWidget('component:todo')">添加</button>
+                  </div>
+                </div>
+
+                <!-- Widget 2: AiPPT -->
+                <div class="widget-promo-card">
+                  <div class="promo-card-info">
+                    <h4 class="promo-title">AiPPT</h4>
+                    <p class="promo-desc">AiPPT结合最新AI技术，为用户提供一键生成高质量PPT的解决方案。无论是职场展示、教育课件还是销售报告，AiPPT均能...</p>
+                  </div>
+                  <div class="promo-card-preview-area">
+                    <div class="preview-device-mock">
+                      <div class="mock-bg" style="background: linear-gradient(135deg, #e63946, #d90429);">
+                        <div class="app-mock-icon bg-white/10 rounded-2xl flex items-center justify-center p-3 w-16 h-16 relative">
+                          <span class="material-symbols-outlined ppt-icon" style="color: #fff; font-size: 32px;">present_to_all</span>
+                          <div class="sub-bubble-icon">
+                            <span class="material-symbols-outlined text-[10px]">chat</span>
+                          </div>
+                        </div>
+                        <div class="mock-label-copy">
+                          <p class="mock-title-large">ΔiPPT</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Dots indicators -->
+                  <div class="carousel-dots">
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot active"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                  </div>
+                  <div class="promo-footer">
+                    <span class="fire-hot">
+                      <span class="material-symbols-outlined fire-icon">local_fire_department</span>
+                      <span>7584</span>
+                    </span>
+                    <button class="add-widget-promo-btn" type="button" @click="handleAddWidget('component:notes')">添加</button>
+                  </div>
+                </div>
+
+                <!-- Widget 3: Habit building -->
+                <div class="widget-promo-card">
+                  <div class="promo-card-info">
+                    <h4 class="promo-title">习惯养成</h4>
+                    <p class="promo-desc">养成新习惯和提升自我</p>
+                  </div>
+                  <div class="promo-card-preview-area">
+                    <div class="preview-device-mock">
+                      <div class="mock-bg bg-white/5 flex flex-col justify-end items-center">
+                        <div class="habit-circle-indicator">
+                          <!-- Simulated circular progress -->
+                          <div class="progress-dot"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="promo-footer">
+                    <button class="add-widget-promo-btn" type="button" @click="handleAddWidget('component:weather')">添加</button>
+                  </div>
+                </div>
+
+                <!-- Widget 4: Sports -->
+                <div class="widget-promo-card">
+                  <div class="promo-card-info">
+                    <h4 class="promo-title">体育</h4>
+                    <p class="promo-desc">关注运动最新资讯和赛程，球迷的福利</p>
+                  </div>
+                  <div class="promo-card-preview-area">
+                    <div class="preview-device-mock">
+                      <div class="mock-bg bg-white/5 relative overflow-hidden flex items-end">
+                        <div class="sports-schedule-card">
+                          <p class="schedule-title">国际友谊赛六月</p>
+                          <p class="schedule-time">06-05 19:30</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="promo-footer">
+                    <button class="add-widget-promo-btn" type="button" @click="handleAddWidget('component:weather')">添加</button>
+                  </div>
+                </div>
+
+              </div>
+            </template>
+
+            <!-- Category 2: Web Navigation Panel -->
+            <template v-else-if="activeSidebarTab === 'nav'">
+              <div class="cards-scroll-container">
+                <div class="cards-grid navigation-cards-grid">
+                  <div v-for="item in displayedWebsites" :key="item.name" class="nav-website-card">
+                    <!-- Icon wrapper with solid colored background -->
+                    <div class="nav-card-icon-wrapper" :style="{ background: item.symbol ? '#ef4444' : '#3b82f6' }">
+                      <span v-if="item.symbol" class="material-symbols-outlined nav-card-icon">{{ item.symbol }}</span>
+                      <span v-else class="nav-card-icon-text">{{ item.iconText || item.name[0] }}</span>
+                    </div>
+                    <!-- Right content layout -->
+                    <div class="nav-card-main-content">
+                      <div class="nav-card-title-row">
+                        <h4 class="nav-card-title">{{ item.name }}</h4>
+                        <span class="material-symbols-outlined nav-card-link-icon">link</span>
+                      </div>
+                      <p class="nav-card-desc">{{ item.desc }}</p>
+                      <div class="nav-card-footer">
+                        <button 
+                          class="nav-card-add-btn" 
+                          type="button"
+                          @click="handleAddWebsite(item)"
+                        >
+                          添加
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Load more button at the bottom center -->
+                <div class="load-more-row">
+                  <button class="load-more-btn" type="button">加载更多</button>
+                </div>
+              </div>
+            </template>
+
+            <!-- Category 3: Custom Icon Designer -->
+            <template v-else-if="activeSidebarTab === 'custom'">
+              <div class="custom-icon-designer">
+                
+                <!-- Form Fields -->
+                <div class="designer-form">
+                  
+                  <div class="designer-row">
+                    <label class="row-label">地址</label>
+                    <div class="input-with-action">
+                      <span class="material-symbols-outlined input-prefix-icon">link</span>
+                      <input 
+                        v-model="customUrl" 
+                        type="text" 
+                        placeholder="https://" 
+                        class="designer-input"
+                      />
+                      <button class="fetch-btn" type="button" @click="fetchIcon" :disabled="isFetchingIcon">
+                        {{ isFetchingIcon ? '获取中' : '获取图标' }}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="designer-row">
+                    <label class="row-label">名称</label>
+                    <div class="input-container">
+                      <span class="material-symbols-outlined input-prefix-icon">edit</span>
+                      <input 
+                        v-model="customName" 
+                        type="text" 
+                        placeholder="网站名称" 
+                        class="designer-input"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="designer-row">
+                    <label class="row-label">图标颜色</label>
+                    <div class="color-palette">
+                      <button 
+                        v-for="color in iconColors" 
+                        :key="color" 
+                        class="color-swatch"
+                        :style="{ background: color }"
+                        :class="{ active: selectedColor === color }"
+                        type="button"
+                        @click="selectedColor = color"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="designer-row">
+                    <label class="row-label">图标文字</label>
+                    <div class="input-container icon-text-input-wrap">
+                      <span class="material-symbols-outlined input-prefix-icon">edit_note</span>
+                      <input 
+                        v-model="customIconText" 
+                        type="text" 
+                        placeholder="A" 
+                        class="designer-input"
+                        maxlength="4"
+                      />
+                    </div>
+                  </div>
+
+                  <!-- Preview Options -->
+                  <div class="designer-row select-preview-row">
+                    <div class="previews-group">
+                      <div class="preview-option-card" :class="{ selected: iconType === 'text' }" @click="iconType = 'text'">
+                        <div class="preview-box text-preview squircle-preview-box" :style="{ background: selectedColor }">
+                          {{ computedIconText }}
+                          <span v-if="iconType === 'text'" class="checkmark-badge">✓</span>
+                        </div>
+                        <span class="preview-label">文字图标</span>
+                      </div>
+
+                      <div v-if="officialIconUrl" class="preview-option-card" :class="{ selected: iconType === 'official' }" @click="iconType = 'official'">
+                        <div class="preview-box official-preview squircle-preview-box" :style="{ background: selectedColor }">
+                          <img :src="officialIconUrl" alt="官方图标" style="max-width: 60%; max-height: 60%; object-fit: contain; pointer-events: none;" />
+                          <span v-if="iconType === 'official'" class="checkmark-badge">✓</span>
+                        </div>
+                        <span class="preview-label">官方图标</span>
+                      </div>
+
+                      <div class="preview-option-card upload-trigger" :class="{ selected: iconType === 'image' }" @click="iconType = 'image'">
+                        <div class="preview-box upload-box squircle-preview-box">
+                          <span class="material-symbols-outlined">add</span>
+                        </div>
+                        <span class="preview-label">上传</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Form Submits -->
+                  <div class="designer-row submit-actions-row">
+                    <button 
+                      class="designer-btn save-btn" 
+                      type="button"
+                      :disabled="!customName || !customUrl"
+                      @click="handleAddCustom(false)"
+                    >
+                      保存
+                    </button>
+                    <button 
+                      v-if="!props.editingLink"
+                      class="designer-btn continue-btn" 
+                      type="button"
+                      :disabled="!customName || !customUrl"
+                      @click="handleAddCustom(true)"
+                    >
+                      保存并继续
+                    </button>
+                  </div>
+
+                </div>
+
+              </div>
+            </template>
+          </main>
+          </div>
+        </div>
       </div>
     </div>
   </Transition>
@@ -357,7 +501,7 @@ function handleAddWidget(widgetId: WidgetId) {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(20px);
   z-index: 9999;
   display: flex;
   justify-content: center;
@@ -366,45 +510,35 @@ function handleAddWidget(widgetId: WidgetId) {
 
 .modal-container {
   position: relative;
-  width: min(960px, 92vw);
-  height: min(580px, 85vh);
-  background: rgba(26, 32, 44, 0.72);
-  backdrop-filter: blur(40px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 24px;
+  width: min(1000px, 94vw);
+  height: min(720px, 90vh);
+  background: rgba(30, 35, 45, 0.65);
+  backdrop-filter: blur(50px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 28px;
   box-shadow: 
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 24px 64px rgba(0, 0, 0, 0.5);
-  display: grid;
-  grid-template-columns: 160px 1fr;
-  overflow: hidden;
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    0 30px 70px rgba(0, 0, 0, 0.55);
   color: #f3f4f6;
+  overflow: hidden;
 }
 
-.modal-close-btn {
-  position: absolute;
-  top: 18px;
-  right: 18px;
-  background: transparent;
-  border: 0;
-  color: rgba(255, 255, 255, 0.45);
-  cursor: pointer;
-  z-index: 10;
-  border-radius: 50%;
-  width: 28px;
-  height: 28px;
+.modal-body-layout {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 150ms ease, color 150ms ease;
+  width: 100%;
+  height: 100%;
 }
 
-.modal-close-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+.modal-right-layout {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
 }
 
 .modal-sidebar {
+  width: 160px;
   background: rgba(255, 255, 255, 0.02);
   border-right: 1px solid rgba(255, 255, 255, 0.04);
   padding: 24px 12px;
@@ -440,72 +574,99 @@ function handleAddWidget(widgetId: WidgetId) {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
-.modal-content-area {
-  padding: 24px;
+/* Header styling */
+.modal-top-header {
   display: flex;
-  flex-direction: column;
-  min-height: 0; /* Important for flex child height calculations */
-}
-
-/* Navigation Style */
-.content-header {
-  display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 20px;
-  margin-bottom: 16px;
+  gap: 24px;
+  padding: 24px 32px 12px;
 }
 
 .search-box-wrapper {
   position: relative;
   flex: 1;
-  max-width: 320px;
+  max-width: 380px;
 }
 
 .search-icon {
   position: absolute;
-  left: 12px;
+  left: 14px;
   top: 50%;
   transform: translateY(-50%);
-  color: rgba(255, 255, 255, 0.35);
+  color: rgba(255, 255, 255, 0.4);
   font-size: 20px;
 }
 
 .modal-search-input {
   width: 100%;
-  padding: 8px 12px 8px 38px;
-  background: rgba(255, 255, 255, 0.06);
+  height: 42px;
+  padding: 8px 12px 8px 42px;
+  background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 999px;
   color: #fff;
   outline: none;
-  font-size: 13px;
+  font-size: 14px;
   transition: all 180ms ease;
 }
 
 .modal-search-input:focus {
-  background: rgba(255, 255, 255, 0.09);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.25);
 }
 
-.target-tab-indicator {
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.5);
+.dest-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.6);
 }
 
-.tab-highlight {
-  color: #a0d0cb;
-  font-weight: 600;
-}
-
-/* Horizontal Categories */
-.categories-bar {
+.dest-select-btn {
   display: flex;
   align-items: center;
   gap: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 6px 14px;
+  border-radius: 10px;
+  color: #fff;
+  cursor: pointer;
+}
+
+.expand-icon {
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.modal-close-btn {
+  margin-left: auto;
+  background: transparent;
+  border: 0;
+  color: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 150ms ease;
+}
+
+.modal-close-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+/* Horizontal Categories tags */
+.categories-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 32px 16px;
   overflow-x: auto;
-  padding-bottom: 8px;
-  margin-bottom: 16px;
   scrollbar-width: none;
 }
 
@@ -514,19 +675,19 @@ function handleAddWidget(widgetId: WidgetId) {
 }
 
 .category-btn {
-  padding: 4px 12px;
-  background: rgba(255, 255, 255, 0.04);
+  padding: 6px 16px;
+  background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.03);
   border-radius: 999px;
-  color: rgba(255, 255, 255, 0.65);
-  font-size: 12px;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 13px;
   cursor: pointer;
   white-space: nowrap;
   transition: all 150ms ease;
 }
 
 .category-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.1);
   color: #fff;
 }
 
@@ -534,119 +695,472 @@ function handleAddWidget(widgetId: WidgetId) {
   background: #3b82f6;
   border-color: #2563eb;
   color: #fff;
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
 }
 
-/* Cards layout */
-.cards-scroll-container {
+/* Section Title Row */
+.section-title-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 8px 32px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.title-primary {
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.title-secondary {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.title-secondary:hover {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.refresh-btn {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 0;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 13px;
+  cursor: pointer;
+  transition: color 150ms;
+}
+
+.refresh-btn:hover {
+  color: #fff;
+}
+
+.refresh-icon {
+  font-size: 18px;
+}
+
+/* Scroll Area */
+.modal-content-area {
   flex: 1;
+  padding: 24px 32px;
   overflow-y: auto;
-  padding-right: 4px;
 }
 
-.cards-grid {
+/* Cards grid layout */
+.widgets-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
 }
 
-.website-card {
+/* Individual Promo Cards */
+.widget-promo-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 20px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: all 250ms ease;
+  min-height: 290px;
+}
+
+.widget-promo-card:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px);
+}
+
+.promo-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.promo-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.promo-desc {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.45);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Inner preview container */
+.promo-card-preview-area {
+  flex: 1;
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 12px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.04);
-  border-radius: 14px;
-  transition: all 180ms ease;
+  padding: 12px;
+  position: relative;
+  min-height: 120px;
 }
 
-.website-card:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.1);
-  transform: translateY(-1px);
-}
-
-.card-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
+.preview-device-mock {
   flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
 }
 
-.card-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+.mock-bg {
+  width: 140px;
+  height: 140px;
+  border-radius: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+
+.plus-overlay-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: #22c55e;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255, 255, 255, 0.85);
-  flex-shrink: 0;
+  color: #fff;
+  border: 1.5px solid #fff;
 }
 
-.card-icon.has-bg {
-  background: #3b82f6;
-  font-weight: 700;
+.plus-overlay-badge span {
   font-size: 14px;
+  font-weight: bold;
 }
 
-.card-icon-text {
-  font-size: 14px;
+.app-mock-icon {
+  margin-bottom: 8px;
+}
+
+.mock-label-copy {
+  text-align: center;
+}
+
+.mock-title {
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.mock-desc {
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.5);
+  margin-top: 1px;
+}
+
+.mock-title-large {
+  font-size: 26px;
   font-weight: 800;
+  color: #fff;
+  letter-spacing: 1px;
 }
 
-.card-info {
+/* Habit tracker simulated widget */
+.habit-circle-indicator {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 4px solid rgba(255, 255, 255, 0.1);
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.progress-dot {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3b82f6;
+  box-shadow: 0 0 8px #3b82f6;
+}
+
+/* Sports match simulation */
+.sports-schedule-card {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 8px 12px;
+  text-align: center;
+}
+
+.schedule-title {
+  font-size: 11px;
+  color: #fff;
+  font-weight: 500;
+}
+
+.schedule-time {
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.4);
+  margin-top: 2px;
+}
+
+/* Bubble badge */
+.sub-bubble-icon {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  background: #ea580c;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Arrows */
+.arrow-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 0;
+  color: rgba(255, 255, 255, 0.6);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 150ms;
+}
+
+.arrow-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+/* Dots */
+.carousel-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.dot.active {
+  background: rgba(255, 255, 255, 0.75);
+}
+
+/* Footer widget action */
+.promo-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+}
+
+.fire-hot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #f97316;
+}
+
+.fire-icon {
+  font-size: 16px;
+}
+
+.add-widget-promo-btn {
+  padding: 5px 16px;
+  background: #3b82f6;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 180ms ease;
+}
+
+.add-widget-promo-btn:hover {
+  background: #2563eb;
+  transform: scale(1.05);
+}
+
+/* Navigation cards layout (Redesigned matching screenshot) */
+.navigation-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.nav-website-card {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 24px;
+  padding: 16px;
+  gap: 16px;
+  min-height: 120px;
+  transition: all 200ms ease;
+  position: relative;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.nav-website-card:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.12);
+  transform: translateY(-2px);
+}
+
+.nav-card-icon-wrapper {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+.nav-card-icon {
+  font-size: 30px !important;
+}
+
+.nav-card-icon-text {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.nav-card-main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  height: 100%;
 }
 
-.card-title {
-  margin: 0;
-  font-size: 13px;
+.nav-card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.nav-card-title {
+  font-size: 15px;
   font-weight: 600;
   color: #fff;
-  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.card-desc {
-  margin: 2px 0 0 0;
-  font-size: 11px;
+.nav-card-link-icon {
+  font-size: 16px !important;
   color: rgba(255, 255, 255, 0.4);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.card-add-btn {
-  padding: 4px 10px;
-  border: 0;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 6px;
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 12px;
-  font-weight: 500;
   cursor: pointer;
-  transition: all 150ms ease;
-  margin-left: 8px;
+  transition: color 150ms;
 }
 
-.card-add-btn:hover:not(:disabled) {
-  background: #10b981;
+.nav-card-link-icon:hover {
   color: #fff;
 }
 
-.card-add-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
+.nav-card-desc {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.45);
+  margin-top: 4px;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* Custom site designer styling */
+.nav-card-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.nav-card-add-btn {
+  padding: 4px 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.nav-card-add-btn:hover {
+  background: #3b82f6;
+  border-color: #2563eb;
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(59, 130, 246, 0.25);
+}
+
+/* Load more row */
+.load-more-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 32px;
+  padding-bottom: 16px;
+}
+
+.load-more-btn {
+  padding: 8px 24px;
+  background: #fff;
+  border: 0;
+  border-radius: 10px;
+  color: #1f2937;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(255, 255, 255, 0.1);
+  transition: all 180ms ease;
+}
+
+.load-more-btn:hover {
+  transform: scale(1.03);
+  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.18);
+}
+
+/* Custom site designer styling (Redesigned matching screenshot 4) */
 .custom-icon-designer {
-  max-width: 600px;
-  margin: 10px auto 0;
+  max-width: 680px;
+  margin: 20px auto 0;
   display: flex;
   flex-direction: column;
 }
@@ -654,7 +1168,7 @@ function handleAddWidget(widgetId: WidgetId) {
 .designer-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
 
 .designer-row {
@@ -664,7 +1178,7 @@ function handleAddWidget(widgetId: WidgetId) {
 }
 
 .row-label {
-  width: 70px;
+  width: 80px;
   font-size: 14px;
   color: rgba(255, 255, 255, 0.65);
   font-weight: 500;
@@ -677,10 +1191,10 @@ function handleAddWidget(widgetId: WidgetId) {
   display: flex;
   align-items: center;
   background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.04);
-  border-radius: 12px;
-  padding: 0 14px;
-  height: 42px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 14px;
+  padding: 0 16px;
+  height: 44px;
 }
 
 .input-prefix-icon {
@@ -711,8 +1225,8 @@ function handleAddWidget(widgetId: WidgetId) {
   background: rgba(255, 255, 255, 0.1);
   border: 0;
   color: #fff;
-  padding: 6px 12px;
-  border-radius: 8px;
+  padding: 6px 14px;
+  border-radius: 10px;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
@@ -728,13 +1242,13 @@ function handleAddWidget(widgetId: WidgetId) {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
   flex: 1;
 }
 
 .color-swatch {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   border: 2px solid transparent;
   cursor: pointer;
@@ -752,96 +1266,98 @@ function handleAddWidget(widgetId: WidgetId) {
   box-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
 }
 
-/* Icon Text input restriction */
 .icon-text-input-wrap {
-  max-width: 140px;
+  max-width: 180px;
 }
 
 /* Preview Area */
 .select-preview-row {
-  margin-top: 8px;
-  padding-left: 86px; /* Offset the width of label + gap */
+  margin-top: 10px;
+  padding-left: 96px;
 }
 
 .previews-group {
   display: flex;
-  gap: 16px;
+  gap: 20px;
 }
 
 .preview-option-card {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  cursor: pointer;
+  gap: 8px;
 }
 
-.preview-box {
+.squircle-preview-box {
+  position: relative;
   width: 72px;
   height: 72px;
-  border-radius: 18px;
+  border-radius: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 26px;
-  font-weight: 800;
+  font-size: 24px;
+  font-weight: 700;
   color: #fff;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
-  transition: border 150ms ease;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 180ms ease;
 }
 
-.preview-option-card.selected .preview-box {
-  outline: 2px solid #fff;
+.preview-option-card.selected .squircle-preview-box {
+  outline: 2.5px solid #fff;
   outline-offset: 3px;
 }
 
 .upload-box {
-  background: rgba(255, 255, 255, 0.08);
-  border: 2px dashed rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px dashed rgba(255, 255, 255, 0.15);
   color: rgba(255, 255, 255, 0.4);
 }
 
 .upload-box:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.1);
   color: rgba(255, 255, 255, 0.7);
+  border-color: rgba(255, 255, 255, 0.25);
 }
 
 .preview-label {
   font-size: 12px;
   color: rgba(255, 255, 255, 0.6);
-  margin-top: 8px;
   text-align: center;
 }
 
 .checkmark-badge {
   position: absolute;
-  right: -2px;
-  bottom: 22px;
+  right: -4px;
+  bottom: -4px;
   background: #3b82f6;
   color: #fff;
   font-size: 10px;
   font-weight: bold;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   border: 1.5px solid #fff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
 }
 
 /* Actions */
 .submit-actions-row {
-  margin-top: 14px;
-  padding-left: 86px;
-  gap: 12px;
+  margin-top: 20px;
+  padding-left: 96px;
+  gap: 16px;
 }
 
 .designer-btn {
-  height: 38px;
-  padding: 0 24px;
+  height: 40px;
+  padding: 0 28px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -851,6 +1367,7 @@ function handleAddWidget(widgetId: WidgetId) {
 .save-btn {
   background: #3b82f6;
   color: #fff;
+  box-shadow: 0 4px 10px rgba(59, 130, 246, 0.25);
 }
 
 .save-btn:hover:not(:disabled) {
@@ -858,13 +1375,13 @@ function handleAddWidget(widgetId: WidgetId) {
 }
 
 .continue-btn {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.9);
+  background: #fff;
+  color: #1f2937;
+  box-shadow: 0 4px 10px rgba(255, 255, 255, 0.1);
 }
 
 .continue-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.15);
+  transform: scale(1.02);
 }
 
 .designer-btn:disabled {
@@ -872,84 +1389,7 @@ function handleAddWidget(widgetId: WidgetId) {
   cursor: not-allowed;
 }
 
-/* Widgets center */
-.widgets-list-view {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-top: 10px;
-}
-
-.widget-card {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 24px;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 12px;
-  padding: 12px;
-  background: rgba(255, 255, 255, 0.04);
-  color: #fff;
-  cursor: pointer;
-  text-align: left;
-  transition: background 150ms ease, border-color 150ms ease;
-}
-
-.widget-card:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.12);
-}
-
-.widget-card-icon {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  border-radius: 10px;
-  background: rgba(160, 208, 203, 0.16);
-  color: #a0d0cb;
-  font-size: 24px;
-}
-
-.widget-card-copy {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.widget-card-title {
-  overflow: hidden;
-  font-size: 14px;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.widget-card-desc {
-  overflow: hidden;
-  color: rgba(255, 255, 255, 0.48);
-  font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.widget-card-action {
-  color: rgba(255, 255, 255, 0.55);
-  font-size: 20px;
-}
-
-.empty-state {
-  grid-column: 1 / -1;
-  text-align: center;
-  padding: 40px;
-  color: rgba(255, 255, 255, 0.4);
-  font-size: 13px;
-}
-
-/* Transitions */
+/* Transition fade */
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 250ms ease;
