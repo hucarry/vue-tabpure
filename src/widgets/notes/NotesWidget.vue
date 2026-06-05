@@ -321,8 +321,8 @@ function deleteNote(noteId: string) {
       :aria-label="title"
       @pointerdown="handlePointerDown"
       @pointermove="handlePointerMove"
-      @pointerup="openDetailPanel"
       @pointercancel="handlePointerCancel"
+      @dblclick.stop="openDetailPanel"
     >
       <!-- 卡片顶部的标题栏 -->
       <header class="note-title-bar">
@@ -330,7 +330,7 @@ function deleteNote(noteId: string) {
       </header>
 
       <!-- 卡片内容区域，双击触发编辑状态 -->
-      <div class="note-body" @dblclick="isEditing = true">
+      <div class="note-body">
         <!-- 信纸背景的虚线装饰 -->
         <span class="note-rule"></span>
         <span class="note-rule"></span>
@@ -483,6 +483,30 @@ function deleteNote(noteId: string) {
 }
 
 /* 备忘录卡片基础样式 */
+.note-widget-shell-1x2 {
+  --tile-w: var(--widget-w-2);
+  --tile-h: var(--icon-w);
+  --label-center-x: calc(var(--tile-w) / 2);
+}
+
+.note-widget-shell-2x1 {
+  --tile-w: var(--icon-w);
+  --tile-h: var(--widget-h-2);
+  --label-center-x: calc(var(--tile-w) / 2);
+}
+
+.note-widget-shell-2x2 {
+  --tile-w: var(--widget-w-2);
+  --tile-h: var(--widget-h-2);
+  --label-center-x: calc(var(--tile-w) / 2);
+}
+
+.note-widget-shell-2x4 {
+  --tile-w: var(--widget-w-4);
+  --tile-h: var(--widget-h-2);
+  --label-center-x: calc(var(--tile-w) / 2);
+}
+
 .note-widget {
   display: flex;
   min-width: 0;
@@ -501,6 +525,7 @@ function deleteNote(noteId: string) {
     filter 220ms ease,
     transform 220ms ease;
   cursor: pointer;
+  touch-action: none;
 }
 
 /* 悬停时的微交互动画 */

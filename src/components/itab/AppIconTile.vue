@@ -184,6 +184,7 @@ const emit = defineEmits<{
   background: transparent;
   color: #fff;
   cursor: pointer;
+  touch-action: none;
 }
 
 .app-link::before {

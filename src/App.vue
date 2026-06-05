@@ -219,7 +219,7 @@ function handleAddComponent(widgetId: WidgetId) {
               :key="item.i"
               class="office-grid-item"
               v-bind="item"
-              drag-ignore-from="input, textarea, .note-widget, .weather-widget, .layout-context-menu, .add-hover-menu, .add-menu-item, .delete-btn-overlay"
+              drag-ignore-from="input, textarea, select, .layout-context-menu, .add-hover-menu, .add-menu-item, .delete-btn-overlay, .city-config-btn, .inline-search-bar, .close-drawer-btn, .search-confirm-btn"
               @contextmenu.prevent.stop="String(item.i) !== 'app:add' && openLayoutMenu($event, String(item.i))"
             >
               <!-- Delete/Close Button for Edit Homepage mode -->

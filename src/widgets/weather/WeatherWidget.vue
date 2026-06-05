@@ -317,8 +317,8 @@ const weatherThemeClass = computed(() => {
       :aria-label="title"
       @pointerdown="handlePointerDown"
       @pointermove="handlePointerMove"
-      @pointerup="openDetailPanel"
       @pointercancel="handlePointerCancel"
+      @dblclick.stop="openDetailPanel"
     >
       <!-- 1x1 极小布局：展示大温度和天气图标 -->
       <div v-if="layoutSize === '1x1'" class="layout-body-1x1">
@@ -605,6 +605,30 @@ const weatherThemeClass = computed(() => {
   place-items: start;
 }
 
+.weather-widget-shell-1x2 {
+  --tile-w: var(--widget-w-2);
+  --tile-h: var(--icon-w);
+  --label-center-x: calc(var(--tile-w) / 2);
+}
+
+.weather-widget-shell-2x1 {
+  --tile-w: var(--icon-w);
+  --tile-h: var(--widget-h-2);
+  --label-center-x: calc(var(--tile-w) / 2);
+}
+
+.weather-widget-shell-2x2 {
+  --tile-w: var(--widget-w-2);
+  --tile-h: var(--widget-h-2);
+  --label-center-x: calc(var(--tile-w) / 2);
+}
+
+.weather-widget-shell-2x4 {
+  --tile-w: var(--widget-w-4);
+  --tile-h: var(--widget-h-2);
+  --label-center-x: calc(var(--tile-w) / 2);
+}
+
 .weather-widget {
   display: flex;
   min-width: 0;
@@ -623,6 +647,7 @@ const weatherThemeClass = computed(() => {
     transform 220ms ease;
   transform-origin: left top;
   cursor: pointer;
+  touch-action: none;
 }
 
 /* 温度主题背景颜色渐变 */
