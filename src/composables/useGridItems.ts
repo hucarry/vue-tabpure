@@ -3,7 +3,7 @@ import type { Layout } from 'grid-layout-plus'
 import AppIconTile from '../components/itab/AppIconTile.vue'
 import { layoutSizeMap } from '../constants/itab'
 import type { AppLink, LayoutSize, TabId } from '../types/itab'
-import { widgetComponentRegistry } from '../widgets/registry'
+import { getWidgetDefinitionId, widgetComponentRegistry } from '../widgets/registry'
 
 interface GridItemsStore {
   activeTab: TabId
@@ -22,7 +22,7 @@ export function useGridItems(store: GridItemsStore) {
 
   function getWidgetComponent(itemId: string) {
     if (itemId.startsWith('component:')) {
-      return widgetComponentRegistry[itemId as keyof typeof widgetComponentRegistry] || null
+      return widgetComponentRegistry[getWidgetDefinitionId(itemId) as keyof typeof widgetComponentRegistry] || null
     }
     return AppIconTile
   }

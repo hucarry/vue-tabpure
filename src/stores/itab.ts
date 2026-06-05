@@ -5,12 +5,13 @@ import type { AppLink, LayoutSize, TabId, WidgetId } from '../types/itab'
 import { layoutSizeMap } from '../constants/itab'
 import { generateLayout } from '../utils/layout'
 import { loadLinksByTab, saveLinksByTab } from '../utils/linkStorage'
-import { getDefaultWidgetsByTab, getWidgetLayoutDefinition } from '../widgets/registry'
+import { loadWidgetsByTab, saveWidgetsByTab } from '../utils/widgetStorage'
+import { getWidgetLayoutDefinition } from '../widgets/registry'
 
 export const useItabStore = defineStore('itab', () => {
   const activeTab = ref<TabId>('office')
   const isEditingHomepage = ref(false)
-  const widgetsByTab = ref<Record<TabId, WidgetId[]>>(getDefaultWidgetsByTab())
+  const widgetsByTab = ref<Record<TabId, WidgetId[]>>(loadWidgetsByTab())
 
   const layouts = ref<Record<TabId, Layout>>({
     office: [],
@@ -61,6 +62,7 @@ export const useItabStore = defineStore('itab', () => {
   function removeItem(tabId: TabId, itemId: string) {
     if (itemId.startsWith('component:')) {
       widgetsByTab.value[tabId] = widgetsByTab.value[tabId].filter((widgetId) => widgetId !== itemId)
+      saveWidgetsByTab(widgetsByTab.value)
     }
     if (itemId.startsWith('app:')) {
       const appId = itemId.replace('app:', '')
@@ -78,9 +80,9 @@ export const useItabStore = defineStore('itab', () => {
   }
 
   function addWidgetToTab(tabId: TabId, widgetId: WidgetId) {
-    if (!widgetsByTab.value[tabId].includes(widgetId)) {
-      widgetsByTab.value[tabId] = [...widgetsByTab.value[tabId], widgetId]
-    }
+    const instanceId = `${widgetId}#${Date.now()}`
+    widgetsByTab.value[tabId] = [...widgetsByTab.value[tabId], instanceId as WidgetId]
+    saveWidgetsByTab(widgetsByTab.value)
 
     layouts.value[tabId] = generateLayout(
       linksByTab.value[tabId] || [],

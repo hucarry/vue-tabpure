@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useItabStore } from '../stores/itab'
 import { linksStorageKey } from '../utils/linkStorage'
+import { widgetsStorageKey } from '../utils/widgetStorage'
 
 describe('useItabStore', () => {
   beforeEach(() => {
@@ -66,8 +67,13 @@ describe('useItabStore', () => {
     store.removeItem('office', 'component:notes')
     store.addWidgetToTab('office', 'component:notes')
 
-    expect(store.widgetsByTab.office).toContain('component:notes')
-    expect(store.layouts.office.some((item) => item.i === 'component:notes')).toBe(true)
+    expect(store.widgetsByTab.office.some((widgetId) => widgetId.startsWith('component:notes#'))).toBe(true)
+    expect(store.layouts.office.some((item) => String(item.i).startsWith('component:notes#'))).toBe(true)
+    expect(
+      JSON.parse(localStorage.getItem(widgetsStorageKey) ?? '{}').office.some((widgetId: string) =>
+        widgetId.startsWith('component:notes#')
+      )
+    ).toBe(true)
   })
 
   it('hides widgets when removing component items', () => {
@@ -78,5 +84,24 @@ describe('useItabStore', () => {
 
     expect(store.widgetsByTab.office).not.toContain('component:notes')
     expect(store.layouts.office.some((item) => item.i === 'component:notes')).toBe(false)
+    expect(JSON.parse(localStorage.getItem(widgetsStorageKey) ?? '{}').office).not.toContain(
+      'component:notes'
+    )
+  })
+
+  it('loads saved widgets when creating the store', () => {
+    localStorage.setItem(
+      widgetsStorageKey,
+      JSON.stringify({
+        search: ['component:notes'],
+      })
+    )
+    setActivePinia(createPinia())
+
+    const store = useItabStore()
+
+    expect(store.widgetsByTab.search).toEqual(
+      expect.arrayContaining(['component:weather', 'component:notes'])
+    )
   })
 })

@@ -2,8 +2,8 @@
 import { ref, computed, watch } from 'vue'
 import type { AppLink, WidgetId } from '../../types/itab'
 import { widgetDefinitions } from '../../widgets/registry'
-
-type LinkPayload = Pick<AppLink, 'label' | 'url' | 'iconText' | 'symbol' | 'image' | 'imageBgColor'>
+import { iconColors, predefinedWebsites, websiteCategories, type RecommendedWebsite } from './addIconModalData'
+import { useCustomIconForm, type LinkPayload } from '../../composables/useCustomIconForm'
 
 const props = defineProps<{
   isOpen: boolean
@@ -21,32 +21,30 @@ const emit = defineEmits<{
 // Left sidebar tabs
 const activeSidebarTab = ref<'widget' | 'nav' | 'custom'>('nav')
 
-const officialIconUrl = ref('')
+const {
+  officialIconUrl,
+  customName,
+  customUrl,
+  customIconText,
+  selectedColor,
+  iconType,
+  isFetchingIcon,
+  computedIconText,
+  resetForAdd,
+  resetForEdit,
+  fetchIcon,
+  buildPayload,
+} = useCustomIconForm()
 
 // Watch opening / editingLink change to prefill custom tab
 watch(() => props.isOpen, (newVal) => {
   if (newVal) {
     if (props.editingLink) {
       activeSidebarTab.value = 'custom'
-      customName.value = props.editingLink.label || ''
-      customUrl.value = props.editingLink.url || ''
-      customIconText.value = props.editingLink.iconText || ''
-      selectedColor.value = props.editingLink.imageBgColor || '#3b82f6'
-      if (props.editingLink.image) {
-        officialIconUrl.value = props.editingLink.image
-        iconType.value = 'official'
-      } else {
-        iconType.value = 'text'
-        officialIconUrl.value = ''
-      }
+      resetForEdit(props.editingLink)
     } else {
       activeSidebarTab.value = 'nav'
-      customName.value = ''
-      customUrl.value = ''
-      customIconText.value = ''
-      selectedColor.value = '#3b82f6'
-      iconType.value = 'text'
-      officialIconUrl.value = ''
+      resetForAdd()
     }
   }
 })
@@ -54,107 +52,11 @@ watch(() => props.isOpen, (newVal) => {
 // Search & Categories
 const searchQuery = ref('')
 const selectedCategory = ref('热门')
-const categories = ['浏览器', 'AI', '热门', '应用', '新闻', '影音', '科技', '图片', '效率', '学习', '游戏', '购物', '社交', '阅读', '出行', '金融', '其他']
-
-// Custom site form states
-const customName = ref('')
-const customUrl = ref('')
-const customIconText = ref('')
-const selectedColor = ref('#3b82f6')
-const iconType = ref<'text' | 'image' | 'official'>('text')
-
-const iconColors = [
-  '#3b82f6', // Blue
-  '#eab308', // Yellow
-  '#ef4444', // Red
-  '#78350f', // Brown
-  '#22c55e', // Green
-  '#1e3a8a', // Dark Blue
-  '#d97706', // Amber
-  '#450a0a', // Dark Red
-  '#dc2626', // Crimson
-  '#09333f', // Petrol Blue
-  '#86efac', // Light Green
-  'linear-gradient(135deg, #1e293b, #0f172a)', // Glass dark
-  'linear-gradient(135deg, #f43f5e, #10b981)'  // Gradient colorful
-]
-
-// Computed icon text fallback (e.g. first character of customName)
-const computedIconText = computed(() => {
-  if (customIconText.value) return customIconText.value.slice(0, 4)
-  return customName.value ? customName.value.slice(0, 1) : 'A'
-})
-
-function extractDomain(url: string): string {
-  try {
-    let cleanUrl = url.trim()
-    if (!cleanUrl.startsWith('http://') && !cleanUrl.startsWith('https://')) {
-      cleanUrl = 'https://' + cleanUrl
-    }
-    const parsed = new URL(cleanUrl)
-    return parsed.hostname
-  } catch (e) {
-    const match = url.match(/^(?:https?:\/\/)?(?:www\.)?([^\/]+)/i)
-    return match?.[1] ?? url
-  }
-}
-
-function getDomainName(domain: string) {
-  const parts = domain.split('.').filter(Boolean)
-  const name = (parts.length > 2 ? parts[1] : parts[0]) ?? domain
-  return name ? name.charAt(0).toUpperCase() + name.slice(1) : ''
-}
-
-// Fetch icon action using Scheme A (Google Favicon API with DuckDuckGo fallback)
-const isFetchingIcon = ref(false)
-function handleFetchIcon() {
-  if (!customUrl.value) return
-  isFetchingIcon.value = true
-  
-  const domain = extractDomain(customUrl.value)
-  const targetIcon = `https://www.google.com/s2/favicons?sz=128&domain=${domain}`
-  
-  const img = new Image()
-  img.onload = () => {
-    officialIconUrl.value = targetIcon
-    iconType.value = 'official'
-    isFetchingIcon.value = false
-    
-    if (!customName.value) {
-      customName.value = getDomainName(domain)
-    }
-  }
-  img.onerror = () => {
-    officialIconUrl.value = `https://icons.duckduckgo.com/ip3/${domain}.ico`
-    iconType.value = 'official'
-    isFetchingIcon.value = false
-    
-    if (!customName.value) {
-      customName.value = getDomainName(domain)
-    }
-  }
-  img.src = targetIcon
-}
+const categories = websiteCategories
 
 function handleAddCustom(keepOpen = false) {
-  if (!customName.value || !customUrl.value) return
-  
-  const payload: LinkPayload = {
-    label: customName.value,
-    url: customUrl.value.startsWith('http') ? customUrl.value : `https://${customUrl.value}`,
-  }
-
-  if (iconType.value === 'text') {
-    payload.iconText = computedIconText.value
-    payload.imageBgColor = selectedColor.value
-    payload.image = undefined
-  } else if (iconType.value === 'official') {
-    payload.image = officialIconUrl.value
-    payload.imageBgColor = selectedColor.value
-    payload.iconText = undefined
-  } else {
-    payload.imageBgColor = selectedColor.value
-  }
+  const payload = buildPayload()
+  if (!payload) return
 
   if (props.editingLink) {
     emit('update-link', {
@@ -171,35 +73,8 @@ function handleAddCustom(keepOpen = false) {
 
   // Reset custom form if not keeping open or not editing
   if (!props.editingLink) {
-    customName.value = ''
-    customUrl.value = ''
-    customIconText.value = ''
-    officialIconUrl.value = ''
+    resetForAdd()
   }
-}
-
-// Predefined recommendations data
-const predefinedWebsites: Record<string, { name: string; desc: string; url: string; iconText?: string; symbol?: string; category: string }[]> = {
-  '热门': [
-    { name: '添加图标', desc: '添加到桌面后，可以通过此图标快速打开添加图标功能', url: '', symbol: 'add', category: '热门' },
-    { name: '书签', desc: '快速打开浏览器书签管理', url: 'chrome://bookmarks/', symbol: 'bookmarks', category: '热门' },
-    { name: '组件商城', desc: '添加至桌面后，快速打开iTab组件商店', url: '', symbol: 'storefront', category: '热门' },
-    { name: '历史记录', desc: '快速打开浏览器历史记录', url: 'chrome://history/', symbol: 'history', category: '热门' },
-    { name: '下载管理', desc: '快速打开浏览器的下载管理', url: 'chrome://downloads/', symbol: 'download', category: '热门' },
-    { name: '设置', desc: 'iTab设置，iTab设置的快捷访问图标', url: '', symbol: 'settings', category: '热门' },
-    { name: '扩展管理', desc: '浏览器扩展中心', url: 'chrome://extensions/', symbol: 'extension', category: '热门' },
-    { name: '抖音', desc: '抖音-记录美好生活', url: 'https://www.douyin.com/', iconText: '音', category: '热门' },
-    { name: '哔哩哔哩', desc: 'bilibili是国内知名的视频弹幕网站', url: 'https://www.bilibili.com/', iconText: 'B', category: '热门' },
-    { name: '腾讯视频', desc: '腾讯视频致力于打造中国领先的在线视频媒体平台', url: 'https://v.qq.com/', iconText: '腾', category: '热门' },
-    { name: 'DeepSeek', desc: '智能 AI 助手，解答疑问与创作支持', url: 'https://chat.deepseek.com/', iconText: 'D', category: '热门' },
-    { name: 'YouTube', desc: 'YouTube', url: 'https://www.youtube.com/', iconText: 'Y', category: '热门' },
-  ],
-  'AI': [
-    { name: 'ChatGPT', desc: 'OpenAI 旗下自然语言处理工具', url: 'https://chatgpt.com/', symbol: 'smart_toy', category: 'AI' },
-    { name: 'DeepSeek', desc: '探索未知的 AI 智能助手', url: 'https://chat.deepseek.com/', iconText: 'D', category: 'AI' },
-    { name: 'Claude', desc: 'Anthropic 开发的下一代 AI 助手', url: 'https://claude.ai/', iconText: 'C', category: 'AI' },
-    { name: 'Kimi', desc: '支持超长文本的智能助手', url: 'https://kimi.moonshot.cn/', iconText: 'K', category: 'AI' },
-  ]
 }
 
 // Filtered list of websites based on selected category & search
@@ -212,7 +87,7 @@ const displayedWebsites = computed(() => {
   )
 })
 
-function handleAddWebsite(item: typeof predefinedWebsites['热门'][0]) {
+function handleAddWebsite(item: RecommendedWebsite) {
   if (!item.url) return
   emit('add-link', {
     label: item.name,
@@ -349,7 +224,7 @@ function handleAddWidget(widgetId: WidgetId) {
                       placeholder="https://" 
                       class="designer-input"
                     />
-                    <button class="fetch-btn" type="button" @click="handleFetchIcon" :disabled="isFetchingIcon">
+                    <button class="fetch-btn" type="button" @click="fetchIcon" :disabled="isFetchingIcon">
                       {{ isFetchingIcon ? '获取中...' : '获取图标' }}
                     </button>
                   </div>

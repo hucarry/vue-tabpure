@@ -3,6 +3,7 @@ import type { AppLink, WidgetId } from '../types/itab'
 
 export interface WidgetLayoutDefinition {
   id: WidgetId
+  instanceId?: string
   w: number
   h: number
 }
@@ -73,9 +74,10 @@ export function generateLayout(
   let addItemToPlace: LayoutItemToPlace | null = null
 
   widgets.forEach((widget) => {
-    const existing = existingLayout?.find((item) => item.i === widget.id)
+    const itemId = widget.instanceId ?? widget.id
+    const existing = existingLayout?.find((item) => item.i === itemId)
     itemsToPlace.push({
-      id: widget.id,
+      id: itemId,
       w: existing?.w ?? widget.w,
       h: existing?.h ?? widget.h,
       defaultW: widget.w,

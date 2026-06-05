@@ -15,6 +15,10 @@ export const widgetDefinitionsById = Object.fromEntries(
   widgetDefinitions.map((widget) => [widget.id, widget])
 ) as Record<WidgetId, WidgetDefinition>
 
+export function getWidgetDefinitionId(widgetInstanceId: string) {
+  return widgetInstanceId.split('#')[0] as WidgetId
+}
+
 export function getDefaultWidgetsByTab() {
   const widgetsByTab = {
     office: [],
@@ -37,13 +41,14 @@ export function getDefaultWidgetsByTab() {
 }
 
 export function getWidgetLayoutDefinition(widgetId: WidgetId) {
-  const widget = widgetDefinitionsById[widgetId]
+  const widget = widgetDefinitionsById[getWidgetDefinitionId(widgetId)]
   if (!widget) {
     return null
   }
 
   return {
     id: widget.id,
+    instanceId: widgetId,
     ...layoutSizeMap[widget.defaultSize],
   }
 }
