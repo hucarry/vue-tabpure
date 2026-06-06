@@ -160,6 +160,14 @@ export const useItabStore = defineStore('itab', () => {
   const currentCols = ref(12)
   const linksByTab = ref(loadLinksByTab())
 
+  watch(
+    layouts,
+    (newLayouts) => {
+      saveLayoutsByTab(newLayouts)
+    },
+    { deep: true }
+  )
+
   function loadSidebarNavItems() {
     try {
       const raw = localStorage.getItem(sidebarNavStorageKey)
@@ -289,6 +297,8 @@ export const useItabStore = defineStore('itab', () => {
   }
 
   function removeItem(tabId: TabId, itemId: string) {
+    const preservedLayout = (layouts.value[tabId] ?? []).filter((item) => item.i !== itemId)
+
     if (itemId.startsWith('component:')) {
       widgetsByTab.value[tabId] = (widgetsByTab.value[tabId] ?? []).filter((widgetId) => widgetId !== itemId)
       saveWidgetsByTab(widgetsByTab.value)
@@ -304,7 +314,8 @@ export const useItabStore = defineStore('itab', () => {
     layouts.value[tabId] = generateLayout(
       linksByTab.value[tabId] || [],
       currentCols.value,
-      getWidgetLayouts(tabId)
+      getWidgetLayouts(tabId),
+      preservedLayout
     )
     saveLayoutsByTab(layouts.value)
   }

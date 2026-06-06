@@ -41,8 +41,9 @@ export function generateLayout(
 
       const currentIds = new Set(mapped.map((item) => String(item.i)))
       const missingIds = Array.from(expectedIds).filter((id) => !currentIds.has(id))
+      const extraIds = Array.from(currentIds).filter((id) => !expectedIds.has(id))
 
-      if (missingIds.length === 0) {
+      if (missingIds.length === 0 && extraIds.length === 0) {
         return mapped
       }
     }

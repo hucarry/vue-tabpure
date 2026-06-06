@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { useItabStore } from '../stores/itab'
 import { linksStorageKey } from '../utils/linkStorage'
@@ -55,11 +56,13 @@ describe('useItabStore', () => {
   it('removes app links and regenerates the tab layout', () => {
     const store = useItabStore()
     store.updateLayoutCols(4)
+    store.setItemSize('search', 'app:bing', '2x2')
 
     store.removeItem('search', 'app:google')
 
     expect(store.linksByTab.search.some((link) => link.id === 'google')).toBe(false)
     expect(store.layouts.search.some((item) => item.i === 'app:google')).toBe(false)
+    expect(store.layouts.search.find((item) => item.i === 'app:bing')).toMatchObject({ w: 2, h: 2 })
   })
 
   it('adds widgets through the generic widget path', () => {
@@ -80,11 +83,13 @@ describe('useItabStore', () => {
   it('hides widgets when removing component items', () => {
     const store = useItabStore()
     store.updateLayoutCols(4)
+    store.setItemSize('office', 'app:bilibili', '2x2')
 
     store.removeItem('office', 'component:notes')
 
     expect(store.widgetsByTab.office).not.toContain('component:notes')
     expect(store.layouts.office.some((item) => item.i === 'component:notes')).toBe(false)
+    expect(store.layouts.office.find((item) => item.i === 'app:bilibili')).toMatchObject({ w: 2, h: 2 })
     expect(JSON.parse(localStorage.getItem(widgetsStorageKey) ?? '{}').office).not.toContain(
       'component:notes'
     )
@@ -108,6 +113,21 @@ describe('useItabStore', () => {
       w: 1,
       h: 1,
     })
+  })
+
+  it('persists direct layout position changes from dragging', async () => {
+    const store = useItabStore()
+    store.updateLayoutCols(4)
+
+    const googleLayout = store.layouts.search.find((item) => item.i === 'app:google')
+    expect(googleLayout).toBeTruthy()
+    googleLayout!.x = 2
+    googleLayout!.y = 3
+    await nextTick()
+
+    expect(JSON.parse(localStorage.getItem(layoutsStorageKey) ?? '{}').search).toEqual(
+      expect.arrayContaining([expect.objectContaining({ i: 'app:google', x: 2, y: 3 })])
+    )
   })
 
   it('loads saved widgets when creating the store', () => {
