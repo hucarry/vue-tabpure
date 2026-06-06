@@ -100,9 +100,17 @@ function handleAddWebsite(item: RecommendedWebsite) {
 const sizes: LayoutSize[] = ['1x1', '1x2', '2x1', '2x2', '2x4']
 const notesSizeIndex = ref(3) // default to '2x2'
 const weatherSizeIndex = ref(3) // default to '2x2'
+const countdownSizeIndex = ref(3) // default to '2x2'
+const ipSizeIndex = ref(3) // default to '2x2'
 
 const notesSize = computed(() => sizes[notesSizeIndex.value] as LayoutSize)
 const weatherSize = computed(() => sizes[weatherSizeIndex.value] as LayoutSize)
+const countdownSize = computed(() => sizes[countdownSizeIndex.value] as LayoutSize)
+const ipSize = computed(() => sizes[ipSizeIndex.value] as LayoutSize)
+const converterSizeIndex = ref(3) // default to '2x2'
+const converterSize = computed(() => sizes[converterSizeIndex.value] as LayoutSize)
+const bookmarksSizeIndex = ref(3) // default to '2x2'
+const bookmarksSize = computed(() => sizes[bookmarksSizeIndex.value] as LayoutSize)
 
 function cycleSize(currentIndex: number, direction: number): number {
   const next = currentIndex + direction
@@ -325,6 +333,174 @@ function handleAddWidget(widgetId: WidgetId) {
                       <span>999+</span>
                     </span>
                     <button class="add-widget-promo-btn" type="button" @click="handleAddWidget('component:weather')">添加</button>
+                  </div>
+                </div>
+
+                <!-- Widget 3: 倒数日 (Countdown) -->
+                <div class="widget-promo-card">
+                  <div class="promo-card-info">
+                    <h4 class="promo-title">倒数日</h4>
+                    <p class="promo-desc">记录日期、纪念日与倒数日，支持多种模板与日历展示 (预览尺寸: {{ countdownSize }})</p>
+                  </div>
+                  <div class="promo-card-preview-area">
+                    <button class="arrow-btn left-arrow" type="button" @click="countdownSizeIndex = cycleSize(countdownSizeIndex, -1)">
+                      <span class="material-symbols-outlined">chevron_left</span>
+                    </button>
+                    <div class="preview-device-mock live-widget-preview">
+                      <div class="live-widget-wrapper">
+                        <div class="live-widget-inner" :style="getWidgetStyle(countdownSize)">
+                          <component :is="widgetComponentRegistry['component:countdown']" :layout-size="countdownSize" />
+                        </div>
+                      </div>
+                    </div>
+                    <button class="arrow-btn right-arrow" type="button" @click="countdownSizeIndex = cycleSize(countdownSizeIndex, 1)">
+                      <span class="material-symbols-outlined">chevron_right</span>
+                    </button>
+                  </div>
+                  <!-- Dots indicators -->
+                  <div class="carousel-dots">
+                    <span 
+                      v-for="(sz, idx) in sizes" 
+                      :key="sz" 
+                      class="dot" 
+                      :class="{ active: countdownSizeIndex === idx }"
+                      @click="countdownSizeIndex = idx"
+                      :title="sz"
+                      style="cursor: pointer;"
+                    ></span>
+                  </div>
+                  <div class="promo-footer">
+                    <span class="fire-hot">
+                      <span class="material-symbols-outlined fire-icon">local_fire_department</span>
+                      <span>999+</span>
+                    </span>
+                    <button class="add-widget-promo-btn" type="button" @click="handleAddWidget('component:countdown')">添加</button>
+                  </div>
+                </div>
+
+                <!-- Widget 4: IP地址 (IP) -->
+                <div class="widget-promo-card">
+                  <div class="promo-card-info">
+                    <h4 class="promo-title">IP地址</h4>
+                    <p class="promo-desc">显示公网IP、地理位置、运营商及网络延迟诊断 (预览尺寸: {{ ipSize }})</p>
+                  </div>
+                  <div class="promo-card-preview-area">
+                    <button class="arrow-btn left-arrow" type="button" @click="ipSizeIndex = cycleSize(ipSizeIndex, -1)">
+                      <span class="material-symbols-outlined">chevron_left</span>
+                    </button>
+                    <div class="preview-device-mock live-widget-preview">
+                      <div class="live-widget-wrapper">
+                        <div class="live-widget-inner" :style="getWidgetStyle(ipSize)">
+                          <component :is="widgetComponentRegistry['component:ip']" :layout-size="ipSize" />
+                        </div>
+                      </div>
+                    </div>
+                    <button class="arrow-btn right-arrow" type="button" @click="ipSizeIndex = cycleSize(ipSizeIndex, 1)">
+                      <span class="material-symbols-outlined">chevron_right</span>
+                    </button>
+                  </div>
+                  <!-- Dots indicators -->
+                  <div class="carousel-dots">
+                    <span 
+                      v-for="(sz, idx) in sizes" 
+                      :key="sz" 
+                      class="dot" 
+                      :class="{ active: ipSizeIndex === idx }"
+                      @click="ipSizeIndex = idx"
+                      :title="sz"
+                      style="cursor: pointer;"
+                    ></span>
+                  </div>
+                  <div class="promo-footer">
+                    <span class="fire-hot">
+                      <span class="material-symbols-outlined fire-icon">local_fire_department</span>
+                      <span>999+</span>
+                    </span>
+                    <button class="add-widget-promo-btn" type="button" @click="handleAddWidget('component:ip')">添加</button>
+                  </div>
+                </div>
+
+                <!-- Widget 5: 换算器 (Converter) -->
+                <div class="widget-promo-card">
+                  <div class="promo-card-info">
+                    <h4 class="promo-title">换算器</h4>
+                    <p class="promo-desc">汇集计算器、房贷、个税、单位换算等多种实用工具 (预览尺寸: {{ converterSize }})</p>
+                  </div>
+                  <div class="promo-card-preview-area">
+                    <button class="arrow-btn left-arrow" type="button" @click="converterSizeIndex = cycleSize(converterSizeIndex, -1)">
+                      <span class="material-symbols-outlined">chevron_left</span>
+                    </button>
+                    <div class="preview-device-mock live-widget-preview">
+                      <div class="live-widget-wrapper">
+                        <div class="live-widget-inner" :style="getWidgetStyle(converterSize)">
+                          <component :is="widgetComponentRegistry['component:converter']" :layout-size="converterSize" />
+                        </div>
+                      </div>
+                    </div>
+                    <button class="arrow-btn right-arrow" type="button" @click="converterSizeIndex = cycleSize(converterSizeIndex, 1)">
+                      <span class="material-symbols-outlined">chevron_right</span>
+                    </button>
+                  </div>
+                  <!-- Dots indicators -->
+                  <div class="carousel-dots">
+                    <span 
+                      v-for="(sz, idx) in sizes" 
+                      :key="sz" 
+                      class="dot" 
+                      :class="{ active: converterSizeIndex === idx }"
+                      @click="converterSizeIndex = idx"
+                      :title="sz"
+                      style="cursor: pointer;"
+                    ></span>
+                  </div>
+                  <div class="promo-footer">
+                    <span class="fire-hot">
+                      <span class="material-symbols-outlined fire-icon">local_fire_department</span>
+                      <span>999+</span>
+                    </span>
+                    <button class="add-widget-promo-btn" type="button" @click="handleAddWidget('component:converter')">添加</button>
+                  </div>
+                </div>
+
+                <!-- Widget 6: 书签管理 (Bookmarks) -->
+                <div class="widget-promo-card">
+                  <div class="promo-card-info">
+                    <h4 class="promo-title">书签管理</h4>
+                    <p class="promo-desc">集中管理您的网页书签，并支持批量导入到桌面导航 (预览尺寸: {{ bookmarksSize }})</p>
+                  </div>
+                  <div class="promo-card-preview-area">
+                    <button class="arrow-btn left-arrow" type="button" @click="bookmarksSizeIndex = cycleSize(bookmarksSizeIndex, -1)">
+                      <span class="material-symbols-outlined">chevron_left</span>
+                    </button>
+                    <div class="preview-device-mock live-widget-preview">
+                      <div class="live-widget-wrapper">
+                        <div class="live-widget-inner" :style="getWidgetStyle(bookmarksSize)">
+                          <component :is="widgetComponentRegistry['component:bookmarks']" :layout-size="bookmarksSize" />
+                        </div>
+                      </div>
+                    </div>
+                    <button class="arrow-btn right-arrow" type="button" @click="bookmarksSizeIndex = cycleSize(bookmarksSizeIndex, 1)">
+                      <span class="material-symbols-outlined">chevron_right</span>
+                    </button>
+                  </div>
+                  <!-- Dots indicators -->
+                  <div class="carousel-dots">
+                    <span 
+                      v-for="(sz, idx) in sizes" 
+                      :key="sz" 
+                      class="dot" 
+                      :class="{ active: bookmarksSizeIndex === idx }"
+                      @click="bookmarksSizeIndex = idx"
+                      :title="sz"
+                      style="cursor: pointer;"
+                    ></span>
+                  </div>
+                  <div class="promo-footer">
+                    <span class="fire-hot">
+                      <span class="material-symbols-outlined fire-icon">local_fire_department</span>
+                      <span>999+</span>
+                    </span>
+                    <button class="add-widget-promo-btn" type="button" @click="handleAddWidget('component:bookmarks')">添加</button>
                   </div>
                 </div>
 
@@ -747,6 +923,7 @@ function handleAddWidget(widgetId: WidgetId) {
   flex: 1;
   padding: 24px 32px;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 /* Cards grid layout */
@@ -1030,7 +1207,7 @@ function handleAddWidget(widgetId: WidgetId) {
 /* Navigation cards layout (Redesigned matching screenshot) */
 .navigation-cards-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
 }
 
@@ -1450,7 +1627,11 @@ function handleAddWidget(widgetId: WidgetId) {
 
 /* Force static dimensions inside widget shells in the preview area to prevent cqw container query breakdown */
 .live-widget-inner :deep(.weather-widget-shell),
-.live-widget-inner :deep(.note-widget-shell) {
+.live-widget-inner :deep(.note-widget-shell),
+.live-widget-inner :deep(.countdown-widget-shell),
+.live-widget-inner :deep(.converter-widget-shell),
+.live-widget-inner :deep(.bookmarks-widget-shell),
+.live-widget-inner :deep(.ip-widget-shell) {
   --col-w: 88px !important;
   --widget-w-2: 199.2px !important;
   --widget-w-4: 439.2px !important;
@@ -1460,7 +1641,11 @@ function handleAddWidget(widgetId: WidgetId) {
 
 /* Hide desktop labels below widgets in the preview cards */
 .live-widget-inner :deep(.note-widget-label),
-.live-widget-inner :deep(.weather-widget-label) {
+.live-widget-inner :deep(.weather-widget-label),
+.live-widget-inner :deep(.countdown-widget-label),
+.live-widget-inner :deep(.converter-widget-label),
+.live-widget-inner :deep(.bookmarks-widget-label),
+.live-widget-inner :deep(.ip-widget-label) {
   display: none !important;
 }
 </style>

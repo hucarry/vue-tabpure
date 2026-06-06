@@ -337,7 +337,7 @@ function handleAddComponent(widgetId: WidgetId) {
               :key="item.i"
               class="office-grid-item"
               v-bind="item"
-              drag-ignore-from="input, textarea, select, .layout-context-menu, .add-hover-menu, .add-menu-item, .delete-btn-overlay, .city-config-btn, .inline-search-bar, .close-drawer-btn, .search-confirm-btn"
+              drag-ignore-from="input, textarea, select, .layout-context-menu, .add-hover-menu, .add-menu-item, .delete-btn-overlay, .city-config-btn, .inline-search-bar, .close-drawer-btn, .search-confirm-btn, .converter-shortcut-btn, .nav-arrow, .btn-ctrl, .btn-op, .btn-num, .btn-eq, .shortcut-item-link, .grid-shortcut-link, .folder-shortcut-row, .links-shortcut-card, .panel-more-btn, .header-import-btn"
               @contextmenu.prevent.stop="String(item.i) !== 'app:add' && openLayoutMenu($event, String(item.i))"
             >
               <!-- Delete/Close Button for Edit Homepage mode -->
@@ -523,6 +523,7 @@ function handleAddComponent(widgetId: WidgetId) {
   /* 基础网格系统及自适应磁贴比例的 CSS 变量声明 */
   --tile-scale: 0.9;
   --icon-base-w: var(--icon-unit-size, 88px);
+  --icon-base-h: 88px;
   --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
   --tile-w: var(--icon-w);
   --tile-h: var(--icon-w);
@@ -530,8 +531,8 @@ function handleAddComponent(widgetId: WidgetId) {
   --col-w: calc((100cqw - (var(--col-num) + 1) * var(--grid-row-gap)) / var(--col-num));
   --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
   --widget-w-4: calc(3 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-2: calc(1 * (var(--icon-base-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-4: calc(3 * (var(--icon-base-w) + var(--grid-row-gap)) + var(--icon-w));
+  --widget-h-2: calc(1 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
+  --widget-h-4: calc(3 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
 }
 
 .tab-stage::-webkit-scrollbar {

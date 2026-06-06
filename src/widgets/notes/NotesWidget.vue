@@ -462,9 +462,10 @@ function deleteNote(noteId: string) {
 
 <style scoped>
 .note-widget-shell {
-  /* 基础网格系统及自适应磁贴比例的 CSS 变量声明 */
+  /* 基础网格系统及自适应磁贴比例 of CSS variables */
   --tile-scale: 0.9;
   --icon-base-w: var(--icon-unit-size, 88px);
+  --icon-base-h: 88px;
   --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
   --tile-w: var(--icon-w);
   --tile-h: var(--icon-w);
@@ -472,8 +473,8 @@ function deleteNote(noteId: string) {
   --col-w: calc((100cqw - (var(--col-num) + 1) * var(--grid-row-gap)) / var(--col-num));
   --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
   --widget-w-4: calc(3 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-2: calc(1 * (var(--icon-base-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-4: calc(3 * (var(--icon-base-w) + var(--grid-row-gap)) + var(--icon-w));
+  --widget-h-2: calc(1 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
+  --widget-h-4: calc(3 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
 
   position: relative;
   display: grid;

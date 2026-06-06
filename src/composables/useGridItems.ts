@@ -29,7 +29,9 @@ export function useGridItems(store: GridItemsStore) {
 
   function getWidgetProps(item: Layout[number]) {
     if (String(item.i).startsWith('component:')) {
-      return {}
+      return {
+        widgetId: String(item.i),
+      }
     }
     return {
       link: getAppLink(String(item.i)),
