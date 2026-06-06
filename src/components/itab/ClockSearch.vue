@@ -1,10 +1,39 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, shallowRef } from 'vue'
 import solarLunar from 'solarlunar'
 import { useItabStore } from '../../stores/itab'
+import baiduLogo from '../../assets/search-engines/baidu.svg'
+import bingLogo from '../../assets/search-engines/bing.svg'
+import duckDuckGoLogo from '../../assets/search-engines/duckduckgo.svg'
+import googleLogo from '../../assets/search-engines/google.svg'
+import sogouLogo from '../../assets/search-engines/sogou.svg'
+import so360Logo from '../../assets/search-engines/so360.svg'
 
 const itabStore = useItabStore()
 const searchQuery = ref('')
+const isEngineMenuOpen = shallowRef(false)
+
+interface SearchEngineOption {
+  id: string
+  name: string
+  mark: string
+  logo: string
+  buildUrl: (query: string) => string
+}
+
+const searchEngines: SearchEngineOption[] = [
+  { id: 'bing', name: 'Bing', mark: 'B', logo: bingLogo, buildUrl: (query) => `https://www.bing.com/search?q=${query}` },
+  { id: 'baidu', name: '\u767e\u5ea6', mark: '\u767e', logo: baiduLogo, buildUrl: (query) => `https://www.baidu.com/s?wd=${query}` },
+  { id: 'google', name: 'Google', mark: 'G', logo: googleLogo, buildUrl: (query) => `https://www.google.com/search?q=${query}` },
+  { id: 'duckduckgo', name: 'DuckDuckGo', mark: 'D', logo: duckDuckGoLogo, buildUrl: (query) => `https://duckduckgo.com/?q=${query}` },
+  { id: 'sogou', name: '\u641c\u72d7', mark: '\u641c', logo: sogouLogo, buildUrl: (query) => `https://www.sogou.com/web?query=${query}` },
+  { id: 'so360', name: '360', mark: '360', logo: so360Logo, buildUrl: (query) => `https://www.so.com/s?q=${query}` },
+]
+
+const defaultSearchEngine = searchEngines[0] as SearchEngineOption
+const selectedSearchEngine = computed(() =>
+  searchEngines.find((engine) => engine.id === itabStore.settings.searchEngine) ?? defaultSearchEngine
+)
 
 const now = shallowRef(new Date())
 let timerId: number | undefined
@@ -21,14 +50,14 @@ onUnmounted(() => {
   }
 })
 
-const weekdayLabels = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六']
+const weekdayLabels = ['\u661f\u671f\u65e5', '\u661f\u671f\u4e00', '\u661f\u671f\u4e8c', '\u661f\u671f\u4e09', '\u661f\u671f\u56db', '\u661f\u671f\u4e94', '\u661f\u671f\u516d']
 
 const displayClock = computed(() => {
   let hoursNum = now.value.getHours()
   const is24 = itabStore.settings.timeFields.includes('hour24')
   let ampm = ''
   if (!is24) {
-    ampm = hoursNum >= 12 ? '下午' : '上午'
+    ampm = hoursNum >= 12 ? '\u4e0b\u5348' : '\u4e0a\u5348'
     hoursNum = hoursNum % 12
     if (hoursNum === 0) hoursNum = 12
   }
@@ -48,7 +77,7 @@ const displayDate = computed(() => {
   const date = now.value.getDate()
   
   if (itabStore.settings.timeFields.includes('date')) {
-    parts.push(`${month}月${date}日`)
+    parts.push(`${month}\u6708${date}\u65e5`)
   }
   if (itabStore.settings.timeFields.includes('week')) {
     parts.push(weekdayLabels[now.value.getDay()] || '')
@@ -56,7 +85,7 @@ const displayDate = computed(() => {
   if (itabStore.settings.timeFields.includes('lunar')) {
     const lunar = solarLunar.solar2lunar(year, month, date)
     const lunarLabel = (typeof lunar === 'object' && lunar.monthCn && lunar.dayCn) 
-      ? `农历${lunar.monthCn}${lunar.dayCn}` 
+      ? `\u519c\u5386${lunar.monthCn}${lunar.dayCn}` 
       : ''
     if (lunarLabel) parts.push(lunarLabel)
   }
@@ -66,8 +95,19 @@ const displayDate = computed(() => {
 
 function handleSearch() {
   if (!searchQuery.value.trim()) return
-  const searchUrl = `https://www.bing.com/search?q=${encodeURIComponent(searchQuery.value.trim())}`
+  isEngineMenuOpen.value = false
+  const encodedQuery = encodeURIComponent(searchQuery.value.trim())
+  const searchUrl = selectedSearchEngine.value.buildUrl(encodedQuery)
   window.open(searchUrl, itabStore.settings.newTabSearch ? '_blank' : '_self')
+}
+
+function toggleEngineMenu() {
+  isEngineMenuOpen.value = !isEngineMenuOpen.value
+}
+
+function selectSearchEngine(engineId: string) {
+  itabStore.settings.searchEngine = engineId
+  isEngineMenuOpen.value = false
 }
 </script>
 
@@ -108,18 +148,46 @@ function handleSearch() {
         backgroundColor: `rgba(255, 255, 255, ${itabStore.settings.searchOpacity})`
       }"
     >
-      <button class="source-button" type="button" aria-label="选择搜索源">
-        <span class="source-logo">◆</span>
-        <span class="material-symbols-outlined expand-icon">expand_more</span>
-      </button>
+      <div class="source-picker">
+        <button
+          class="source-button"
+          type="button"
+          aria-label="选择搜索引擎"
+          :aria-expanded="isEngineMenuOpen"
+          @click="toggleEngineMenu"
+        >
+          <img class="source-logo" :src="selectedSearchEngine.logo" :alt="selectedSearchEngine.name" />
+          <span class="material-symbols-outlined expand-icon">expand_more</span>
+        </button>
+        <div v-if="isEngineMenuOpen" class="source-menu" role="menu">
+          <button
+            v-for="engine in searchEngines"
+            :key="engine.id"
+            class="source-menu-item"
+            :class="{ 'source-menu-item-active': engine.id === selectedSearchEngine.id }"
+            type="button"
+            role="menuitem"
+            @click="selectSearchEngine(engine.id)"
+          >
+            <img class="source-logo source-menu-logo" :src="engine.logo" :alt="engine.name" />
+            <span>{{ engine.name }}</span>
+            <span
+              v-if="engine.id === selectedSearchEngine.id"
+              class="material-symbols-outlined source-check"
+            >
+              done
+            </span>
+          </button>
+        </div>
+      </div>
       <input 
         class="search-input" 
         type="search" 
-        placeholder="输入搜索内容" 
-        aria-label="搜索内容" 
+        placeholder="杈撳叆鎼滅储鍐呭" 
+        aria-label="鎼滅储鍐呭" 
         v-model="searchQuery"
       />
-      <button class="search-button" type="submit" aria-label="搜索">
+      <button class="search-button" type="submit" aria-label="鎼滅储">
         <span class="material-symbols-outlined">search</span>
       </button>
     </form>
@@ -128,6 +196,8 @@ function handleSearch() {
 
 <style scoped>
 .clock-search {
+  position: relative;
+  z-index: 40;
   display: flex;
   grid-row: 2;
   width: min(760px, 100%);
@@ -159,6 +229,8 @@ function handleSearch() {
 }
 
 .search-capsule {
+  position: relative;
+  z-index: 2;
   display: flex;
   width: min(640px, 100%);
   height: 56px;
@@ -179,6 +251,11 @@ function handleSearch() {
     0 0 30px rgba(255, 255, 255, 0.1);
 }
 
+.source-picker {
+  position: relative;
+  flex: none;
+}
+
 .source-button {
   display: inline-flex;
   height: 32px;
@@ -193,20 +270,83 @@ function handleSearch() {
   cursor: pointer;
 }
 
+.source-button[aria-expanded='true'] .expand-icon {
+  transform: rotate(180deg);
+}
+
 .source-logo {
-  display: grid;
   width: 22px;
   height: 22px;
-  place-items: center;
   border-radius: 4px;
-  background: linear-gradient(145deg, #071325, #02040a);
-  color: #4d8cff;
-  font-size: 9px;
+  object-fit: contain;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
 
 .expand-icon {
   font-size: 18px;
+  transition: transform 160ms ease;
+}
+
+.source-menu {
+  position: absolute;
+  left: 18px;
+  top: calc(100% + 12px);
+  z-index: 100;
+  display: flex;
+  width: max-content;
+  max-width: min(620px, calc(100vw - 48px));
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  background: rgba(17, 24, 39, 0.92);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(22px);
+}
+
+.source-menu-item {
+  position: relative;
+  display: inline-flex;
+  min-width: 92px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 8px 12px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.source-menu-item:hover,
+.source-menu-item-active {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(160, 208, 203, 0.32);
+  color: #fff;
+}
+
+.source-menu-logo {
+  width: 24px;
+  height: 24px;
+  font-size: 9px;
+}
+
+.source-check {
+  position: absolute;
+  right: -3px;
+  top: -5px;
+  display: grid;
+  width: 17px;
+  height: 17px;
+  place-items: center;
+  border-radius: 999px;
+  background: rgba(160, 208, 203, 0.2);
+  color: #a0d0cb;
+  font-size: 13px;
 }
 
 .search-input {

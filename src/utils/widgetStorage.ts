@@ -28,22 +28,14 @@ function sanitizeSavedWidgets(value: unknown) {
   ) as Partial<Record<TabId, WidgetId[]>>
 }
 
-function mergeWidgetMaps(
+function applySavedWidgetMap(
   defaults: Record<TabId, WidgetId[]>,
   saved: Partial<Record<TabId, WidgetId[]>>
 ) {
-  const merged = Object.fromEntries(
-    Object.entries(defaults).map(([tabId, defaultWidgets]) => {
-      const typedTabId = tabId as TabId
-      const savedWidgets = saved[typedTabId] ?? []
-      return [typedTabId, Array.from(new Set([...defaultWidgets, ...savedWidgets]))]
-    })
-  ) as Record<TabId, WidgetId[]>
+  const merged = cloneWidgetsByTab(defaults)
 
   Object.entries(saved).forEach(([tabId, widgets]) => {
-    if (!(tabId in merged)) {
-      merged[tabId as TabId] = widgets ?? []
-    }
+    merged[tabId as TabId] = [...(widgets ?? [])]
   })
 
   return merged
@@ -58,7 +50,7 @@ export function loadWidgetsByTab() {
       return cloneWidgetsByTab(defaults)
     }
 
-    return mergeWidgetMaps(defaults, sanitizeSavedWidgets(JSON.parse(raw)))
+    return applySavedWidgetMap(defaults, sanitizeSavedWidgets(JSON.parse(raw)))
   } catch {
     return cloneWidgetsByTab(defaults)
   }

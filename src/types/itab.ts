@@ -50,6 +50,7 @@ export interface WidgetDefinition {
 export interface ItabSettings {
   newTabSearch: boolean
   newTabIcon: boolean
+  searchEngine: string
   showSearch: boolean
   searchHeight: number
   searchRadius: number

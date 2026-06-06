@@ -95,6 +95,17 @@ describe('useItabStore', () => {
     )
   })
 
+  it('keeps removed widgets hidden after recreating the store', () => {
+    const store = useItabStore()
+
+    store.removeItem('office', 'component:notes')
+    setActivePinia(createPinia())
+    const restoredStore = useItabStore()
+
+    expect(restoredStore.widgetsByTab.office).not.toContain('component:notes')
+    expect(restoredStore.layouts.office.some((item) => item.i === 'component:notes')).toBe(false)
+  })
+
   it('persists layout item size changes', () => {
     const store = useItabStore()
     store.updateLayoutCols(4)
@@ -141,8 +152,6 @@ describe('useItabStore', () => {
 
     const store = useItabStore()
 
-    expect(store.widgetsByTab.search).toEqual(
-      expect.arrayContaining(['component:weather', 'component:notes'])
-    )
+    expect(store.widgetsByTab.search).toEqual(['component:notes'])
   })
 })

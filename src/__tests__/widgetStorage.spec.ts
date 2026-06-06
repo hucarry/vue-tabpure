@@ -20,7 +20,7 @@ describe('widgetStorage', () => {
     expect(widgets.office).not.toBe(defaults.office)
   })
 
-  it('merges saved widgets with current default widgets', () => {
+  it('uses saved widgets as the source of truth for saved tabs', () => {
     localStorage.setItem(
       widgetsStorageKey,
       JSON.stringify({
@@ -30,19 +30,29 @@ describe('widgetStorage', () => {
 
     const widgets = loadWidgetsByTab()
 
-    expect(widgets.search).toEqual(
-      expect.arrayContaining(['component:weather', 'component:notes'])
+    expect(widgets.search).toEqual(['component:notes'])
+  })
+
+  it('keeps saved empty widget lists empty after reload', () => {
+    localStorage.setItem(
+      widgetsStorageKey,
+      JSON.stringify({
+        office: [],
+      })
     )
+
+    expect(loadWidgetsByTab().office).toEqual([])
   })
 
   it('filters unknown widget ids from saved storage', () => {
     localStorage.setItem(
       widgetsStorageKey,
       JSON.stringify({
-        office: ['component:not-real'],
+        office: ['component:notes', 'component:not-real'],
       })
     )
 
+    expect(loadWidgetsByTab().office).toContain('component:notes')
     expect(loadWidgetsByTab().office).not.toContain('component:not-real')
   })
 

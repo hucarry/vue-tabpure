@@ -15,6 +15,7 @@ export const useItabStore = defineStore('itab', () => {
   const defaultSettings: ItabSettings = {
     newTabSearch: false,
     newTabIcon: false,
+    searchEngine: 'bing',
     showSearch: true,
     searchHeight: 48,
     searchRadius: 25,
@@ -102,6 +103,7 @@ export const useItabStore = defineStore('itab', () => {
   function resetConfigSettings() {
     settings.value.newTabSearch = defaultSettings.newTabSearch
     settings.value.newTabIcon = defaultSettings.newTabIcon
+    settings.value.searchEngine = defaultSettings.searchEngine
     settings.value.showSearch = defaultSettings.showSearch
     settings.value.searchHeight = defaultSettings.searchHeight
     settings.value.searchRadius = defaultSettings.searchRadius

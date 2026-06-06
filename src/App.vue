@@ -490,6 +490,8 @@ function handleAddComponent(widgetId: WidgetId) {
   min-height: var(--office-grid-height);
   overflow: visible;
   container-type: inline-size;
+  --vgl-placeholder-bg: rgba(255, 255, 255, 0.16);
+  --vgl-placeholder-opacity: 100%;
 
   /* 基础网格系统及自适应磁贴比例的 CSS 变量声明 */
   --tile-scale: 0.9;
@@ -518,6 +520,17 @@ function handleAddComponent(widgetId: WidgetId) {
 .office-grid-item :deep(.grid-content) {
   width: 100%;
   height: 100%;
+}
+
+.office-layout :deep(.vgl-item--placeholder) {
+  border: 1px dashed rgba(255, 255, 255, 0.34);
+  border-radius: var(--widget-radius-1x1, 18px);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(160, 208, 203, 0.08));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 12px 28px rgba(0, 0, 0, 0.14);
+  backdrop-filter: blur(10px);
 }
 
 .footer-quote {
