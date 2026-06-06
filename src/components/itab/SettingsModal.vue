@@ -1,6 +1,17 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useItabStore } from '../../stores/itab'
+import {
+  downloadBackup,
+  exportBackupFile,
+  getBackupStatus,
+  getCurrentUser,
+  importBackupFile,
+  restoreCloudBackup,
+  signInWithEmail,
+  uploadBackup,
+} from '../../utils/backupSync'
+import { isSupabaseConfigured } from '../../lib/supabase'
 
 const props = defineProps<{
   isOpen: boolean
@@ -330,6 +341,116 @@ const sidebarWidth = computed({
   set: (val) => { itabStore.settings.sidebarWidth = Number(val) }
 })
 
+const backupEmail = ref('')
+const backupStatusText = ref('')
+const backupLastUpdatedAt = ref('')
+const isBackupBusy = ref(false)
+const backupFileInputRef = ref<HTMLInputElement | null>(null)
+
+async function refreshBackupStatus() {
+  if (!isSupabaseConfigured) {
+    backupStatusText.value = '请先配置 Supabase'
+    return
+  }
+
+  try {
+    const user = await getCurrentUser()
+    if (!user) {
+      backupStatusText.value = '请先输入邮箱登录'
+      return
+    }
+
+    backupEmail.value = user.email || backupEmail.value
+    const status = await getBackupStatus()
+    backupLastUpdatedAt.value = status?.updatedAt || ''
+    backupStatusText.value = status ? '云端备份已连接' : '云端暂无备份'
+  } catch {
+    backupStatusText.value = '备份状态获取失败'
+  }
+}
+
+async function handleBackupLogin() {
+  if (!backupEmail.value.trim()) {
+    backupStatusText.value = '请输入邮箱'
+    return
+  }
+
+  isBackupBusy.value = true
+  try {
+    await signInWithEmail(backupEmail.value.trim())
+    backupStatusText.value = '登录链接已发送到邮箱'
+  } catch {
+    backupStatusText.value = '登录失败，请检查 Supabase 配置'
+  } finally {
+    isBackupBusy.value = false
+  }
+}
+
+async function handleUploadBackup() {
+  isBackupBusy.value = true
+  try {
+    const result = await uploadBackup()
+    backupLastUpdatedAt.value = result.updatedAt
+    backupStatusText.value = '备份成功'
+  } catch (error) {
+    backupStatusText.value = error instanceof Error ? error.message : '备份失败'
+  } finally {
+    isBackupBusy.value = false
+  }
+}
+
+async function handleRestoreCloudBackup() {
+  isBackupBusy.value = true
+  try {
+    const result = await restoreCloudBackup()
+    backupLastUpdatedAt.value = result.updatedAt
+    backupStatusText.value = '已恢复云端数据，刷新页面后生效'
+  } catch (error) {
+    backupStatusText.value = error instanceof Error ? error.message : '恢复失败'
+  } finally {
+    isBackupBusy.value = false
+  }
+}
+
+async function handleSyncToLocal() {
+  isBackupBusy.value = true
+  try {
+    const result = await downloadBackup()
+    backupLastUpdatedAt.value = result.updatedAt
+    backupStatusText.value = '云端数据已下载，可点击恢复历史数据应用'
+  } catch (error) {
+    backupStatusText.value = error instanceof Error ? error.message : '同步失败'
+  } finally {
+    isBackupBusy.value = false
+  }
+}
+
+function openBackupFilePicker() {
+  backupFileInputRef.value?.click()
+}
+
+async function handleImportBackupFile(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+
+  isBackupBusy.value = true
+  try {
+    await importBackupFile(file)
+    backupStatusText.value = '已导入本地备份，刷新页面后生效'
+    input.value = ''
+  } catch {
+    backupStatusText.value = '导入失败，文件格式不正确'
+  } finally {
+    isBackupBusy.value = false
+  }
+}
+
+function formatBackupTime(value: string) {
+  if (!value) return '暂无备份'
+  return new Date(value).toLocaleString()
+}
+
 const timeColors = [
   '#ffffff',
   '#93c5fd',
@@ -369,6 +490,13 @@ const iconColors = [
 
 function handleClose() {
   emit('close')
+}
+
+function selectSettingsTab(tab: SettingsTab) {
+  activeSidebarTab.value = tab
+  if (tab === 'backup') {
+    void refreshBackupStatus()
+  }
 }
 </script>
 
@@ -466,7 +594,7 @@ function handleClose() {
             <button 
               class="sidebar-item" 
               :class="{ active: activeSidebarTab === 'backup' }"
-              @click="activeSidebarTab = 'backup'"
+              @click="selectSettingsTab('backup')"
             >
               <span class="material-symbols-outlined">cloud_sync</span>
               <span>备份与恢复</span>
@@ -582,6 +710,79 @@ function handleClose() {
               <button class="settings-card action-single-card flex justify-center text-red-500 font-semibold">
                 退出登录
               </button>
+            </div>
+
+            <!-- PANEL: BACKUP -->
+            <div v-else-if="activeSidebarTab === 'backup'" class="settings-group-stack">
+              <div class="settings-card p-5 flex flex-col gap-4">
+                <div class="flex flex-col gap-1">
+                  <span class="font-medium text-[14px] text-gray-800">Supabase 云同步</span>
+                  <span class="text-xs text-gray-400">{{ backupStatusText || '使用邮箱魔法链接登录后同步数据' }}</span>
+                </div>
+                <div class="flex gap-2">
+                  <input
+                    v-model="backupEmail"
+                    class="backup-email-input"
+                    type="email"
+                    placeholder="邮箱"
+                  />
+                  <button
+                    class="backup-action-btn shrink-0"
+                    type="button"
+                    :disabled="isBackupBusy"
+                    @click="handleBackupLogin"
+                  >登录</button>
+                </div>
+              </div>
+
+              <button
+                class="settings-card action-single-card justify-center text-blue-400 font-semibold"
+                type="button"
+                :disabled="isBackupBusy"
+                @click="handleSyncToLocal"
+              >
+                同步到本地
+              </button>
+
+              <div class="backup-label">上次备份: {{ formatBackupTime(backupLastUpdatedAt) }}</div>
+
+              <div class="settings-card flex flex-col gap-4 p-5">
+                <button
+                  class="text-left text-blue-400 font-semibold hover:opacity-80 disabled:opacity-50"
+                  type="button"
+                  :disabled="isBackupBusy"
+                  @click="handleUploadBackup"
+                >立即备份</button>
+                <div class="card-inner-divider"></div>
+                <button
+                  class="text-left text-blue-400 font-semibold hover:opacity-80 disabled:opacity-50"
+                  type="button"
+                  :disabled="isBackupBusy"
+                  @click="handleRestoreCloudBackup"
+                >恢复历史数据</button>
+              </div>
+
+              <div class="settings-card flex flex-col gap-4 p-5">
+                <button
+                  class="text-left text-blue-400 font-semibold hover:opacity-80"
+                  type="button"
+                  @click="exportBackupFile"
+                >导出本地数据</button>
+                <div class="card-inner-divider"></div>
+                <button
+                  class="text-left text-blue-400 font-semibold hover:opacity-80 disabled:opacity-50"
+                  type="button"
+                  :disabled="isBackupBusy"
+                  @click="openBackupFilePicker"
+                >导入备份数据</button>
+                <input
+                  ref="backupFileInputRef"
+                  type="file"
+                  accept="application/json,.json"
+                  class="hidden"
+                  @change="handleImportBackupFile"
+                />
+              </div>
             </div>
 
             <!-- PANEL 2: SUBSCRIBE CENTER -->
@@ -1613,6 +1814,41 @@ function handleClose() {
   color: rgba(0, 0, 0, 0.4);
   text-align: center;
   margin-top: 2px;
+}
+
+.backup-email-input {
+  min-width: 0;
+  flex: 1;
+  height: 36px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.035);
+  padding: 0 12px;
+  color: #111827;
+  font-size: 13px;
+  outline: none;
+}
+
+.backup-email-input:focus {
+  border-color: rgba(59, 130, 246, 0.55);
+  background: #ffffff;
+}
+
+.backup-action-btn {
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: #3b82f6;
+  color: #ffffff;
+  cursor: pointer;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.backup-action-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 /* Switch toggle element */

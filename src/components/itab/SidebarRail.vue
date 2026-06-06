@@ -134,9 +134,10 @@ defineEmits<{
   align-items: center;
   justify-content: center;
   gap: 2px;
-  width: var(--app-sidebar-width);
+  width: 100% !important;
   height: 48px;
-  border-radius: 0;
+  border-radius: 0 !important;
+  border: none !important;
 }
 
 .nav-label {
@@ -152,6 +153,10 @@ defineEmits<{
 .avatar-button:hover {
   opacity: 1;
   transform: scale(1.08);
+}
+
+.nav-button-with-label:hover {
+  transform: none !important;
 }
 
 .avatar-button:focus-visible,
