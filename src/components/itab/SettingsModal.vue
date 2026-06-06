@@ -1526,6 +1526,7 @@ function selectSettingsTab(tab: SettingsTab) {
   flex-direction: column;
   height: 100%;
   flex-shrink: 0;
+  overflow-x: hidden;
 }
 
 .user-profile-header {
@@ -1579,6 +1580,7 @@ function selectSettingsTab(tab: SettingsTab) {
 .sidebar-menu-list {
   flex: 1;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 12px 6px;
   display: flex;
   flex-direction: column;
@@ -1589,6 +1591,9 @@ function selectSettingsTab(tab: SettingsTab) {
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   padding: 10px 12px;
   background: transparent;
   border: 0;
@@ -1615,7 +1620,15 @@ function selectSettingsTab(tab: SettingsTab) {
 }
 
 .sidebar-item .material-symbols-outlined {
+  flex: none;
   font-size: 18px;
+}
+
+.sidebar-item span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Right content layouts */

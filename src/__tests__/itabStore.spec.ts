@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useItabStore } from '../stores/itab'
 import { linksStorageKey } from '../utils/linkStorage'
+import { layoutsStorageKey } from '../utils/layoutStorage'
 import { widgetsStorageKey } from '../utils/widgetStorage'
 
 describe('useItabStore', () => {
@@ -87,6 +88,26 @@ describe('useItabStore', () => {
     expect(JSON.parse(localStorage.getItem(widgetsStorageKey) ?? '{}').office).not.toContain(
       'component:notes'
     )
+  })
+
+  it('persists layout item size changes', () => {
+    const store = useItabStore()
+    store.updateLayoutCols(4)
+
+    store.setItemSize('search', 'app:google', '1x1')
+
+    expect(JSON.parse(localStorage.getItem(layoutsStorageKey) ?? '{}').search).toEqual(
+      expect.arrayContaining([expect.objectContaining({ i: 'app:google', w: 1, h: 1 })])
+    )
+
+    setActivePinia(createPinia())
+    const restoredStore = useItabStore()
+    restoredStore.updateLayoutCols(4)
+
+    expect(restoredStore.layouts.search.find((item) => item.i === 'app:google')).toMatchObject({
+      w: 1,
+      h: 1,
+    })
   })
 
   it('loads saved widgets when creating the store', () => {

@@ -5,6 +5,7 @@ import type { AppLink, LayoutSize, NavItem, TabId, WidgetId, ItabSettings } from
 import { layoutSizeMap } from '../constants/itab'
 import { navItems } from '../data/itab'
 import { generateLayout } from '../utils/layout'
+import { loadLayoutsByTab, saveLayoutsByTab } from '../utils/layoutStorage'
 import { loadLinksByTab, saveLinksByTab } from '../utils/linkStorage'
 import { loadWidgetsByTab, saveWidgetsByTab } from '../utils/widgetStorage'
 import { getWidgetLayoutDefinition } from '../widgets/registry'
@@ -144,7 +145,7 @@ export const useItabStore = defineStore('itab', () => {
   const sidebarNavItems = ref<NavItem[]>(loadSidebarNavItems())
   const widgetsByTab = ref<Record<TabId, WidgetId[]>>(loadWidgetsByTab())
 
-  const layouts = ref<Record<TabId, Layout>>({
+  const defaultLayouts = {
     office: [],
     search: [],
     favorite: [],
@@ -153,7 +154,8 @@ export const useItabStore = defineStore('itab', () => {
     code: [],
     cloud: [],
     school: [],
-  })
+  } as Record<TabId, Layout>
+  const layouts = ref<Record<TabId, Layout>>(loadLayoutsByTab(defaultLayouts))
 
   const currentCols = ref(12)
   const linksByTab = ref(loadLinksByTab())
@@ -244,6 +246,7 @@ export const useItabStore = defineStore('itab', () => {
     ]
     widgetsByTab.value[tabId] = []
     layouts.value[tabId] = generateLayout(linksByTab.value[tabId], currentCols.value)
+    saveLayoutsByTab(layouts.value)
     saveSidebarNavItems()
     saveLinksByTab(linksByTab.value)
     saveWidgetsByTab(widgetsByTab.value)
@@ -267,6 +270,7 @@ export const useItabStore = defineStore('itab', () => {
         ]
       })
     ) as Record<TabId, Layout>
+    saveLayoutsByTab(layouts.value)
   }
 
   function setItemSize(tabId: TabId, itemId: string, size: LayoutSize) {
@@ -275,11 +279,13 @@ export const useItabStore = defineStore('itab', () => {
       layouts.value[tabId] = layouts.value[tabId].map((item) =>
         item.i === itemId ? { ...item, ...targetSize } : item
       )
+      saveLayoutsByTab(layouts.value)
     }
   }
 
   function updateLayout(tabId: TabId, newLayout: Layout) {
     layouts.value[tabId] = newLayout
+    saveLayoutsByTab(layouts.value)
   }
 
   function removeItem(tabId: TabId, itemId: string) {
@@ -300,6 +306,7 @@ export const useItabStore = defineStore('itab', () => {
       currentCols.value,
       getWidgetLayouts(tabId)
     )
+    saveLayoutsByTab(layouts.value)
   }
 
   function addWidgetToTab(tabId: TabId, widgetId: WidgetId) {
@@ -313,6 +320,7 @@ export const useItabStore = defineStore('itab', () => {
       getWidgetLayouts(tabId),
       layouts.value[tabId]
     )
+    saveLayoutsByTab(layouts.value)
   }
 
   function updateLinkInTab(
@@ -380,6 +388,7 @@ export const useItabStore = defineStore('itab', () => {
         getWidgetLayouts(tabId),
         layouts.value[tabId]
       )
+      saveLayoutsByTab(layouts.value)
     }
   }
 
