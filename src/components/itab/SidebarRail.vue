@@ -194,7 +194,7 @@ onBeforeUnmount(() => {
       <button class="nav-button" aria-label="请作者喝杯咖啡" type="button" @click="openDonationPanel">
         <span class="material-symbols-outlined" aria-hidden="true">coffee</span>
       </button>
-      <button class="nav-button" aria-label="璁剧疆" type="button" @click="emit('open-settings')">
+      <button class="nav-button" aria-label="设置" type="button" @click="emit('open-settings')">
         <span class="material-symbols-outlined" aria-hidden="true">settings</span>
       </button>
     </div>

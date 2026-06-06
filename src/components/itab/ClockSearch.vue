@@ -183,11 +183,11 @@ function selectSearchEngine(engineId: string) {
       <input 
         class="search-input" 
         type="search" 
-        placeholder="杈撳叆鎼滅储鍐呭" 
-        aria-label="鎼滅储鍐呭" 
+        placeholder="输入搜索内容" 
+        aria-label="搜索内容" 
         v-model="searchQuery"
       />
-      <button class="search-button" type="submit" aria-label="鎼滅储">
+      <button class="search-button" type="submit" aria-label="搜索">
         <span class="material-symbols-outlined">search</span>
       </button>
     </form>
