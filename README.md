@@ -1,6 +1,6 @@
-# vue-itablink
+# iTabLink Edge Extension
 
-This template should help get you started developing with Vue 3 in Vite.
+iTabLink is a Vue 3 + Vite custom new tab page packaged as a Microsoft Edge extension.
 
 ## Recommended IDE Setup
 
@@ -35,11 +35,21 @@ npm install
 npm run dev
 ```
 
-### Type-Check, Compile and Minify for Production
+### Build the Edge Extension
 
 ```sh
 npm run build
 ```
+
+The extension package is generated in `dist/`.
+
+### Load in Microsoft Edge
+
+1. Open `edge://extensions/`.
+2. Turn on Developer mode.
+3. Choose Load unpacked.
+4. Select this project's `dist` folder.
+5. Open a new tab to use iTabLink.
 
 ### Run Unit Tests with [Vitest](https://vitest.dev/)
 

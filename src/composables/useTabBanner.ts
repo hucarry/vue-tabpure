@@ -1,18 +1,17 @@
-import { onUnmounted, shallowRef } from 'vue'
-import { tabDisplayNames } from '../constants/itab'
+import { onUnmounted, shallowRef, unref, type MaybeRef } from 'vue'
 import type { NavItem, TabId } from '../types/itab'
 
-export function useTabBanner(navItems: NavItem[]) {
+export function useTabBanner(navItems: MaybeRef<NavItem[]>) {
   const showTabBanner = shallowRef(false)
   const bannerTabName = shallowRef('')
   const bannerTabIcon = shallowRef('')
   let bannerTimeoutId: number | undefined
 
   function triggerTabBanner(tabId: TabId) {
-    const navItem = navItems.find((item) => item.id === tabId)
+    const navItem = unref(navItems).find((item) => item.id === tabId)
     if (!navItem) return
 
-    bannerTabName.value = tabDisplayNames[tabId] || tabId
+    bannerTabName.value = navItem.label
     bannerTabIcon.value = navItem.icon
     showTabBanner.value = true
 

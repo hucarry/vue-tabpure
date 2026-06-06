@@ -1,14 +1,16 @@
 import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
 import type { Layout } from 'grid-layout-plus'
-import type { AppLink, LayoutSize, TabId, WidgetId, ItabSettings } from '../types/itab'
+import type { AppLink, LayoutSize, NavItem, TabId, WidgetId, ItabSettings } from '../types/itab'
 import { layoutSizeMap } from '../constants/itab'
+import { navItems } from '../data/itab'
 import { generateLayout } from '../utils/layout'
 import { loadLinksByTab, saveLinksByTab } from '../utils/linkStorage'
 import { loadWidgetsByTab, saveWidgetsByTab } from '../utils/widgetStorage'
 import { getWidgetLayoutDefinition } from '../widgets/registry'
 
 export const useItabStore = defineStore('itab', () => {
+  const sidebarNavStorageKey = 'itab-sidebar-nav-items'
   const defaultSettings: ItabSettings = {
     newTabSearch: false,
     newTabIcon: false,
@@ -139,6 +141,7 @@ export const useItabStore = defineStore('itab', () => {
 
   const activeTab = ref<TabId>('office')
   const isEditingHomepage = ref(false)
+  const sidebarNavItems = ref<NavItem[]>(loadSidebarNavItems())
   const widgetsByTab = ref<Record<TabId, WidgetId[]>>(loadWidgetsByTab())
 
   const layouts = ref<Record<TabId, Layout>>({
@@ -155,8 +158,100 @@ export const useItabStore = defineStore('itab', () => {
   const currentCols = ref(12)
   const linksByTab = ref(loadLinksByTab())
 
+  function loadSidebarNavItems() {
+    try {
+      const raw = localStorage.getItem(sidebarNavStorageKey)
+      if (!raw) {
+        return navItems.map((item) => ({ ...item }))
+      }
+
+      const savedItems = JSON.parse(raw) as Partial<NavItem>[]
+      const validItems = savedItems
+        .filter((item): item is NavItem =>
+          Boolean(
+            item &&
+            (
+              navItems.some((defaultItem) => defaultItem.id === item.id) ||
+              (typeof item.id === 'string' && item.id.startsWith('custom:'))
+            ) &&
+            typeof item.icon === 'string' &&
+            typeof item.label === 'string'
+          )
+        )
+        .map((item) => ({
+          id: item.id,
+          icon: item.icon.trim() || navItems.find((defaultItem) => defaultItem.id === item.id)?.icon || 'apps',
+          label: item.label.trim() || navItems.find((defaultItem) => defaultItem.id === item.id)?.label || item.id,
+        }))
+
+      return validItems.length > 0 ? validItems : navItems.map((item) => ({ ...item }))
+    } catch {
+      return navItems.map((item) => ({ ...item }))
+    }
+  }
+
+  function saveSidebarNavItems() {
+    localStorage.setItem(sidebarNavStorageKey, JSON.stringify(sidebarNavItems.value))
+  }
+
+  function updateSidebarNavItem(tabId: TabId, fields: { icon: string; label: string }) {
+    sidebarNavItems.value = sidebarNavItems.value.map((item) =>
+      item.id === tabId
+        ? {
+            ...item,
+            icon: fields.icon.trim() || item.icon,
+            label: fields.label.trim() || item.label,
+          }
+        : item
+    )
+    saveSidebarNavItems()
+  }
+
+  function deleteSidebarNavItem(tabId: TabId) {
+    if (sidebarNavItems.value.length <= 1) {
+      return
+    }
+
+    sidebarNavItems.value = sidebarNavItems.value.filter((item) => item.id !== tabId)
+    if (activeTab.value === tabId) {
+      activeTab.value = sidebarNavItems.value[0]?.id || 'office'
+    }
+    saveSidebarNavItems()
+  }
+
+  function addSidebarNavItem(tabId: TabId) {
+    if (sidebarNavItems.value.some((item) => item.id === tabId)) {
+      return
+    }
+
+    const defaultItem = navItems.find((item) => item.id === tabId)
+    if (!defaultItem) {
+      return
+    }
+
+    sidebarNavItems.value = [...sidebarNavItems.value, { ...defaultItem }]
+    saveSidebarNavItems()
+  }
+
+  function createSidebarNavItem(fields: { icon: string; label: string }) {
+    const label = fields.label.trim() || '常用'
+    const icon = fields.icon.trim() || 'favorite'
+    const tabId = `custom:${Date.now()}` as TabId
+
+    sidebarNavItems.value = [...sidebarNavItems.value, { id: tabId, icon, label }]
+    linksByTab.value[tabId] = [
+      { id: 'add', label: '添加图标', symbol: 'add', className: 'icon-add', isAdd: true },
+    ]
+    widgetsByTab.value[tabId] = []
+    layouts.value[tabId] = generateLayout(linksByTab.value[tabId], currentCols.value)
+    saveSidebarNavItems()
+    saveLinksByTab(linksByTab.value)
+    saveWidgetsByTab(widgetsByTab.value)
+    activeTab.value = tabId
+  }
+
   function getWidgetLayouts(tabId: TabId) {
-    return widgetsByTab.value[tabId]
+    return (widgetsByTab.value[tabId] ?? [])
       .map((widgetId) => getWidgetLayoutDefinition(widgetId))
       .filter((widget): widget is NonNullable<typeof widget> => Boolean(widget))
   }
@@ -189,7 +284,7 @@ export const useItabStore = defineStore('itab', () => {
 
   function removeItem(tabId: TabId, itemId: string) {
     if (itemId.startsWith('component:')) {
-      widgetsByTab.value[tabId] = widgetsByTab.value[tabId].filter((widgetId) => widgetId !== itemId)
+      widgetsByTab.value[tabId] = (widgetsByTab.value[tabId] ?? []).filter((widgetId) => widgetId !== itemId)
       saveWidgetsByTab(widgetsByTab.value)
     }
     if (itemId.startsWith('app:')) {
@@ -209,7 +304,7 @@ export const useItabStore = defineStore('itab', () => {
 
   function addWidgetToTab(tabId: TabId, widgetId: WidgetId) {
     const instanceId = `${widgetId}#${Date.now()}`
-    widgetsByTab.value[tabId] = [...widgetsByTab.value[tabId], instanceId as WidgetId]
+    widgetsByTab.value[tabId] = [...(widgetsByTab.value[tabId] ?? []), instanceId as WidgetId]
     saveWidgetsByTab(widgetsByTab.value)
 
     layouts.value[tabId] = generateLayout(
@@ -291,6 +386,7 @@ export const useItabStore = defineStore('itab', () => {
   return {
     activeTab,
     isEditingHomepage,
+    sidebarNavItems,
     widgetsByTab,
     layouts,
     linksByTab,
@@ -298,6 +394,10 @@ export const useItabStore = defineStore('itab', () => {
     resetSettings,
     resetIconSettings,
     resetConfigSettings,
+    updateSidebarNavItem,
+    deleteSidebarNavItem,
+    addSidebarNavItem,
+    createSidebarNavItem,
     updateLayoutCols,
     setItemSize,
     updateLayout,

@@ -7,6 +7,7 @@ export type TabId =
   | 'code'
   | 'cloud'
   | 'school'
+  | `custom:${string}`
 
 export type LayoutSize = '1x1' | '1x2' | '2x1' | '2x2' | '2x4'
 export type WidgetId = `component:${string}`

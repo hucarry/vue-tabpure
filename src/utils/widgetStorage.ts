@@ -32,13 +32,21 @@ function mergeWidgetMaps(
   defaults: Record<TabId, WidgetId[]>,
   saved: Partial<Record<TabId, WidgetId[]>>
 ) {
-  return Object.fromEntries(
+  const merged = Object.fromEntries(
     Object.entries(defaults).map(([tabId, defaultWidgets]) => {
       const typedTabId = tabId as TabId
       const savedWidgets = saved[typedTabId] ?? []
       return [typedTabId, Array.from(new Set([...defaultWidgets, ...savedWidgets]))]
     })
   ) as Record<TabId, WidgetId[]>
+
+  Object.entries(saved).forEach(([tabId, widgets]) => {
+    if (!(tabId in merged)) {
+      merged[tabId as TabId] = widgets ?? []
+    }
+  })
+
+  return merged
 }
 
 export function loadWidgetsByTab() {

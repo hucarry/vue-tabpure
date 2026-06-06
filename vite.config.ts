@@ -6,12 +6,17 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: './',
   plugins: [
     vue(),
     vueDevTools(),
   ],
   server: {
     host: '127.0.0.1',
+  },
+  build: {
+    outDir: 'E:/Desktop/itab/vue-itablink/dist',
+    emptyOutDir: true,
   },
   resolve: {
     alias: {

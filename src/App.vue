@@ -12,7 +12,6 @@ import { useIconModal } from './composables/useIconModal'
 import { useTabBanner } from './composables/useTabBanner'
 import { useTabWheelNavigation } from './composables/useTabWheelNavigation'
 import { useItabStore } from './stores/itab'
-import { navItems } from './data/itab'
 import { GridItem, GridLayout, type Layout } from 'grid-layout-plus'
 import type { LayoutSize, TabId } from './types/itab'
 import type { WidgetId } from './types/itab'
@@ -53,7 +52,8 @@ const currentLayout = computed<Layout>({
   },
 })
 
-const { showTabBanner, bannerTabName, bannerTabIcon, triggerTabBanner } = useTabBanner(navItems)
+const sidebarNavItems = computed(() => itabStore.sidebarNavItems)
+const { showTabBanner, bannerTabName, bannerTabIcon, triggerTabBanner } = useTabBanner(sidebarNavItems)
 
 const tabStageRef = shallowRef<HTMLElement | null>(null)
 const isSwitchingWallpaper = shallowRef(false)
@@ -145,20 +145,20 @@ watch(() => itabStore.activeTab, (newTab) => {
 
 // Clock composable
 const { clockLabel, dateLabel } = useClock()
-const tabOrder = navItems.map((item) => item.id)
+const tabOrder = computed(() => sidebarNavItems.value.map((item) => item.id))
 
 function selectTab(tabId: TabId) {
   itabStore.activeTab = tabId
 }
 
 function selectAdjacentTab(direction: 1 | -1) {
-  const currentIndex = tabOrder.indexOf(itabStore.activeTab)
+  const currentIndex = tabOrder.value.indexOf(itabStore.activeTab)
   if (currentIndex === -1) {
     return
   }
 
   const nextIndex = currentIndex + direction
-  const nextTab = tabOrder[nextIndex]
+  const nextTab = tabOrder.value[nextIndex]
   if (nextTab) {
     itabStore.activeTab = nextTab
   }
@@ -237,8 +237,11 @@ function handleAddComponent(widgetId: WidgetId) {
 
     <SidebarRail 
       :active-tab="itabStore.activeTab" 
-      :items="navItems" 
+      :items="sidebarNavItems" 
       @select-tab="selectTab" 
+      @update-item="itabStore.updateSidebarNavItem"
+      @delete-item="itabStore.deleteSidebarNavItem"
+      @create-item="itabStore.createSidebarNavItem"
       @open-settings="isSettingsModalOpen = true"
       :style="{
         order: itabStore.settings.sidebarPosition === 'right' ? 1 : 0,
@@ -378,7 +381,6 @@ function handleAddComponent(widgetId: WidgetId) {
 <style scoped>
 .itab-page {
   font-family:
-    'Hanken Grotesk',
     system-ui,
     -apple-system,
     BlinkMacSystemFont,

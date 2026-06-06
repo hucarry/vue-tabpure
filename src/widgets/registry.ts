@@ -33,6 +33,7 @@ export function getDefaultWidgetsByTab() {
 
   widgetDefinitions.forEach((widget) => {
     widget.defaultTabs?.forEach((tabId) => {
+      widgetsByTab[tabId] ??= []
       widgetsByTab[tabId].push(widget.id)
     })
   })
