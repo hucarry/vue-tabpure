@@ -1,5 +1,5 @@
-﻿<script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, shallowRef } from 'vue'
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, reactive, shallowRef, ref } from 'vue'
 import type { NavItem, TabId } from '../../types/itab'
 
 const props = defineProps<{
@@ -28,36 +28,37 @@ const addForm = reactive({
   label: '常用',
 })
 
+const currentIconPage = ref(0)
+
 const addIconOptions = [
-  'inbox',
-  'favorite',
-  'music_note',
-  'chat_bubble',
-  'business_center',
-  'sports_esports',
-  'work',
-  'category',
-  'code',
-  'school',
-  'menu_book',
-  'build',
-  'thumb_up',
-  'star',
-  'toys',
-  'flight',
-  'public',
-  'grid_view',
-  'construction',
-  'eco',
-  'image',
-  'workspace_premium',
-  'fitness_center',
-  'local_parking',
-  'near_me',
-  'flag',
-  'bookmark',
-  'shopping_basket',
+  // Page 1 (28 icons)
+  'inbox', 'favorite', 'music_note', 'chat_bubble', 'business_center', 'sports_esports', 'work',
+  'category', 'code', 'school', 'menu_book', 'build', 'thumb_up', 'star',
+  'toys', 'flight', 'public', 'grid_view', 'construction', 'eco', 'image',
+  'workspace_premium', 'fitness_center', 'local_parking', 'near_me', 'flag', 'bookmark', 'shopping_basket',
+  
+  // Page 2 (28 icons)
+  'terminal', 'database', 'cloud', 'settings', 'key', 'security', 'monitoring',
+  'mail', 'phone', 'person', 'groups', 'share', 'hub', 'forum',
+  'credit_card', 'account_balance', 'savings', 'trending_up', 'payments', 'receipt_long', 'wallet',
+  'calendar_month', 'schedule', 'notifications', 'lightbulb', 'info', 'help', 'search',
+  
+  // Page 3 (28 icons)
+  'movie', 'theater_comedy', 'palette', 'brush', 'photo_camera', 'headphones', 'tv',
+  'restaurant', 'local_cafe', 'fastfood', 'cake', 'wine_bar', 'hotel', 'storefront',
+  'home', 'apartment', 'pets', 'directions_car', 'directions_bike', 'explore', 'map',
+  'sunny', 'umbrella', 'thermostat', 'bolt', 'science', 'psychology', 'anchor'
 ]
+
+const addIconPages = computed(() => {
+  const pages = []
+  const pageSize = 28
+  for (let i = 0; i < addIconOptions.length; i += pageSize) {
+    pages.push(addIconOptions.slice(i, i + pageSize))
+  }
+  return pages
+})
+
 
 const canDelete = computed(() => props.items.length > 1)
 
@@ -78,6 +79,7 @@ function openAddPanel() {
   closeContextMenu()
   addForm.icon = 'favorite'
   addForm.label = '常用'
+  currentIconPage.value = 0
   isAddPanelOpen.value = true
 }
 
@@ -264,17 +266,36 @@ onBeforeUnmount(() => {
           </button>
         </header>
 
-        <div class="sidebar-icon-grid" aria-label="选择图标">
-          <button
-            v-for="icon in addIconOptions"
-            :key="icon"
-            class="sidebar-icon-option"
-            :class="{ 'sidebar-icon-option-active': addForm.icon === icon }"
-            type="button"
-            @click="addForm.icon = icon"
-          >
-            <span class="material-symbols-outlined">{{ icon }}</span>
-          </button>
+        <div class="sidebar-icon-carousel-viewport">
+          <div class="sidebar-icon-carousel-track" :style="{ transform: `translateX(-${currentIconPage * 100}%)` }">
+            <div 
+              v-for="(page, pageIdx) in addIconPages" 
+              :key="pageIdx" 
+              class="sidebar-icon-grid-page"
+            >
+              <button
+                v-for="icon in page"
+                :key="icon"
+                class="sidebar-icon-option"
+                :class="{ 'sidebar-icon-option-active': addForm.icon === icon }"
+                type="button"
+                @click="addForm.icon = icon"
+              >
+                <span class="material-symbols-outlined">{{ icon }}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 分页指示器 -->
+        <div class="sidebar-icon-pagination">
+          <span 
+            v-for="(page, pageIdx) in addIconPages" 
+            :key="pageIdx" 
+            class="sidebar-icon-pagination-dot"
+            :class="{ active: currentIconPage === pageIdx }"
+            @click="currentIconPage = pageIdx"
+          ></span>
         </div>
 
         <label class="sidebar-editor-field">
@@ -546,89 +567,187 @@ onBeforeUnmount(() => {
   display: grid;
   width: min(340px, calc(100vw - 32px));
   gap: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 18px;
-  padding: 18px;
-  background: rgba(22, 28, 34, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 22px;
+  background: radial-gradient(circle at top left, rgba(59, 130, 246, 0.15) 0%, transparent 60%), linear-gradient(135deg, rgba(20, 26, 38, 0.92) 0%, rgba(10, 14, 22, 0.97) 100%);
+  backdrop-filter: blur(20px);
   color: #fff;
-  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.42);
+  box-shadow: 
+    0 24px 70px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 
 .sidebar-add-panel {
   display: grid;
   width: min(386px, calc(100vw - 24px));
-  gap: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 10px;
-  padding: 18px 18px 20px;
-  background: #1f2937;
+  gap: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 22px 22px 24px;
+  background: radial-gradient(circle at top left, rgba(59, 130, 246, 0.15) 0%, transparent 60%), linear-gradient(135deg, rgba(20, 26, 38, 0.92) 0%, rgba(10, 14, 22, 0.97) 100%);
+  backdrop-filter: blur(20px);
   color: #fff;
-  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.42);
+  box-shadow: 
+    0 24px 70px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 
 .sidebar-add-panel .sidebar-editor-header h2 {
-  color: rgba(255, 255, 255, 0.74);
-  font-size: 20px;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
 }
 
-.sidebar-icon-grid {
+.sidebar-icon-carousel-viewport {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.sidebar-icon-carousel-track {
+  display: flex;
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  width: 100%;
+}
+
+.sidebar-icon-grid-page {
+  flex-shrink: 0;
+  width: 100%;
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 14px 18px;
+  gap: 12px 14px;
   padding: 8px 0 2px;
+}
+
+.sidebar-icon-pagination {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+  margin-bottom: 8px;
+}
+
+.sidebar-icon-pagination-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.sidebar-icon-pagination-dot:hover {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.sidebar-icon-pagination-dot.active {
+  background: #3b82f6;
+  width: 12px;
+  border-radius: 3px;
 }
 
 .sidebar-icon-option {
   display: grid;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   place-items: center;
   border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.64);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.72);
   cursor: pointer;
-  transition: background 160ms, color 160ms;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.sidebar-icon-option:hover,
+.sidebar-icon-option:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  transform: scale(1.05);
+}
+
 .sidebar-icon-option-active {
-  background: rgba(255, 255, 255, 0.16);
-  color: rgba(255, 255, 255, 0.9);
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+  transform: scale(1.1);
 }
 
 .sidebar-icon-option .material-symbols-outlined {
-  font-size: 27px;
+  font-size: 20px;
 }
 
 .sidebar-add-panel .sidebar-editor-field {
+  display: flex;
+  flex-direction: column;
   gap: 8px;
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 15px;
-  font-weight: 700;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
 }
 
 .sidebar-add-panel .sidebar-editor-field input {
-  height: 36px;
-  border: 0;
-  border-radius: 18px;
-  background: rgba(148, 163, 184, 0.24);
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
   color: #fff;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
+  padding: 0 14px;
+  outline: none;
+  transition: all 0.2s;
+  box-sizing: border-box;
+}
+
+.sidebar-add-panel .sidebar-editor-field input:focus {
+  border-color: rgba(59, 130, 246, 0.6);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
 }
 
 .sidebar-add-panel .sidebar-editor-actions {
-  justify-content: flex-start;
+  display: flex;
+  justify-content: flex-end;
   gap: 12px;
+  margin-top: 8px;
 }
 
 .sidebar-add-panel .sidebar-editor-primary,
 .sidebar-add-panel .sidebar-editor-secondary {
-  min-width: 68px;
-  height: 36px;
-  border-radius: 8px;
-  font-size: 16px;
+  height: 38px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 0;
+  min-width: 76px;
+}
+
+.sidebar-add-panel .sidebar-editor-primary {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  color: #fff;
+  box-shadow: 0 4px 15px rgba(37, 99, 235, 0.25);
+}
+
+.sidebar-add-panel .sidebar-editor-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+}
+
+.sidebar-add-panel .sidebar-editor-secondary {
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.sidebar-add-panel .sidebar-editor-secondary:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
 }
 
 .donation-panel {
@@ -794,27 +913,40 @@ onBeforeUnmount(() => {
 
 .sidebar-editor-actions {
   justify-content: flex-end;
-  gap: 10px;
+  gap: 12px;
 }
 
 .sidebar-editor-primary,
 .sidebar-editor-secondary {
-  height: 34px;
+  height: 38px;
   border: 0;
-  border-radius: 10px;
-  padding: 0 14px;
+  border-radius: 12px;
+  padding: 0 20px;
   cursor: pointer;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.2s;
 }
 
 .sidebar-editor-primary {
-  background: #a0d0cb;
-  color: #10201f;
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+}
+
+.sidebar-editor-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
 }
 
 .sidebar-editor-secondary {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.06);
   color: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.sidebar-editor-secondary:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
 }
 </style>
