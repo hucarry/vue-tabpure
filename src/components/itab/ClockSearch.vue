@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, shallowRef } from 'vue'
 import solarLunar from 'solarlunar'
 import { useItabStore } from '../../stores/itab'
@@ -289,64 +289,62 @@ function selectSearchEngine(engineId: string) {
 
 .source-menu {
   position: absolute;
-  left: 18px;
-  top: calc(100% + 12px);
+  left: 0;
+  top: calc(100% + 8px);
   z-index: 100;
   display: flex;
   width: max-content;
   max-width: min(620px, calc(100vw - 48px));
-  gap: 8px;
-  padding: 8px;
+  gap: 6px;
+  padding: 6px;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 18px;
-  background: rgba(17, 24, 39, 0.92);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.32);
-  backdrop-filter: blur(22px);
+  border-radius: 16px;
+  background: rgba(23, 23, 23, 0.6);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(32px);
+  -webkit-backdrop-filter: blur(32px);
 }
 
 .source-menu-item {
   position: relative;
   display: inline-flex;
-  min-width: 92px;
+  min-width: 90px;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: 10px;
   padding: 8px 12px;
   background: transparent;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.7);
   cursor: pointer;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 500;
   white-space: nowrap;
+  transition: all 200ms ease;
 }
 
-.source-menu-item:hover,
-.source-menu-item-active {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(160, 208, 203, 0.32);
+.source-menu-item:hover {
+  background: rgba(255, 255, 255, 0.08);
   color: #fff;
 }
 
+.source-menu-item-active {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
 .source-menu-logo {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   font-size: 9px;
+  border-radius: 4px;
 }
 
 .source-check {
-  position: absolute;
-  right: -3px;
-  top: -5px;
-  display: grid;
-  width: 17px;
-  height: 17px;
-  place-items: center;
-  border-radius: 999px;
-  background: rgba(160, 208, 203, 0.2);
-  color: #a0d0cb;
-  font-size: 13px;
+  display: none;
 }
 
 .search-input {

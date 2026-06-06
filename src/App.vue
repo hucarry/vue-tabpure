@@ -82,13 +82,41 @@ interface PexelsSearchResponse {
   photos: PexelsPhoto[]
 }
 
+const fallbackWallpapers = [
+  'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80',
+  'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1920&q=80',
+  'https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=1920&q=80',
+  'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1920&q=80',
+  'https://images.unsplash.com/photo-1472214222541-d510753a4707?auto=format&fit=crop&w=1920&q=80',
+  'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1920&q=80',
+  'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1920&q=80',
+  'https://images.unsplash.com/photo-1475924156734-496f6cac6ec1?auto=format&fit=crop&w=1920&q=80',
+  'https://images.unsplash.com/photo-1433832597046-4f10e10ac764?auto=format&fit=crop&w=1920&q=80',
+  'https://images.unsplash.com/photo-1518495973542-4542c06a5843?auto=format&fit=crop&w=1920&q=80'
+]
+
 async function switchOnlineWallpaper() {
-  if (!pexelsApiKey || isSwitchingWallpaper.value) {
+  if (isSwitchingWallpaper.value) {
     return
   }
 
   isSwitchingWallpaper.value = true
   try {
+    if (!pexelsApiKey) {
+      // Switch using fallback wallpapers list
+      const currentUrl = itabStore.settings.wallpaperUrl
+      const available = fallbackWallpapers.filter(url => url !== currentUrl)
+      const randomUrl = (available[Math.floor(Math.random() * available.length)] || fallbackWallpapers[0]) as string
+      
+      itabStore.settings.wallpaperUrl = randomUrl
+      itabStore.settings.wallpaperSource = 'default'
+      itabStore.settings.wallpaperAuthor = 'Unsplash Curated'
+      itabStore.settings.wallpaperAuthorUrl = 'https://unsplash.com'
+      itabStore.settings.wallpaperDownloadUrl = randomUrl
+      localStorage.setItem(wallpaperLastSwitchKey, String(Date.now()))
+      return
+    }
+
     const page = Math.max(1, Math.floor(Math.random() * 30))
     const response = await fetch(`https://api.pexels.com/v1/search?query=nature%20wallpaper&orientation=landscape&per_page=1&page=${page}`, {
       headers: {
@@ -255,10 +283,9 @@ function handleAddComponent(widgetId: WidgetId) {
       <div class="top-action-cluster">
         <StatusButton />
         <button
-          v-if="itabStore.settings.showWallpaperSwitch"
           class="wallpaper-switch-btn"
           type="button"
-          :disabled="isSwitchingWallpaper || !pexelsApiKey"
+          :disabled="isSwitchingWallpaper"
           title="切换壁纸"
           @click="switchOnlineWallpaper"
         >
