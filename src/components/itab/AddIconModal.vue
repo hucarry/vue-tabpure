@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
-import type { AppLink, WidgetId } from '../../types/itab'
-import { widgetDefinitions } from '../../widgets/registry'
+import type { AppLink, LayoutSize, WidgetId } from '../../types/itab'
+import { widgetDefinitions, widgetComponentRegistry } from '../../widgets/registry'
 import { iconColors, predefinedWebsites, websiteCategories, type RecommendedWebsite } from './addIconModalData'
 import { useCustomIconForm, type LinkPayload } from '../../composables/useCustomIconForm'
 
@@ -95,6 +95,44 @@ function handleAddWebsite(item: RecommendedWebsite) {
     iconText: item.iconText,
     symbol: item.symbol
   })
+}
+
+const sizes: LayoutSize[] = ['1x1', '1x2', '2x1', '2x2', '2x4']
+const notesSizeIndex = ref(3) // default to '2x2'
+const weatherSizeIndex = ref(3) // default to '2x2'
+
+const notesSize = computed(() => sizes[notesSizeIndex.value] as LayoutSize)
+const weatherSize = computed(() => sizes[weatherSizeIndex.value] as LayoutSize)
+
+function cycleSize(currentIndex: number, direction: number): number {
+  const next = currentIndex + direction
+  if (next < 0) {
+    return sizes.length - 1
+  } else if (next >= sizes.length) {
+    return 0
+  } else {
+    return next
+  }
+}
+
+function getWidgetStyle(size: LayoutSize) {
+  let w = 79.2
+  let h = 79.2
+  if (size === '1x2') { w = 199.2; h = 79.2; }
+  else if (size === '2x1') { w = 79.2; h = 199.2; }
+  else if (size === '2x2') { w = 199.2; h = 199.2; }
+  else if (size === '2x4') { w = 439.2; h = 199.2; }
+
+  const maxW = 220
+  const maxH = 120
+  const scale = Math.min(maxW / w, maxH / h)
+
+  return {
+    width: `${w}px`,
+    height: `${h}px`,
+    transform: `scale(${scale})`,
+    transformOrigin: 'center center',
+  }
 }
 
 function handleAddWidget(widgetId: WidgetId) {
@@ -206,127 +244,86 @@ function handleAddWidget(widgetId: WidgetId) {
             <template v-if="activeSidebarTab === 'widget'">
               <div class="widgets-cards-grid">
                 
-                <!-- Widget 1: PDF converter -->
+                <!-- Widget 1: 备忘录 (Notes) -->
                 <div class="widget-promo-card">
                   <div class="promo-card-info">
-                    <h4 class="promo-title">PDF转换大师</h4>
-                    <p class="promo-desc">PDF转换大师</p>
+                    <h4 class="promo-title">备忘录</h4>
+                    <p class="promo-desc">记录日期、提示和临时想法 (预览尺寸: {{ notesSize }})</p>
                   </div>
                   <div class="promo-card-preview-area">
-                    <button class="arrow-btn left-arrow">
+                    <button class="arrow-btn left-arrow" type="button" @click="notesSizeIndex = cycleSize(notesSizeIndex, -1)">
                       <span class="material-symbols-outlined">chevron_left</span>
                     </button>
-                    <div class="preview-device-mock">
-                      <div class="mock-bg" style="background: linear-gradient(135deg, #1e6091, #184e77);">
-                        <div class="plus-overlay-badge">
-                          <span class="material-symbols-outlined">add</span>
-                        </div>
-                        <div class="app-mock-icon">
-                          <span class="material-symbols-outlined file-pdf-icon" style="color: #fff; font-size: 38px;">picture_as_pdf</span>
-                        </div>
-                        <div class="mock-label-copy">
-                          <p class="mock-title">PDF转换大师</p>
-                          <p class="mock-desc">全能转换</p>
+                    <div class="preview-device-mock live-widget-preview">
+                      <div class="live-widget-wrapper">
+                        <div class="live-widget-inner" :style="getWidgetStyle(notesSize)">
+                          <component :is="widgetComponentRegistry['component:notes']" :layout-size="notesSize" />
                         </div>
                       </div>
                     </div>
-                    <button class="arrow-btn right-arrow">
+                    <button class="arrow-btn right-arrow" type="button" @click="notesSizeIndex = cycleSize(notesSizeIndex, 1)">
                       <span class="material-symbols-outlined">chevron_right</span>
                     </button>
                   </div>
                   <!-- Dots indicators -->
                   <div class="carousel-dots">
-                    <span class="dot"></span>
-                    <span class="dot"></span>
-                    <span class="dot active"></span>
-                    <span class="dot"></span>
-                    <span class="dot"></span>
+                    <span 
+                      v-for="(sz, idx) in sizes" 
+                      :key="sz" 
+                      class="dot" 
+                      :class="{ active: notesSizeIndex === idx }"
+                      @click="notesSizeIndex = idx"
+                      :title="sz"
+                      style="cursor: pointer;"
+                    ></span>
                   </div>
                   <div class="promo-footer">
                     <span class="fire-hot">
                       <span class="material-symbols-outlined fire-icon">local_fire_department</span>
-                      <span>2604</span>
-                    </span>
-                    <button class="add-widget-promo-btn" type="button" @click="handleAddWidget('component:todo')">添加</button>
-                  </div>
-                </div>
-
-                <!-- Widget 2: AiPPT -->
-                <div class="widget-promo-card">
-                  <div class="promo-card-info">
-                    <h4 class="promo-title">AiPPT</h4>
-                    <p class="promo-desc">AiPPT结合最新AI技术，为用户提供一键生成高质量PPT的解决方案。无论是职场展示、教育课件还是销售报告，AiPPT均能...</p>
-                  </div>
-                  <div class="promo-card-preview-area">
-                    <div class="preview-device-mock">
-                      <div class="mock-bg" style="background: linear-gradient(135deg, #e63946, #d90429);">
-                        <div class="app-mock-icon bg-white/10 rounded-2xl flex items-center justify-center p-3 w-16 h-16 relative">
-                          <span class="material-symbols-outlined ppt-icon" style="color: #fff; font-size: 32px;">present_to_all</span>
-                          <div class="sub-bubble-icon">
-                            <span class="material-symbols-outlined text-[10px]">chat</span>
-                          </div>
-                        </div>
-                        <div class="mock-label-copy">
-                          <p class="mock-title-large">ΔiPPT</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <!-- Dots indicators -->
-                  <div class="carousel-dots">
-                    <span class="dot"></span>
-                    <span class="dot"></span>
-                    <span class="dot active"></span>
-                    <span class="dot"></span>
-                    <span class="dot"></span>
-                  </div>
-                  <div class="promo-footer">
-                    <span class="fire-hot">
-                      <span class="material-symbols-outlined fire-icon">local_fire_department</span>
-                      <span>7584</span>
+                      <span>999+</span>
                     </span>
                     <button class="add-widget-promo-btn" type="button" @click="handleAddWidget('component:notes')">添加</button>
                   </div>
                 </div>
 
-                <!-- Widget 3: Habit building -->
+                <!-- Widget 2: 天气预报 (Weather) -->
                 <div class="widget-promo-card">
                   <div class="promo-card-info">
-                    <h4 class="promo-title">习惯养成</h4>
-                    <p class="promo-desc">养成新习惯和提升自我</p>
+                    <h4 class="promo-title">天气预报</h4>
+                    <p class="promo-desc">实时天气预报、多尺寸磁贴及详细气象面板 (预览尺寸: {{ weatherSize }})</p>
                   </div>
                   <div class="promo-card-preview-area">
-                    <div class="preview-device-mock">
-                      <div class="mock-bg bg-white/5 flex flex-col justify-end items-center">
-                        <div class="habit-circle-indicator">
-                          <!-- Simulated circular progress -->
-                          <div class="progress-dot"></div>
+                    <button class="arrow-btn left-arrow" type="button" @click="weatherSizeIndex = cycleSize(weatherSizeIndex, -1)">
+                      <span class="material-symbols-outlined">chevron_left</span>
+                    </button>
+                    <div class="preview-device-mock live-widget-preview">
+                      <div class="live-widget-wrapper">
+                        <div class="live-widget-inner" :style="getWidgetStyle(weatherSize)">
+                          <component :is="widgetComponentRegistry['component:weather']" :layout-size="weatherSize" />
                         </div>
                       </div>
                     </div>
+                    <button class="arrow-btn right-arrow" type="button" @click="weatherSizeIndex = cycleSize(weatherSizeIndex, 1)">
+                      <span class="material-symbols-outlined">chevron_right</span>
+                    </button>
+                  </div>
+                  <!-- Dots indicators -->
+                  <div class="carousel-dots">
+                    <span 
+                      v-for="(sz, idx) in sizes" 
+                      :key="sz" 
+                      class="dot" 
+                      :class="{ active: weatherSizeIndex === idx }"
+                      @click="weatherSizeIndex = idx"
+                      :title="sz"
+                      style="cursor: pointer;"
+                    ></span>
                   </div>
                   <div class="promo-footer">
-                    <button class="add-widget-promo-btn" type="button" @click="handleAddWidget('component:weather')">添加</button>
-                  </div>
-                </div>
-
-                <!-- Widget 4: Sports -->
-                <div class="widget-promo-card">
-                  <div class="promo-card-info">
-                    <h4 class="promo-title">体育</h4>
-                    <p class="promo-desc">关注运动最新资讯和赛程，球迷的福利</p>
-                  </div>
-                  <div class="promo-card-preview-area">
-                    <div class="preview-device-mock">
-                      <div class="mock-bg bg-white/5 relative overflow-hidden flex items-end">
-                        <div class="sports-schedule-card">
-                          <p class="schedule-title">国际友谊赛六月</p>
-                          <p class="schedule-time">06-05 19:30</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="promo-footer">
+                    <span class="fire-hot">
+                      <span class="material-symbols-outlined fire-icon">local_fire_department</span>
+                      <span>999+</span>
+                    </span>
                     <button class="add-widget-promo-btn" type="button" @click="handleAddWidget('component:weather')">添加</button>
                   </div>
                 </div>
@@ -943,19 +940,36 @@ function handleAddWidget(widgetId: WidgetId) {
   background: rgba(255, 255, 255, 0.06);
   border: 0;
   color: rgba(255, 255, 255, 0.6);
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   transition: all 150ms;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+}
+
+.arrow-btn .material-symbols-outlined {
+  font-size: 16px !important;
+}
+
+.left-arrow {
+  left: 10px;
+}
+
+.right-arrow {
+  right: 10px;
 }
 
 .arrow-btn:hover {
   background: rgba(255, 255, 255, 0.15);
   color: #fff;
+  transform: translateY(-50%) scale(1.05);
 }
 
 /* Dots */
@@ -1389,13 +1403,64 @@ function handleAddWidget(widgetId: WidgetId) {
   cursor: not-allowed;
 }
 
-/* Transition fade */
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 250ms ease;
+/* Live widget preview scaling and layout styles */
+.live-widget-preview {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  height: 100% !important;
+  width: 100% !important;
+  overflow: hidden !important;
 }
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
+
+.live-widget-wrapper {
+  --icon-unit-size: 88px;
+  --grid-row-gap: 32px;
+  --col-w: 88px;
+  --col-num: 12;
+  --icon-base-w: 88px;
+  --icon-w: 79.2px;
+  --widget-w-2: 199.2px;
+  --widget-w-4: 439.2px;
+  --widget-h-2: 199.2px;
+  --widget-h-4: 439.2px;
+  --tile-scale: 0.9;
+
+  width: 220px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.live-widget-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.live-widget-inner > :deep(*) {
+  width: 100% !important;
+  height: 100% !important;
+  pointer-events: none; /* Disable interaction in preview */
+}
+
+/* Force static dimensions inside widget shells in the preview area to prevent cqw container query breakdown */
+.live-widget-inner :deep(.weather-widget-shell),
+.live-widget-inner :deep(.note-widget-shell) {
+  --col-w: 88px !important;
+  --widget-w-2: 199.2px !important;
+  --widget-w-4: 439.2px !important;
+  --widget-h-2: 199.2px !important;
+  --widget-h-4: 439.2px !important;
+}
+
+/* Hide desktop labels below widgets in the preview cards */
+.live-widget-inner :deep(.note-widget-label),
+.live-widget-inner :deep(.weather-widget-label) {
+  display: none !important;
 }
 </style>
