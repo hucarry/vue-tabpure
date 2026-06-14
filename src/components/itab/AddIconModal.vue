@@ -132,11 +132,11 @@ function getWidgetStyle(size: LayoutSize) {
   else if (size === '2x4') { w = 439.2; h = 199.2; }
 
   const previewBounds: Record<LayoutSize, { width: number; height: number }> = {
-    '1x1': { width: 78, height: 78 },
-    '1x2': { width: 190, height: 78 },
-    '2x1': { width: 90, height: 190 },
-    '2x2': { width: 190, height: 190 },
-    '2x4': { width: 400, height: 190 },
+    '1x1': { width: 66, height: 66 },
+    '1x2': { width: 170, height: 66 },
+    '2x1': { width: 78, height: 140 },
+    '2x2': { width: 140, height: 140 },
+    '2x4': { width: 340, height: 140 },
   }
   const { width: maxW, height: maxH } = previewBounds[size]
   const scale = Math.min(maxW / w, maxH / h)
@@ -936,7 +936,7 @@ function handleAddWidget(widgetId: WidgetId) {
 .widgets-cards-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  grid-auto-rows: 386px;
+  grid-auto-rows: 290px;
   align-items: stretch;
   gap: 24px;
 }
@@ -952,10 +952,10 @@ function handleAddWidget(widgetId: WidgetId) {
     linear-gradient(135deg, rgba(239, 244, 247, 0.86), rgba(190, 200, 209, 0.78));
   border: 1px solid rgba(255, 255, 255, 0.42);
   border-radius: 14px;
-  padding: 18px 20px 14px;
+  padding: 14px 20px 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   transition: all 250ms ease;
   overflow: hidden;
   box-shadow:
@@ -970,9 +970,9 @@ function handleAddWidget(widgetId: WidgetId) {
 
 .promo-card-info {
   display: flex;
-  flex: 0 0 68px;
+  flex: 0 0 50px;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   min-height: 0;
   align-items: center;
   text-align: center;
@@ -980,7 +980,7 @@ function handleAddWidget(widgetId: WidgetId) {
 
 .promo-title {
   margin: 0;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 800;
   color: #17212b;
   line-height: 1.25;
@@ -989,9 +989,9 @@ function handleAddWidget(widgetId: WidgetId) {
 .promo-desc {
   margin: 0;
   max-width: 420px;
-  font-size: 14px;
+  font-size: 13px;
   color: rgba(38, 48, 58, 0.62);
-  line-height: 1.35;
+  line-height: 1.25;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -1006,7 +1006,7 @@ function handleAddWidget(widgetId: WidgetId) {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 38px;
+  padding: 0 34px;
   position: relative;
   min-height: 0;
   overflow: visible;
@@ -1179,14 +1179,14 @@ function handleAddWidget(widgetId: WidgetId) {
 /* Dots */
 .carousel-dots {
   display: flex;
-  flex: 0 0 12px;
+  flex: 0 0 10px;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .dot {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   background: rgba(61, 71, 79, 0.2);
 }
@@ -1198,7 +1198,7 @@ function handleAddWidget(widgetId: WidgetId) {
 /* Footer widget action */
 .promo-footer {
   display: flex;
-  flex: 0 0 32px;
+  flex: 0 0 28px;
   align-items: center;
   justify-content: space-between;
   margin-top: auto;
@@ -1208,23 +1208,23 @@ function handleAddWidget(widgetId: WidgetId) {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 16px;
+  font-size: 15px;
   color: rgba(20, 27, 34, 0.82);
 }
 
 .fire-icon {
-  font-size: 20px;
+  font-size: 19px;
   color: #ff6b00;
 }
 
 .add-widget-promo-btn {
-  min-width: 58px;
-  padding: 7px 16px;
+  min-width: 56px;
+  padding: 6px 15px;
   background: #2094ff;
   border: 0;
   border-radius: 999px;
   color: #fff;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   transition: all 180ms ease;
