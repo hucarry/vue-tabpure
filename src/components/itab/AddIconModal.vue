@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, onUnmounted, watch } from 'vue'
 import type { AppLink, LayoutSize, WidgetId } from '../../types/itab'
 import { widgetDefinitions, widgetComponentRegistry } from '../../widgets/registry'
 import { iconColors, predefinedWebsites, websiteCategories, type RecommendedWebsite } from './addIconModalData'
@@ -17,6 +17,83 @@ const emit = defineEmits<{
   'update-link': [payload: LinkPayload & { id: string }]
   'add-component': [widgetId: WidgetId]
 }>()
+
+function resetTiltPreview(preview: HTMLElement) {
+  preview.style.setProperty('--preview-tilt-rotate-x', '0deg')
+  preview.style.setProperty('--preview-tilt-rotate-y', '0deg')
+}
+
+function resetTiltPreviews() {
+  document.querySelectorAll<HTMLElement>('.live-widget-inner').forEach(resetTiltPreview)
+}
+
+function getTiltPreviewFromEvent(event: PointerEvent) {
+  const target = event.target
+  if (!(target instanceof Element)) return null
+  return target.closest<HTMLElement>('.live-widget-inner')
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+function handleTiltPointerMove(event: PointerEvent) {
+  if (prefersReducedMotion()) return
+
+  const preview = getTiltPreviewFromEvent(event)
+  if (!preview) {
+    return
+  }
+
+  const rect = preview.getBoundingClientRect()
+  const offsetX = (event.clientX - rect.left) / rect.width - 0.5
+  const offsetY = (event.clientY - rect.top) / rect.height - 0.5
+  const maxRotate = 9
+
+  preview.style.setProperty('--preview-tilt-rotate-x', `${(-offsetY * maxRotate).toFixed(2)}deg`)
+  preview.style.setProperty('--preview-tilt-rotate-y', `${(offsetX * maxRotate).toFixed(2)}deg`)
+}
+
+function handleTiltPointerOut(event: PointerEvent) {
+  const preview = getTiltPreviewFromEvent(event)
+  if (!preview) return
+  if (event.relatedTarget instanceof Node && preview.contains(event.relatedTarget)) return
+
+  resetTiltPreview(preview)
+}
+
+let isTiltListening = false
+
+function startTiltListeners() {
+  if (isTiltListening) return
+  if (typeof document === 'undefined' || typeof window === 'undefined' || prefersReducedMotion()) return
+
+  document.addEventListener('pointermove', handleTiltPointerMove)
+  document.addEventListener('pointerout', handleTiltPointerOut)
+  isTiltListening = true
+}
+
+function stopTiltListeners() {
+  if (!isTiltListening) return
+  document.removeEventListener('pointermove', handleTiltPointerMove)
+  document.removeEventListener('pointerout', handleTiltPointerOut)
+  resetTiltPreviews()
+  isTiltListening = false
+}
+
+watch(
+  () => props.isOpen,
+  (isOpen) => {
+    if (isOpen) {
+      startTiltListeners()
+      return
+    }
+    stopTiltListeners()
+  },
+  { immediate: true }
+)
+
+onUnmounted(stopTiltListeners)
 
 // Left sidebar tabs
 const activeSidebarTab = ref<'widget' | 'nav' | 'custom'>('widget')
@@ -144,7 +221,7 @@ function getWidgetStyle(size: LayoutSize) {
   return {
     width: `${w}px`,
     height: `${h}px`,
-    transform: `scale(${scale})`,
+    transform: `rotateX(var(--preview-tilt-rotate-x, 0deg)) rotateY(var(--preview-tilt-rotate-y, 0deg)) scale(${scale}) translateZ(0)`,
     transformOrigin: 'center center',
   }
 }
@@ -965,7 +1042,9 @@ function handleAddWidget(widgetId: WidgetId) {
 
 .widget-promo-card:hover {
   border-color: rgba(255, 255, 255, 0.64);
-  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.66),
+    0 22px 55px rgba(4, 13, 22, 0.22);
 }
 
 .promo-card-info {
@@ -1641,19 +1720,37 @@ function handleAddWidget(widgetId: WidgetId) {
   justify-content: center;
   overflow: visible;
   flex-shrink: 0;
+  perspective: 900px;
 }
 
 .live-widget-inner {
+  --preview-tilt-rotate-x: 0deg;
+  --preview-tilt-rotate-y: 0deg;
+
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  transform-style: preserve-3d;
+  transition: transform 160ms ease-out;
+  will-change: transform;
+}
+
+.live-widget-inner:hover {
+  transition-duration: 80ms;
 }
 
 .live-widget-inner > :deep(*) {
   width: 100% !important;
   height: 100% !important;
   pointer-events: none; /* Disable interaction in preview */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-widget-inner {
+    transition: none;
+    will-change: auto;
+  }
 }
 
 /* Force static dimensions inside widget shells in the preview area to prevent cqw container query breakdown */
