@@ -322,6 +322,7 @@ function deleteNote(noteId: string) {
       @pointerdown="handlePointerDown"
       @pointermove="handlePointerMove"
       @pointercancel="handlePointerCancel"
+      @pointerup="openDetailPanel"
       @dblclick.stop="openDetailPanel"
     >
       <!-- 卡片顶部的标题栏 -->

@@ -35,6 +35,34 @@ describe('linkStorage', () => {
     expect(loadLinksByTab().office).toEqual(appLinksByTab.office)
   })
 
+  it('ignores saved tab payloads that are not arrays', () => {
+    localStorage.setItem(
+      linksStorageKey,
+      JSON.stringify({
+        search: { id: 'custom', label: 'Custom', className: 'icon-image' },
+      })
+    )
+
+    expect(loadLinksByTab().search).toEqual(appLinksByTab.search)
+  })
+
+  it('filters malformed saved links while keeping valid custom links', () => {
+    localStorage.setItem(
+      linksStorageKey,
+      JSON.stringify({
+        search: [
+          { id: 'custom', label: 'Custom', className: 'icon-image', imageFit: 'cover' },
+          { id: 'broken', className: 'icon-image' },
+          null,
+        ],
+      })
+    )
+
+    expect(loadLinksByTab().search).toEqual([
+      { id: 'custom', label: 'Custom', className: 'icon-image', imageFit: 'cover' },
+    ])
+  })
+
   it('saves links to localStorage', () => {
     const links = loadLinksByTab()
 

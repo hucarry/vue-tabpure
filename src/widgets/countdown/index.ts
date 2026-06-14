@@ -1,5 +1,7 @@
-import CountdownWidget from './CountdownWidget.vue'
+import { defineAsyncComponent } from 'vue'
 import type { WidgetModule } from '../types'
+
+const CountdownWidget = defineAsyncComponent(() => import('./CountdownWidget.vue'))
 
 export default {
   id: 'component:countdown',

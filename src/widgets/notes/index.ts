@@ -1,5 +1,7 @@
-import NotesWidget from './NotesWidget.vue'
+import { defineAsyncComponent } from 'vue'
 import type { WidgetModule } from '../types'
+
+const NotesWidget = defineAsyncComponent(() => import('./NotesWidget.vue'))
 
 export default {
   id: 'component:notes',

@@ -1,0 +1,127 @@
+import { computed, onMounted, shallowRef, watch } from 'vue'
+import type { ItabSettings } from '../types/itab'
+
+interface WallpaperStore {
+  settings: ItabSettings
+}
+
+interface PexelsPhoto {
+  photographer: string
+  photographer_url: string
+  url: string
+  src: {
+    landscape: string
+    large2x: string
+    original: string
+  }
+}
+
+interface PexelsSearchResponse {
+  photos: PexelsPhoto[]
+}
+
+const wallpaperLastSwitchKey = 'itab-wallpaper-last-switch'
+const pexelsApiKey = import.meta.env.VITE_PEXELS_API_KEY.trim()
+
+const fallbackWallpapers = [
+  'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80',
+  'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1920&q=80',
+  'https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=1920&q=80',
+  'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1920&q=80',
+  'https://images.unsplash.com/photo-1472214222541-d510753a4707?auto=format&fit=crop&w=1920&q=80',
+  'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1920&q=80',
+  'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1920&q=80',
+  'https://images.unsplash.com/photo-1475924156734-496f6cac6ec1?auto=format&fit=crop&w=1920&q=80',
+  'https://images.unsplash.com/photo-1433832597046-4f10e10ac764?auto=format&fit=crop&w=1920&q=80',
+  'https://images.unsplash.com/photo-1518495973542-4542c06a5843?auto=format&fit=crop&w=1920&q=80',
+]
+const defaultFallbackWallpaper = fallbackWallpapers[0] as string
+
+function pickFallbackWallpaper(currentUrl: string) {
+  const available = fallbackWallpapers.filter((url) => url !== currentUrl)
+  return available[Math.floor(Math.random() * available.length)] ?? defaultFallbackWallpaper
+}
+
+export function useWallpaper(store: WallpaperStore) {
+  const isSwitchingWallpaper = shallowRef(false)
+
+  const wallpaperBackgroundStyle = computed(() => ({
+    backgroundImage: store.settings.wallpaperUrl ? `url("${store.settings.wallpaperUrl}")` : undefined,
+    backgroundSize: store.settings.wallpaperUrl ? 'cover' : undefined,
+    backgroundPosition: store.settings.wallpaperUrl ? 'center' : undefined,
+    filter: `blur(${store.settings.wallpaperBlur}px)`,
+    transform: `scale(${1 + store.settings.wallpaperBlur / 150})`,
+  }))
+
+  async function switchOnlineWallpaper() {
+    if (isSwitchingWallpaper.value) {
+      return
+    }
+
+    isSwitchingWallpaper.value = true
+    try {
+      if (!pexelsApiKey) {
+        const randomUrl = pickFallbackWallpaper(store.settings.wallpaperUrl)
+
+        store.settings.wallpaperUrl = randomUrl
+        store.settings.wallpaperSource = 'default'
+        store.settings.wallpaperAuthor = 'Unsplash Curated'
+        store.settings.wallpaperAuthorUrl = 'https://unsplash.com'
+        store.settings.wallpaperDownloadUrl = randomUrl
+        localStorage.setItem(wallpaperLastSwitchKey, String(Date.now()))
+        return
+      }
+
+      const page = Math.max(1, Math.floor(Math.random() * 30))
+      const response = await fetch(`https://api.pexels.com/v1/search?query=nature%20wallpaper&orientation=landscape&per_page=1&page=${page}`, {
+        headers: {
+          Authorization: pexelsApiKey,
+        },
+      })
+
+      if (!response.ok) {
+        return
+      }
+
+      const data = await response.json() as PexelsSearchResponse
+      const photo = data.photos[0]
+      if (!photo) {
+        return
+      }
+
+      store.settings.wallpaperUrl = photo.src.large2x || photo.src.landscape || photo.src.original
+      store.settings.wallpaperSource = 'pexels'
+      store.settings.wallpaperAuthor = photo.photographer
+      store.settings.wallpaperAuthorUrl = photo.photographer_url
+      store.settings.wallpaperDownloadUrl = photo.src.original || photo.url
+      localStorage.setItem(wallpaperLastSwitchKey, String(Date.now()))
+    } finally {
+      isSwitchingWallpaper.value = false
+    }
+  }
+
+  function refreshAutoWallpaperIfNeeded() {
+    if (store.settings.autoWallpaper === 'none' || !pexelsApiKey) {
+      return
+    }
+
+    const lastSwitch = Number(localStorage.getItem(wallpaperLastSwitchKey) || 0)
+    const interval = store.settings.autoWallpaper === 'hourly' ? 60 * 60 * 1000 : 24 * 60 * 60 * 1000
+    if (Date.now() - lastSwitch >= interval) {
+      void switchOnlineWallpaper()
+    }
+  }
+
+  onMounted(refreshAutoWallpaperIfNeeded)
+
+  watch(
+    () => store.settings.autoWallpaper,
+    refreshAutoWallpaperIfNeeded
+  )
+
+  return {
+    isSwitchingWallpaper,
+    wallpaperBackgroundStyle,
+    switchOnlineWallpaper,
+  }
+}

@@ -1,5 +1,7 @@
-import IpWidget from './IpWidget.vue'
+import { defineAsyncComponent } from 'vue'
 import type { WidgetModule } from '../types'
+
+const IpWidget = defineAsyncComponent(() => import('./IpWidget.vue'))
 
 export default {
   id: 'component:ip',

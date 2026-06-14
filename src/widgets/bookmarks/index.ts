@@ -1,5 +1,7 @@
-import BookmarksWidget from './BookmarksWidget.vue'
+import { defineAsyncComponent } from 'vue'
 import type { WidgetModule } from '../types'
+
+const BookmarksWidget = defineAsyncComponent(() => import('./BookmarksWidget.vue'))
 
 export default {
   id: 'component:bookmarks',

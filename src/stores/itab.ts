@@ -12,6 +12,7 @@ import { getWidgetLayoutDefinition } from '../widgets/registry'
 
 export const useItabStore = defineStore('itab', () => {
   const sidebarNavStorageKey = 'itab-sidebar-nav-items'
+  const settingsStorageKey = 'itab-settings'
   const defaultSettings: ItabSettings = {
     newTabSearch: false,
     newTabIcon: false,
@@ -69,21 +70,99 @@ export const useItabStore = defineStore('itab', () => {
     sidebarWidth: 42
   }
 
-  const savedSettings = localStorage.getItem('itab-settings')
-  const settings = ref<ItabSettings>(
-    savedSettings ? { ...defaultSettings, ...JSON.parse(savedSettings) } : { ...defaultSettings }
-  )
+  function cloneDefaultSettings(): ItabSettings {
+    return {
+      ...defaultSettings,
+      timeFields: [...defaultSettings.timeFields],
+    }
+  }
+
+  function mergeSavedSettings(value: unknown): ItabSettings {
+    const merged = cloneDefaultSettings()
+    if (!value || typeof value !== 'object') {
+      return merged
+    }
+
+    const saved = value as Partial<Record<keyof ItabSettings, unknown>>
+    const assignSetting = (key: keyof ItabSettings, savedValue: unknown) => {
+      (merged as Record<keyof ItabSettings, unknown>)[key] = savedValue
+    }
+
+    ;(Object.keys(defaultSettings) as (keyof ItabSettings)[]).forEach((key) => {
+      const savedValue = saved[key]
+      const defaultValue = defaultSettings[key]
+
+      if (key === 'timeFields') {
+        if (Array.isArray(savedValue)) {
+          merged.timeFields = savedValue.filter((field): field is string => typeof field === 'string')
+        }
+        return
+      }
+
+      if (key === 'iconStyle') {
+        if (savedValue === 'default' || savedValue === 'circle') {
+          merged.iconStyle = savedValue
+        }
+        return
+      }
+
+      if (key === 'iconUnit') {
+        if (savedValue === 'px' || savedValue === '%') {
+          merged.iconUnit = savedValue
+        }
+        return
+      }
+
+      if (key === 'wallpaperSource') {
+        if (savedValue === 'default' || savedValue === 'local' || savedValue === 'pexels') {
+          merged.wallpaperSource = savedValue
+        }
+        return
+      }
+
+      if (key === 'layoutMode') {
+        if (savedValue === 'widget' || savedValue === 'simple') {
+          merged.layoutMode = savedValue
+        }
+        return
+      }
+
+      if (key === 'sidebarPosition') {
+        if (savedValue === 'left' || savedValue === 'right') {
+          merged.sidebarPosition = savedValue
+        }
+        return
+      }
+
+      if (typeof savedValue === typeof defaultValue) {
+        assignSetting(key, savedValue)
+      }
+    })
+
+    return merged
+  }
+
+  function loadSettings(): ItabSettings {
+    try {
+      const raw = localStorage.getItem(settingsStorageKey)
+      return raw ? mergeSavedSettings(JSON.parse(raw)) : cloneDefaultSettings()
+    } catch {
+      return cloneDefaultSettings()
+    }
+  }
+
+  const settings = ref<ItabSettings>(loadSettings())
 
   watch(
     settings,
     (newVal) => {
-      localStorage.setItem('itab-settings', JSON.stringify(newVal))
+      localStorage.setItem(settingsStorageKey, JSON.stringify(newVal))
     },
     { deep: true }
   )
 
   function resetSettings() {
-    settings.value = { ...defaultSettings, timeFields: [...defaultSettings.timeFields] }
+    settings.value = cloneDefaultSettings()
   }
 
   function resetIconSettings() {

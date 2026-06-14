@@ -1,5 +1,7 @@
-import ConverterWidget from './ConverterWidget.vue'
+import { defineAsyncComponent } from 'vue'
 import type { WidgetModule } from '../types'
+
+const ConverterWidget = defineAsyncComponent(() => import('./ConverterWidget.vue'))
 
 export default {
   id: 'component:converter',

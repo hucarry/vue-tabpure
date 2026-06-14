@@ -1,6 +1,10 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, shallowRef, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, shallowRef, ref, useAttrs } from 'vue'
 import type { NavItem, TabId } from '../../types/itab'
+
+defineOptions({
+  inheritAttrs: false,
+})
 
 const props = defineProps<{
   activeTab: TabId
@@ -15,6 +19,7 @@ const emit = defineEmits<{
   'open-settings': []
 }>()
 
+const attrs = useAttrs()
 const contextMenu = shallowRef<{ x: number; y: number; item: NavItem } | null>(null)
 const editingItem = shallowRef<NavItem | null>(null)
 const isAddPanelOpen = shallowRef(false)
@@ -159,7 +164,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <aside class="sidebar-rail" @click="closeContextMenu">
+  <aside class="sidebar-rail" v-bind="attrs" @click="closeContextMenu">
     <button class="avatar-button" aria-label="用户资料" type="button">
       <span class="avatar-screen"></span>
     </button>

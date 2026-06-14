@@ -1,5 +1,7 @@
-import WeatherWidget from './WeatherWidget.vue'
+import { defineAsyncComponent } from 'vue'
 import type { WidgetModule } from '../types'
+
+const WeatherWidget = defineAsyncComponent(() => import('./WeatherWidget.vue'))
 
 export default {
   id: 'component:weather',

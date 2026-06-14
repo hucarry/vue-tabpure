@@ -1,16 +1,22 @@
-import { describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 
 import App from '../App.vue'
 
 describe('App layout controls', () => {
+  beforeEach(() => {
+    localStorage.clear()
+  })
+
   it('lets the note widget use the same 1x1 layout as app icons', async () => {
     const wrapper = mount(App, {
       global: {
         plugins: [createPinia()],
       },
     })
+    await vi.dynamicImportSettled()
+    await flushPromises()
 
     await wrapper.find('.note-widget').trigger('contextmenu')
     await wrapper

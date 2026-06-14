@@ -12,6 +12,35 @@ describe('useItabStore', () => {
     setActivePinia(createPinia())
   })
 
+  it('falls back to default settings when saved settings are invalid JSON', () => {
+    localStorage.setItem('itab-settings', '{bad json')
+
+    const store = useItabStore()
+
+    expect(store.settings.searchEngine).toBe('bing')
+    expect(store.settings.timeFields).toEqual(['date', 'week', 'lunar', 'hour24', 'bold'])
+  })
+
+  it('merges saved settings with defaults and ignores invalid enum values', () => {
+    localStorage.setItem(
+      'itab-settings',
+      JSON.stringify({
+        searchEngine: 'google',
+        showQuote: false,
+        iconStyle: 'triangle',
+        timeFields: ['date', 42, 'seconds'],
+      })
+    )
+
+    const store = useItabStore()
+
+    expect(store.settings.searchEngine).toBe('google')
+    expect(store.settings.showQuote).toBe(false)
+    expect(store.settings.iconStyle).toBe('default')
+    expect(store.settings.timeFields).toEqual(['date', 'seconds'])
+    expect(store.settings.sidebarWidth).toBe(42)
+  })
+
   it('adds custom links before the add tile and persists them', () => {
     vi.spyOn(Date, 'now').mockReturnValue(12345)
     const store = useItabStore()

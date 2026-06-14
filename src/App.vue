@@ -3,7 +3,6 @@ import ClockSearch from './components/itab/ClockSearch.vue'
 import SidebarRail from './components/itab/SidebarRail.vue'
 import StatusButton from './components/itab/StatusButton.vue'
 import ContextMenu from './components/itab/ContextMenu.vue'
-import { useClock } from './composables/useClock'
 import { useResponsive } from './composables/useResponsive'
 import { useContextMenu } from './composables/useContextMenu'
 import { useGridItems } from './composables/useGridItems'
@@ -11,16 +10,20 @@ import { useHomepageEditingExit } from './composables/useHomepageEditingExit'
 import { useIconModal } from './composables/useIconModal'
 import { useTabBanner } from './composables/useTabBanner'
 import { useTabWheelNavigation } from './composables/useTabWheelNavigation'
+import { useWallpaper } from './composables/useWallpaper'
 import { useItabStore } from './stores/itab'
 import { GridItem, GridLayout, type Layout } from 'grid-layout-plus'
 import type { LayoutSize, TabId } from './types/itab'
 import type { WidgetId } from './types/itab'
-import { computed, onMounted, shallowRef, watch } from 'vue'
-import AddIconModal from './components/itab/AddIconModal.vue'
-import SettingsModal from './components/itab/SettingsModal.vue'
+import { computed, defineAsyncComponent, shallowRef, watch } from 'vue'
+
+const AddIconModal = defineAsyncComponent(() => import('./components/itab/AddIconModal.vue'))
+const SettingsModal = defineAsyncComponent(() => import('./components/itab/SettingsModal.vue'))
 
 const officeGridRowHeight = 88
 const isSettingsModalOpen = shallowRef(false)
+const hasLoadedAddIconModal = shallowRef(false)
+const hasLoadedSettingsModal = shallowRef(false)
 
 const itabStore = useItabStore()
 const { colNum, officeGridGap } = useResponsive()
@@ -37,6 +40,18 @@ const {
   handleUpdateLink,
 } = useIconModal(itabStore)
 useHomepageEditingExit(itabStore)
+
+watch(isAddModalOpen, (isOpen) => {
+  if (isOpen) {
+    hasLoadedAddIconModal.value = true
+  }
+})
+
+watch(isSettingsModalOpen, (isOpen) => {
+  if (isOpen) {
+    hasLoadedSettingsModal.value = true
+  }
+})
 
 // Sync layout grid column adjustments with Pinia store
 watch(colNum, (newCols) => {
@@ -56,113 +71,7 @@ const sidebarNavItems = computed(() => itabStore.sidebarNavItems)
 const { showTabBanner, bannerTabName, bannerTabIcon, triggerTabBanner } = useTabBanner(sidebarNavItems)
 
 const tabStageRef = shallowRef<HTMLElement | null>(null)
-const isSwitchingWallpaper = shallowRef(false)
-const wallpaperLastSwitchKey = 'itab-wallpaper-last-switch'
-const pexelsApiKey = ((import.meta as unknown as { env?: Record<string, string> }).env?.VITE_PEXELS_API_KEY || '').trim()
-const wallpaperBackgroundStyle = computed(() => ({
-  backgroundImage: itabStore.settings.wallpaperUrl ? `url("${itabStore.settings.wallpaperUrl}")` : undefined,
-  backgroundSize: itabStore.settings.wallpaperUrl ? 'cover' : undefined,
-  backgroundPosition: itabStore.settings.wallpaperUrl ? 'center' : undefined,
-  filter: `blur(${itabStore.settings.wallpaperBlur}px)`,
-  transform: `scale(${1 + itabStore.settings.wallpaperBlur / 150})`,
-}))
-
-interface PexelsPhoto {
-  photographer: string
-  photographer_url: string
-  url: string
-  src: {
-    landscape: string
-    large2x: string
-    original: string
-  }
-}
-
-interface PexelsSearchResponse {
-  photos: PexelsPhoto[]
-}
-
-const fallbackWallpapers = [
-  'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80',
-  'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1920&q=80',
-  'https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=1920&q=80',
-  'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1920&q=80',
-  'https://images.unsplash.com/photo-1472214222541-d510753a4707?auto=format&fit=crop&w=1920&q=80',
-  'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1920&q=80',
-  'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1920&q=80',
-  'https://images.unsplash.com/photo-1475924156734-496f6cac6ec1?auto=format&fit=crop&w=1920&q=80',
-  'https://images.unsplash.com/photo-1433832597046-4f10e10ac764?auto=format&fit=crop&w=1920&q=80',
-  'https://images.unsplash.com/photo-1518495973542-4542c06a5843?auto=format&fit=crop&w=1920&q=80'
-]
-
-async function switchOnlineWallpaper() {
-  if (isSwitchingWallpaper.value) {
-    return
-  }
-
-  isSwitchingWallpaper.value = true
-  try {
-    if (!pexelsApiKey) {
-      // Switch using fallback wallpapers list
-      const currentUrl = itabStore.settings.wallpaperUrl
-      const available = fallbackWallpapers.filter(url => url !== currentUrl)
-      const randomUrl = (available[Math.floor(Math.random() * available.length)] || fallbackWallpapers[0]) as string
-      
-      itabStore.settings.wallpaperUrl = randomUrl
-      itabStore.settings.wallpaperSource = 'default'
-      itabStore.settings.wallpaperAuthor = 'Unsplash Curated'
-      itabStore.settings.wallpaperAuthorUrl = 'https://unsplash.com'
-      itabStore.settings.wallpaperDownloadUrl = randomUrl
-      localStorage.setItem(wallpaperLastSwitchKey, String(Date.now()))
-      return
-    }
-
-    const page = Math.max(1, Math.floor(Math.random() * 30))
-    const response = await fetch(`https://api.pexels.com/v1/search?query=nature%20wallpaper&orientation=landscape&per_page=1&page=${page}`, {
-      headers: {
-        Authorization: pexelsApiKey,
-      },
-    })
-
-    if (!response.ok) {
-      return
-    }
-
-    const data = await response.json() as PexelsSearchResponse
-    const photo = data.photos[0]
-    if (!photo) {
-      return
-    }
-
-    itabStore.settings.wallpaperUrl = photo.src.large2x || photo.src.landscape || photo.src.original
-    itabStore.settings.wallpaperSource = 'pexels'
-    itabStore.settings.wallpaperAuthor = photo.photographer
-    itabStore.settings.wallpaperAuthorUrl = photo.photographer_url
-    itabStore.settings.wallpaperDownloadUrl = photo.src.original || photo.url
-    localStorage.setItem(wallpaperLastSwitchKey, String(Date.now()))
-  } finally {
-    isSwitchingWallpaper.value = false
-  }
-}
-
-function refreshAutoWallpaperIfNeeded() {
-  if (itabStore.settings.autoWallpaper === 'none' || !pexelsApiKey) {
-    return
-  }
-
-  const lastSwitch = Number(localStorage.getItem(wallpaperLastSwitchKey) || 0)
-  const interval = itabStore.settings.autoWallpaper === 'hourly' ? 60 * 60 * 1000 : 24 * 60 * 60 * 1000
-  if (Date.now() - lastSwitch >= interval) {
-    void switchOnlineWallpaper()
-  }
-}
-
-onMounted(refreshAutoWallpaperIfNeeded)
-
-watch(
-  () => itabStore.settings.autoWallpaper,
-  refreshAutoWallpaperIfNeeded
-)
+const { isSwitchingWallpaper, wallpaperBackgroundStyle, switchOnlineWallpaper } = useWallpaper(itabStore)
 
 watch(() => itabStore.activeTab, (newTab) => {
   triggerTabBanner(newTab)
@@ -171,8 +80,6 @@ watch(() => itabStore.activeTab, (newTab) => {
   }
 })
 
-// Clock composable
-const { clockLabel, dateLabel } = useClock()
 const tabOrder = computed(() => sidebarNavItems.value.map((item) => item.id))
 
 function selectTab(tabId: TabId) {
@@ -283,6 +190,7 @@ function handleAddComponent(widgetId: WidgetId) {
       <div class="top-action-cluster">
         <StatusButton />
         <button
+          v-if="itabStore.settings.showWallpaperSwitch"
           class="wallpaper-switch-btn"
           type="button"
           :disabled="isSwitchingWallpaper"
@@ -388,6 +296,7 @@ function handleAddComponent(widgetId: WidgetId) {
 
     <!-- Glassmorphic Add/Edit Website/Widget Modal -->
     <AddIconModal
+      v-if="hasLoadedAddIconModal"
       :is-open="isAddModalOpen"
       :active-tab-name="activeTabChineseName"
       :editing-link="editingLink"
@@ -399,6 +308,7 @@ function handleAddComponent(widgetId: WidgetId) {
 
     <!-- Settings Dialog Modal -->
     <SettingsModal
+      v-if="hasLoadedSettingsModal"
       :is-open="isSettingsModalOpen"
       @close="isSettingsModalOpen = false"
     />
