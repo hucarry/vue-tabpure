@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import solarLunar from 'solarlunar'
 import type { LayoutSize } from '../../types/itab'
+import WidgetShell from '../../components/itab/WidgetShell.vue'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -400,7 +401,7 @@ function handlePointerUp(event: PointerEvent) {
 </script>
 
 <template>
-  <div class="calendar-widget-shell" :class="`calendar-widget-shell-${layoutSize}`">
+  <WidgetShell :layout-size="layoutSize" :title="title">
     <article
       class="calendar-widget"
       :class="`calendar-widget-${layoutSize}`"
@@ -520,7 +521,7 @@ function handlePointerUp(event: PointerEvent) {
       </div>
     </article>
 
-    <span class="calendar-widget-label">{{ title }}</span>
+    
 
     <!-- 详情弹出面板 -->
     <Teleport to="body">
@@ -657,53 +658,28 @@ function handlePointerUp(event: PointerEvent) {
         </div>
       </Transition>
     </Teleport>
-  </div>
+  </WidgetShell>
 </template>
 
 <style scoped>
-.calendar-widget-shell {
-  --tile-scale: 0.9;
-  --icon-base-w: var(--icon-unit-size, 88px);
-  --icon-base-h: 88px;
-  --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
-  --tile-w: var(--icon-w);
-  --tile-h: var(--icon-w);
-  --label-center-x: calc(var(--tile-w) / 2);
-  --col-w: calc((100cqw - (var(--col-num) + 1) * var(--grid-row-gap)) / var(--col-num));
-  --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-w-4: calc(3 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-2: calc(1 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
 
-  position: relative;
-  display: grid;
-  width: 100%;
-  height: 100%;
-  place-items: start;
-}
 
-.calendar-widget-shell-1x2 {
-  --tile-w: var(--widget-w-2);
-}
-.calendar-widget-shell-2x1 {
-  --tile-h: var(--widget-h-2);
-}
-.calendar-widget-shell-2x2 {
-  --tile-w: var(--widget-w-2);
-  --tile-h: var(--widget-h-2);
-}
-.calendar-widget-shell-2x4 {
-  --tile-w: var(--widget-w-4);
-  --tile-h: var(--widget-h-2);
-}
+
+
+
+
 
 .calendar-widget {
   width: var(--tile-w) !important;
   height: var(--tile-h) !important;
+  border-radius: var(--widget-radius) !important;
+  
+  
   display: flex;
   flex-direction: column;
   overflow: hidden;
   box-sizing: border-box;
-  border-radius: var(--widget-radius-2x2, 32px);
+  
   background: rgba(253, 246, 240, 0.82); /* 精美古风象牙白 */
   color: #4a3728;
   box-shadow:
@@ -716,21 +692,11 @@ function handlePointerUp(event: PointerEvent) {
   padding: 12px;
 }
 
-.calendar-widget-1x1 {
-  border-radius: var(--widget-radius-1x1, 18.4px) !important;
-}
-.calendar-widget-1x2 {
-  border-radius: var(--widget-radius-1x2, 28px) !important;
-}
-.calendar-widget-2x1 {
-  border-radius: var(--widget-radius-2x1, 30px) !important;
-}
-.calendar-widget-2x2 {
-  border-radius: var(--widget-radius-2x2, 32px) !important;
-}
-.calendar-widget-2x4 {
-  border-radius: var(--widget-radius-2x4, 32px) !important;
-}
+
+
+
+
+
 
 .calendar-widget:hover {
   transform: scale(1.02);
@@ -739,16 +705,7 @@ function handlePointerUp(event: PointerEvent) {
     0 18px 48px rgba(0, 0, 0, 0.15);
 }
 
-.calendar-widget-label {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 50%;
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 11px;
-  font-weight: bold;
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
+
 
 /* 1x1 极小尺寸 */
 .calendar-tile-1x1 {

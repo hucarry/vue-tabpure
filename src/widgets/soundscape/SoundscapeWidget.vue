@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onUnmounted, watch, onMounted } from 'vue'
 import type { LayoutSize } from '../../types/itab'
+import WidgetShell from '../../components/itab/WidgetShell.vue'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -351,7 +352,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="soundscape-widget-shell" :class="`soundscape-widget-shell-${layoutSize}`">
+  <WidgetShell :layout-size="layoutSize" :title="title">
     <div
       class="soundscape-widget"
       :class="[`soundscape-widget-${layoutSize}`, { 'is-active': isPlaying }]"
@@ -563,58 +564,28 @@ onUnmounted(() => {
         </div>
       </div>
     </div>
-    <span class="soundscape-widget-label">{{ title }}</span>
-  </div>
+    
+  </WidgetShell>
 </template>
 
 <style scoped>
-.soundscape-widget-shell {
-  --tile-scale: 0.9;
-  --icon-base-w: var(--icon-unit-size, 88px);
-  --icon-base-h: 88px;
-  --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
-  --tile-w: var(--icon-w);
-  --tile-h: var(--icon-w);
-  --label-center-x: calc(var(--tile-w) / 2);
-  --col-w: calc((100cqw - (var(--col-num) + 1) * var(--grid-row-gap)) / var(--col-num));
-  --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-w-4: calc(3 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-2: calc(1 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
 
-  position: relative;
-  display: grid;
-  width: 100%;
-  height: 100%;
-  place-items: start;
-}
 
-.soundscape-widget-shell-1x1 {
-  --tile-w: var(--icon-w);
-  --tile-h: var(--icon-w);
-}
-.soundscape-widget-shell-1x2 {
-  --tile-w: var(--widget-w-2);
-  --tile-h: var(--icon-w);
-}
-.soundscape-widget-shell-2x1 {
-  --tile-w: var(--icon-w);
-  --tile-h: var(--widget-h-2);
-}
-.soundscape-widget-shell-2x2 {
-  --tile-w: var(--widget-w-2);
-  --tile-h: var(--widget-h-2);
-}
-.soundscape-widget-shell-2x4 {
-  --tile-w: var(--widget-w-4);
-  --tile-h: var(--widget-h-2);
-}
+
+
+
+
+
 
 .soundscape-widget {
   width: var(--tile-w) !important;
   height: var(--tile-h) !important;
+  border-radius: var(--widget-radius) !important;
+  
+  
   background: linear-gradient(135deg, #101827 0%, #050b14 100%);
   border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: var(--widget-radius-2x2, 32px);
+  
   overflow: hidden;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
@@ -622,21 +593,11 @@ onUnmounted(() => {
   user-select: none;
 }
 
-.soundscape-widget-1x1 {
-  border-radius: var(--widget-radius-1x1, 18.4px) !important;
-}
-.soundscape-widget-1x2 {
-  border-radius: var(--widget-radius-1x2, 28px) !important;
-}
-.soundscape-widget-2x1 {
-  border-radius: var(--widget-radius-2x1, 30px) !important;
-}
-.soundscape-widget-2x2 {
-  border-radius: var(--widget-radius-2x2, 32px) !important;
-}
-.soundscape-widget-2x4 {
-  border-radius: var(--widget-radius-2x4, 32px) !important;
-}
+
+
+
+
+
 
 .soundscape-widget:hover {
   border-color: rgba(255, 255, 255, 0.12);
@@ -644,17 +605,7 @@ onUnmounted(() => {
   transform: translateY(-1px);
 }
 
-.soundscape-widget-label {
-  position: absolute;
-  top: calc(var(--tile-h) + 6px);
-  left: var(--label-center-x);
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 11px;
-  font-weight: 500;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  pointer-events: none;
-}
+
 
 /* 1x1 Mini Layout */
 .tile-1x1 {

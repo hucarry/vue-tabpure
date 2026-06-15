@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
+import WidgetShell from '../../components/itab/WidgetShell.vue'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -460,10 +461,7 @@ const currentThemeClass = computed(() => `theme-${settings.value.theme}`)
 </script>
 
 <template>
-  <div
-    class="netspeed-widget-shell"
-    :class="[`netspeed-widget-shell-${layoutSize}`, currentThemeClass]"
-  >
+  <WidgetShell :layout-size="layoutSize" title="网速诊断" :class="[currentThemeClass]">
     <article
       class="netspeed-widget"
       :class="[`netspeed-widget-${layoutSize}`]"
@@ -685,7 +683,7 @@ const currentThemeClass = computed(() => `theme-${settings.value.theme}`)
     </article>
 
     <!-- Desktop card label -->
-    <span class="netspeed-widget-label">网速诊断</span>
+    
 
     <!-- ================= Side Diagnostic & Detail Drawer ================= -->
     <Teleport to="body">
@@ -977,85 +975,31 @@ const currentThemeClass = computed(() => `theme-${settings.value.theme}`)
         </div>
       </Transition>
     </Teleport>
-  </div>
+  </WidgetShell>
 </template>
 
 <style scoped>
 /* Theme colors definition based on custom settings theme classes */
-.netspeed-widget-shell.theme-blue {
-  --primary-glow: #38bdf8;
-  --secondary-glow: #0284c7;
-  --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-  --accent-color: #3b82f6;
-}
-.netspeed-widget-shell.theme-cyberpunk {
-  --primary-glow: #f43f5e;
-  --secondary-glow: #e11d48;
-  --bg-gradient: linear-gradient(135deg, #180828 0%, #31063e 100%);
-  --accent-color: #ec4899;
-}
-.netspeed-widget-shell.theme-green {
-  --primary-glow: #10b981;
-  --secondary-glow: #059669;
-  --bg-gradient: linear-gradient(135deg, #022c22 0%, #064e3b 100%);
-  --accent-color: #10b981;
-}
-.netspeed-widget-shell.theme-purple {
-  --primary-glow: #a855f7;
-  --secondary-glow: #7c3aed;
-  --bg-gradient: linear-gradient(135deg, #1e1b4b 0%, #2e1065 100%);
-  --accent-color: #8b5cf6;
-}
 
-.netspeed-widget-shell {
-  position: relative;
-  display: grid;
-  width: 100%;
-  height: 100%;
-  place-items: start;
-  --tile-scale: 0.9;
-  --icon-base-w: var(--icon-unit-size, 88px);
-  --icon-base-h: 88px;
-  --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
-  --tile-w: var(--icon-w);
-  --tile-h: var(--icon-w);
-  --label-center-x: calc(var(--tile-w) / 2);
-  --col-w: calc((100cqw - (var(--col-num) + 1) * var(--grid-row-gap)) / var(--col-num));
-  --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-w-4: calc(3 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-2: calc(1 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
-}
 
-.netspeed-widget-shell-1x1 {
-  --tile-w: var(--icon-w);
-  --tile-h: var(--icon-w);
-  --label-center-x: calc(var(--tile-w) / 2);
-}
-.netspeed-widget-shell-1x2 {
-  --tile-w: var(--widget-w-2);
-  --tile-h: var(--icon-w);
-  --label-center-x: calc(var(--tile-w) / 2);
-}
 
-.netspeed-widget-shell-2x1 {
-  --tile-w: var(--icon-w);
-  --tile-h: var(--widget-h-2);
-  --label-center-x: calc(var(--tile-w) / 2);
-}
 
-.netspeed-widget-shell-2x2 {
-  --tile-w: var(--widget-w-2);
-  --tile-h: var(--widget-h-2);
-  --label-center-x: calc(var(--tile-w) / 2);
-}
 
-.netspeed-widget-shell-2x4 {
-  --tile-w: var(--widget-w-4);
-  --tile-h: var(--widget-h-2);
-  --label-center-x: calc(var(--tile-w) / 2);
-}
+
+
+
+
+
+
+
+
+
+
 
 .netspeed-widget {
+  width: var(--tile-w) !important;
+  height: var(--tile-h) !important;
+  border-radius: var(--widget-radius) !important;
   display: flex;
   min-width: 0;
   min-height: 0;
@@ -1063,7 +1007,7 @@ const currentThemeClass = computed(() => `theme-${settings.value.theme}`)
   overflow: hidden;
   box-sizing: border-box;
   border: 0;
-  border-radius: var(--widget-radius-2x2, 32px);
+  
   background: var(--bg-gradient);
   color: #ffffff;
   box-shadow:
@@ -1075,8 +1019,8 @@ const currentThemeClass = computed(() => `theme-${settings.value.theme}`)
   transform-origin: left top;
   cursor: pointer;
   touch-action: none;
-  width: 100%;
-  height: 100%;
+  
+  
   padding: 16px;
   justify-content: space-between;
 }
@@ -1086,40 +1030,15 @@ const currentThemeClass = computed(() => `theme-${settings.value.theme}`)
   transform: scale(1.02);
 }
 
-.netspeed-widget-1x1 {
-  width: var(--icon-w) !important;
-  min-width: var(--icon-w);
-  height: var(--icon-w) !important;
-  min-height: var(--icon-w);
-  border-radius: var(--widget-radius-1x1, 18.4px) !important;
-  padding: 8px;
-}
 
-.netspeed-widget-1x2 {
-  width: var(--widget-w-2) !important;
-  height: var(--icon-w) !important;
-  border-radius: var(--widget-radius-1x2, 28px) !important;
-  padding: 0 16px;
-}
 
-.netspeed-widget-2x1 {
-  width: var(--icon-w) !important;
-  height: var(--widget-h-2) !important;
-  border-radius: var(--widget-radius-2x1, 30px) !important;
-  padding: 12px 10px;
-}
 
-.netspeed-widget-2x2 {
-  width: var(--widget-w-2) !important;
-  height: var(--widget-h-2) !important;
-  border-radius: var(--widget-radius-2x2, 32px) !important;
-}
 
-.netspeed-widget-2x4 {
-  width: var(--widget-w-4) !important;
-  height: var(--widget-h-2) !important;
-  border-radius: var(--widget-radius-2x4, 32px) !important;
-}
+
+
+
+
+
 
 /* ================= 1x1 CSS ================= */
 .layout-body-1x1 {
@@ -1620,23 +1539,7 @@ const currentThemeClass = computed(() => `theme-${settings.value.theme}`)
   color: #ef4444;
 }
 
-.netspeed-widget-label {
-  position: absolute;
-  top: calc(100% + 0px);
-  left: var(--label-center-x);
-  display: flex;
-  max-width: calc(100% + 32px);
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 11.2px;
-  font-weight: 700;
-  line-height: 17.6px;
-  text-overflow: ellipsis;
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
+
 
 /* ================= Drawer Overlay & Design ================= */
 .netspeed-drawer-overlay {

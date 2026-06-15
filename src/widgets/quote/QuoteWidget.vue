@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import type { LayoutSize } from '../../types/itab'
+import WidgetShell from '../../components/itab/WidgetShell.vue'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -111,7 +112,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="quote-widget-shell" :class="`quote-widget-shell-${layoutSize}`">
+  <WidgetShell :layout-size="layoutSize" :title="title">
     <article
       class="quote-widget"
       :class="[`quote-widget-${layoutSize}`]"
@@ -184,7 +185,7 @@ onMounted(() => {
       </div>
     </article>
 
-    <span class="quote-widget-label">{{ title }}</span>
+    
 
     <!-- 一言分享详情 Teleport 弹窗 -->
     <Teleport to="body">
@@ -215,36 +216,21 @@ onMounted(() => {
         </div>
       </Transition>
     </Teleport>
-  </div>
+  </WidgetShell>
 </template>
 
 <style scoped>
-.quote-widget-shell {
-  --tile-scale: 0.9;
-  --icon-base-w: var(--icon-unit-size, 88px);
-  --icon-base-h: 88px;
-  --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
-  --tile-w: var(--icon-w);
-  --tile-h: var(--icon-w);
-  --col-w: calc((100cqw - (var(--col-num) + 1) * var(--grid-row-gap)) / var(--col-num));
-  --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-w-4: calc(3 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-2: calc(1 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-4: calc(3 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
 
-  position: relative;
-  display: grid;
-  width: 100%;
-  height: 100%;
-  place-items: start;
-}
 
 .quote-widget {
   width: var(--tile-w) !important;
   height: var(--tile-h) !important;
+  border-radius: var(--widget-radius) !important;
+  
+  
   background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: var(--widget-radius-2x2, 32px);
+  
   overflow: hidden;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
@@ -257,42 +243,17 @@ onMounted(() => {
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.55);
 }
 
-.quote-widget-shell-1x1 {
-  --tile-w: var(--icon-w);
-  --tile-h: var(--icon-w);
-}
-.quote-widget-shell-1x2 {
-  --tile-w: var(--widget-w-2);
-  --tile-h: var(--icon-w);
-}
-.quote-widget-shell-2x1 {
-  --tile-w: var(--icon-w);
-  --tile-h: var(--widget-h-2);
-}
-.quote-widget-shell-2x2 {
-  --tile-w: var(--widget-w-2);
-  --tile-h: var(--widget-h-2);
-}
-.quote-widget-shell-2x4 {
-  --tile-w: var(--widget-w-4);
-  --tile-h: var(--widget-h-2);
-}
 
-.quote-widget-1x1 {
-  border-radius: var(--widget-radius-1x1, 18.4px) !important;
-}
-.quote-widget-1x2 {
-  border-radius: var(--widget-radius-1x2, 28px) !important;
-}
-.quote-widget-2x1 {
-  border-radius: var(--widget-radius-2x1, 30px) !important;
-}
-.quote-widget-2x2 {
-  border-radius: var(--widget-radius-2x2, 32px) !important;
-}
-.quote-widget-2x4 {
-  border-radius: var(--widget-radius-2x4, 32px) !important;
-}
+
+
+
+
+
+
+
+
+
+
 
 /* 1x1 */
 .quote-tile-1x1 {
@@ -579,12 +540,5 @@ onMounted(() => {
   color: #64748b;
 }
 
-.quote-widget-label {
-  display: block;
-  width: 100%;
-  text-align: center;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.75);
-  margin-top: 6px;
-}
+
 </style>

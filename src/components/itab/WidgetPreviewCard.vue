@@ -402,26 +402,7 @@ function handleAdd() {
 }
 
 /* Force static dimensions inside widget shells */
-.live-widget-inner :deep(.weather-widget-shell),
-.live-widget-inner :deep(.note-widget-shell),
-.live-widget-inner :deep(.countdown-widget-shell),
-.live-widget-inner :deep(.converter-widget-shell),
-.live-widget-inner :deep(.bookmarks-widget-shell),
-.live-widget-inner :deep(.finance-widget-shell),
-.live-widget-inner :deep(.poem-widget-shell),
-.live-widget-inner :deep(.quote-widget-shell),
-.live-widget-inner :deep(.todo-widget-shell),
-.live-widget-inner :deep(.offwork-widget-shell),
-.live-widget-inner :deep(.netspeed-widget-shell),
-.live-widget-inner :deep(.clipboard-widget-shell),
-.live-widget-inner :deep(.answers-widget-shell),
-.live-widget-inner :deep(.hotlist-widget-shell),
-.live-widget-inner :deep(.translator-widget-shell),
-.live-widget-inner :deep(.soundscape-widget-shell),
-.live-widget-inner :deep(.woodenfish-widget-shell),
-.live-widget-inner :deep(.music-widget-shell),
-.live-widget-inner :deep(.ip-widget-shell),
-.live-widget-inner :deep(.pomodoro-widget-shell) {
+.live-widget-inner :deep(.widget-shell) {
   --col-w: 88px !important;
   --widget-w-2: 199.2px !important;
   --widget-w-4: 439.2px !important;
@@ -432,26 +413,7 @@ function handleAdd() {
 }
 
 /* Hide desktop labels below widgets in preview */
-.live-widget-inner :deep(.note-widget-label),
-.live-widget-inner :deep(.weather-widget-label),
-.live-widget-inner :deep(.countdown-widget-label),
-.live-widget-inner :deep(.converter-widget-label),
-.live-widget-inner :deep(.bookmarks-widget-label),
-.live-widget-inner :deep(.finance-widget-label),
-.live-widget-inner :deep(.poem-widget-label),
-.live-widget-inner :deep(.quote-widget-label),
-.live-widget-inner :deep(.todo-widget-label),
-.live-widget-inner :deep(.offwork-widget-label),
-.live-widget-inner :deep(.clipboard-widget-label),
-.live-widget-inner :deep(.netspeed-widget-label),
-.live-widget-inner :deep(.answers-widget-label),
-.live-widget-inner :deep(.hotlist-widget-label),
-.live-widget-inner :deep(.translator-widget-label),
-.live-widget-inner :deep(.soundscape-widget-label),
-.live-widget-inner :deep(.woodenfish-widget-label),
-.live-widget-inner :deep(.music-widget-label),
-.live-widget-inner :deep(.ip-widget-label),
-.live-widget-inner :deep(.pomodoro-widget-label) {
+.live-widget-inner :deep(.widget-shell-label) {
   display: none !important;
 }
 </style>

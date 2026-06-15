@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { LayoutSize } from '../../types/itab'
+import WidgetShell from '../../components/itab/WidgetShell.vue'
 
 // 接收外部传入的小组件尺寸参数（例如：1x1, 1x2, 2x1, 2x2, 2x4 等）
 const props = defineProps<{
@@ -322,7 +323,7 @@ function deleteNote(noteId: string) {
 
 <template>
   <!-- 最外层包裹容器，绑定当前尺寸的 class，以便做特异性布局 -->
-  <div class="note-widget-shell" :class="`note-widget-shell-${layoutSize}`">
+  <WidgetShell :layout-size="layoutSize" :title="title">
     <!-- 备忘录卡片主体，绑定尺寸 class，支持双击进入编辑模式，以及单击唤出详情面板 -->
     <article
       class="note-widget"
@@ -378,7 +379,7 @@ function deleteNote(noteId: string) {
     </article>
 
     <!-- 磁贴下方在桌面上显示的组件名称标签 -->
-    <span class="note-widget-label">{{ title }}</span>
+    
 
     <!-- 详情弹出面板 (使用 Teleport 渲染至 body，规避 grid 裁切) -->
     <Teleport to="body">
@@ -477,58 +478,25 @@ function deleteNote(noteId: string) {
         </div>
       </Transition>
     </Teleport>
-  </div>
+  </WidgetShell>
 </template>
 
 <style scoped>
-.note-widget-shell {
-  /* 基础网格系统及自适应磁贴比例 of CSS variables */
-  --tile-scale: 0.9;
-  --icon-base-w: var(--icon-unit-size, 88px);
-  --icon-base-h: 88px;
-  --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
-  --tile-w: var(--icon-w);
-  --tile-h: var(--icon-w);
-  --label-center-x: calc(var(--tile-w) / 2);
-  --col-w: calc((100cqw - (var(--col-num) + 1) * var(--grid-row-gap)) / var(--col-num));
-  --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-w-4: calc(3 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-2: calc(1 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-4: calc(3 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
 
-  position: relative;
-  display: grid;
-  width: 100%;
-  height: 100%;
-  place-items: start;
-}
 
 /* 备忘录卡片基础样式 */
-.note-widget-shell-1x2 {
-  --tile-w: var(--widget-w-2);
-  --tile-h: var(--icon-w);
-  --label-center-x: calc(var(--tile-w) / 2);
-}
 
-.note-widget-shell-2x1 {
-  --tile-w: var(--icon-w);
-  --tile-h: var(--widget-h-2);
-  --label-center-x: calc(var(--tile-w) / 2);
-}
 
-.note-widget-shell-2x2 {
-  --tile-w: var(--widget-w-2);
-  --tile-h: var(--widget-h-2);
-  --label-center-x: calc(var(--tile-w) / 2);
-}
 
-.note-widget-shell-2x4 {
-  --tile-w: var(--widget-w-4);
-  --tile-h: var(--widget-h-2);
-  --label-center-x: calc(var(--tile-w) / 2);
-}
+
+
+
+
 
 .note-widget {
+  width: var(--tile-w) !important;
+  height: var(--tile-h) !important;
+  border-radius: var(--widget-radius) !important;
   display: flex;
   min-width: 0;
   min-height: 0;
@@ -536,7 +504,7 @@ function deleteNote(noteId: string) {
   overflow: hidden;
   box-sizing: border-box;
   border: 0;
-  border-radius: 32px;
+  
   background: rgba(203, 220, 210, 0.82); /* 磨砂绿背景 */
   color: #51675f;
   box-shadow:
@@ -556,23 +524,7 @@ function deleteNote(noteId: string) {
 }
 
 /* 桌面小标签样式 */
-.note-widget-label {
-  position: absolute;
-  top: calc(100% + 0px);
-  left: var(--label-center-x);
-  display: flex;
-  max-width: calc(100% + 32px);
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 11.2px;
-  font-weight: 700;
-  line-height: 17.6px;
-  text-overflow: ellipsis;
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
+
 
 /* 顶部标题栏渐变背景 */
 .note-title-bar {
@@ -657,94 +609,44 @@ function deleteNote(noteId: string) {
 /* ================= 针对不同尺寸的特定布局适配 ================= */
 
 /* 1x1 尺寸样式：极小圆形磁贴，标题栏调窄，不展示正文 */
-.note-widget-1x1 {
-  width: var(--icon-w) !important;
-  min-width: var(--icon-w);
-  height: var(--icon-w) !important;
-  min-height: var(--icon-w);
-  border-radius: var(--widget-radius-1x1, 18.4px) !important;
-}
 
-.note-widget-1x1 .note-title-bar {
-  height: 28px;
-}
 
-.note-widget-1x1 .note-title-bar h2 {
-  font-size: 15px;
-}
 
-.note-widget-1x1 .note-body {
-  padding: 0;
-}
+
+
+
+
 
 /* 1x2 尺寸样式：扁长形磁贴，只展示大标题 */
-.note-widget-1x2 {
-  width: var(--widget-w-2) !important;
-  height: var(--icon-w) !important;
-  border-radius: var(--widget-radius-1x2, 28px);
-}
 
-.note-widget-1x2 .note-title-bar {
-  height: 56px;
-}
 
-.note-widget-1x2 .note-title-bar h2 {
-  font-size: 21px;
-}
 
-.note-widget-1x2 .note-body {
-  padding: 0;
-}
+
+
+
+
 
 /* 2x1 尺寸样式：窄高形磁贴，缩小内边距和字号防止内容被裁切过多 */
-.note-widget-2x1 {
-  width: var(--icon-w) !important;
-  height: var(--widget-h-2) !important;
-  border-radius: var(--widget-radius-2x1, 30px);
-}
 
-.note-widget-2x1 .note-title-bar {
-  height: 72px;
-}
 
-.note-widget-2x1 .note-title-bar h2 {
-  font-size: 28px;
-}
 
-.note-widget-2x1 .note-body {
-  padding: 0;
-}
 
-.note-widget-2x1 .note-row {
-  font-size: 16px;
-}
 
-.note-widget-2x1 .note-row-date {
-  min-height: 48px;
-  padding: 0 14px;
-}
+
+
+
+
+
+
 
 /* 2x2 与 2x4 尺寸样式：标准及宽大磁贴，提供完整的内边距 */
-.note-widget-2x2 {
-  width: var(--widget-w-2) !important;
-  height: var(--widget-h-2) !important;
-  border-radius: var(--widget-radius-2x2, 32px);
-}
 
-.note-widget-2x4 {
-  width: var(--widget-w-4) !important;
-  height: var(--widget-h-2) !important;
-  border-radius: var(--widget-radius-2x4, 32px);
-}
 
-.note-widget-2x2 .note-body,
-.note-widget-2x4 .note-body {
-  padding: 0;
-}
 
-.note-widget-2x4 .note-title-bar {
-  height: 68px;
-}
+
+
+
+
 
 /* ================= 编辑模式下的输入控件样式 ================= */
 .note-input,

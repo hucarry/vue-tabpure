@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
+import WidgetShell from '../../components/itab/WidgetShell.vue'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -180,7 +181,7 @@ function clearHistory() {
 </script>
 
 <template>
-  <div class="answers-widget-shell" :class="`answers-widget-shell-${layoutSize}`">
+  <WidgetShell :layout-size="layoutSize" :title="title">
     <article
       class="answers-widget"
       :class="[`answers-widget-${layoutSize}`, { 'is-card-flipped': isFlipped }]"
@@ -412,54 +413,30 @@ function clearHistory() {
       </div>
     </article>
 
-    <span class="answers-widget-label">{{ title }}</span>
-  </div>
+    
+  </WidgetShell>
 </template>
 
 <style scoped>
-.answers-widget-shell {
-  --tile-scale: 0.9;
-  --icon-base-w: var(--icon-unit-size, 88px);
-  --icon-base-h: 88px;
-  --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
-  --tile-w: var(--icon-w);
-  --tile-h: var(--icon-w);
-  --col-w: calc((100cqw - (var(--col-num) + 1) * var(--grid-row-gap)) / var(--col-num));
-  --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-w-4: calc(3 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-2: calc(1 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
 
-  position: relative;
-  display: grid;
-  width: 100%;
-  height: 100%;
-  place-items: start;
-}
 
 .answers-widget {
   width: var(--tile-w) !important;
   height: var(--tile-h) !important;
+  border-radius: var(--widget-radius) !important;
+  
+  
   perspective: 1000px;
   user-select: none;
   cursor: pointer;
-  border-radius: var(--widget-radius-2x2, 32px);
+  
 }
 
-.answers-widget-1x1 {
-  border-radius: var(--widget-radius-1x1, 18.4px) !important;
-}
-.answers-widget-1x2 {
-  border-radius: var(--widget-radius-1x2, 28px) !important;
-}
-.answers-widget-2x1 {
-  border-radius: var(--widget-radius-2x1, 30px) !important;
-}
-.answers-widget-2x2 {
-  border-radius: var(--widget-radius-2x2, 32px) !important;
-}
-.answers-widget-2x4 {
-  border-radius: var(--widget-radius-2x4, 32px) !important;
-}
+
+
+
+
+
 
 .card-inner {
   position: relative;
@@ -501,47 +478,17 @@ function clearHistory() {
 }
 
 /* 尺寸适配 */
-.answers-widget-shell-1x1 {
-  --tile-w: var(--icon-w);
-  --tile-h: var(--icon-w);
-  --label-center-x: calc(var(--tile-w) / 2);
-}
-.answers-widget-shell-1x2 {
-  --tile-w: var(--widget-w-2);
-  --tile-h: var(--icon-w);
-  --label-center-x: calc(var(--tile-w) / 2);
-}
-.answers-widget-shell-2x1 {
-  --tile-w: var(--icon-w);
-  --tile-h: var(--widget-h-2);
-  --label-center-x: calc(var(--tile-w) / 2);
-}
-.answers-widget-shell-2x2 {
-  --tile-w: var(--widget-w-2);
-  --tile-h: var(--widget-h-2);
-  --label-center-x: calc(var(--tile-w) / 2);
-}
-.answers-widget-shell-2x4 {
-  --tile-w: var(--widget-w-4);
-  --tile-h: var(--widget-h-2);
-  --label-center-x: calc(var(--tile-w) / 2);
-}
 
-.answers-widget-1x1 {
-  border-radius: var(--widget-radius-1x1, 18.4px) !important;
-}
-.answers-widget-1x2 {
-  border-radius: var(--widget-radius-1x2, 28px) !important;
-}
-.answers-widget-2x1 {
-  border-radius: var(--widget-radius-2x1, 30px) !important;
-}
-.answers-widget-2x2 {
-  border-radius: var(--widget-radius-2x2, 32px) !important;
-}
-.answers-widget-2x4 {
-  border-radius: var(--widget-radius-2x4, 32px) !important;
-}
+
+
+
+
+
+
+
+
+
+
 
 /* ==================== 1x1 布局 ==================== */
 .tile-1x1 {
@@ -958,23 +905,7 @@ function clearHistory() {
 }
 
 /* Label at the bottom */
-.answers-widget-label {
-  position: absolute;
-  top: calc(100% + 0px);
-  left: var(--label-center-x);
-  display: flex;
-  max-width: calc(100% + 32px);
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 11.2px;
-  font-weight: 700;
-  line-height: 17.6px;
-  text-overflow: ellipsis;
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
+
 
 @keyframes float {
   0%,

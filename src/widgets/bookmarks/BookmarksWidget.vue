@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, nextTick } from 'vue'
 import type { LayoutSize } from '../../types/itab'
+import WidgetShell from '../../components/itab/WidgetShell.vue'
 import { useItabStore } from '../../stores/itab'
 
 const props = defineProps<{
@@ -430,13 +431,7 @@ watch(
 </script>
 
 <template>
-  <div
-    class="bookmarks-widget-shell"
-    :class="`bookmarks-widget-shell-${layoutSize}`"
-    @pointerdown="handlePointerDown"
-    @pointermove="handlePointerMove"
-    @click="openDetailPanel"
-  >
+  <WidgetShell :layout-size="layoutSize" title="书签管理">
     <!-- 1x1 Minimal Layout -->
     <article v-if="layoutSize === '1x1'" class="bookmarks-widget bookmarks-widget-1x1">
       <div class="bookmark-badge">
@@ -566,7 +561,7 @@ watch(
     </article>
 
     <!-- Label underneath card -->
-    <span class="bookmarks-widget-label">书签管理</span>
+    
 
     <!-- Teleported detail panel modal -->
     <Teleport to="body">
@@ -820,69 +815,30 @@ watch(
         </div>
       </div>
     </Teleport>
-  </div>
+  </WidgetShell>
 </template>
 
 <style scoped>
 /* Common variables and transitions */
-.bookmarks-widget-shell {
-  position: relative;
-  display: grid;
-  width: 100%;
-  height: 100%;
-  place-items: start;
-  --tile-scale: 0.9;
-  --icon-base-w: var(--icon-unit-size, 88px);
-  --icon-base-h: 88px;
-  --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
-  --tile-w: var(--icon-w);
-  --tile-h: var(--icon-w);
-  --label-center-x: calc(var(--tile-w) / 2);
-  --col-w: calc((100cqw - (var(--col-num) + 1) * var(--grid-row-gap)) / var(--col-num));
-  --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-w-4: calc(3 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-2: calc(1 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-4: calc(3 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
-}
 
-.bookmarks-widget-shell-1x1 {
-  --tile-w: var(--icon-w);
-  --tile-h: var(--icon-w);
-}
-.bookmarks-widget-shell-1x2 {
-  --tile-w: var(--widget-w-2);
-  --tile-h: var(--icon-w);
-}
-.bookmarks-widget-shell-2x1 {
-  --tile-w: var(--icon-w);
-  --tile-h: var(--widget-h-2);
-}
-.bookmarks-widget-shell-2x2 {
-  --tile-w: var(--widget-w-2);
-  --tile-h: var(--widget-h-2);
-}
-.bookmarks-widget-shell-2x4 {
-  --tile-w: var(--widget-w-4);
-  --tile-h: var(--widget-h-2);
-}
 
-.bookmarks-widget-shell-1x1 .bookmarks-widget {
-  border-radius: var(--widget-radius-1x1, 18.4px) !important;
-}
-.bookmarks-widget-shell-1x2 .bookmarks-widget {
-  border-radius: var(--widget-radius-1x2, 28px) !important;
-}
-.bookmarks-widget-shell-2x1 .bookmarks-widget {
-  border-radius: var(--widget-radius-2x1, 30px) !important;
-}
-.bookmarks-widget-shell-2x2 .bookmarks-widget,
-.bookmarks-widget-shell-2x4 .bookmarks-widget {
-  border-radius: var(--widget-radius-2x2, 32px) !important;
-}
+
+
+
+
+
+
+
+
+
+
 
 .bookmarks-widget {
   width: var(--tile-w) !important;
   height: var(--tile-h) !important;
+  border-radius: var(--widget-radius) !important;
+  
+  
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -923,11 +879,7 @@ watch(
 }
 
 /* 1x1 Style */
-.bookmarks-widget-1x1 {
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
+
 
 .bookmark-badge {
   width: 44px;
@@ -1105,9 +1057,7 @@ watch(
 }
 
 /* 2x4 Layout Split */
-.bookmarks-widget-2x4 {
-  padding: 0;
-}
+
 
 .layout-2x4-split {
   display: flex;
@@ -1299,23 +1249,7 @@ watch(
 }
 
 /* 桌面小标签样式 */
-.bookmarks-widget-label {
-  position: absolute;
-  top: calc(100% + 0px);
-  left: var(--label-center-x);
-  display: flex;
-  max-width: calc(100% + 32px);
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 11.2px;
-  font-weight: 700;
-  line-height: 17.6px;
-  text-overflow: ellipsis;
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
+
 
 /* Teleported Fullscreen Manager Panel Styling */
 .bookmarks-modal-overlay {

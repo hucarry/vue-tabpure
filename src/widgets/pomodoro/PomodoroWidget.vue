@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, onUnmounted, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
+import WidgetShell from '../../components/itab/WidgetShell.vue'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -301,7 +302,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="pomodoro-widget-shell" :class="`pomodoro-widget-shell-${layoutSize}`">
+  <WidgetShell :layout-size="layoutSize" :title="title">
     <article
       class="pomodoro-widget"
       :class="[`pomodoro-widget-${layoutSize}`, `mode-${mode}`]"
@@ -484,7 +485,7 @@ onUnmounted(() => {
       </div>
     </article>
 
-    <span class="pomodoro-widget-label">{{ title }}</span>
+    
 
     <!-- 弹窗设置面板 -->
     <Teleport to="body">
@@ -567,53 +568,28 @@ onUnmounted(() => {
         </div>
       </Transition>
     </Teleport>
-  </div>
+  </WidgetShell>
 </template>
 
 <style scoped>
-.pomodoro-widget-shell {
-  --tile-scale: 0.9;
-  --icon-base-w: var(--icon-unit-size, 88px);
-  --icon-base-h: 88px;
-  --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
-  --tile-w: var(--icon-w);
-  --tile-h: var(--icon-w);
-  --label-center-x: calc(var(--tile-w) / 2);
-  --col-w: calc((100cqw - (var(--col-num) + 1) * var(--grid-row-gap)) / var(--col-num));
-  --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-w-4: calc(3 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-2: calc(1 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
 
-  position: relative;
-  display: grid;
-  width: 100%;
-  height: 100%;
-  place-items: start;
-}
 
-.pomodoro-widget-shell-1x2 {
-  --tile-w: var(--widget-w-2);
-}
-.pomodoro-widget-shell-2x1 {
-  --tile-h: var(--widget-h-2);
-}
-.pomodoro-widget-shell-2x2 {
-  --tile-w: var(--widget-w-2);
-  --tile-h: var(--widget-h-2);
-}
-.pomodoro-widget-shell-2x4 {
-  --tile-w: var(--widget-w-4);
-  --tile-h: var(--widget-h-2);
-}
+
+
+
+
 
 .pomodoro-widget {
   width: var(--tile-w) !important;
   height: var(--tile-h) !important;
+  border-radius: var(--widget-radius) !important;
+  
+  
   display: flex;
   flex-direction: column;
   overflow: hidden;
   box-sizing: border-box;
-  border-radius: 24px;
+  
   background: rgba(26, 36, 43, 0.82); /* 科技磨砂深蓝 */
   color: #e3f2fd;
   box-shadow:
@@ -643,16 +619,7 @@ onUnmounted(() => {
     0 18px 48px rgba(0, 0, 0, 0.35);
 }
 
-.pomodoro-widget-label {
-  position: absolute;
-  top: calc(var(--tile-h) + 6px);
-  left: var(--label-center-x);
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 11px;
-  font-weight: bold;
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
+
 
 /* 1x1 极小尺寸 */
 .pomodoro-tile-1x1 {

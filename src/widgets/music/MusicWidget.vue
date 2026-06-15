@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
+import WidgetShell from '../../components/itab/WidgetShell.vue'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -257,7 +258,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="music-widget-shell" :class="`music-widget-shell-${layoutSize}`">
+  <WidgetShell :layout-size="layoutSize" :title="title">
     <div
       class="music-widget"
       :class="[`music-widget-${layoutSize}`, { 'is-playing': isPlaying }]"
@@ -457,37 +458,22 @@ onUnmounted(() => {
         </div>
       </div>
     </div>
-    <span class="music-widget-label">{{ title }}</span>
-  </div>
+    
+  </WidgetShell>
 </template>
 
 <style scoped>
-.music-widget-shell {
-  --tile-scale: 0.9;
-  --icon-base-w: var(--icon-unit-size, 88px);
-  --icon-base-h: 88px;
-  --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
-  --tile-w: var(--icon-w);
-  --tile-h: var(--icon-w);
-  --col-w: calc((100cqw - (var(--col-num) + 1) * var(--grid-row-gap)) / var(--col-num));
-  --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-w-4: calc(3 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-2: calc(1 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-4: calc(3 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
 
-  position: relative;
-  display: grid;
-  width: 100%;
-  height: 100%;
-  place-items: start;
-}
 
 .music-widget {
   width: var(--tile-w) !important;
   height: var(--tile-h) !important;
+  border-radius: var(--widget-radius) !important;
+  
+  
   background: linear-gradient(135deg, #1e1e24, #121215);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: var(--widget-radius-2x2, 32px);
+  
   overflow: hidden;
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3);
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
@@ -502,42 +488,17 @@ onUnmounted(() => {
   border-color: rgba(255, 255, 255, 0.15);
 }
 
-.music-widget-shell-1x1 {
-  --tile-w: var(--icon-w);
-  --tile-h: var(--icon-w);
-}
-.music-widget-shell-1x2 {
-  --tile-w: var(--widget-w-2);
-  --tile-h: var(--icon-w);
-}
-.music-widget-shell-2x1 {
-  --tile-w: var(--icon-w);
-  --tile-h: var(--widget-h-2);
-}
-.music-widget-shell-2x2 {
-  --tile-w: var(--widget-w-2);
-  --tile-h: var(--widget-h-2);
-}
-.music-widget-shell-2x4 {
-  --tile-w: var(--widget-w-4);
-  --tile-h: var(--widget-h-2);
-}
 
-.music-widget-1x1 {
-  border-radius: var(--widget-radius-1x1, 18.4px) !important;
-}
-.music-widget-1x2 {
-  border-radius: var(--widget-radius-1x2, 28px) !important;
-}
-.music-widget-2x1 {
-  border-radius: var(--widget-radius-2x1, 30px) !important;
-}
-.music-widget-2x2 {
-  border-radius: var(--widget-radius-2x2, 32px) !important;
-}
-.music-widget-2x4 {
-  border-radius: var(--widget-radius-2x4, 32px) !important;
-}
+
+
+
+
+
+
+
+
+
+
 
 /* Material symbols adjustments */
 .material-symbols-outlined {
@@ -981,12 +942,5 @@ onUnmounted(() => {
   text-overflow: ellipsis;
 }
 
-.music-widget-label {
-  display: block;
-  width: 100%;
-  text-align: center;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.75);
-  margin-top: 6px;
-}
+
 </style>

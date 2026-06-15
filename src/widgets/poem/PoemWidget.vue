@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import type { LayoutSize } from '../../types/itab'
+import WidgetShell from '../../components/itab/WidgetShell.vue'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -136,7 +137,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="poem-widget-shell" :class="`poem-widget-shell-${layoutSize}`">
+  <WidgetShell :layout-size="layoutSize" :title="title">
     <article
       class="poem-widget"
       :class="[`poem-widget-${layoutSize}`]"
@@ -204,7 +205,7 @@ onMounted(() => {
       </div>
     </article>
 
-    <span class="poem-widget-label">{{ title }}</span>
+    
 
     <!-- 诗词详情 Teleport 面板 -->
     <Teleport to="body">
@@ -244,36 +245,21 @@ onMounted(() => {
         </div>
       </Transition>
     </Teleport>
-  </div>
+  </WidgetShell>
 </template>
 
 <style scoped>
-.poem-widget-shell {
-  --tile-scale: 0.9;
-  --icon-base-w: var(--icon-unit-size, 88px);
-  --icon-base-h: 88px;
-  --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
-  --tile-w: var(--icon-w);
-  --tile-h: var(--icon-w);
-  --col-w: calc((100cqw - (var(--col-num) + 1) * var(--grid-row-gap)) / var(--col-num));
-  --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-w-4: calc(3 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-2: calc(1 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-4: calc(3 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
 
-  position: relative;
-  display: grid;
-  width: 100%;
-  height: 100%;
-  place-items: start;
-}
 
 .poem-widget {
   width: var(--tile-w) !important;
   height: var(--tile-h) !important;
+  border-radius: var(--widget-radius) !important;
+  
+  
   background: linear-gradient(145deg, #f5f2e9, #e9e4d4); /* 仿古宣纸色 */
   border: 1px solid rgba(139, 119, 101, 0.2);
-  border-radius: var(--widget-radius-2x2, 32px);
+  
   overflow: hidden;
   box-shadow: 0 10px 30px rgba(44, 34, 24, 0.12);
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
@@ -286,42 +272,17 @@ onMounted(() => {
   box-shadow: 0 15px 35px rgba(44, 34, 24, 0.18);
 }
 
-.poem-widget-shell-1x1 {
-  --tile-w: var(--icon-w);
-  --tile-h: var(--icon-w);
-}
-.poem-widget-shell-1x2 {
-  --tile-w: var(--widget-w-2);
-  --tile-h: var(--icon-w);
-}
-.poem-widget-shell-2x1 {
-  --tile-w: var(--icon-w);
-  --tile-h: var(--widget-h-2);
-}
-.poem-widget-shell-2x2 {
-  --tile-w: var(--widget-w-2);
-  --tile-h: var(--widget-h-2);
-}
-.poem-widget-shell-2x4 {
-  --tile-w: var(--widget-w-4);
-  --tile-h: var(--widget-h-2);
-}
 
-.poem-widget-1x1 {
-  border-radius: var(--widget-radius-1x1, 18.4px) !important;
-}
-.poem-widget-1x2 {
-  border-radius: var(--widget-radius-1x2, 28px) !important;
-}
-.poem-widget-2x1 {
-  border-radius: var(--widget-radius-2x1, 30px) !important;
-}
-.poem-widget-2x2 {
-  border-radius: var(--widget-radius-2x2, 32px) !important;
-}
-.poem-widget-2x4 {
-  border-radius: var(--widget-radius-2x4, 32px) !important;
-}
+
+
+
+
+
+
+
+
+
+
 
 /* 1x1 */
 .poem-tile-1x1 {
@@ -614,14 +575,7 @@ onMounted(() => {
   color: #5c4e48;
 }
 
-.poem-widget-label {
-  display: block;
-  width: 100%;
-  text-align: center;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.75);
-  margin-top: 6px;
-}
+
 
 /* Modal Fade Animation */
 .modal-fade-enter-active,

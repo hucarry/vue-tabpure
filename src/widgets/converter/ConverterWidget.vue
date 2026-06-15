@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import type { LayoutSize } from '../../types/itab'
+import WidgetShell from '../../components/itab/WidgetShell.vue'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -605,7 +606,7 @@ const baseResultList = computed(() => {
 </script>
 
 <template>
-  <div class="converter-widget-shell" :class="`converter-widget-shell-${layoutSize}`">
+  <WidgetShell :layout-size="layoutSize" title="换算器">
     <!-- 1x1 Minimal Layout -->
     <article
       v-if="layoutSize === '1x1'"
@@ -760,7 +761,7 @@ const baseResultList = computed(() => {
     </article>
 
     <!-- Desktop card label -->
-    <span class="converter-widget-label">换算器</span>
+    
 
     <!-- Detail Tools Modal Panel (Teleport to body to prevent container clipping) -->
     <Teleport to="body">
@@ -1445,55 +1446,24 @@ const baseResultList = computed(() => {
         </div>
       </Transition>
     </Teleport>
-  </div>
+  </WidgetShell>
 </template>
 
 <style scoped>
-.converter-widget-shell {
-  position: relative;
-  display: grid;
-  width: 100%;
-  height: 100%;
-  place-items: start;
-  --tile-scale: 0.9;
-  --icon-base-w: var(--icon-unit-size, 88px);
-  --icon-base-h: 88px;
-  --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
-  --tile-w: var(--icon-w);
-  --tile-h: var(--icon-w);
-  --label-center-x: calc(var(--tile-w) / 2);
-  --col-w: calc((100cqw - (var(--col-num) + 1) * var(--grid-row-gap)) / var(--col-num));
-  --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-w-4: calc(3 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-2: calc(1 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-4: calc(3 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
-}
 
-.converter-widget-shell-1x2 {
-  --tile-w: var(--widget-w-2);
-  --tile-h: var(--icon-w);
-  --label-center-x: calc(var(--tile-w) / 2);
-}
 
-.converter-widget-shell-2x1 {
-  --tile-w: var(--icon-w);
-  --tile-h: var(--widget-h-2);
-  --label-center-x: calc(var(--tile-w) / 2);
-}
 
-.converter-widget-shell-2x2 {
-  --tile-w: var(--widget-w-2);
-  --tile-h: var(--widget-h-2);
-  --label-center-x: calc(var(--tile-w) / 2);
-}
 
-.converter-widget-shell-2x4 {
-  --tile-w: var(--widget-w-4);
-  --tile-h: var(--widget-h-2);
-  --label-center-x: calc(var(--tile-w) / 2);
-}
+
+
+
+
+
 
 .converter-widget {
+  width: var(--tile-w) !important;
+  height: var(--tile-h) !important;
+  border-radius: var(--widget-radius) !important;
   display: flex;
   min-width: 0;
   min-height: 0;
@@ -1501,7 +1471,7 @@ const baseResultList = computed(() => {
   overflow: hidden;
   box-sizing: border-box;
   border: 0;
-  border-radius: var(--widget-radius-2x2, 32px);
+  
   background: rgba(30, 41, 59, 0.75);
   backdrop-filter: blur(20px);
   color: #ffffff;
@@ -1514,8 +1484,8 @@ const baseResultList = computed(() => {
   transform-origin: left top;
   cursor: pointer;
   touch-action: none;
-  width: 100%;
-  height: 100%;
+  
+  
   padding: 12px;
 }
 
@@ -1524,35 +1494,10 @@ const baseResultList = computed(() => {
   transform: scale(1.02);
 }
 
-.converter-widget-label {
-  position: absolute;
-  top: calc(100% + 0px);
-  left: var(--label-center-x);
-  display: flex;
-  max-width: calc(100% + 32px);
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 11.2px;
-  font-weight: 700;
-  line-height: 17.6px;
-  text-overflow: ellipsis;
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
+
 
 /* 1x1 size styles */
-.converter-widget-1x1 {
-  width: var(--icon-w) !important;
-  min-width: var(--icon-w);
-  height: var(--icon-w) !important;
-  min-height: var(--icon-w);
-  border-radius: var(--widget-radius-1x1, 18.4px) !important;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-}
+
 
 .widget-icon-large {
   font-size: 28px !important;
@@ -1566,12 +1511,7 @@ const baseResultList = computed(() => {
 }
 
 /* 1x2 size styles */
-.converter-widget-1x2 {
-  width: var(--widget-w-2) !important;
-  height: var(--icon-w) !important;
-  border-radius: var(--widget-radius-1x2, 28px) !important;
-  justify-content: space-between;
-}
+
 
 .widget-1x2-header {
   display: flex;
@@ -1593,12 +1533,7 @@ const baseResultList = computed(() => {
 }
 
 /* 2x1 size styles */
-.converter-widget-2x1 {
-  width: var(--icon-w) !important;
-  height: var(--widget-h-2) !important;
-  border-radius: var(--widget-radius-2x1, 30px) !important;
-  justify-content: space-between;
-}
+
 
 .widget-2x1-header {
   font-size: 12px;
@@ -1614,12 +1549,7 @@ const baseResultList = computed(() => {
 }
 
 /* 2x2 standard grid styles */
-.converter-widget-2x2 {
-  width: var(--widget-w-2) !important;
-  height: var(--widget-h-2) !important;
-  border-radius: var(--widget-radius-2x2, 32px) !important;
-  justify-content: space-between;
-}
+
 
 .widget-header-row {
   display: flex;
@@ -1694,11 +1624,7 @@ const baseResultList = computed(() => {
 }
 
 /* 2x4 styles */
-.converter-widget-2x4 {
-  width: var(--widget-w-4) !important;
-  height: var(--widget-h-2) !important;
-  border-radius: var(--widget-radius-2x4, 32px) !important;
-}
+
 
 .layout-2x4-split {
   display: grid;

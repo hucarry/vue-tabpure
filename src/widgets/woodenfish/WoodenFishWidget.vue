@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
+import WidgetShell from '../../components/itab/WidgetShell.vue'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -346,10 +347,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div
-    class="woodenfish-widget-shell"
-    :class="[`woodenfish-widget-shell-${layoutSize}`, `theme-${config.theme}`]"
-  >
+  <WidgetShell :layout-size="layoutSize" title="电子木鱼" :class="[`theme-${config.theme}`]">
     <article
       class="woodenfish-widget"
       :class="[`woodenfish-widget-${layoutSize}`]"
@@ -617,7 +615,7 @@ onMounted(() => {
     </article>
 
     <!-- Label below widget for desktop layouts -->
-    <span class="woodenfish-widget-label">电子木鱼</span>
+    
 
     <!-- Teleport Settings Modal -->
     <Teleport to="body">
@@ -733,37 +731,11 @@ onMounted(() => {
         </div>
       </Transition>
     </Teleport>
-  </div>
+  </WidgetShell>
 </template>
 
 <style scoped>
-.woodenfish-widget-shell {
-  --tile-scale: 0.9;
-  --icon-base-w: var(--icon-unit-size, 88px);
-  --icon-base-h: 88px;
-  --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
-  --tile-w: var(--icon-w);
-  --tile-h: var(--icon-w);
-  --label-center-x: calc(var(--tile-w) / 2);
-  --col-w: calc((100cqw - (var(--col-num) + 1) * var(--grid-row-gap)) / var(--col-num));
-  --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-w-4: calc(3 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-2: calc(1 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-4: calc(3 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
 
-  /* Default theme color mappings */
-  --bg-color: #1e1e1e;
-  --fish-color: #d97706;
-  --text-color: #f3f4f6;
-  --accent-color: #fbbf24;
-  --border-color: rgba(255, 255, 255, 0.08);
-
-  position: relative;
-  display: grid;
-  width: 100%;
-  height: 100%;
-  place-items: start;
-}
 
 /* Theme definitions */
 .theme-classic {
@@ -805,6 +777,9 @@ onMounted(() => {
 .woodenfish-widget {
   width: var(--tile-w) !important;
   height: var(--tile-h) !important;
+  border-radius: var(--widget-radius) !important;
+  
+  
   background-color: var(--bg-color);
   color: var(--text-color);
   border: 1px solid var(--border-color);
@@ -823,47 +798,17 @@ onMounted(() => {
 }
 
 /* Sizing definitions */
-.woodenfish-widget-shell-1x1 {
-  --tile-w: var(--icon-w);
-  --tile-h: var(--icon-w);
-  --label-center-x: calc(var(--tile-w) / 2);
-}
-.woodenfish-widget-shell-1x2 {
-  --tile-w: var(--widget-w-2);
-  --tile-h: var(--icon-w);
-  --label-center-x: calc(var(--tile-w) / 2);
-}
-.woodenfish-widget-shell-2x1 {
-  --tile-w: var(--icon-w);
-  --tile-h: var(--widget-h-2);
-  --label-center-x: calc(var(--tile-w) / 2);
-}
-.woodenfish-widget-shell-2x2 {
-  --tile-w: var(--widget-w-2);
-  --tile-h: var(--widget-h-2);
-  --label-center-x: calc(var(--tile-w) / 2);
-}
-.woodenfish-widget-shell-2x4 {
-  --tile-w: var(--widget-w-4);
-  --tile-h: var(--widget-h-2);
-  --label-center-x: calc(var(--tile-w) / 2);
-}
 
-.woodenfish-widget-1x1 {
-  border-radius: var(--widget-radius-1x1, 18.4px) !important;
-}
-.woodenfish-widget-1x2 {
-  border-radius: var(--widget-radius-1x2, 28px) !important;
-}
-.woodenfish-widget-2x1 {
-  border-radius: var(--widget-radius-2x1, 30px) !important;
-}
-.woodenfish-widget-2x2 {
-  border-radius: var(--widget-radius-2x2, 32px) !important;
-}
-.woodenfish-widget-2x4 {
-  border-radius: var(--widget-radius-2x4, 32px) !important;
-}
+
+
+
+
+
+
+
+
+
+
 
 /* Floating +1 Text Animation */
 .floating-texts-container {
@@ -1224,23 +1169,7 @@ onMounted(() => {
 }
 
 /* Label below widget */
-.woodenfish-widget-label {
-  position: absolute;
-  top: calc(100% + 0px);
-  left: var(--label-center-x);
-  display: flex;
-  max-width: calc(100% + 32px);
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 11.2px;
-  font-weight: 700;
-  line-height: 17.6px;
-  text-overflow: ellipsis;
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
+
 
 /* Settings Modal Overlay */
 .settings-modal-overlay {

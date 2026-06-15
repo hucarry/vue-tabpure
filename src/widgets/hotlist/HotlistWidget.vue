@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
+import WidgetShell from '../../components/itab/WidgetShell.vue'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -264,7 +265,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="hotlist-widget-shell" :class="`hotlist-widget-shell-${layoutSize}`">
+  <WidgetShell :layout-size="layoutSize" :title="title">
     <div
       class="hotlist-widget"
       :class="[`hotlist-widget-${layoutSize}`]"
@@ -536,7 +537,7 @@ onUnmounted(() => {
     </div>
     </div>
 
-    <span class="hotlist-widget-label">{{ title }}</span>
+    
 
     <!-- Detail popup modal for standard 2x2 layout -->
     <Teleport to="body">
@@ -570,54 +571,25 @@ onUnmounted(() => {
         </div>
       </Transition>
     </Teleport>
-  </div>
+  </WidgetShell>
 </template>
 
 <style scoped>
-.hotlist-widget-shell {
-  --tile-scale: 0.9;
-  --icon-base-w: var(--icon-unit-size, 88px);
-  --icon-base-h: 88px;
-  --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
-  --tile-w: var(--icon-w);
-  --tile-h: var(--icon-w);
-  --col-w: calc((100cqw - (var(--col-num) + 1) * var(--grid-row-gap)) / var(--col-num));
-  --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-w-4: calc(3 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-2: calc(1 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
 
-  position: relative;
-  display: grid;
-  width: 100%;
-  height: 100%;
-  place-items: start;
-}
 
-.hotlist-widget-shell-1x1 {
-  --tile-w: var(--icon-w);
-  --tile-h: var(--icon-w);
-}
-.hotlist-widget-shell-1x2 {
-  --tile-w: var(--widget-w-2);
-  --tile-h: var(--icon-w);
-}
-.hotlist-widget-shell-2x1 {
-  --tile-w: var(--icon-w);
-  --tile-h: var(--widget-h-2);
-}
-.hotlist-widget-shell-2x2 {
-  --tile-w: var(--widget-w-2);
-  --tile-h: var(--widget-h-2);
-}
-.hotlist-widget-shell-2x4 {
-  --tile-w: var(--widget-w-4);
-  --tile-h: var(--widget-h-2);
-}
+
+
+
+
+
 
 .hotlist-widget {
   width: var(--tile-w) !important;
   height: var(--tile-h) !important;
-  border-radius: var(--widget-radius-2x2, 32px);
+  border-radius: var(--widget-radius) !important;
+  
+  
+  
   background: rgba(20, 24, 33, 0.45);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -637,21 +609,11 @@ onUnmounted(() => {
   transform: translateY(-1px);
 }
 
-.hotlist-widget-1x1 {
-  border-radius: var(--widget-radius-1x1, 18.4px) !important;
-}
-.hotlist-widget-1x2 {
-  border-radius: var(--widget-radius-1x2, 28px) !important;
-}
-.hotlist-widget-2x1 {
-  border-radius: var(--widget-radius-2x1, 30px) !important;
-}
-.hotlist-widget-2x2 {
-  border-radius: var(--widget-radius-2x2, 32px) !important;
-}
-.hotlist-widget-2x4 {
-  border-radius: var(--widget-radius-2x4, 32px) !important;
-}
+
+
+
+
+
 
 /* Custom Scrollbar */
 .scrollable-container {

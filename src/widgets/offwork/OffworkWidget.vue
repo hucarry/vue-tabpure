@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import type { LayoutSize } from '../../types/itab'
+import WidgetShell from '../../components/itab/WidgetShell.vue'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -258,7 +259,7 @@ const backgroundColorStyle = computed(() => {
 </script>
 
 <template>
-  <div class="offwork-widget-shell" :class="`offwork-widget-shell-${layoutSize}`">
+  <WidgetShell :layout-size="layoutSize" :title="title">
     <article
       class="offwork-widget"
       :class="[`offwork-widget-${layoutSize}`]"
@@ -420,7 +421,7 @@ const backgroundColorStyle = computed(() => {
       </div>
     </article>
 
-    <span class="offwork-widget-label">{{ title }}</span>
+    
 
     <!-- 摸鱼自定义设置弹出面板 (Teleport) -->
     <Teleport to="body">
@@ -533,35 +534,20 @@ const backgroundColorStyle = computed(() => {
         </div>
       </Transition>
     </Teleport>
-  </div>
+  </WidgetShell>
 </template>
 
 <style scoped>
-.offwork-widget-shell {
-  --tile-scale: 0.9;
-  --icon-base-w: var(--icon-unit-size, 88px);
-  --icon-base-h: 88px;
-  --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
-  --tile-w: var(--icon-w);
-  --tile-h: var(--icon-w);
-  --col-w: calc((100cqw - (var(--col-num) + 1) * var(--grid-row-gap)) / var(--col-num));
-  --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-w-4: calc(3 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-2: calc(1 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-4: calc(3 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
 
-  position: relative;
-  display: grid;
-  width: 100%;
-  height: 100%;
-  place-items: start;
-}
 
 .offwork-widget {
   width: var(--tile-w) !important;
   height: var(--tile-h) !important;
+  border-radius: var(--widget-radius) !important;
+  
+  
   border: 1px solid rgba(0, 0, 0, 0.08);
-  border-radius: var(--widget-radius-2x2, 32px);
+  
   overflow: hidden;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
@@ -574,42 +560,17 @@ const backgroundColorStyle = computed(() => {
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
 }
 
-.offwork-widget-shell-1x1 {
-  --tile-w: var(--icon-w);
-  --tile-h: var(--icon-w);
-}
-.offwork-widget-shell-1x2 {
-  --tile-w: var(--widget-w-2);
-  --tile-h: var(--icon-w);
-}
-.offwork-widget-shell-2x1 {
-  --tile-w: var(--icon-w);
-  --tile-h: var(--widget-h-2);
-}
-.offwork-widget-shell-2x2 {
-  --tile-w: var(--widget-w-2);
-  --tile-h: var(--widget-h-2);
-}
-.offwork-widget-shell-2x4 {
-  --tile-w: var(--widget-w-4);
-  --tile-h: var(--widget-h-2);
-}
 
-.offwork-widget-1x1 {
-  border-radius: var(--widget-radius-1x1, 18.4px) !important;
-}
-.offwork-widget-1x2 {
-  border-radius: var(--widget-radius-1x2, 28px) !important;
-}
-.offwork-widget-2x1 {
-  border-radius: var(--widget-radius-2x1, 30px) !important;
-}
-.offwork-widget-2x2 {
-  border-radius: var(--widget-radius-2x2, 32px) !important;
-}
-.offwork-widget-2x4 {
-  border-radius: var(--widget-radius-2x4, 32px) !important;
-}
+
+
+
+
+
+
+
+
+
+
 
 /* 1x1 Style */
 .offwork-tile-1x1 {
@@ -936,14 +897,7 @@ const backgroundColorStyle = computed(() => {
   background: #2563eb;
 }
 
-.offwork-widget-label {
-  display: block;
-  width: 100%;
-  text-align: center;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.75);
-  margin-top: 6px;
-}
+
 
 /* Modal Transition */
 .modal-fade-enter-active,
