@@ -574,7 +574,8 @@ function triggerQuickTranslate() {
     </article>
 
     <!-- Premium Full Details Modal Overlay -->
-    <div v-if="showDetailPanel" class="translator-modal-overlay" @click.self="closeDetail">
+    <Teleport to="body">
+      <div v-if="showDetailPanel" class="translator-modal-overlay" @click.self="closeDetail">
       <div class="translator-modal-container">
         <!-- Header -->
         <header class="modal-header">
@@ -802,6 +803,7 @@ function triggerQuickTranslate() {
         </main>
       </div>
     </div>
+  </Teleport>
 
     <span class="translator-widget-label">{{ title }}</span>
   </div>
