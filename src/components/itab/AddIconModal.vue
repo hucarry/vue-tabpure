@@ -202,6 +202,39 @@ const calendarSizeIndex = ref(3) // default to '2x2'
 const calendarSize = computed(() => sizes[calendarSizeIndex.value] as LayoutSize)
 const pomodoroSizeIndex = ref(3) // default to '2x2'
 const pomodoroSize = computed(() => sizes[pomodoroSizeIndex.value] as LayoutSize)
+const financeSizeIndex = ref(3) // default to '2x2'
+const financeSize = computed(() => sizes[financeSizeIndex.value] as LayoutSize)
+const poemSizeIndex = ref(3) // default to '2x2'
+const poemSize = computed(() => sizes[poemSizeIndex.value] as LayoutSize)
+const quoteSizeIndex = ref(3) // default to '2x2'
+const quoteSize = computed(() => sizes[quoteSizeIndex.value] as LayoutSize)
+const todoSizeIndex = ref(3) // default to '2x2'
+const todoSize = computed(() => sizes[todoSizeIndex.value] as LayoutSize)
+const offworkSizeIndex = ref(3) // default to '2x2'
+const offworkSize = computed(() => sizes[offworkSizeIndex.value] as LayoutSize)
+const musicSizeIndex = ref(3) // default to '2x2'
+const musicSize = computed(() => sizes[musicSizeIndex.value] as LayoutSize)
+
+const woodenfishSizeIndex = ref(3) // default to '2x2'
+const woodenfishSize = computed(() => sizes[woodenfishSizeIndex.value] as LayoutSize)
+
+const translatorSizeIndex = ref(3) // default to '2x2'
+const translatorSize = computed(() => sizes[translatorSizeIndex.value] as LayoutSize)
+
+const soundscapeSizeIndex = ref(3) // default to '2x2'
+const soundscapeSize = computed(() => sizes[soundscapeSizeIndex.value] as LayoutSize)
+
+const netspeedSizeIndex = ref(3) // default to '2x2'
+const netspeedSize = computed(() => sizes[netspeedSizeIndex.value] as LayoutSize)
+
+const clipboardSizeIndex = ref(3) // default to '2x2'
+const clipboardSize = computed(() => sizes[clipboardSizeIndex.value] as LayoutSize)
+
+const answersSizeIndex = ref(3) // default to '2x2'
+const answersSize = computed(() => sizes[answersSizeIndex.value] as LayoutSize)
+
+const hotlistSizeIndex = ref(3) // default to '2x2'
+const hotlistSize = computed(() => sizes[hotlistSizeIndex.value] as LayoutSize)
 
 function cycleSize(currentIndex: number, direction: number): number {
   const next = currentIndex + direction
@@ -863,6 +896,817 @@ function handleAddWidget(widgetId: WidgetId) {
                       </button>
                     </div>
                   </div>
+
+                  <!-- Widget 9: 股市基金 (Finance) -->
+                  <div class="widget-promo-card">
+                    <div class="promo-card-info">
+                      <h4 class="promo-title">股市基金</h4>
+                      <p class="promo-desc">
+                        自选股票与基金的实时看板，包含大盘指数走势与自选组管理 (预览尺寸:
+                        {{ financeSize }})
+                      </p>
+                    </div>
+                    <div class="promo-card-preview-area">
+                      <button
+                        class="arrow-btn left-arrow"
+                        type="button"
+                        @click="financeSizeIndex = cycleSize(financeSizeIndex, -1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_left</span>
+                      </button>
+                      <div class="preview-device-mock live-widget-preview">
+                        <div class="live-widget-wrapper">
+                          <div class="live-widget-inner" :style="getWidgetStyle(financeSize)">
+                            <component
+                              :is="widgetComponentRegistry['component:finance']"
+                              :layout-size="financeSize"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        class="arrow-btn right-arrow"
+                        type="button"
+                        @click="financeSizeIndex = cycleSize(financeSizeIndex, 1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_right</span>
+                      </button>
+                    </div>
+                    <div class="carousel-dots">
+                      <span
+                        v-for="(sz, idx) in sizes"
+                        :key="sz"
+                        class="dot"
+                        :class="{ active: financeSizeIndex === idx }"
+                        @click="financeSizeIndex = idx"
+                        :title="sz"
+                        style="cursor: pointer"
+                      ></span>
+                    </div>
+                    <div class="promo-footer">
+                      <span class="fire-hot">
+                        <span class="material-symbols-outlined fire-icon"
+                          >local_fire_department</span
+                        >
+                        <span>999+</span>
+                      </span>
+                      <button
+                        class="add-widget-promo-btn"
+                        type="button"
+                        @click="handleAddWidget('component:finance')"
+                      >
+                        添加
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Widget 10: 今日诗词 (Poem) -->
+                  <div class="widget-promo-card">
+                    <div class="promo-card-info">
+                      <h4 class="promo-title">今日诗词</h4>
+                      <p class="promo-desc">
+                        精选古诗词，支持查阅全诗与翻译赏析 (预览尺寸: {{ poemSize }})
+                      </p>
+                    </div>
+                    <div class="promo-card-preview-area">
+                      <button
+                        class="arrow-btn left-arrow"
+                        type="button"
+                        @click="poemSizeIndex = cycleSize(poemSizeIndex, -1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_left</span>
+                      </button>
+                      <div class="preview-device-mock live-widget-preview">
+                        <div class="live-widget-wrapper">
+                          <div class="live-widget-inner" :style="getWidgetStyle(poemSize)">
+                            <component
+                              :is="widgetComponentRegistry['component:poem']"
+                              :layout-size="poemSize"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        class="arrow-btn right-arrow"
+                        type="button"
+                        @click="poemSizeIndex = cycleSize(poemSizeIndex, 1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_right</span>
+                      </button>
+                    </div>
+                    <div class="carousel-dots">
+                      <span
+                        v-for="(sz, idx) in sizes"
+                        :key="sz"
+                        class="dot"
+                        :class="{ active: poemSizeIndex === idx }"
+                        @click="poemSizeIndex = idx"
+                        :title="sz"
+                        style="cursor: pointer"
+                      ></span>
+                    </div>
+                    <div class="promo-footer">
+                      <span class="fire-hot">
+                        <span class="material-symbols-outlined fire-icon"
+                          >local_fire_department</span
+                        >
+                        <span>999+</span>
+                      </span>
+                      <button
+                        class="add-widget-promo-btn"
+                        type="button"
+                        @click="handleAddWidget('component:poem')"
+                      >
+                        添加
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Widget 11: 每日一言 (Quote) -->
+                  <div class="widget-promo-card">
+                    <div class="promo-card-info">
+                      <h4 class="promo-title">每日一言</h4>
+                      <p class="promo-desc">
+                        中英文励志名言及文学金句，支持卡片分享导出 (预览尺寸: {{ quoteSize }})
+                      </p>
+                    </div>
+                    <div class="promo-card-preview-area">
+                      <button
+                        class="arrow-btn left-arrow"
+                        type="button"
+                        @click="quoteSizeIndex = cycleSize(quoteSizeIndex, -1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_left</span>
+                      </button>
+                      <div class="preview-device-mock live-widget-preview">
+                        <div class="live-widget-wrapper">
+                          <div class="live-widget-inner" :style="getWidgetStyle(quoteSize)">
+                            <component
+                              :is="widgetComponentRegistry['component:quote']"
+                              :layout-size="quoteSize"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        class="arrow-btn right-arrow"
+                        type="button"
+                        @click="quoteSizeIndex = cycleSize(quoteSizeIndex, 1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_right</span>
+                      </button>
+                    </div>
+                    <div class="carousel-dots">
+                      <span
+                        v-for="(sz, idx) in sizes"
+                        :key="sz"
+                        class="dot"
+                        :class="{ active: quoteSizeIndex === idx }"
+                        @click="quoteSizeIndex = idx"
+                        :title="sz"
+                        style="cursor: pointer"
+                      ></span>
+                    </div>
+                    <div class="promo-footer">
+                      <span class="fire-hot">
+                        <span class="material-symbols-outlined fire-icon"
+                          >local_fire_department</span
+                        >
+                        <span>999+</span>
+                      </span>
+                      <button
+                        class="add-widget-promo-btn"
+                        type="button"
+                        @click="handleAddWidget('component:quote')"
+                      >
+                        添加
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Widget 12: 待办事项 (Todo) -->
+                  <div class="widget-promo-card">
+                    <div class="promo-card-info">
+                      <h4 class="promo-title">待办事项</h4>
+                      <p class="promo-desc">
+                        轻量好用的待办清单，支持优先级分类与历史打卡统计 (预览尺寸: {{ todoSize }})
+                      </p>
+                    </div>
+                    <div class="promo-card-preview-area">
+                      <button
+                        class="arrow-btn left-arrow"
+                        type="button"
+                        @click="todoSizeIndex = cycleSize(todoSizeIndex, -1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_left</span>
+                      </button>
+                      <div class="preview-device-mock live-widget-preview">
+                        <div class="live-widget-wrapper">
+                          <div class="live-widget-inner" :style="getWidgetStyle(todoSize)">
+                            <component
+                              :is="widgetComponentRegistry['component:todo']"
+                              :layout-size="todoSize"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        class="arrow-btn right-arrow"
+                        type="button"
+                        @click="todoSizeIndex = cycleSize(todoSizeIndex, 1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_right</span>
+                      </button>
+                    </div>
+                    <div class="carousel-dots">
+                      <span
+                        v-for="(sz, idx) in sizes"
+                        :key="sz"
+                        class="dot"
+                        :class="{ active: todoSizeIndex === idx }"
+                        @click="todoSizeIndex = idx"
+                        :title="sz"
+                        style="cursor: pointer"
+                      ></span>
+                    </div>
+                    <div class="promo-footer">
+                      <span class="fire-hot">
+                        <span class="material-symbols-outlined fire-icon"
+                          >local_fire_department</span
+                        >
+                        <span>999+</span>
+                      </span>
+                      <button
+                        class="add-widget-promo-btn"
+                        type="button"
+                        @click="handleAddWidget('component:todo')"
+                      >
+                        添加
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Widget 13: 下班倒计时 (Offwork) -->
+                  <div class="widget-promo-card">
+                    <div class="promo-card-info">
+                      <h4 class="promo-title">下班倒计时</h4>
+                      <p class="promo-desc">
+                        摸鱼达人专属的下班与发薪倒计时看板，带动态工资计算器 (预览尺寸:
+                        {{ offworkSize }})
+                      </p>
+                    </div>
+                    <div class="promo-card-preview-area">
+                      <button
+                        class="arrow-btn left-arrow"
+                        type="button"
+                        @click="offworkSizeIndex = cycleSize(offworkSizeIndex, -1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_left</span>
+                      </button>
+                      <div class="preview-device-mock live-widget-preview">
+                        <div class="live-widget-wrapper">
+                          <div class="live-widget-inner" :style="getWidgetStyle(offworkSize)">
+                            <component
+                              :is="widgetComponentRegistry['component:offwork']"
+                              :layout-size="offworkSize"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        class="arrow-btn right-arrow"
+                        type="button"
+                        @click="offworkSizeIndex = cycleSize(offworkSizeIndex, 1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_right</span>
+                      </button>
+                    </div>
+                    <div class="carousel-dots">
+                      <span
+                        v-for="(sz, idx) in sizes"
+                        :key="sz"
+                        class="dot"
+                        :class="{ active: offworkSizeIndex === idx }"
+                        @click="offworkSizeIndex = idx"
+                        :title="sz"
+                        style="cursor: pointer"
+                      ></span>
+                    </div>
+                    <div class="promo-footer">
+                      <span class="fire-hot">
+                        <span class="material-symbols-outlined fire-icon"
+                          >local_fire_department</span
+                        >
+                        <span>999+</span>
+                      </span>
+                      <button
+                        class="add-widget-promo-btn"
+                        type="button"
+                        @click="handleAddWidget('component:offwork')"
+                      >
+                        添加
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Widget 14: 电子木鱼 (WoodenFish) -->
+                  <div class="widget-promo-card">
+                    <div class="promo-card-info">
+                      <h4 class="promo-title">电子木鱼</h4>
+                      <p class="promo-desc">
+                        敲电子木鱼，积赛博功德。支持敲击动画、音效、功德计数与修行统计 (预览尺寸: {{ woodenfishSize }})
+                      </p>
+                    </div>
+                    <div class="promo-card-preview-area">
+                      <button
+                        class="arrow-btn left-arrow"
+                        type="button"
+                        @click="woodenfishSizeIndex = cycleSize(woodenfishSizeIndex, -1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_left</span>
+                      </button>
+                      <div class="preview-device-mock live-widget-preview">
+                        <div class="live-widget-wrapper">
+                          <div class="live-widget-inner" :style="getWidgetStyle(woodenfishSize)">
+                            <component
+                              :is="widgetComponentRegistry['component:woodenfish']"
+                              :layout-size="woodenfishSize"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        class="arrow-btn right-arrow"
+                        type="button"
+                        @click="woodenfishSizeIndex = cycleSize(woodenfishSizeIndex, 1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_right</span>
+                      </button>
+                    </div>
+                    <div class="carousel-dots">
+                      <span
+                        v-for="(sz, idx) in sizes"
+                        :key="sz"
+                        class="dot"
+                        :class="{ active: woodenfishSizeIndex === idx }"
+                        @click="woodenfishSizeIndex = idx"
+                        :title="sz"
+                        style="cursor: pointer"
+                      ></span>
+                    </div>
+                    <div class="promo-footer">
+                      <span class="fire-hot">
+                        <span class="material-symbols-outlined fire-icon"
+                          >local_fire_department</span
+                        >
+                        <span>999+</span>
+                      </span>
+                      <button
+                        class="add-widget-promo-btn"
+                        type="button"
+                        @click="handleAddWidget('component:woodenfish')"
+                      >
+                        添加
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Widget 15: 音乐播放器 (Music) -->
+                  <div class="widget-promo-card">
+                    <div class="promo-card-info">
+                      <h4 class="promo-title">音乐播放器</h4>
+                      <p class="promo-desc">
+                        精致的音乐卡片，支持黑胶唱片旋转、播放控制与歌词同步 (预览尺寸: {{ musicSize }})
+                      </p>
+                    </div>
+                    <div class="promo-card-preview-area">
+                      <button
+                        class="arrow-btn left-arrow"
+                        type="button"
+                        @click="musicSizeIndex = cycleSize(musicSizeIndex, -1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_left</span>
+                      </button>
+                      <div class="preview-device-mock live-widget-preview">
+                        <div class="live-widget-wrapper">
+                          <div class="live-widget-inner" :style="getWidgetStyle(musicSize)">
+                            <component
+                              :is="widgetComponentRegistry['component:music']"
+                              :layout-size="musicSize"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        class="arrow-btn right-arrow"
+                        type="button"
+                        @click="musicSizeIndex = cycleSize(musicSizeIndex, 1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_right</span>
+                      </button>
+                    </div>
+                    <div class="carousel-dots">
+                      <span
+                        v-for="(sz, idx) in sizes"
+                        :key="sz"
+                        class="dot"
+                        :class="{ active: musicSizeIndex === idx }"
+                        @click="musicSizeIndex = idx"
+                        :title="sz"
+                        style="cursor: pointer"
+                      ></span>
+                    </div>
+                    <div class="promo-footer">
+                      <span class="fire-hot">
+                        <span class="material-symbols-outlined fire-icon"
+                          >local_fire_department</span
+                        >
+                        <span>999+</span>
+                      </span>
+                      <button
+                        class="add-widget-promo-btn"
+                        type="button"
+                        @click="handleAddWidget('component:music')"
+                      >
+                        添加
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Widget 16: 在线翻译 (Translator) -->
+                  <div class="widget-promo-card">
+                    <div class="promo-card-info">
+                      <h4 class="promo-title">在线翻译</h4>
+                      <p class="promo-desc">
+                        多语言离线互译，支持自定义个性化词典、翻译历史管理、以及语音朗读 (预览尺寸: {{ translatorSize }})
+                      </p>
+                    </div>
+                    <div class="promo-card-preview-area">
+                      <button
+                        class="arrow-btn left-arrow"
+                        type="button"
+                        @click="translatorSizeIndex = cycleSize(translatorSizeIndex, -1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_left</span>
+                      </button>
+                      <div class="preview-device-mock live-widget-preview">
+                        <div class="live-widget-wrapper">
+                          <div class="live-widget-inner" :style="getWidgetStyle(translatorSize)">
+                            <component
+                              :is="widgetComponentRegistry['component:translator']"
+                              :layout-size="translatorSize"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        class="arrow-btn right-arrow"
+                        type="button"
+                        @click="translatorSizeIndex = cycleSize(translatorSizeIndex, 1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_right</span>
+                      </button>
+                    </div>
+                    <!-- Dots indicators -->
+                    <div class="carousel-dots">
+                      <span
+                        v-for="(sz, idx) in sizes"
+                        :key="sz"
+                        class="dot"
+                        :class="{ active: translatorSizeIndex === idx }"
+                        @click="translatorSizeIndex = idx"
+                        :title="sz"
+                        style="cursor: pointer"
+                      ></span>
+                    </div>
+                    <div class="promo-footer">
+                      <span class="fire-hot">
+                        <span class="material-symbols-outlined fire-icon"
+                          >local_fire_department</span
+                        >
+                        <span>999+</span>
+                      </span>
+                      <button
+                        class="add-widget-promo-btn"
+                        type="button"
+                        @click="handleAddWidget('component:translator')"
+                      >
+                        添加
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Widget 17: 白噪音空间 (Soundscape) -->
+                  <div class="widget-promo-card">
+                    <div class="promo-card-info">
+                      <h4 class="promo-title">白噪音空间</h4>
+                      <p class="promo-desc">
+                        高品质 Web Audio 合成白噪音（雨声、海浪、篝火），支持独立音量微调、自然音效混合与睡眠定时 (预览尺寸: {{ soundscapeSize }})
+                      </p>
+                    </div>
+                    <div class="promo-card-preview-area">
+                      <button
+                        class="arrow-btn left-arrow"
+                        type="button"
+                        @click="soundscapeSizeIndex = cycleSize(soundscapeSizeIndex, -1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_left</span>
+                      </button>
+                      <div class="preview-device-mock live-widget-preview">
+                        <div class="live-widget-wrapper">
+                          <div class="live-widget-inner" :style="getWidgetStyle(soundscapeSize)">
+                            <component
+                              :is="widgetComponentRegistry['component:soundscape']"
+                              :layout-size="soundscapeSize"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        class="arrow-btn right-arrow"
+                        type="button"
+                        @click="soundscapeSizeIndex = cycleSize(soundscapeSizeIndex, 1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_right</span>
+                      </button>
+                    </div>
+                    <!-- Dots indicators -->
+                    <div class="carousel-dots">
+                      <span
+                        v-for="(sz, idx) in sizes"
+                        :key="sz"
+                        class="dot"
+                        :class="{ active: soundscapeSizeIndex === idx }"
+                        @click="soundscapeSizeIndex = idx"
+                        :title="sz"
+                        style="cursor: pointer"
+                      ></span>
+                    </div>
+                    <div class="promo-footer">
+                      <span class="fire-hot">
+                        <span class="material-symbols-outlined fire-icon"
+                          >local_fire_department</span
+                        >
+                        <span>999+</span>
+                      </span>
+                      <button
+                        class="add-widget-promo-btn"
+                        type="button"
+                        @click="handleAddWidget('component:soundscape')"
+                      >
+                        添加
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Widget 18: 网速及网络诊断 (NetSpeed) -->
+                  <div class="widget-promo-card">
+                    <div class="promo-card-info">
+                      <h4 class="promo-title">网络测速</h4>
+                      <p class="promo-desc">
+                        实时网速测速与网络诊断工具，支持常用网址延迟检测 (预览尺寸: {{ netspeedSize }})
+                      </p>
+                    </div>
+                    <div class="promo-card-preview-area">
+                      <button
+                        class="arrow-btn left-arrow"
+                        type="button"
+                        @click="netspeedSizeIndex = cycleSize(netspeedSizeIndex, -1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_left</span>
+                      </button>
+                      <div class="preview-device-mock live-widget-preview">
+                        <div class="live-widget-wrapper">
+                          <div class="live-widget-inner" :style="getWidgetStyle(netspeedSize)">
+                            <component
+                              :is="widgetComponentRegistry['component:netspeed']"
+                              :layout-size="netspeedSize"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        class="arrow-btn right-arrow"
+                        type="button"
+                        @click="netspeedSizeIndex = cycleSize(netspeedSizeIndex, 1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_right</span>
+                      </button>
+                    </div>
+                    <div class="carousel-dots">
+                      <span
+                        v-for="(sz, idx) in sizes"
+                        :key="sz"
+                        class="dot"
+                        :class="{ active: netspeedSizeIndex === idx }"
+                        @click="netspeedSizeIndex = idx"
+                        :title="sz"
+                        style="cursor: pointer"
+                      ></span>
+                    </div>
+                    <div class="promo-footer">
+                      <span class="fire-hot">
+                        <span class="material-symbols-outlined fire-icon"
+                          >local_fire_department</span
+                        >
+                        <span>999+</span>
+                      </span>
+                      <button
+                        class="add-widget-promo-btn"
+                        type="button"
+                        @click="handleAddWidget('component:netspeed')"
+                      >
+                        添加
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Widget 19: 快捷剪贴板 (Clipboard) -->
+                  <div class="widget-promo-card">
+                    <div class="promo-card-info">
+                      <h4 class="promo-title">快捷剪贴板</h4>
+                      <p class="promo-desc">
+                        轻量高效的快捷剪贴板工具，支持一键复制与多列表自定义管理 (预览尺寸: {{ clipboardSize }})
+                      </p>
+                    </div>
+                    <div class="promo-card-preview-area">
+                      <button
+                        class="arrow-btn left-arrow"
+                        type="button"
+                        @click="clipboardSizeIndex = cycleSize(clipboardSizeIndex, -1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_left</span>
+                      </button>
+                      <div class="preview-device-mock live-widget-preview">
+                        <div class="live-widget-wrapper">
+                          <div class="live-widget-inner" :style="getWidgetStyle(clipboardSize)">
+                            <component
+                              :is="widgetComponentRegistry['component:clipboard']"
+                              :layout-size="clipboardSize"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        class="arrow-btn right-arrow"
+                        type="button"
+                        @click="clipboardSizeIndex = cycleSize(clipboardSizeIndex, 1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_right</span>
+                      </button>
+                    </div>
+                    <div class="carousel-dots">
+                      <span
+                        v-for="(sz, idx) in sizes"
+                        :key="sz"
+                        class="dot"
+                        :class="{ active: clipboardSizeIndex === idx }"
+                        @click="clipboardSizeIndex = idx"
+                        :title="sz"
+                        style="cursor: pointer"
+                      ></span>
+                    </div>
+                    <div class="promo-footer">
+                      <span class="fire-hot">
+                        <span class="material-symbols-outlined fire-icon"
+                          >local_fire_department</span
+                        >
+                        <span>999+</span>
+                      </span>
+                      <button
+                        class="add-widget-promo-btn"
+                        type="button"
+                        @click="handleAddWidget('component:clipboard')"
+                      >
+                        添加
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Widget 20: 答案之书 (Answers) -->
+                  <div class="widget-promo-card">
+                    <div class="promo-card-info">
+                      <h4 class="promo-title">答案之书</h4>
+                      <p class="promo-desc">
+                        解答之书与禅意建议，在3D翻牌中指引你的方向 (预览尺寸: {{ answersSize }})
+                      </p>
+                    </div>
+                    <div class="promo-card-preview-area">
+                      <button
+                        class="arrow-btn left-arrow"
+                        type="button"
+                        @click="answersSizeIndex = cycleSize(answersSizeIndex, -1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_left</span>
+                      </button>
+                      <div class="preview-device-mock live-widget-preview">
+                        <div class="live-widget-wrapper">
+                          <div class="live-widget-inner" :style="getWidgetStyle(answersSize)">
+                            <component
+                              :is="widgetComponentRegistry['component:answers']"
+                              :layout-size="answersSize"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        class="arrow-btn right-arrow"
+                        type="button"
+                        @click="answersSizeIndex = cycleSize(answersSizeIndex, 1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_right</span>
+                      </button>
+                    </div>
+                    <div class="carousel-dots">
+                      <span
+                        v-for="(sz, idx) in sizes"
+                        :key="sz"
+                        class="dot"
+                        :class="{ active: answersSizeIndex === idx }"
+                        @click="answersSizeIndex = idx"
+                        :title="sz"
+                        style="cursor: pointer"
+                      ></span>
+                    </div>
+                    <div class="promo-footer">
+                      <span class="fire-hot">
+                        <span class="material-symbols-outlined fire-icon"
+                          >local_fire_department</span
+                        >
+                        <span>999+</span>
+                      </span>
+                      <button
+                        class="add-widget-promo-btn"
+                        type="button"
+                        @click="handleAddWidget('component:answers')"
+                      >
+                        添加
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Widget 21: 热搜榜单 (Hotlist) -->
+                  <div class="widget-promo-card">
+                    <div class="promo-card-info">
+                      <h4 class="promo-title">热搜榜单</h4>
+                      <p class="promo-desc">
+                        聚合微博、知乎、百度等平台实时热搜，支持多种卡片布局 (预览尺寸: {{ hotlistSize }})
+                      </p>
+                    </div>
+                    <div class="promo-card-preview-area">
+                      <button
+                        class="arrow-btn left-arrow"
+                        type="button"
+                        @click="hotlistSizeIndex = cycleSize(hotlistSizeIndex, -1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_left</span>
+                      </button>
+                      <div class="preview-device-mock live-widget-preview">
+                        <div class="live-widget-wrapper">
+                          <div class="live-widget-inner" :style="getWidgetStyle(hotlistSize)">
+                            <component
+                              :is="widgetComponentRegistry['component:hotlist']"
+                              :layout-size="hotlistSize"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        class="arrow-btn right-arrow"
+                        type="button"
+                        @click="hotlistSizeIndex = cycleSize(hotlistSizeIndex, 1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_right</span>
+                      </button>
+                    </div>
+                    <div class="carousel-dots">
+                      <span
+                        v-for="(sz, idx) in sizes"
+                        :key="sz"
+                        class="dot"
+                        :class="{ active: hotlistSizeIndex === idx }"
+                        @click="hotlistSizeIndex = idx"
+                        :title="sz"
+                        style="cursor: pointer"
+                      ></span>
+                    </div>
+                    <div class="promo-footer">
+                      <span class="fire-hot">
+                        <span class="material-symbols-outlined fire-icon"
+                          >local_fire_department</span
+                        >
+                        <span>999+</span>
+                      </span>
+                      <button
+                        class="add-widget-promo-btn"
+                        type="button"
+                        @click="handleAddWidget('component:hotlist')"
+                      >
+                        添加
+                      </button>
+                    </div>
+                  </div>
+
                 </div>
               </template>
 
@@ -2078,12 +2922,27 @@ function handleAddWidget(widgetId: WidgetId) {
 .live-widget-inner :deep(.countdown-widget-shell),
 .live-widget-inner :deep(.converter-widget-shell),
 .live-widget-inner :deep(.bookmarks-widget-shell),
+.live-widget-inner :deep(.finance-widget-shell),
+.live-widget-inner :deep(.poem-widget-shell),
+.live-widget-inner :deep(.quote-widget-shell),
+.live-widget-inner :deep(.todo-widget-shell),
+.live-widget-inner :deep(.offwork-widget-shell),
+.live-widget-inner :deep(.netspeed-widget-shell),
+.live-widget-inner :deep(.clipboard-widget-shell),
+.live-widget-inner :deep(.answers-widget-shell),
+.live-widget-inner :deep(.hotlist-widget-shell),
+.live-widget-inner :deep(.translator-widget-shell),
+.live-widget-inner :deep(.soundscape-widget-shell),
+.live-widget-inner :deep(.woodenfish-widget-shell),
+.live-widget-inner :deep(.music-widget-shell),
 .live-widget-inner :deep(.ip-widget-shell) {
   --col-w: 88px !important;
   --widget-w-2: 199.2px !important;
   --widget-w-4: 439.2px !important;
   --widget-h-2: 199.2px !important;
   --widget-h-4: 439.2px !important;
+  --tile-w: 100% !important;
+  --tile-h: 100% !important;
 }
 
 /* Hide desktop labels below widgets in the preview cards */
@@ -2092,6 +2951,19 @@ function handleAddWidget(widgetId: WidgetId) {
 .live-widget-inner :deep(.countdown-widget-label),
 .live-widget-inner :deep(.converter-widget-label),
 .live-widget-inner :deep(.bookmarks-widget-label),
+.live-widget-inner :deep(.finance-widget-label),
+.live-widget-inner :deep(.poem-widget-label),
+.live-widget-inner :deep(.quote-widget-label),
+.live-widget-inner :deep(.todo-widget-label),
+.live-widget-inner :deep(.offwork-widget-label),
+.live-widget-inner :deep(.clipboard-widget-label),
+.live-widget-inner :deep(.netspeed-widget-label),
+.live-widget-inner :deep(.answers-widget-label),
+.live-widget-inner :deep(.hotlist-widget-label),
+.live-widget-inner :deep(.translator-widget-label),
+.live-widget-inner :deep(.soundscape-widget-label),
+.live-widget-inner :deep(.woodenfish-widget-label),
+.live-widget-inner :deep(.music-widget-label),
 .live-widget-inner :deep(.ip-widget-label) {
   display: none !important;
 }

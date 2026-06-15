@@ -703,7 +703,7 @@ function handlePointerUp(event: PointerEvent) {
   flex-direction: column;
   overflow: hidden;
   box-sizing: border-box;
-  border-radius: 24px;
+  border-radius: var(--widget-radius-2x2, 32px);
   background: rgba(253, 246, 240, 0.82); /* 精美古风象牙白 */
   color: #4a3728;
   box-shadow:
@@ -714,6 +714,22 @@ function handlePointerUp(event: PointerEvent) {
     box-shadow 220ms ease;
   cursor: pointer;
   padding: 12px;
+}
+
+.calendar-widget-1x1 {
+  border-radius: var(--widget-radius-1x1, 18.4px) !important;
+}
+.calendar-widget-1x2 {
+  border-radius: var(--widget-radius-1x2, 28px) !important;
+}
+.calendar-widget-2x1 {
+  border-radius: var(--widget-radius-2x1, 30px) !important;
+}
+.calendar-widget-2x2 {
+  border-radius: var(--widget-radius-2x2, 32px) !important;
+}
+.calendar-widget-2x4 {
+  border-radius: var(--widget-radius-2x4, 32px) !important;
 }
 
 .calendar-widget:hover {
