@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, onUnmounted, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
+import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 
 const props = defineProps<{
@@ -488,17 +489,13 @@ onUnmounted(() => {
     
 
     <!-- 弹窗设置面板 -->
-    <Teleport to="body">
-      <Transition name="modal-fade">
-        <div v-if="showSettings" class="pomodoro-modal-overlay" @click.self="showSettings = false">
-          <div class="pomodoro-modal-container">
-            <button class="close-btn" @click="showSettings = false">
-              <span class="material-symbols-outlined">close</span>
-            </button>
-
-            <h2>番茄时钟设置</h2>
-
-            <div class="settings-form">
+    <WidgetPanel
+      v-model:show="showDetail"
+      title="番茄时钟设置"
+      type="vertical"
+    >
+      <div style="padding: 24px">
+        <div class="settings-form">
               <div class="form-item">
                 <label>工作专注时间 (分钟)</label>
                 <input
@@ -564,10 +561,8 @@ onUnmounted(() => {
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </Transition>
-    </Teleport>
+      </div>
+    </WidgetPanel>
   </WidgetShell>
 </template>
 
@@ -911,45 +906,13 @@ onUnmounted(() => {
 }
 
 /* ================== 设置面板 ================== */
-.pomodoro-modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(10px);
-  animation: fadeIn 220ms ease-out;
-}
 
-.pomodoro-modal-container {
-  width: min(480px, calc(100vw - 32px));
-  background: #fff;
-  border-radius: 24px;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-  padding: 24px;
-  color: #2c3e50;
-  position: relative;
-  animation: zoomIn 220ms cubic-bezier(0.16, 1, 0.3, 1);
-}
 
-.pomodoro-modal-container .close-btn {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: #95a5a6;
-}
 
-.pomodoro-modal-container h2 {
-  font-size: 18px;
-  margin: 0 0 20px 0;
-  font-weight: 800;
-  color: #2c3e50;
-}
+
+
+
+
 
 .settings-form {
   display: flex;
@@ -1089,12 +1052,6 @@ onUnmounted(() => {
   }
 }
 
-.modal-fade-enter-active,
-.modal-fade-leave-active {
-  transition: opacity 0.22s ease;
-}
-.modal-fade-enter-from,
-.modal-fade-leave-to {
-  opacity: 0;
-}
+
+
 </style>

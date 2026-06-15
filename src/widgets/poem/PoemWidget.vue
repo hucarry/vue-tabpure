@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import type { LayoutSize } from '../../types/itab'
+import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 
 const props = defineProps<{
@@ -208,15 +209,13 @@ onMounted(() => {
     
 
     <!-- 诗词详情 Teleport 面板 -->
-    <Teleport to="body">
-      <Transition name="modal-fade">
-        <div v-if="showDetail" class="poem-modal-overlay" @click.self="showDetail = false">
-          <div class="poem-modal-container">
-            <button class="close-btn" @click="showDetail = false">
-              <span class="material-symbols-outlined">close</span>
-            </button>
-
-            <div class="poem-paper">
+    <WidgetPanel
+      v-model:show="showDetail"
+      title="诗词赏析与收藏"
+      type="vertical"
+    >
+      <div style="padding: 24px">
+        <div class="poem-paper">
               <h2 class="paper-title">{{ currentPoem.title }}</h2>
               <div class="paper-author">[ {{ currentPoem.dynasty }} ] {{ currentPoem.author }}</div>
 
@@ -241,10 +240,8 @@ onMounted(() => {
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </Transition>
-    </Teleport>
+      </div>
+    </WidgetPanel>
   </WidgetShell>
 </template>
 
@@ -486,38 +483,10 @@ onMounted(() => {
 }
 
 /* Modal Details */
-.poem-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(26, 22, 18, 0.7);
-  backdrop-filter: blur(8px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
-}
-.poem-modal-container {
-  background: #fcfaf2;
-  border: 1px solid rgba(139, 119, 101, 0.3);
-  border-radius: 24px;
-  width: 550px;
-  max-width: 90vw;
-  padding: 30px;
-  position: relative;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-}
-.poem-modal-container .close-btn {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  background: none;
-  border: none;
-  color: #8c7f73;
-  cursor: pointer;
-}
-.poem-modal-container .close-btn:hover {
-  color: #8c2d19;
-}
+
+
+
+
 .poem-paper {
   display: flex;
   flex-direction: column;
@@ -578,12 +547,6 @@ onMounted(() => {
 
 
 /* Modal Fade Animation */
-.modal-fade-enter-active,
-.modal-fade-leave-active {
-  transition: opacity 0.25s ease;
-}
-.modal-fade-enter-from,
-.modal-fade-leave-to {
-  opacity: 0;
-}
+
+
 </style>

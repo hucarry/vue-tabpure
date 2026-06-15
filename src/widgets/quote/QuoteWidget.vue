@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import type { LayoutSize } from '../../types/itab'
+import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 
 const props = defineProps<{
@@ -188,15 +189,13 @@ onMounted(() => {
     
 
     <!-- 一言分享详情 Teleport 弹窗 -->
-    <Teleport to="body">
-      <Transition name="modal-fade">
-        <div v-if="showDetail" class="quote-modal-overlay" @click.self="showDetail = false">
-          <div class="quote-modal-container">
-            <button class="close-btn" @click="showDetail = false">
-              <span class="material-symbols-outlined">close</span>
-            </button>
-
-            <div class="share-card-container">
+    <WidgetPanel
+      v-model:show="showDetail"
+      title="一言分享详情"
+      type="vertical"
+    >
+      <div style="padding: 24px">
+        <div class="share-card-container">
               <div class="share-poster">
                 <span class="quote-mark-poster">“</span>
                 <p class="poster-text">{{ currentQuote.hitokoto }}</p>
@@ -212,10 +211,8 @@ onMounted(() => {
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </Transition>
-    </Teleport>
+      </div>
+    </WidgetPanel>
   </WidgetShell>
 </template>
 
@@ -465,38 +462,10 @@ onMounted(() => {
 }
 
 /* Modal styling */
-.quote-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.8);
-  backdrop-filter: blur(12px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
-}
-.quote-modal-container {
-  background: #0f172a;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 24px;
-  width: 500px;
-  max-width: 90vw;
-  padding: 30px;
-  position: relative;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-}
-.quote-modal-container .close-btn {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  background: none;
-  border: none;
-  color: #94a3b8;
-  cursor: pointer;
-}
-.quote-modal-container .close-btn:hover {
-  color: #f8fafc;
-}
+
+
+
+
 .share-card-container {
   display: flex;
   flex-direction: column;

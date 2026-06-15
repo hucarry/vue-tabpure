@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import type { LayoutSize } from '../../types/itab'
+import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 
 const props = defineProps<{
@@ -424,17 +425,13 @@ const backgroundColorStyle = computed(() => {
     
 
     <!-- 摸鱼自定义设置弹出面板 (Teleport) -->
-    <Teleport to="body">
-      <Transition name="modal-fade">
-        <div v-if="showSettings" class="offwork-modal-overlay" @click.self="showSettings = false">
-          <div class="offwork-modal-container">
-            <button class="close-btn" @click="showSettings = false">
-              <span class="material-symbols-outlined">close</span>
-            </button>
-
-            <h2>下班倒计时设置</h2>
-
-            <div class="settings-form">
+    <WidgetPanel
+      v-model:show="showSettings"
+      title="下班倒计时设置"
+      type="vertical"
+    >
+      <div style="padding: 24px">
+        <div class="settings-form">
               <!-- 工作日 -->
               <div class="form-item">
                 <label>工作日选择</label>
@@ -530,10 +527,8 @@ const backgroundColorStyle = computed(() => {
                 </button>
               </div>
             </div>
-          </div>
-        </div>
-      </Transition>
-    </Teleport>
+      </div>
+    </WidgetPanel>
   </WidgetShell>
 </template>
 
@@ -762,44 +757,11 @@ const backgroundColorStyle = computed(() => {
 }
 
 /* Modal Styling */
-.offwork-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.75);
-  backdrop-filter: blur(12px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
-}
-.offwork-modal-container {
-  background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  border-radius: 24px;
-  width: 500px;
-  max-width: 90vw;
-  padding: 24px;
-  position: relative;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
-  color: #1e293b;
-}
-.offwork-modal-container h2 {
-  font-size: 18px;
-  font-weight: bold;
-  margin-bottom: 20px;
-}
-.close-btn {
-  position: absolute;
-  top: 18px;
-  right: 18px;
-  background: none;
-  border: none;
-  color: #64748b;
-  cursor: pointer;
-}
-.close-btn:hover {
-  color: #0f172a;
-}
+
+
+
+
+
 .settings-form {
   display: flex;
   flex-direction: column;
@@ -900,12 +862,6 @@ const backgroundColorStyle = computed(() => {
 
 
 /* Modal Transition */
-.modal-fade-enter-active,
-.modal-fade-leave-active {
-  transition: opacity 0.25s ease;
-}
-.modal-fade-enter-from,
-.modal-fade-leave-to {
-  opacity: 0;
-}
+
+
 </style>

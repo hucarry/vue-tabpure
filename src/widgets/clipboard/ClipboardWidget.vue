@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import type { LayoutSize } from '../../types/itab'
+import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 
 const props = defineProps<{
@@ -382,17 +383,13 @@ function handlePointerUp(event: PointerEvent) {
     
 
     <!-- Detail Management Overlay Panel -->
-    <Teleport to="body">
-      <Transition name="modal-fade">
-        <div v-if="showDetail" class="clip-modal-overlay" @click.self="showDetail = false">
-          <div class="clip-modal-container">
-            <button class="close-btn" @click="showDetail = false">
-              <span class="material-symbols-outlined">close</span>
-            </button>
-
-            <h2>剪贴板短语管理</h2>
-
-            <!-- Add Panel -->
+    <WidgetPanel
+      v-model:show="showDetail"
+      title="剪贴板短语管理"
+      type="vertical"
+    >
+      <div style="padding: 24px">
+        <!-- Add Panel -->
             <div class="modal-add-form">
               <input
                 v-model="newItemLabel"
@@ -450,10 +447,8 @@ function handlePointerUp(event: PointerEvent) {
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </Transition>
-    </Teleport>
+      </div>
+    </WidgetPanel>
   </WidgetShell>
 </template>
 
@@ -953,44 +948,11 @@ function handlePointerUp(event: PointerEvent) {
 
 
 /* Modal Styling */
-.clip-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.85);
-  backdrop-filter: blur(12px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
-}
-.clip-modal-container {
-  background: #1e293b;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 24px;
-  width: 520px;
-  max-width: 90vw;
-  padding: 24px;
-  position: relative;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
-  color: #f1f5f9;
-}
-.clip-modal-container h2 {
-  font-size: 18px;
-  font-weight: bold;
-  margin-bottom: 18px;
-}
-.close-btn {
-  position: absolute;
-  top: 18px;
-  right: 18px;
-  background: none;
-  border: none;
-  color: #94a3b8;
-  cursor: pointer;
-}
-.close-btn:hover {
-  color: #f8fafc;
-}
+
+
+
+
+
 
 .modal-add-form {
   display: flex;
@@ -1130,12 +1092,6 @@ function handlePointerUp(event: PointerEvent) {
 }
 
 /* Modal Animations */
-.modal-fade-enter-active,
-.modal-fade-leave-active {
-  transition: opacity 0.3s ease;
-}
-.modal-fade-enter-from,
-.modal-fade-leave-to {
-  opacity: 0;
-}
+
+
 </style>
