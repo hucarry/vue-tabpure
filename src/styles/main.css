@@ -183,7 +183,7 @@ input {
 .translator-widget-label,
 .woodenfish-widget-label {
   position: absolute !important;
-  top: calc(var(--tile-h) + 6px) !important;
+  top: calc(100% + 0px) !important;
   left: var(--label-center-x) !important;
   transform: translateX(-50%) !important;
   margin: 0 !important;
