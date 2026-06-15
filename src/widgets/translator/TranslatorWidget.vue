@@ -883,19 +883,19 @@ function triggerQuickTranslate() {
   overflow: hidden;
 }
 
-.translator-widget-1x1 {
+.translator-1x1-card {
   border-radius: var(--widget-radius-1x1, 18.4px) !important;
 }
-.translator-widget-1x2 {
+.translator-1x2-card {
   border-radius: var(--widget-radius-1x2, 28px) !important;
 }
-.translator-widget-2x1 {
+.translator-2x1-card {
   border-radius: var(--widget-radius-2x1, 30px) !important;
 }
-.translator-widget-2x2 {
+.translator-2x2-card {
   border-radius: var(--widget-radius-2x2, 32px) !important;
 }
-.translator-widget-2x4 {
+.translator-2x4-card {
   border-radius: var(--widget-radius-2x4, 32px) !important;
 }
 
