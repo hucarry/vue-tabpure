@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { Layout } from 'grid-layout-plus'
 import type { TabId } from '../types/itab'
-import { cloneLayouts, layoutsStorageKey, loadLayoutsByTab, saveLayoutsByTab } from '../utils/layoutStorage'
+import {
+  cloneLayouts,
+  layoutsStorageKey,
+  loadLayoutsByTab,
+  saveLayoutsByTab,
+} from '../utils/layoutStorage'
 
 const defaultLayouts = {
   office: [{ i: 'app:default', x: 0, y: 0, w: 1, h: 1 }],
@@ -32,7 +37,7 @@ describe('layoutStorage', () => {
       layoutsStorageKey,
       JSON.stringify({
         office: [{ i: 'app:custom', x: 1, y: 2, w: 2, h: 1, minW: 1 }],
-      })
+      }),
     )
 
     expect(loadLayoutsByTab(defaultLayouts).office).toEqual([
@@ -51,7 +56,7 @@ describe('layoutStorage', () => {
           { i: 'app:zero-width', x: 0, y: 0, w: 0, h: 1 },
           { x: 0, y: 0, w: 1, h: 1 },
         ],
-      })
+      }),
     )
 
     expect(loadLayoutsByTab(defaultLayouts).office).toEqual([

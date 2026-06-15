@@ -62,17 +62,20 @@ function loadNotes() {
       return [createDefaultNote()]
     }
 
-    const validNotes = parsed.filter((note): note is NoteEntry => (
-      note &&
-      typeof note.id === 'string' &&
-      typeof note.title === 'string' &&
-      typeof note.content === 'string' &&
-      typeof note.createdAt === 'string' &&
-      typeof note.updatedAt === 'string'
-    )).map((note) => ({
-      ...note,
-      pinned: Boolean(note.pinned),
-    }))
+    const validNotes = parsed
+      .filter(
+        (note): note is NoteEntry =>
+          note &&
+          typeof note.id === 'string' &&
+          typeof note.title === 'string' &&
+          typeof note.content === 'string' &&
+          typeof note.createdAt === 'string' &&
+          typeof note.updatedAt === 'string',
+      )
+      .map((note) => ({
+        ...note,
+        pinned: Boolean(note.pinned),
+      }))
     return validNotes.length > 0 ? validNotes : [createDefaultNote()]
   } catch {
     return [createDefaultNote()]
@@ -101,9 +104,12 @@ const isNarrowTall = computed(() => props.layoutSize === '2x1')
 
 const filteredNotes = computed(() => {
   const query = searchText.value.trim().toLowerCase()
-  const visibleNotes = query ? notes.value.filter((note) =>
-    note.title.toLowerCase().includes(query) || note.content.toLowerCase().includes(query)
-  ) : notes.value
+  const visibleNotes = query
+    ? notes.value.filter(
+        (note) =>
+          note.title.toLowerCase().includes(query) || note.content.toLowerCase().includes(query),
+      )
+    : notes.value
 
   return [...visibleNotes].sort((a, b) => Number(b.pinned) - Number(a.pinned))
 })
@@ -293,18 +299,21 @@ function deleteNote(noteId: string) {
   if (notes.value.length === 0) {
     const now = new Date()
     const timestamp = formatTimestamp(now)
-    notes.value = [{
-      id: `note_${Date.now()}`,
-      title: formatDateTitle(now),
-      content: '',
-      createdAt: timestamp,
-      updatedAt: timestamp,
-      pinned: false,
-    }]
+    notes.value = [
+      {
+        id: `note_${Date.now()}`,
+        title: formatDateTitle(now),
+        content: '',
+        createdAt: timestamp,
+        updatedAt: timestamp,
+        pinned: false,
+      },
+    ]
   }
 
   if (activeNoteId.value === noteId) {
-    activeNoteId.value = notes.value[Math.min(noteIndex, notes.value.length - 1)]?.id || notes.value[0]?.id || ''
+    activeNoteId.value =
+      notes.value[Math.min(noteIndex, notes.value.length - 1)]?.id || notes.value[0]?.id || ''
   }
 
   saveNote()
@@ -315,9 +324,9 @@ function deleteNote(noteId: string) {
   <!-- 最外层包裹容器，绑定当前尺寸的 class，以便做特异性布局 -->
   <div class="note-widget-shell" :class="`note-widget-shell-${layoutSize}`">
     <!-- 备忘录卡片主体，绑定尺寸 class，支持双击进入编辑模式，以及单击唤出详情面板 -->
-    <article 
-      class="note-widget" 
-      :class="`note-widget-${layoutSize}`" 
+    <article
+      class="note-widget"
+      :class="`note-widget-${layoutSize}`"
       :aria-label="title"
       @pointerdown="handlePointerDown"
       @pointermove="handlePointerMove"
@@ -404,7 +413,12 @@ function deleteNote(noteId: string) {
                   <span>{{ formatListTime(note.createdAt) }}</span>
                 </div>
                 <div class="note-list-actions">
-                  <button class="note-list-action-btn" type="button" aria-label="删除备忘" @click.stop="deleteNote(note.id)">
+                  <button
+                    class="note-list-action-btn"
+                    type="button"
+                    aria-label="删除备忘"
+                    @click.stop="deleteNote(note.id)"
+                  >
                     <span class="material-symbols-outlined">delete</span>
                   </button>
                   <button
@@ -432,7 +446,12 @@ function deleteNote(noteId: string) {
                 <button class="note-window-btn" type="button" aria-label="全屏">
                   <span class="material-symbols-outlined">fullscreen</span>
                 </button>
-                <button class="note-window-btn" type="button" aria-label="关闭" @click="closeDetailPanel">
+                <button
+                  class="note-window-btn"
+                  type="button"
+                  aria-label="关闭"
+                  @click="closeDetailPanel"
+                >
                   <span class="material-symbols-outlined">close</span>
                 </button>
               </div>
@@ -885,11 +904,19 @@ function deleteNote(noteId: string) {
 
 .note-list-action-btn .material-symbols-outlined {
   font-size: 24px;
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
 }
 
 .note-list-action-btn.active .material-symbols-outlined {
-  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  font-variation-settings:
+    'FILL' 1,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
 }
 
 .note-list-card strong {
@@ -1029,13 +1056,23 @@ function deleteNote(noteId: string) {
 
 /* 统一面板展开动画 */
 @keyframes modalFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes modalZoomIn {
-  from { transform: scale(0.95); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 .modal-fade-enter-active,
@@ -1050,7 +1087,9 @@ function deleteNote(noteId: string) {
 
 .modal-fade-enter-active .note-detail-window,
 .modal-fade-leave-active .note-detail-window {
-  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms;
+  transition:
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 220ms;
 }
 
 .modal-fade-enter-from .note-detail-window {

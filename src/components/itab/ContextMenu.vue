@@ -71,20 +71,12 @@ const layoutOptions: LayoutSize[] = ['1x1', '1x2', '2x1', '2x2', '2x4']
       <span>编辑图标</span>
     </button>
 
-    <button
-      class="menu-item"
-      type="button"
-      @click="emit('editHomepage')"
-    >
+    <button class="menu-item" type="button" @click="emit('editHomepage')">
       <span class="material-symbols-outlined menu-icon">edit_square</span>
       <span>编辑主页</span>
     </button>
 
-    <button
-      class="menu-item menu-item-delete"
-      type="button"
-      @click="emit('deleteItem')"
-    >
+    <button class="menu-item menu-item-delete" type="button" @click="emit('deleteItem')">
       <span class="material-symbols-outlined menu-icon">delete</span>
       <span>删除</span>
     </button>
@@ -101,7 +93,9 @@ const layoutOptions: LayoutSize[] = ['1x1', '1x2', '2x1', '2x2', '2x4']
   border-radius: 12px;
   padding: 6px;
   width: 152px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -121,7 +115,9 @@ const layoutOptions: LayoutSize[] = ['1x1', '1x2', '2x1', '2x2', '2x4']
   font-weight: 500;
   cursor: pointer;
   text-align: left;
-  transition: background 150ms, color 150ms;
+  transition:
+    background 150ms,
+    color 150ms;
   width: 100%;
   box-sizing: border-box;
 }

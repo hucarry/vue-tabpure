@@ -92,8 +92,12 @@ function openLink(event: MouseEvent) {
   if (props.link.isAdd || !targetUrl.value) {
     return
   }
- 
-  window.open(targetUrl.value, itabStore.settings.newTabIcon ? '_blank' : '_self', 'noopener,noreferrer')
+
+  window.open(
+    targetUrl.value,
+    itabStore.settings.newTabIcon ? '_blank' : '_self',
+    'noopener,noreferrer',
+  )
 }
 
 const emit = defineEmits<{
@@ -101,17 +105,14 @@ const emit = defineEmits<{
   (e: 'add-url'): void
 }>()
 </script>
- 
+
 <template>
-  <div
-    class="app-link-container"
-    :class="{ 'has-hover-menu': link.isAdd }"
-  >
+  <div class="app-link-container" :class="{ 'has-hover-menu': link.isAdd }">
     <button
       class="app-link"
       :class="`app-link-${layoutSize}`"
       type="button"
-      :title="link.isAdd ? '' : (targetUrl ? `${link.label} - ${targetUrl}` : link.label)"
+      :title="link.isAdd ? '' : targetUrl ? `${link.label} - ${targetUrl}` : link.label"
       @pointerdown="handlePointerDown"
       @pointermove="handlePointerMove"
       @click="openLink"
@@ -121,11 +122,11 @@ const emit = defineEmits<{
         class="app-icon"
         :class="[link.className, { 'app-icon-add': link.isAdd }]"
         :title="link.label"
-        :style="{ 
-          '--icon-bg-color': link.imageBgColor ?? 'transparent', 
+        :style="{
+          '--icon-bg-color': link.imageBgColor ?? 'transparent',
           '--icon-fit': link.imageFit ?? 'contain',
           borderRadius: `var(--widget-radius-${layoutSize})`,
-          opacity: itabStore.settings.iconOpacity
+          opacity: itabStore.settings.iconOpacity,
         }"
       >
         <img
@@ -138,15 +139,16 @@ const emit = defineEmits<{
         <span v-else-if="link.symbol" class="material-symbols-outlined">{{ link.symbol }}</span>
         <span v-else class="icon-text">{{ link.iconText }}</span>
       </span>
-      <span 
+      <span
         v-if="itabStore.settings.showIconName"
-        class="app-label" 
+        class="app-label"
         :class="{ 'app-label-muted': link.isAdd }"
         :style="{
           fontSize: `${itabStore.settings.iconTextSize}px`,
-          color: itabStore.settings.iconNameColor
+          color: itabStore.settings.iconNameColor,
         }"
-      >{{ link.label }}</span>
+        >{{ link.label }}</span
+      >
     </button>
 
     <!-- Hover menu for Add button -->
@@ -333,7 +335,11 @@ const emit = defineEmits<{
 
 .material-symbols-outlined {
   font-size: 36px;
-  font-variation-settings: 'FILL' 0, 'wght' 350, 'GRAD' 0, 'opsz' 32;
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 350,
+    'GRAD' 0,
+    'opsz' 32;
 }
 
 .icon-bilibili {
@@ -473,11 +479,15 @@ const emit = defineEmits<{
   border-radius: 12px;
   padding: 6px;
   min-width: 120px;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+  box-shadow:
+    0 10px 25px -5px rgba(0, 0, 0, 0.3),
+    0 8px 10px -6px rgba(0, 0, 0, 0.3);
   z-index: 99;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 200ms ease, transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    opacity 200ms ease,
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .app-link-container.has-hover-menu:hover .add-hover-menu {
@@ -515,7 +525,9 @@ const emit = defineEmits<{
   text-align: left;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 150ms ease, color 150ms ease;
+  transition:
+    background 150ms ease,
+    color 150ms ease;
 }
 
 .add-menu-item:hover {

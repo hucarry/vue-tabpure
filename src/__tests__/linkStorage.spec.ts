@@ -20,7 +20,7 @@ describe('linkStorage', () => {
       linksStorageKey,
       JSON.stringify({
         search: [{ id: 'custom', label: 'Custom', className: 'icon-image' }],
-      })
+      }),
     )
 
     const links = loadLinksByTab()
@@ -40,7 +40,7 @@ describe('linkStorage', () => {
       linksStorageKey,
       JSON.stringify({
         search: { id: 'custom', label: 'Custom', className: 'icon-image' },
-      })
+      }),
     )
 
     expect(loadLinksByTab().search).toEqual(appLinksByTab.search)
@@ -55,7 +55,7 @@ describe('linkStorage', () => {
           { id: 'broken', className: 'icon-image' },
           null,
         ],
-      })
+      }),
     )
 
     expect(loadLinksByTab().search).toEqual([

@@ -87,13 +87,11 @@ export async function uploadBackup() {
 
   const payload = collectBackupData()
   const updatedAt = new Date().toISOString()
-  const { error } = await client
-    .from(backupTable)
-    .upsert({
-      user_id: user.id,
-      data: payload,
-      updated_at: updatedAt,
-    })
+  const { error } = await client.from(backupTable).upsert({
+    user_id: user.id,
+    data: payload,
+    updated_at: updatedAt,
+  })
 
   if (error) {
     throw error

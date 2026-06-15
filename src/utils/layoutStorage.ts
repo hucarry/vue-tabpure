@@ -5,10 +5,7 @@ export const layoutsStorageKey = 'itab-layouts-by-tab'
 
 export function cloneLayouts(layouts: Record<TabId, Layout>) {
   return Object.fromEntries(
-    Object.entries(layouts).map(([tabId, layout]) => [
-      tabId,
-      layout.map((item) => ({ ...item })),
-    ])
+    Object.entries(layouts).map(([tabId, layout]) => [tabId, layout.map((item) => ({ ...item }))]),
   ) as Record<TabId, Layout>
 }
 
@@ -48,11 +45,9 @@ function sanitizeSavedLayouts(value: unknown) {
     Object.entries(value as Partial<Record<TabId, unknown>>).map(([tabId, layout]) => [
       tabId,
       Array.isArray(layout)
-        ? layout
-            .map(sanitizeLayoutItem)
-            .filter((item): item is Layout[number] => Boolean(item))
+        ? layout.map(sanitizeLayoutItem).filter((item): item is Layout[number] => Boolean(item))
         : [],
-    ])
+    ]),
   ) as Partial<Record<TabId, Layout>>
 }
 

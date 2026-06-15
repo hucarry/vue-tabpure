@@ -25,7 +25,7 @@ describe('widgetStorage', () => {
       widgetsStorageKey,
       JSON.stringify({
         search: ['component:notes'],
-      })
+      }),
     )
 
     const widgets = loadWidgetsByTab()
@@ -38,7 +38,7 @@ describe('widgetStorage', () => {
       widgetsStorageKey,
       JSON.stringify({
         office: [],
-      })
+      }),
     )
 
     expect(loadWidgetsByTab().office).toEqual([])
@@ -49,7 +49,7 @@ describe('widgetStorage', () => {
       widgetsStorageKey,
       JSON.stringify({
         office: ['component:notes', 'component:not-real'],
-      })
+      }),
     )
 
     expect(loadWidgetsByTab().office).toContain('component:notes')

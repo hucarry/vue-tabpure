@@ -5,16 +5,18 @@ export const linksStorageKey = 'itab-links-by-tab'
 
 export function cloneLinksByTab(linksByTab: Record<TabId, AppLink[]>) {
   return Object.fromEntries(
-    Object.entries(linksByTab).map(([tabId, links]) => [tabId, links.map((link) => ({ ...link }))])
+    Object.entries(linksByTab).map(([tabId, links]) => [tabId, links.map((link) => ({ ...link }))]),
   ) as Record<TabId, AppLink[]>
 }
 
 function isValidImageFit(value: unknown): value is NonNullable<AppLink['imageFit']> {
-  return value === 'contain' ||
+  return (
+    value === 'contain' ||
     value === 'cover' ||
     value === 'fill' ||
     value === 'none' ||
     value === 'scale-down'
+  )
 }
 
 function sanitizeLink(value: unknown): AppLink | null {
@@ -56,7 +58,7 @@ function sanitizeSavedLinks(value: unknown) {
       .map(([tabId, links]) => [
         tabId,
         (links as unknown[]).map(sanitizeLink).filter((link): link is AppLink => Boolean(link)),
-      ])
+      ]),
   ) as Partial<Record<TabId, AppLink[]>>
 }
 

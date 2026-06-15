@@ -13,6 +13,7 @@ import { getWidgetLayoutDefinition } from '../widgets/registry'
 export const useItabStore = defineStore('itab', () => {
   const sidebarNavStorageKey = 'itab-sidebar-nav-items'
   const settingsStorageKey = 'itab-settings'
+  const wallpaperSwitchMigrationKey = 'itab-wallpaper-switch-default-enabled'
   const defaultSettings: ItabSettings = {
     newTabSearch: false,
     newTabIcon: false,
@@ -55,7 +56,7 @@ export const useItabStore = defineStore('itab', () => {
     wallpaperMask: 0.28,
     wallpaperBlur: 2,
     autoWallpaper: 'none',
-    showWallpaperSwitch: false,
+    showWallpaperSwitch: true,
 
     // layout defaults
     layoutMode: 'widget',
@@ -67,7 +68,7 @@ export const useItabStore = defineStore('itab', () => {
     sidebarRememberGroup: false,
     sidebarScrollGroup: true,
     sidebarOpacity: 0.13,
-    sidebarWidth: 42
+    sidebarWidth: 42,
   }
 
   function cloneDefaultSettings(): ItabSettings {
@@ -85,7 +86,7 @@ export const useItabStore = defineStore('itab', () => {
 
     const saved = value as Partial<Record<keyof ItabSettings, unknown>>
     const assignSetting = (key: keyof ItabSettings, savedValue: unknown) => {
-      (merged as Record<keyof ItabSettings, unknown>)[key] = savedValue
+      ;(merged as Record<keyof ItabSettings, unknown>)[key] = savedValue
     }
 
     ;(Object.keys(defaultSettings) as (keyof ItabSettings)[]).forEach((key) => {
@@ -94,7 +95,9 @@ export const useItabStore = defineStore('itab', () => {
 
       if (key === 'timeFields') {
         if (Array.isArray(savedValue)) {
-          merged.timeFields = savedValue.filter((field): field is string => typeof field === 'string')
+          merged.timeFields = savedValue.filter(
+            (field): field is string => typeof field === 'string',
+          )
         }
         return
       }
@@ -145,7 +148,14 @@ export const useItabStore = defineStore('itab', () => {
   function loadSettings(): ItabSettings {
     try {
       const raw = localStorage.getItem(settingsStorageKey)
-      return raw ? mergeSavedSettings(JSON.parse(raw)) : cloneDefaultSettings()
+      const loadedSettings = raw ? mergeSavedSettings(JSON.parse(raw)) : cloneDefaultSettings()
+
+      if (localStorage.getItem(wallpaperSwitchMigrationKey) !== '1') {
+        loadedSettings.showWallpaperSwitch = true
+        localStorage.setItem(wallpaperSwitchMigrationKey, '1')
+      }
+
+      return loadedSettings
     } catch {
       return cloneDefaultSettings()
     }
@@ -158,7 +168,7 @@ export const useItabStore = defineStore('itab', () => {
     (newVal) => {
       localStorage.setItem(settingsStorageKey, JSON.stringify(newVal))
     },
-    { deep: true }
+    { deep: true },
   )
 
   function resetSettings() {
@@ -190,7 +200,7 @@ export const useItabStore = defineStore('itab', () => {
     settings.value.searchHistory = defaultSettings.searchHistory
     settings.value.autoTranslate = defaultSettings.autoTranslate
     settings.value.searchSuggestion = defaultSettings.searchSuggestion
-    
+
     settings.value.showTime = defaultSettings.showTime
     settings.value.timeFields = [...defaultSettings.timeFields]
     settings.value.timeSize = defaultSettings.timeSize
@@ -246,7 +256,7 @@ export const useItabStore = defineStore('itab', () => {
     (newLayouts) => {
       saveLayoutsByTab(newLayouts)
     },
-    { deep: true }
+    { deep: true },
   )
 
   function loadSidebarNavItems() {
@@ -261,18 +271,22 @@ export const useItabStore = defineStore('itab', () => {
         .filter((item): item is NavItem =>
           Boolean(
             item &&
-            (
-              navItems.some((defaultItem) => defaultItem.id === item.id) ||
-              (typeof item.id === 'string' && item.id.startsWith('custom:'))
-            ) &&
+            (navItems.some((defaultItem) => defaultItem.id === item.id) ||
+              (typeof item.id === 'string' && item.id.startsWith('custom:'))) &&
             typeof item.icon === 'string' &&
-            typeof item.label === 'string'
-          )
+            typeof item.label === 'string',
+          ),
         )
         .map((item) => ({
           id: item.id,
-          icon: item.icon.trim() || navItems.find((defaultItem) => defaultItem.id === item.id)?.icon || 'apps',
-          label: item.label.trim() || navItems.find((defaultItem) => defaultItem.id === item.id)?.label || item.id,
+          icon:
+            item.icon.trim() ||
+            navItems.find((defaultItem) => defaultItem.id === item.id)?.icon ||
+            'apps',
+          label:
+            item.label.trim() ||
+            navItems.find((defaultItem) => defaultItem.id === item.id)?.label ||
+            item.id,
         }))
 
       return validItems.length > 0 ? validItems : navItems.map((item) => ({ ...item }))
@@ -293,7 +307,7 @@ export const useItabStore = defineStore('itab', () => {
             icon: fields.icon.trim() || item.icon,
             label: fields.label.trim() || item.label,
           }
-        : item
+        : item,
     )
     saveSidebarNavItems()
   }
@@ -357,7 +371,7 @@ export const useItabStore = defineStore('itab', () => {
           typedTabId,
           generateLayout(links, colNum, getWidgetLayouts(typedTabId), layouts.value[typedTabId]),
         ]
-      })
+      }),
     ) as Record<TabId, Layout>
     saveLayoutsByTab(layouts.value)
   }
@@ -366,7 +380,7 @@ export const useItabStore = defineStore('itab', () => {
     const targetSize = layoutSizeMap[size]
     if (layouts.value[tabId]) {
       layouts.value[tabId] = layouts.value[tabId].map((item) =>
-        item.i === itemId ? { ...item, ...targetSize } : item
+        item.i === itemId ? { ...item, ...targetSize } : item,
       )
       saveLayoutsByTab(layouts.value)
     }
@@ -381,7 +395,9 @@ export const useItabStore = defineStore('itab', () => {
     const preservedLayout = (layouts.value[tabId] ?? []).filter((item) => item.i !== itemId)
 
     if (itemId.startsWith('component:')) {
-      widgetsByTab.value[tabId] = (widgetsByTab.value[tabId] ?? []).filter((widgetId) => widgetId !== itemId)
+      widgetsByTab.value[tabId] = (widgetsByTab.value[tabId] ?? []).filter(
+        (widgetId) => widgetId !== itemId,
+      )
       saveWidgetsByTab(widgetsByTab.value)
     }
     if (itemId.startsWith('app:')) {
@@ -396,7 +412,7 @@ export const useItabStore = defineStore('itab', () => {
       linksByTab.value[tabId] || [],
       currentCols.value,
       getWidgetLayouts(tabId),
-      preservedLayout
+      preservedLayout,
     )
     saveLayoutsByTab(layouts.value)
   }
@@ -410,7 +426,7 @@ export const useItabStore = defineStore('itab', () => {
       linksByTab.value[tabId] || [],
       currentCols.value,
       getWidgetLayouts(tabId),
-      layouts.value[tabId]
+      layouts.value[tabId],
     )
     saveLayoutsByTab(layouts.value)
   }
@@ -418,7 +434,14 @@ export const useItabStore = defineStore('itab', () => {
   function updateLinkInTab(
     tabId: TabId,
     linkId: string,
-    updatedFields: { label: string; url?: string; iconText?: string; symbol?: string; image?: string; imageBgColor?: string }
+    updatedFields: {
+      label: string
+      url?: string
+      iconText?: string
+      symbol?: string
+      image?: string
+      imageBgColor?: string
+    },
   ) {
     if (linksByTab.value[tabId]) {
       linksByTab.value[tabId] = linksByTab.value[tabId].map((l) => {
@@ -439,10 +462,20 @@ export const useItabStore = defineStore('itab', () => {
     }
   }
 
-  function addLinkToTab(tabId: TabId, link: { label: string; url?: string; iconText?: string; symbol?: string; image?: string; imageBgColor?: string }) {
+  function addLinkToTab(
+    tabId: TabId,
+    link: {
+      label: string
+      url?: string
+      iconText?: string
+      symbol?: string
+      image?: string
+      imageBgColor?: string
+    },
+  ) {
     // Generate a unique ID
     const newId = `custom_${Date.now()}`
-    
+
     // Create AppLink object
     const newLink = {
       id: newId,
@@ -452,7 +485,7 @@ export const useItabStore = defineStore('itab', () => {
       symbol: link.symbol,
       image: link.image,
       className: 'icon-image',
-      imageBgColor: link.imageBgColor ?? 'rgba(59, 130, 246, 0.4)'
+      imageBgColor: link.imageBgColor ?? 'rgba(59, 130, 246, 0.4)',
     }
 
     // Dynamic import appLinksByTab update:
@@ -463,7 +496,7 @@ export const useItabStore = defineStore('itab', () => {
     }
 
     // Insert before 'add' button if it exists
-    const addIndex = linksByTab.value[tabId].findIndex(l => l.id === 'add')
+    const addIndex = linksByTab.value[tabId].findIndex((l) => l.id === 'add')
     if (addIndex !== -1) {
       linksByTab.value[tabId].splice(addIndex, 0, newLink)
     } else {
@@ -478,7 +511,7 @@ export const useItabStore = defineStore('itab', () => {
         updatedList,
         currentCols.value,
         getWidgetLayouts(tabId),
-        layouts.value[tabId]
+        layouts.value[tabId],
       )
       saveLayoutsByTab(layouts.value)
     }

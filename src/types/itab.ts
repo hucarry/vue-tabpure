@@ -69,7 +69,7 @@ export interface ItabSettings {
   iconNameColor: string
   iconUnit: 'px' | '%'
   iconMaxWidth: number
-  
+
   // dateTime
   showTime: boolean
   timeFields: string[]

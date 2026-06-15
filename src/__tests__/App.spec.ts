@@ -23,21 +23,7 @@ describe('App', () => {
     expect(wrapper.find('input[type="search"]').attributes('placeholder')).toBe('输入搜索内容')
   })
 
-  it('hides the wallpaper switch by default', async () => {
-    const wrapper = mount(App, {
-      global: {
-        plugins: [createPinia()],
-      },
-    })
-    await vi.dynamicImportSettled()
-    await flushPromises()
-
-    expect(wrapper.find('.wallpaper-switch-btn').exists()).toBe(false)
-  })
-
-  it('shows the wallpaper switch when enabled in settings', async () => {
-    localStorage.setItem('itab-settings', JSON.stringify({ showWallpaperSwitch: true }))
-
+  it('shows the wallpaper switch by default', async () => {
     const wrapper = mount(App, {
       global: {
         plugins: [createPinia()],
@@ -47,5 +33,40 @@ describe('App', () => {
     await flushPromises()
 
     expect(wrapper.find('.wallpaper-switch-btn').exists()).toBe(true)
+  })
+
+  it('toggles simple mode from the first top action button', async () => {
+    const wrapper = mount(App, {
+      global: {
+        plugins: [createPinia()],
+      },
+    })
+    await vi.dynamicImportSettled()
+    await flushPromises()
+
+    const simpleModeButton = wrapper.find('.status-button')
+    expect(simpleModeButton.attributes('aria-pressed')).toBe('false')
+    expect(wrapper.find('.tab-stage').exists()).toBe(true)
+
+    await simpleModeButton.trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('.status-button').attributes('aria-pressed')).toBe('true')
+    expect(wrapper.find('.tab-stage').exists()).toBe(false)
+  })
+
+  it('hides the wallpaper switch when disabled in migrated settings', async () => {
+    localStorage.setItem('itab-wallpaper-switch-default-enabled', '1')
+    localStorage.setItem('itab-settings', JSON.stringify({ showWallpaperSwitch: false }))
+
+    const wrapper = mount(App, {
+      global: {
+        plugins: [createPinia()],
+      },
+    })
+    await vi.dynamicImportSettled()
+    await flushPromises()
+
+    expect(wrapper.find('.wallpaper-switch-btn').exists()).toBe(false)
   })
 })

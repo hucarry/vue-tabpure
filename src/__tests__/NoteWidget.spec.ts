@@ -64,25 +64,29 @@ describe('NoteWidget', () => {
     const wrapper = mountNote('2x2')
     const widget = wrapper.find('.note-widget').element
 
-    widget.dispatchEvent(new MouseEvent('pointerdown', {
-      button: 0,
-      clientX: 10,
-      clientY: 10,
-      bubbles: true,
-    }))
-    widget.dispatchEvent(new MouseEvent('pointerup', {
-      button: 0,
-      clientX: 10,
-      clientY: 10,
-      bubbles: true,
-    }))
+    widget.dispatchEvent(
+      new MouseEvent('pointerdown', {
+        button: 0,
+        clientX: 10,
+        clientY: 10,
+        bubbles: true,
+      }),
+    )
+    widget.dispatchEvent(
+      new MouseEvent('pointerup', {
+        button: 0,
+        clientX: 10,
+        clientY: 10,
+        bubbles: true,
+      }),
+    )
     await nextTick()
     document.body.querySelector<HTMLButtonElement>('.note-add-btn')?.click()
     await nextTick()
 
     expect(document.body.querySelectorAll('.note-list-card')).toHaveLength(2)
     expect(document.body.querySelector('.note-list-card.active strong')?.textContent).not.toBe(
-      '2026-01-14'
+      '2026-01-14',
     )
     expect(document.body.querySelector<HTMLTextAreaElement>('.note-editor-content')?.value).toBe('')
   })
@@ -107,33 +111,41 @@ describe('NoteWidget', () => {
           updatedAt: '2026-06-05 15:33:00',
           pinned: false,
         },
-      ])
+      ]),
     )
     localStorage.setItem('itab-active-note-id', 'note_a')
     const wrapper = mountNote('2x2')
     const widget = wrapper.find('.note-widget').element
 
-    widget.dispatchEvent(new MouseEvent('pointerdown', {
-      button: 0,
-      clientX: 10,
-      clientY: 10,
-      bubbles: true,
-    }))
-    widget.dispatchEvent(new MouseEvent('pointerup', {
-      button: 0,
-      clientX: 10,
-      clientY: 10,
-      bubbles: true,
-    }))
+    widget.dispatchEvent(
+      new MouseEvent('pointerdown', {
+        button: 0,
+        clientX: 10,
+        clientY: 10,
+        bubbles: true,
+      }),
+    )
+    widget.dispatchEvent(
+      new MouseEvent('pointerup', {
+        button: 0,
+        clientX: 10,
+        clientY: 10,
+        bubbles: true,
+      }),
+    )
     await nextTick()
 
-    const pinButtons = document.body.querySelectorAll<HTMLButtonElement>('.note-list-action-btn[aria-label="置顶备忘"]')
+    const pinButtons = document.body.querySelectorAll<HTMLButtonElement>(
+      '.note-list-action-btn[aria-label="置顶备忘"]',
+    )
     pinButtons[1]?.click()
     await nextTick()
 
     expect(document.body.querySelector('.note-list-card strong')?.textContent).toBe('2026-06-05')
 
-    document.body.querySelector<HTMLButtonElement>('.note-list-action-btn[aria-label="删除备忘"]')?.click()
+    document.body
+      .querySelector<HTMLButtonElement>('.note-list-action-btn[aria-label="删除备忘"]')
+      ?.click()
     await nextTick()
 
     expect(document.body.querySelectorAll('.note-list-card')).toHaveLength(1)

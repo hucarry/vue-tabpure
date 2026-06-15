@@ -60,35 +60,60 @@ const defaultFolders: BookmarkFolder[] = [
   { id: 'f3', name: '邮箱' },
   { id: 'f4', name: 'AI' },
   { id: 'f5', name: 'Tailwind css' },
-  { id: 'f6', name: 'Github' }
+  { id: 'f6', name: 'Github' },
 ]
 
 const defaultItems: BookmarkItem[] = [
-  { id: 'b1', folderId: 'f1', name: 'OiiOii.ai - AI Animation agent team for you', url: 'https://oiioii.ai' },
+  {
+    id: 'b1',
+    folderId: 'f1',
+    name: 'OiiOii.ai - AI Animation agent team for you',
+    url: 'https://oiioii.ai',
+  },
   { id: 'b2', folderId: 'f1', name: '帮我生成一只猫咪', url: 'https://cat-generator.example.com' },
   { id: 'b3', folderId: 'f1', name: 'Sora', url: 'https://sora.openai.com' },
-  { id: 'b4', folderId: 'f1', name: 'Remove Watermark from Video Online - Free AI Tool', url: 'https://remove-watermark.example.com' },
-  { id: 'b5', folderId: 'f1', name: '即梦AI - 一站式AI创作平台', url: 'https://jimeng.bytedance.com' },
-  { id: 'b6', folderId: 'f1', name: '可灵 AI - 新一代 AI 创意生产力平台', url: 'https://kuaishou.com' },
-  
+  {
+    id: 'b4',
+    folderId: 'f1',
+    name: 'Remove Watermark from Video Online - Free AI Tool',
+    url: 'https://remove-watermark.example.com',
+  },
+  {
+    id: 'b5',
+    folderId: 'f1',
+    name: '即梦AI - 一站式AI创作平台',
+    url: 'https://jimeng.bytedance.com',
+  },
+  {
+    id: 'b6',
+    folderId: 'f1',
+    name: '可灵 AI - 新一代 AI 创意生产力平台',
+    url: 'https://kuaishou.com',
+  },
+
   { id: 'b7', folderId: 'f2', name: 'Vercel', url: 'https://vercel.com' },
   { id: 'b8', folderId: 'f2', name: 'Netlify', url: 'https://netlify.com' },
   { id: 'b9', folderId: 'f2', name: 'GitHub Pages', url: 'https://pages.github.com' },
-  
-  { id: 'b10', folderId: 'f3', name: 'MoeMail - 萌萌哒临时邮箱服务', url: 'https://moemail.example.com' },
+
+  {
+    id: 'b10',
+    folderId: 'f3',
+    name: 'MoeMail - 萌萌哒临时邮箱服务',
+    url: 'https://moemail.example.com',
+  },
   { id: 'b11', folderId: 'f3', name: '临时邮箱、10分钟邮箱、NiMail.CN', url: 'https://nimail.cn' },
-  
+
   { id: 'b12', folderId: 'f4', name: 'ChatGPT', url: 'https://chatgpt.com' },
   { id: 'b13', folderId: 'f4', name: 'Claude AI', url: 'https://claude.ai' },
   { id: 'b14', folderId: 'f4', name: 'Gemini', url: 'https://gemini.google.com' },
   { id: 'b15', folderId: 'f4', name: 'Kimi 智能助手', url: 'https://kimi.moonshot.cn' },
   { id: 'b16', folderId: 'f4', name: '秘塔 AI 搜索', url: 'https://metaso.cn' },
-  
+
   { id: 'b17', folderId: 'f5', name: 'Tailwind CSS Docs', url: 'https://tailwindcss.com' },
   { id: 'b18', folderId: 'f5', name: 'Tailwind Components', url: 'https://tailwindcomponents.com' },
-  
+
   { id: 'b19', folderId: 'f6', name: 'GitHub Official', url: 'https://github.com' },
-  { id: 'b20', folderId: 'f6', name: 'GitHub Trending', url: 'https://github.com/trending' }
+  { id: 'b20', folderId: 'f6', name: 'GitHub Trending', url: 'https://github.com/trending' },
 ]
 
 // Data initialization
@@ -98,7 +123,11 @@ const items = ref<BookmarkItem[]>(loadItems())
 function loadFolders(): BookmarkFolder[] {
   const raw = localStorage.getItem(foldersStorageKey)
   if (raw) {
-    try { return JSON.parse(raw) } catch { return defaultFolders }
+    try {
+      return JSON.parse(raw)
+    } catch {
+      return defaultFolders
+    }
   }
   localStorage.setItem(foldersStorageKey, JSON.stringify(defaultFolders))
   return defaultFolders
@@ -107,7 +136,11 @@ function loadFolders(): BookmarkFolder[] {
 function loadItems(): BookmarkItem[] {
   const raw = localStorage.getItem(itemsStorageKey)
   if (raw) {
-    try { return JSON.parse(raw) } catch { return defaultItems }
+    try {
+      return JSON.parse(raw)
+    } catch {
+      return defaultItems
+    }
   }
   localStorage.setItem(itemsStorageKey, JSON.stringify(defaultItems))
   return defaultItems
@@ -124,8 +157,8 @@ function saveItems() {
 // Computed stats
 const folderCounts = computed(() => {
   const map: Record<string, number> = {}
-  folders.value.forEach(f => {
-    map[f.id] = items.value.filter(item => item.folderId === f.id).length
+  folders.value.forEach((f) => {
+    map[f.id] = items.value.filter((item) => item.folderId === f.id).length
   })
   return map
 })
@@ -134,25 +167,24 @@ const folderCounts = computed(() => {
 const displayedBookmarks = computed(() => {
   const query = searchQuery.value.trim().toLowerCase()
   if (query) {
-    return items.value.filter(item => 
-      item.name.toLowerCase().includes(query) || 
-      item.url.toLowerCase().includes(query)
+    return items.value.filter(
+      (item) => item.name.toLowerCase().includes(query) || item.url.toLowerCase().includes(query),
     )
   }
-  return items.value.filter(item => item.folderId === activeFolderId.value)
+  return items.value.filter((item) => item.folderId === activeFolderId.value)
 })
 
 // Select / Checkbox helpers
 const isAllSelected = computed(() => {
   if (displayedBookmarks.value.length === 0) return false
-  return displayedBookmarks.value.every(item => selectedItemIds.value.has(item.id))
+  return displayedBookmarks.value.every((item) => selectedItemIds.value.has(item.id))
 })
 
 function toggleSelectAll() {
   if (isAllSelected.value) {
-    displayedBookmarks.value.forEach(item => selectedItemIds.value.delete(item.id))
+    displayedBookmarks.value.forEach((item) => selectedItemIds.value.delete(item.id))
   } else {
-    displayedBookmarks.value.forEach(item => selectedItemIds.value.add(item.id))
+    displayedBookmarks.value.forEach((item) => selectedItemIds.value.add(item.id))
   }
 }
 
@@ -177,7 +209,10 @@ function handlePointerDown(event: PointerEvent) {
 
 function handlePointerMove(event: PointerEvent) {
   if (!pointerStart.value) return
-  if (Math.hypot(event.clientX - pointerStart.value.x, event.clientY - pointerStart.value.y) > dragClickThreshold) {
+  if (
+    Math.hypot(event.clientX - pointerStart.value.x, event.clientY - pointerStart.value.y) >
+    dragClickThreshold
+  ) {
     hasDragged.value = true
   }
 }
@@ -194,6 +229,11 @@ function openDetailPanel(event: PointerEvent | MouseEvent) {
   if (target.closest('a') || target.closest('button')) return
 
   showDetailPanel.value = true
+}
+
+function selectFolder(folderId: string) {
+  activeFolderId.value = folderId
+  searchQuery.value = ''
 }
 
 function closeDetailPanel() {
@@ -224,7 +264,7 @@ function openAddBookmark() {
 
 function addBookmark() {
   if (!newBookmarkName.value.trim() || !newBookmarkUrl.value.trim()) return
-  
+
   let url = newBookmarkUrl.value.trim()
   if (!/^https?:\/\//i.test(url)) {
     url = 'https://' + url
@@ -234,7 +274,7 @@ function addBookmark() {
     id: `bookmark_${Date.now()}`,
     folderId: newBookmarkFolderId.value,
     name: newBookmarkName.value.trim(),
-    url
+    url,
   }
 
   items.value.push(newItem)
@@ -258,13 +298,13 @@ function saveEditBookmark() {
     url = 'https://' + url
   }
 
-  items.value = items.value.map(item => {
+  items.value = items.value.map((item) => {
     if (item.id === editingBookmarkId.value) {
       return {
         ...item,
         name: editBookmarkName.value.trim(),
         url,
-        folderId: editBookmarkFolderId.value
+        folderId: editBookmarkFolderId.value,
       }
     }
     return item
@@ -275,7 +315,7 @@ function saveEditBookmark() {
 }
 
 function deleteBookmark(id: string) {
-  items.value = items.value.filter(item => item.id !== id)
+  items.value = items.value.filter((item) => item.id !== id)
   selectedItemIds.value.delete(id)
   saveItems()
 }
@@ -297,7 +337,7 @@ function openEditFolder(folder: BookmarkFolder) {
 function saveFolder() {
   if (!newFolderName.value.trim()) return
   if (isEditingFolder.value) {
-    folders.value = folders.value.map(f => {
+    folders.value = folders.value.map((f) => {
       if (f.id === editingFolderId.value) {
         return { ...f, name: newFolderName.value.trim() }
       }
@@ -306,7 +346,7 @@ function saveFolder() {
   } else {
     const newFolder: BookmarkFolder = {
       id: `folder_${Date.now()}`,
-      name: newFolderName.value.trim()
+      name: newFolderName.value.trim(),
     }
     folders.value.push(newFolder)
   }
@@ -319,10 +359,10 @@ function deleteFolder(id: string) {
     alert('请至少保留一个分类文件夹')
     return
   }
-  
+
   if (confirm('确定删除该分类文件夹及其中所有的书签吗？')) {
-    folders.value = folders.value.filter(f => f.id !== id)
-    items.value = items.value.filter(item => item.folderId !== id)
+    folders.value = folders.value.filter((f) => f.id !== id)
+    items.value = items.value.filter((item) => item.folderId !== id)
     saveFolders()
     saveItems()
     if (activeFolderId.value === id) {
@@ -333,22 +373,24 @@ function deleteFolder(id: string) {
 
 // Batch Import directly into desktop tabs via Pinia store
 function batchImportToDesktop() {
-  const selectedList = displayedBookmarks.value.filter(item => selectedItemIds.value.has(item.id))
+  const selectedList = displayedBookmarks.value.filter((item) => selectedItemIds.value.has(item.id))
   if (selectedList.length === 0) {
     alert('请先勾选需要导入的书签')
     return
   }
-  
-  selectedList.forEach(item => {
+
+  selectedList.forEach((item) => {
     itabStore.addLinkToTab(targetTabId.value, {
       label: item.name,
       url: item.url,
       iconText: item.name[0] || '书',
-      imageBgColor: 'rgba(59, 130, 246, 0.4)'
+      imageBgColor: 'rgba(59, 130, 246, 0.4)',
     })
   })
-  
-  alert(`成功导入 ${selectedList.length} 个书签至「${itabStore.sidebarNavItems.find(t => t.id === targetTabId.value)?.label || '指定分类'}」`)
+
+  alert(
+    `成功导入 ${selectedList.length} 个书签至「${itabStore.sidebarNavItems.find((t) => t.id === targetTabId.value)?.label || '指定分类'}」`,
+  )
   selectedItemIds.value.clear()
 }
 
@@ -357,9 +399,11 @@ function importSingleToDesktop(item: BookmarkItem) {
     label: item.name,
     url: item.url,
     iconText: item.name[0] || '书',
-    imageBgColor: 'rgba(59, 130, 246, 0.4)'
+    imageBgColor: 'rgba(59, 130, 246, 0.4)',
   })
-  alert(`成功导入「${item.name}」至「${itabStore.sidebarNavItems.find(t => t.id === targetTabId.value)?.label || '指定分类'}」`)
+  alert(
+    `成功导入「${item.name}」至「${itabStore.sidebarNavItems.find((t) => t.id === targetTabId.value)?.label || '指定分类'}」`,
+  )
 }
 
 // Shortcuts for small views
@@ -372,19 +416,22 @@ const folderShortcuts = computed(() => {
 })
 
 function getFolderItems(folderId: string) {
-  return items.value.filter(item => item.folderId === folderId).slice(0, 2)
+  return items.value.filter((item) => item.folderId === folderId).slice(0, 2)
 }
 
-watch(() => itabStore.activeTab, (newTab) => {
-  if (newTab) {
-    targetTabId.value = newTab
-  }
-})
+watch(
+  () => itabStore.activeTab,
+  (newTab) => {
+    if (newTab) {
+      targetTabId.value = newTab
+    }
+  },
+)
 </script>
 
 <template>
-  <div 
-    class="bookmarks-widget-shell" 
+  <div
+    class="bookmarks-widget-shell"
     :class="`bookmarks-widget-shell-${layoutSize}`"
     @pointerdown="handlePointerDown"
     @pointermove="handlePointerMove"
@@ -405,11 +452,11 @@ watch(() => itabStore.activeTab, (newTab) => {
         <span>书签管理</span>
       </header>
       <div class="widget-shortcuts">
-        <a 
-          v-for="item in shortcutItems.slice(0, 2)" 
-          :key="item.id" 
-          :href="item.url" 
-          target="_blank" 
+        <a
+          v-for="item in shortcutItems.slice(0, 2)"
+          :key="item.id"
+          :href="item.url"
+          target="_blank"
           class="shortcut-item-link"
           @click.stop
         >
@@ -426,11 +473,11 @@ watch(() => itabStore.activeTab, (newTab) => {
         <span>书签管理</span>
       </header>
       <div class="widget-shortcuts-vertical">
-        <a 
-          v-for="item in shortcutItems.slice(0, 3)" 
-          :key="item.id" 
-          :href="item.url" 
-          target="_blank" 
+        <a
+          v-for="item in shortcutItems.slice(0, 3)"
+          :key="item.id"
+          :href="item.url"
+          target="_blank"
           class="shortcut-item-link"
           @click.stop
         >
@@ -450,11 +497,11 @@ watch(() => itabStore.activeTab, (newTab) => {
         </button>
       </header>
       <div class="shortcut-grid">
-        <a 
-          v-for="item in shortcutItems.slice(0, 6)" 
-          :key="item.id" 
-          :href="item.url" 
-          target="_blank" 
+        <a
+          v-for="item in shortcutItems.slice(0, 6)"
+          :key="item.id"
+          :href="item.url"
+          target="_blank"
           class="grid-shortcut-link"
           @click.stop
         >
@@ -473,9 +520,9 @@ watch(() => itabStore.activeTab, (newTab) => {
         <div class="left-folders-panel">
           <header class="folders-panel-title">我的书签文件夹</header>
           <div class="folders-shortcuts-list">
-            <div 
-              v-for="folder in folderShortcuts" 
-              :key="folder.id" 
+            <div
+              v-for="folder in folderShortcuts"
+              :key="folder.id"
               class="folder-shortcut-row"
               :class="{ active: activeFolderId === folder.id }"
               @click.stop="activeFolderId = folder.id"
@@ -490,12 +537,14 @@ watch(() => itabStore.activeTab, (newTab) => {
         <!-- Right: shortcuts corresponding to selected folder -->
         <div class="right-links-panel">
           <header class="links-panel-title">
-            <span>{{ folders.find(f => f.id === activeFolderId)?.name || '书签' }}</span>
-            <button class="panel-more-btn" type="button" @click.stop="showDetailPanel = true">打开管理器</button>
+            <span>{{ folders.find((f) => f.id === activeFolderId)?.name || '书签' }}</span>
+            <button class="panel-more-btn" type="button" @click.stop="showDetailPanel = true">
+              打开管理器
+            </button>
           </header>
           <div class="links-shortcuts-grid">
-            <a 
-              v-for="item in getFolderItems(activeFolderId)" 
+            <a
+              v-for="item in getFolderItems(activeFolderId)"
               :key="item.id"
               :href="item.url"
               target="_blank"
@@ -529,10 +578,10 @@ watch(() => itabStore.activeTab, (newTab) => {
               <!-- Search Box -->
               <div class="search-box-wrapper">
                 <span class="material-symbols-outlined search-icon">search</span>
-                <input 
-                  v-model="searchQuery" 
-                  type="text" 
-                  placeholder="搜索全局书签..." 
+                <input
+                  v-model="searchQuery"
+                  type="text"
+                  placeholder="搜索全局书签..."
                   class="modal-search-input"
                 />
               </div>
@@ -570,18 +619,26 @@ watch(() => itabStore.activeTab, (newTab) => {
                     class="sidebar-item"
                     :class="{ active: activeFolderId === folder.id && !searchQuery }"
                     type="button"
-                    @click="activeFolderId = folder.id; searchQuery = ''"
+                    @click="selectFolder(folder.id)"
                   >
                     <span class="material-symbols-outlined folder-icon-colored">folder</span>
                     <span class="folder-name-label">{{ folder.name }}</span>
                     <span class="folder-count">{{ folderCounts[folder.id] || 0 }}</span>
                     <!-- Hover actions for custom folders -->
-                    <span 
+                    <span
                       v-if="folder.id !== 'f1' && folder.id !== 'f2'"
                       class="folder-actions-span"
                     >
-                      <span class="material-symbols-outlined edit-f-btn" @click.stop="openEditFolder(folder)">edit</span>
-                      <span class="material-symbols-outlined delete-f-btn" @click.stop="deleteFolder(folder.id)">delete</span>
+                      <span
+                        class="material-symbols-outlined edit-f-btn"
+                        @click.stop="openEditFolder(folder)"
+                        >edit</span
+                      >
+                      <span
+                        class="material-symbols-outlined delete-f-btn"
+                        @click.stop="deleteFolder(folder.id)"
+                        >delete</span
+                      >
                     </span>
                   </button>
                 </div>
@@ -595,9 +652,9 @@ watch(() => itabStore.activeTab, (newTab) => {
               <section class="modal-workspace">
                 <div class="workspace-actions-row">
                   <label class="select-all-label">
-                    <input 
-                      type="checkbox" 
-                      :checked="isAllSelected" 
+                    <input
+                      type="checkbox"
+                      :checked="isAllSelected"
                       @change="toggleSelectAll"
                       class="custom-checkbox"
                     />
@@ -611,25 +668,21 @@ watch(() => itabStore.activeTab, (newTab) => {
 
                 <!-- Bookmarks List -->
                 <div class="bookmarks-scroll-list">
-                  <div 
-                    v-for="item in displayedBookmarks" 
-                    :key="item.id" 
-                    class="bookmark-table-row"
-                  >
+                  <div v-for="item in displayedBookmarks" :key="item.id" class="bookmark-table-row">
                     <label class="row-checkbox-wrap">
-                      <input 
-                        type="checkbox" 
-                        :checked="selectedItemIds.has(item.id)" 
+                      <input
+                        type="checkbox"
+                        :checked="selectedItemIds.has(item.id)"
                         @change="toggleSelectItem(item.id)"
                         class="custom-checkbox"
                       />
                     </label>
 
                     <div class="bookmark-favicon-box" @click="openBookmark(item.url)">
-                      <img 
+                      <img
                         v-if="getFavicon(item.url)"
-                        :src="getFavicon(item.url)" 
-                        alt="favicon" 
+                        :src="getFavicon(item.url)"
+                        alt="favicon"
                         class="bookmark-favicon-img"
                         @error="($event.target as HTMLElement).style.display = 'none'"
                       />
@@ -643,25 +696,25 @@ watch(() => itabStore.activeTab, (newTab) => {
 
                     <!-- Actions on hover -->
                     <div class="row-hover-actions">
-                      <button 
-                        class="action-btn add-btn" 
-                        type="button" 
+                      <button
+                        class="action-btn add-btn"
+                        type="button"
                         title="导入到当前桌面选项卡"
                         @click="importSingleToDesktop(item)"
                       >
                         <span class="material-symbols-outlined">add</span>
                       </button>
-                      <button 
-                        class="action-btn edit-btn" 
-                        type="button" 
+                      <button
+                        class="action-btn edit-btn"
+                        type="button"
                         title="编辑书签"
                         @click="openEditBookmark(item)"
                       >
                         <span class="material-symbols-outlined">edit</span>
                       </button>
-                      <button 
-                        class="action-btn delete-btn" 
-                        type="button" 
+                      <button
+                        class="action-btn delete-btn"
+                        type="button"
                         title="删除书签"
                         @click="deleteBookmark(item.id)"
                       >
@@ -685,7 +738,11 @@ watch(() => itabStore.activeTab, (newTab) => {
     <!-- Bookmark form modal Dialogs -->
     <Teleport to="body">
       <!-- 1. Add Bookmark Dialog -->
-      <div v-if="showAddBookmarkModal" class="dialog-overlay" @click.self="showAddBookmarkModal = false">
+      <div
+        v-if="showAddBookmarkModal"
+        class="dialog-overlay"
+        @click.self="showAddBookmarkModal = false"
+      >
         <div class="dialog-box">
           <h3>添加书签</h3>
           <div class="dialog-body">
@@ -714,7 +771,11 @@ watch(() => itabStore.activeTab, (newTab) => {
       </div>
 
       <!-- 2. Edit Bookmark Dialog -->
-      <div v-if="showEditBookmarkModal" class="dialog-overlay" @click.self="showEditBookmarkModal = false">
+      <div
+        v-if="showEditBookmarkModal"
+        class="dialog-overlay"
+        @click.self="showEditBookmarkModal = false"
+      >
         <div class="dialog-box">
           <h3>编辑书签</h3>
           <div class="dialog-body">
@@ -829,7 +890,7 @@ watch(() => itabStore.activeTab, (newTab) => {
   background: rgba(30, 35, 45, 0.45);
   backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 
+  box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.1),
     0 10px 30px rgba(0, 0, 0, 0.25);
   color: #fff;
@@ -841,7 +902,7 @@ watch(() => itabStore.activeTab, (newTab) => {
 .bookmarks-widget:hover {
   background: rgba(30, 35, 45, 0.55);
   border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: 
+  box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.15),
     0 15px 40px rgba(0, 0, 0, 0.35);
   transform: scale(1.02);
@@ -1276,7 +1337,7 @@ watch(() => itabStore.activeTab, (newTab) => {
   backdrop-filter: blur(50px);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 28px;
-  box-shadow: 
+  box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.15),
     0 30px 70px rgba(0, 0, 0, 0.6);
   color: #fff;
@@ -1508,7 +1569,8 @@ watch(() => itabStore.activeTab, (newTab) => {
   display: flex;
 }
 
-.edit-f-btn, .delete-f-btn {
+.edit-f-btn,
+.delete-f-btn {
   font-size: 13px !important;
   color: rgba(255, 255, 255, 0.6);
   cursor: pointer;
@@ -1810,7 +1872,8 @@ watch(() => itabStore.activeTab, (newTab) => {
   color: rgba(255, 255, 255, 0.55);
 }
 
-.dialog-field input, .dialog-field select {
+.dialog-field input,
+.dialog-field select {
   height: 38px;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.05);
@@ -1865,11 +1928,15 @@ watch(() => itabStore.activeTab, (newTab) => {
 }
 
 /* Animations */
-.fade-enter-active, .fade-leave-active {
-  transition: opacity 200ms ease, transform 200ms ease;
+.fade-enter-active,
+.fade-leave-active {
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease;
 }
 
-.fade-enter-from, .fade-leave-to {
+.fade-enter-from,
+.fade-leave-to {
   opacity: 0;
   transform: scale(0.98);
 }

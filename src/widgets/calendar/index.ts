@@ -1,0 +1,14 @@
+import { defineAsyncComponent } from 'vue'
+import type { WidgetModule } from '../types'
+
+const CalendarWidget = defineAsyncComponent(() => import('./CalendarWidget.vue'))
+
+export default {
+  id: 'component:calendar',
+  title: '万年历',
+  description: '提供公农历转换、节气、黄历宜忌查询以及日程代办管理',
+  icon: 'calendar_month',
+  defaultSize: '2x2',
+  defaultTabs: ['office', 'search'],
+  component: CalendarWidget,
+} satisfies WidgetModule

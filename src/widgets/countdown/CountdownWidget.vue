@@ -71,7 +71,7 @@ const defaultSettings: CountdownSettings = {
   backgroundColor: '#f2ebd9',
   backgroundImage: '',
   fontFamily: 'system-ui',
-  themeType: 'memorial'
+  themeType: 'memorial',
 }
 
 const settings = ref<CountdownSettings>({ ...defaultSettings })
@@ -105,9 +105,12 @@ onMounted(() => {
   loadSettings()
 })
 
-watch(() => props.widgetId, () => {
-  loadSettings()
-})
+watch(
+  () => props.widgetId,
+  () => {
+    loadSettings()
+  },
+)
 
 // Form editing temporary state
 const formState = ref<CountdownSettings>({ ...defaultSettings })
@@ -165,8 +168,8 @@ const templates: PresetTemplate[] = [
       backgroundColor: '#f2ebd9',
       backgroundImage: '',
       fontFamily: 'system-ui',
-      themeType: 'memorial'
-    }
+      themeType: 'memorial',
+    },
   },
   {
     name: '倒数日',
@@ -181,8 +184,8 @@ const templates: PresetTemplate[] = [
       backgroundColor: '#ffffff',
       backgroundImage: '',
       fontFamily: 'system-ui',
-      themeType: 'countdown'
-    }
+      themeType: 'countdown',
+    },
   },
   {
     name: '恋爱日期',
@@ -197,9 +200,9 @@ const templates: PresetTemplate[] = [
       backgroundColor: '#fff5f5',
       backgroundImage: '',
       fontFamily: 'system-ui',
-      themeType: 'love'
-    }
-  }
+      themeType: 'love',
+    },
+  },
 ]
 
 function applyTemplate(tpl: PresetTemplate) {
@@ -208,14 +211,32 @@ function applyTemplate(tpl: PresetTemplate) {
 
 // Palette Options
 const fontColors = [
-  '#ffffff', '#000000', '#3b82f6', '#f43f5e', '#06b6d4', 
-  '#a78bfa', '#ec4899', '#fef08a', '#d97706', '#22c55e'
+  '#ffffff',
+  '#000000',
+  '#3b82f6',
+  '#f43f5e',
+  '#06b6d4',
+  '#a78bfa',
+  '#ec4899',
+  '#fef08a',
+  '#d97706',
+  '#22c55e',
 ]
 
 const bgColors = [
-  '#ffffff', '#facc15', '#ef4444', '#451a03', '#22c55e', 
-  '#1d4ed8', '#f2ebd9', '#f3f4f6', '#111827', '#b91c1c', 
-  '#0284c7', '#0d9488', '#14b8a6'
+  '#ffffff',
+  '#facc15',
+  '#ef4444',
+  '#451a03',
+  '#22c55e',
+  '#1d4ed8',
+  '#f2ebd9',
+  '#f3f4f6',
+  '#111827',
+  '#b91c1c',
+  '#0284c7',
+  '#0d9488',
+  '#14b8a6',
 ]
 
 const bgImages = [
@@ -224,7 +245,7 @@ const bgImages = [
   { name: '麦田', value: 'linear-gradient(120deg, #fdfbf7 0%, #e1dec9 100%)' },
   { name: '夕阳', value: 'linear-gradient(135deg, #f6d365 0%, #fda085 100%)' },
   { name: '幻境', value: 'linear-gradient(135deg, #30cfd0 0%, #330867 100%)' },
-  { name: '极光', value: 'linear-gradient(to top, #9890e3 0%, #b1f2ff 100%)' }
+  { name: '极光', value: 'linear-gradient(to top, #9890e3 0%, #b1f2ff 100%)' },
 ]
 
 const fontFamilies = [
@@ -232,11 +253,19 @@ const fontFamilies = [
   { name: '优雅仿宋', value: 'FangSong, STFangsong, serif' },
   { name: '硬朗黑体', value: '"SimHei", "STHeiti", sans-serif' },
   { name: '古雅宋体', value: '"SimSun", "STSong", serif' },
-  { name: '华文行楷', value: '"STXingkai", cursive' }
+  { name: '华文行楷', value: '"STXingkai", cursive' },
 ]
 
 const commonEvents = [
-  '生日', '放假', '发工资', '新年', '结婚纪念日', '相识纪念日', '高考', '立冬', '中秋节'
+  '生日',
+  '放假',
+  '发工资',
+  '新年',
+  '结婚纪念日',
+  '相识纪念日',
+  '高考',
+  '立冬',
+  '中秋节',
 ]
 
 const showCommonEvents = ref(false)
@@ -264,7 +293,7 @@ function handleAdd() {
 function calculateDays(eventName: string, targetDateStr: string, repeat: string) {
   const today = new Date()
   today.setHours(0, 0, 0, 0)
-  
+
   let target = new Date(targetDateStr)
   target.setHours(0, 0, 0, 0)
 
@@ -318,7 +347,11 @@ const computedDays = computed(() => {
 
 // Preview computed days
 const previewDays = computed(() => {
-  return calculateDays(formState.value.eventName, formState.value.targetDate, formState.value.repeat)
+  return calculateDays(
+    formState.value.eventName,
+    formState.value.targetDate,
+    formState.value.repeat,
+  )
 })
 
 // Mini Calendar Calculations for 2x4
@@ -332,13 +365,13 @@ const calendarData = computed(() => {
   const totalDays = new Date(year, month + 1, 0).getDate()
 
   const days = []
-  
+
   // Previous month padding
   const prevMonthDays = new Date(year, month, 0).getDate()
   for (let i = startDayOfWeek - 1; i >= 0; i--) {
     days.push({
       day: prevMonthDays - i,
-      isCurrentMonth: false
+      isCurrentMonth: false,
     })
   }
 
@@ -347,7 +380,7 @@ const calendarData = computed(() => {
     days.push({
       day: d,
       isCurrentMonth: true,
-      isToday: d === today.getDate()
+      isToday: d === today.getDate(),
     })
   }
 
@@ -356,14 +389,14 @@ const calendarData = computed(() => {
   for (let i = 1; i <= remaining; i++) {
     days.push({
       day: i,
-      isCurrentMonth: false
+      isCurrentMonth: false,
     })
   }
 
   return {
     year,
     month: month + 1,
-    days
+    days,
   }
 })
 
@@ -371,11 +404,11 @@ const calendarData = computed(() => {
 function getBackgroundStyle(s: CountdownSettings) {
   if (s.backgroundType === 'image') {
     return {
-      background: s.backgroundImage || 'linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%)'
+      background: s.backgroundImage || 'linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%)',
     }
   }
   return {
-    backgroundColor: s.backgroundColor || '#ffffff'
+    backgroundColor: s.backgroundColor || '#ffffff',
   }
 }
 </script>
@@ -387,11 +420,11 @@ function getBackgroundStyle(s: CountdownSettings) {
       class="countdown-widget"
       :class="[
         `countdown-widget-${layoutSize}`,
-        { 'is-countdown-theme': settings.themeType === 'countdown' }
+        { 'is-countdown-theme': settings.themeType === 'countdown' },
       ]"
       :style="[
         getBackgroundStyle(settings),
-        { color: settings.fontColor, fontFamily: settings.fontFamily }
+        { color: settings.fontColor, fontFamily: settings.fontFamily },
       ]"
       @pointerdown="handlePointerDown"
       @pointermove="handlePointerMove"
@@ -406,17 +439,17 @@ function getBackgroundStyle(s: CountdownSettings) {
           <div v-if="settings.themeType === 'countdown'" class="countdown-header-band">
             {{ settings.eventName }}
           </div>
-          
+
           <div class="countdown-main-content">
             <h3 v-if="settings.themeType !== 'countdown'" class="countdown-event-name">
               {{ settings.eventName }}
             </h3>
-            
+
             <div class="countdown-number-row">
               <span class="countdown-number">{{ computedDays.value }}</span>
               <span class="countdown-unit">{{ computedDays.label }}</span>
             </div>
-            
+
             <span class="countdown-date-footer">{{ settings.targetDate }}</span>
           </div>
         </div>
@@ -427,7 +460,8 @@ function getBackgroundStyle(s: CountdownSettings) {
             <span>{{ calendarData.year }}年{{ calendarData.month }}月</span>
           </header>
           <div class="calendar-week-labels">
-            <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+            <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span
+            ><span>五</span><span>六</span>
           </div>
           <div class="calendar-days-grid">
             <span
@@ -436,7 +470,7 @@ function getBackgroundStyle(s: CountdownSettings) {
               class="calendar-day"
               :class="{
                 'is-other-month': !dayItem.isCurrentMonth,
-                'is-today': dayItem.isToday
+                'is-today': dayItem.isToday,
               }"
             >
               {{ dayItem.day }}
@@ -472,17 +506,17 @@ function getBackgroundStyle(s: CountdownSettings) {
         <div v-if="settings.themeType === 'countdown'" class="countdown-header-band">
           {{ settings.eventName }}
         </div>
-        
+
         <div class="countdown-main-content">
           <h3 v-if="settings.themeType !== 'countdown'" class="countdown-event-name">
             {{ settings.eventName }}
           </h3>
-          
+
           <div class="countdown-number-row">
             <span class="countdown-number">{{ computedDays.value }}</span>
             <span class="countdown-unit">{{ computedDays.label }}</span>
           </div>
-          
+
           <span class="countdown-date-footer">{{ settings.targetDate }}</span>
         </div>
       </div>
@@ -507,7 +541,7 @@ function getBackgroundStyle(s: CountdownSettings) {
               <!-- Left pane: Template lists -->
               <section class="modal-left-pane">
                 <h3 class="pane-title">组件模板列表</h3>
-                
+
                 <!-- Layout size tabs -->
                 <div class="size-tabs">
                   <button
@@ -542,20 +576,27 @@ function getBackgroundStyle(s: CountdownSettings) {
                       class="template-card-preview"
                       :class="[
                         `preview-${templateSize}`,
-                        { 'is-countdown-theme': tpl.settings.themeType === 'countdown' }
+                        { 'is-countdown-theme': tpl.settings.themeType === 'countdown' },
                       ]"
                       :style="[
                         getBackgroundStyle(tpl.settings),
-                        { color: tpl.settings.fontColor, fontFamily: tpl.settings.fontFamily }
+                        { color: tpl.settings.fontColor, fontFamily: tpl.settings.fontFamily },
                       ]"
                     >
                       <div v-if="templateSize === '2x4'" class="layout-body-2x4">
                         <div class="countdown-info-pane">
-                          <div v-if="tpl.settings.themeType === 'countdown'" class="countdown-header-band">
+                          <div
+                            v-if="tpl.settings.themeType === 'countdown'"
+                            class="countdown-header-band"
+                          >
                             {{ tpl.settings.eventName }}
                           </div>
                           <div class="countdown-main-content">
-                            <span v-if="tpl.settings.themeType !== 'countdown'" class="countdown-event-name">{{ tpl.settings.eventName }}</span>
+                            <span
+                              v-if="tpl.settings.themeType !== 'countdown'"
+                              class="countdown-event-name"
+                              >{{ tpl.settings.eventName }}</span
+                            >
                             <div class="countdown-number-row">
                               <span class="countdown-number">1024</span>
                               <span class="countdown-unit">天</span>
@@ -563,17 +604,31 @@ function getBackgroundStyle(s: CountdownSettings) {
                           </div>
                         </div>
                         <div class="calendar-pane">
-                          <div class="calendar-week-labels"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
-                          <div class="calendar-days-grid"><span class="calendar-day">1</span><span class="calendar-day">2</span><span class="calendar-day">3</span><span class="calendar-day">4</span><span class="calendar-day">5</span></div>
+                          <div class="calendar-week-labels">
+                            <span>日</span><span>一</span><span>二</span><span>三</span
+                            ><span>四</span><span>五</span><span>六</span>
+                          </div>
+                          <div class="calendar-days-grid">
+                            <span class="calendar-day">1</span><span class="calendar-day">2</span
+                            ><span class="calendar-day">3</span><span class="calendar-day">4</span
+                            ><span class="calendar-day">5</span>
+                          </div>
                         </div>
                       </div>
-                      
+
                       <div v-else class="layout-body-standard">
-                        <div v-if="tpl.settings.themeType === 'countdown'" class="countdown-header-band">
+                        <div
+                          v-if="tpl.settings.themeType === 'countdown'"
+                          class="countdown-header-band"
+                        >
                           {{ tpl.settings.eventName }}
                         </div>
                         <div class="countdown-main-content">
-                          <span v-if="tpl.settings.themeType !== 'countdown'" class="countdown-event-name">{{ tpl.settings.eventName }}</span>
+                          <span
+                            v-if="tpl.settings.themeType !== 'countdown'"
+                            class="countdown-event-name"
+                            >{{ tpl.settings.eventName }}</span
+                          >
                           <div class="countdown-number-row">
                             <span class="countdown-number">1024</span>
                             <span class="countdown-unit">天</span>
@@ -594,20 +649,26 @@ function getBackgroundStyle(s: CountdownSettings) {
                     class="preview-widget"
                     :class="[
                       `countdown-widget-${templateSize}`,
-                      { 'is-countdown-theme': formState.themeType === 'countdown' }
+                      { 'is-countdown-theme': formState.themeType === 'countdown' },
                     ]"
                     :style="[
                       getBackgroundStyle(formState),
-                      { color: formState.fontColor, fontFamily: formState.fontFamily }
+                      { color: formState.fontColor, fontFamily: formState.fontFamily },
                     ]"
                   >
                     <div v-if="templateSize === '2x4'" class="layout-body-2x4">
                       <div class="countdown-info-pane">
-                        <div v-if="formState.themeType === 'countdown'" class="countdown-header-band">
+                        <div
+                          v-if="formState.themeType === 'countdown'"
+                          class="countdown-header-band"
+                        >
                           {{ formState.eventName }}
                         </div>
                         <div class="countdown-main-content">
-                          <h3 v-if="formState.themeType !== 'countdown'" class="countdown-event-name">
+                          <h3
+                            v-if="formState.themeType !== 'countdown'"
+                            class="countdown-event-name"
+                          >
                             {{ formState.eventName }}
                           </h3>
                           <div class="countdown-number-row">
@@ -622,21 +683,25 @@ function getBackgroundStyle(s: CountdownSettings) {
                           <span>{{ calendarData.year }}年{{ calendarData.month }}月</span>
                         </header>
                         <div class="calendar-week-labels">
-                          <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+                          <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span
+                          ><span>五</span><span>六</span>
                         </div>
                         <div class="calendar-days-grid">
                           <span
                             v-for="(dayItem, idx) in calendarData.days"
                             :key="idx"
                             class="calendar-day"
-                            :class="{ 'is-other-month': !dayItem.isCurrentMonth, 'is-today': dayItem.isToday }"
+                            :class="{
+                              'is-other-month': !dayItem.isCurrentMonth,
+                              'is-today': dayItem.isToday,
+                            }"
                           >
                             {{ dayItem.day }}
                           </span>
                         </div>
                       </div>
                     </div>
-                    
+
                     <div v-else class="layout-body-standard">
                       <div v-if="formState.themeType === 'countdown'" class="countdown-header-band">
                         {{ formState.eventName }}
@@ -661,11 +726,19 @@ function getBackgroundStyle(s: CountdownSettings) {
                   <div class="form-row">
                     <label class="form-label">事件名称</label>
                     <div class="input-with-dropdown">
-                      <input v-model="formState.eventName" class="form-input" placeholder="输入事件名称" />
-                      <button class="common-events-btn" type="button" @click="showCommonEvents = !showCommonEvents">
+                      <input
+                        v-model="formState.eventName"
+                        class="form-input"
+                        placeholder="输入事件名称"
+                      />
+                      <button
+                        class="common-events-btn"
+                        type="button"
+                        @click="showCommonEvents = !showCommonEvents"
+                      >
                         常用事件
                       </button>
-                      
+
                       <!-- Common Events Dropdown -->
                       <div v-if="showCommonEvents" class="common-events-dropdown">
                         <span
@@ -684,7 +757,11 @@ function getBackgroundStyle(s: CountdownSettings) {
                   <div class="form-row">
                     <label class="form-label">日期</label>
                     <div class="date-picker-row">
-                      <input v-model="formState.targetDate" type="date" class="form-input date-input" />
+                      <input
+                        v-model="formState.targetDate"
+                        type="date"
+                        class="form-input date-input"
+                      />
                       <select v-model="formState.repeat" class="form-select">
                         <option value="none">不重复</option>
                         <option value="yearly">每年</option>
@@ -709,7 +786,11 @@ function getBackgroundStyle(s: CountdownSettings) {
                       ></button>
                       <!-- Custom color input -->
                       <label class="color-dot custom-color-picker">
-                        <input v-model="formState.fontColor" type="color" class="hidden-color-input" />
+                        <input
+                          v-model="formState.fontColor"
+                          type="color"
+                          class="hidden-color-input"
+                        />
                         <span class="material-symbols-outlined picker-icon">palette</span>
                       </label>
                     </div>
@@ -738,7 +819,10 @@ function getBackgroundStyle(s: CountdownSettings) {
                     </div>
 
                     <!-- Background Colors -->
-                    <div v-if="formState.backgroundType === 'color'" class="color-picker-row bg-picker-row">
+                    <div
+                      v-if="formState.backgroundType === 'color'"
+                      class="color-picker-row bg-picker-row"
+                    >
                       <button
                         v-for="color in bgColors"
                         :key="color"
@@ -749,7 +833,11 @@ function getBackgroundStyle(s: CountdownSettings) {
                         @click="formState.backgroundColor = color"
                       ></button>
                       <label class="color-dot custom-color-picker">
-                        <input v-model="formState.backgroundColor" type="color" class="hidden-color-input" />
+                        <input
+                          v-model="formState.backgroundColor"
+                          type="color"
+                          class="hidden-color-input"
+                        />
                         <span class="material-symbols-outlined picker-icon">palette</span>
                       </label>
                     </div>
@@ -784,8 +872,12 @@ function getBackgroundStyle(s: CountdownSettings) {
 
             <!-- Bottom action buttons -->
             <footer class="modal-footer">
-              <button class="footer-btn primary-btn" type="button" @click="handleSave">修改完成</button>
-              <button class="footer-btn secondary-btn" type="button" @click="handleAdd">添加为新组件</button>
+              <button class="footer-btn primary-btn" type="button" @click="handleSave">
+                修改完成
+              </button>
+              <button class="footer-btn secondary-btn" type="button" @click="handleAdd">
+                添加为新组件
+              </button>
             </footer>
           </div>
         </div>
@@ -840,7 +932,6 @@ function getBackgroundStyle(s: CountdownSettings) {
   --label-center-x: calc(var(--tile-w) / 2);
 }
 
-
 .countdown-widget {
   display: flex;
   min-width: 0;
@@ -853,7 +944,9 @@ function getBackgroundStyle(s: CountdownSettings) {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.25),
     0 20px 48px rgba(0, 0, 0, 0.15);
-  transition: filter 220ms ease, transform 220ms ease;
+  transition:
+    filter 220ms ease,
+    transform 220ms ease;
   transform-origin: left top;
   cursor: pointer;
   touch-action: none;
@@ -1007,7 +1100,7 @@ function getBackgroundStyle(s: CountdownSettings) {
   padding: 0 16px;
   font-size: 15px;
   font-weight: 700;
-  border-bottom: 1px solid rgba(0,0,0,0.05);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
 }
 
 .countdown-main-content {
@@ -1155,7 +1248,7 @@ function getBackgroundStyle(s: CountdownSettings) {
   border-radius: 24px;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 30px 80px rgba(0,0,0,0.35);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
   overflow: hidden;
   color: #1e293b;
 }
@@ -1260,7 +1353,7 @@ function getBackgroundStyle(s: CountdownSettings) {
 .size-tab-btn.active {
   background: #fff;
   color: #0f172a;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
 .templates-grid {
@@ -1280,7 +1373,7 @@ function getBackgroundStyle(s: CountdownSettings) {
 .template-card-preview {
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
   border: 2px solid transparent;
   transition: all 0.2s;
   pointer-events: none;
@@ -1348,7 +1441,7 @@ function getBackgroundStyle(s: CountdownSettings) {
 .preview-widget {
   border-radius: 24px;
   overflow: hidden;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
 }
 
 .countdown-widget-2x2 {
@@ -1394,7 +1487,7 @@ function getBackgroundStyle(s: CountdownSettings) {
 .form-input:focus {
   border-color: #3b82f6;
   background: #fff;
-  box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
 }
 
 .input-with-dropdown {
@@ -1431,7 +1524,7 @@ function getBackgroundStyle(s: CountdownSettings) {
   background: #fff;
   border: 1px solid #cbd5e1;
   border-radius: 12px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 6px;
@@ -1491,7 +1584,7 @@ function getBackgroundStyle(s: CountdownSettings) {
   border-radius: 50%;
   border: 2px solid transparent;
   cursor: pointer;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
   transition: all 0.2s;
 }
 
@@ -1594,7 +1687,7 @@ function getBackgroundStyle(s: CountdownSettings) {
 .primary-btn {
   background: #3b82f6;
   color: #fff;
-  box-shadow: 0 4px 12px rgba(59,130,246,0.25);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
 }
 
 .primary-btn:hover {
@@ -1613,7 +1706,11 @@ function getBackgroundStyle(s: CountdownSettings) {
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 </style>

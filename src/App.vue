@@ -54,9 +54,13 @@ watch(isSettingsModalOpen, (isOpen) => {
 })
 
 // Sync layout grid column adjustments with Pinia store
-watch(colNum, (newCols) => {
-  itabStore.updateLayoutCols(newCols)
-}, { immediate: true })
+watch(
+  colNum,
+  (newCols) => {
+    itabStore.updateLayoutCols(newCols)
+  },
+  { immediate: true },
+)
 
 const currentLayout = computed<Layout>({
   get() {
@@ -68,17 +72,22 @@ const currentLayout = computed<Layout>({
 })
 
 const sidebarNavItems = computed(() => itabStore.sidebarNavItems)
-const { showTabBanner, bannerTabName, bannerTabIcon, triggerTabBanner } = useTabBanner(sidebarNavItems)
+const { showTabBanner, bannerTabName, bannerTabIcon, triggerTabBanner } =
+  useTabBanner(sidebarNavItems)
 
 const tabStageRef = shallowRef<HTMLElement | null>(null)
-const { isSwitchingWallpaper, wallpaperBackgroundStyle, switchOnlineWallpaper } = useWallpaper(itabStore)
+const { isSwitchingWallpaper, wallpaperBackgroundStyle, switchOnlineWallpaper } =
+  useWallpaper(itabStore)
 
-watch(() => itabStore.activeTab, (newTab) => {
-  triggerTabBanner(newTab)
-  if (tabStageRef.value) {
-    tabStageRef.value.scrollTop = 0
-  }
-})
+watch(
+  () => itabStore.activeTab,
+  (newTab) => {
+    triggerTabBanner(newTab)
+    if (tabStageRef.value) {
+      tabStageRef.value.scrollTop = 0
+    }
+  },
+)
 
 const tabOrder = computed(() => sidebarNavItems.value.map((item) => item.id))
 
@@ -143,37 +152,53 @@ function handleAddComponent(widgetId: WidgetId) {
   itabStore.addWidgetToTab(itabStore.activeTab, widgetId)
 }
 
+function toggleSimpleMode() {
+  itabStore.settings.layoutMode = itabStore.settings.layoutMode === 'simple' ? 'widget' : 'simple'
+}
 </script>
 
 <template>
-  <div 
+  <div
     class="itab-page grid h-dvh w-screen overflow-hidden text-white relative z-10"
     :style="{
-      gridTemplateColumns: itabStore.settings.sidebarPosition === 'right' ? 'minmax(0, 1fr) var(--app-sidebar-width)' : 'var(--app-sidebar-width) minmax(0, 1fr)',
+      gridTemplateColumns:
+        itabStore.settings.sidebarPosition === 'right'
+          ? 'minmax(0, 1fr) var(--app-sidebar-width)'
+          : 'var(--app-sidebar-width) minmax(0, 1fr)',
       '--app-sidebar-width': `${itabStore.settings.sidebarWidth}px`,
-      '--widget-radius-1x1': itabStore.settings.iconStyle === 'circle' ? '50%' : `${itabStore.settings.iconRadius}px`,
-      '--widget-radius-1x2': itabStore.settings.iconStyle === 'circle' ? '20px' : `${Math.round(itabStore.settings.iconRadius * 1.2)}px`,
-      '--widget-radius-2x1': itabStore.settings.iconStyle === 'circle' ? '22px' : `${Math.round(itabStore.settings.iconRadius * 1.3)}px`,
-      '--widget-radius-2x2': itabStore.settings.iconStyle === 'circle' ? '24px' : `${Math.round(itabStore.settings.iconRadius * 1.4)}px`,
-      '--widget-radius-2x4': itabStore.settings.iconStyle === 'circle' ? '24px' : `${Math.round(itabStore.settings.iconRadius * 1.4)}px`
+      '--widget-radius-1x1':
+        itabStore.settings.iconStyle === 'circle' ? '50%' : `${itabStore.settings.iconRadius}px`,
+      '--widget-radius-1x2':
+        itabStore.settings.iconStyle === 'circle'
+          ? '20px'
+          : `${Math.round(itabStore.settings.iconRadius * 1.2)}px`,
+      '--widget-radius-2x1':
+        itabStore.settings.iconStyle === 'circle'
+          ? '22px'
+          : `${Math.round(itabStore.settings.iconRadius * 1.3)}px`,
+      '--widget-radius-2x2':
+        itabStore.settings.iconStyle === 'circle'
+          ? '24px'
+          : `${Math.round(itabStore.settings.iconRadius * 1.4)}px`,
+      '--widget-radius-2x4':
+        itabStore.settings.iconStyle === 'circle'
+          ? '24px'
+          : `${Math.round(itabStore.settings.iconRadius * 1.4)}px`,
     }"
   >
     <!-- Wallpaper & mask layer -->
-    <div 
-      class="wallpaper-background" 
-      :style="wallpaperBackgroundStyle"
-    ></div>
-    <div 
-      class="wallpaper-mask" 
+    <div class="wallpaper-background" :style="wallpaperBackgroundStyle"></div>
+    <div
+      class="wallpaper-mask"
       :style="{
-        backgroundColor: `rgba(0, 0, 0, ${itabStore.settings.wallpaperMask})`
+        backgroundColor: `rgba(0, 0, 0, ${itabStore.settings.wallpaperMask})`,
       }"
     ></div>
 
-    <SidebarRail 
-      :active-tab="itabStore.activeTab" 
-      :items="sidebarNavItems" 
-      @select-tab="selectTab" 
+    <SidebarRail
+      :active-tab="itabStore.activeTab"
+      :items="sidebarNavItems"
+      @select-tab="selectTab"
       @update-item="itabStore.updateSidebarNavItem"
       @delete-item="itabStore.deleteSidebarNavItem"
       @create-item="itabStore.createSidebarNavItem"
@@ -181,20 +206,31 @@ function handleAddComponent(widgetId: WidgetId) {
       :style="{
         order: itabStore.settings.sidebarPosition === 'right' ? 1 : 0,
         '--sidebar-opacity': itabStore.settings.sidebarOpacity,
-        '--sidebar-border-right': itabStore.settings.sidebarPosition === 'right' ? '0' : '1px solid rgba(255, 255, 255, 0.08)',
-        '--sidebar-border-left': itabStore.settings.sidebarPosition === 'right' ? '1px solid rgba(255, 255, 255, 0.08)' : '0'
+        '--sidebar-border-right':
+          itabStore.settings.sidebarPosition === 'right'
+            ? '0'
+            : '1px solid rgba(255, 255, 255, 0.08)',
+        '--sidebar-border-left':
+          itabStore.settings.sidebarPosition === 'right'
+            ? '1px solid rgba(255, 255, 255, 0.08)'
+            : '0',
       }"
     />
 
     <main class="main-canvas relative grid min-h-0 overflow-hidden">
       <div class="top-action-cluster">
-        <StatusButton />
+        <StatusButton
+          :is-simple-mode="itabStore.settings.layoutMode === 'simple'"
+          @toggle-simple-mode="toggleSimpleMode"
+        />
         <button
           v-if="itabStore.settings.showWallpaperSwitch"
           class="wallpaper-switch-btn"
+          :class="{ 'is-switching': isSwitchingWallpaper }"
           type="button"
           :disabled="isSwitchingWallpaper"
-          title="切换壁纸"
+          :title="isSwitchingWallpaper ? '正在切换在线壁纸' : '在线切换壁纸'"
+          :aria-label="isSwitchingWallpaper ? '正在切换在线壁纸' : '在线切换壁纸'"
           @click="switchOnlineWallpaper"
         >
           <span class="material-symbols-outlined">wallpaper</span>
@@ -210,11 +246,11 @@ function handleAddComponent(widgetId: WidgetId) {
         </div>
       </Transition>
 
-      <section 
+      <section
         v-if="itabStore.settings.layoutMode === 'widget'"
-        ref="tabStageRef" 
-        class="tab-stage" 
-        aria-live="polite" 
+        ref="tabStageRef"
+        class="tab-stage"
+        aria-live="polite"
         @wheel="handleTabStageWheel"
         :style="{ maxWidth: `${itabStore.settings.iconMaxWidth}${itabStore.settings.iconUnit}` }"
       >
@@ -226,13 +262,13 @@ function handleAddComponent(widgetId: WidgetId) {
             :col-num="colNum"
             :row-height="officeGridRowHeight"
             :margin="[
-              itabStore.settings.syncSpacing ? itabStore.settings.iconSpacing : officeGridGap, 
-              itabStore.settings.syncSpacing ? itabStore.settings.iconSpacing : officeGridGap
+              itabStore.settings.syncSpacing ? itabStore.settings.iconSpacing : officeGridGap,
+              itabStore.settings.syncSpacing ? itabStore.settings.iconSpacing : officeGridGap,
             ]"
-            :style="{ 
-              '--grid-row-gap': `${itabStore.settings.syncSpacing ? itabStore.settings.iconSpacing : officeGridGap}px`, 
+            :style="{
+              '--grid-row-gap': `${itabStore.settings.syncSpacing ? itabStore.settings.iconSpacing : officeGridGap}px`,
               '--col-num': colNum,
-              '--icon-unit-size': `${itabStore.settings.iconSize}px`
+              '--icon-unit-size': `${itabStore.settings.iconSize}px`,
             }"
             :is-bounded="true"
             :is-draggable="true"
@@ -246,7 +282,9 @@ function handleAddComponent(widgetId: WidgetId) {
               class="office-grid-item"
               v-bind="item"
               drag-ignore-from="input, textarea, select, .layout-context-menu, .add-hover-menu, .add-menu-item, .delete-btn-overlay, .city-config-btn, .inline-search-bar, .close-drawer-btn, .search-confirm-btn, .converter-shortcut-btn, .nav-arrow, .btn-ctrl, .btn-op, .btn-num, .btn-eq, .shortcut-item-link, .grid-shortcut-link, .folder-shortcut-row, .links-shortcut-card, .panel-more-btn, .header-import-btn"
-              @contextmenu.prevent.stop="String(item.i) !== 'app:add' && openLayoutMenu($event, String(item.i))"
+              @contextmenu.prevent.stop="
+                String(item.i) !== 'app:add' && openLayoutMenu($event, String(item.i))
+              "
             >
               <!-- Delete/Close Button for Edit Homepage mode -->
               <button
@@ -263,7 +301,9 @@ function handleAddComponent(widgetId: WidgetId) {
               <component
                 :is="getWidgetComponent(String(item.i))"
                 class="grid-content"
-                :class="{ 'jiggle-animation': itabStore.isEditingHomepage && String(item.i) !== 'app:add' }"
+                :class="{
+                  'jiggle-animation': itabStore.isEditingHomepage && String(item.i) !== 'app:add',
+                }"
                 :style="{ '--icon-unit-size': `${itabStore.settings.iconSize}px` }"
                 :layout-size="getLayoutSize(item)"
                 v-bind="getWidgetProps(item)"
@@ -286,11 +326,12 @@ function handleAddComponent(widgetId: WidgetId) {
           @edit-homepage="itabStore.isEditingHomepage = true"
           @delete-item="handleDeleteItem"
         />
-
       </section>
 
       <footer v-if="itabStore.settings.showQuote" class="footer-quote">
-        <p>「 努力的意义从来不在于它一定要带来什么结果，而在于那个主动自发地发挥与实践潜能的过程。 」</p>
+        <p>
+          「 努力的意义从来不在于它一定要带来什么结果，而在于那个主动自发地发挥与实践潜能的过程。 」
+        </p>
       </footer>
     </main>
 
@@ -336,7 +377,9 @@ function handleAddComponent(widgetId: WidgetId) {
     radial-gradient(circle at 47% 80%, rgba(13, 148, 136, 0.9) 0, transparent 57%),
     linear-gradient(135deg, #10213d 0%, #102b33 45%, #101827 100%);
   pointer-events: none;
-  transition: filter 300ms ease, transform 300ms ease;
+  transition:
+    filter 300ms ease,
+    transform 300ms ease;
 }
 
 .wallpaper-mask {
@@ -373,7 +416,10 @@ function handleAddComponent(widgetId: WidgetId) {
   color: rgba(255, 255, 255, 0.86);
   cursor: pointer;
   backdrop-filter: blur(36px);
-  transition: background 220ms ease, transform 220ms ease, opacity 160ms ease;
+  transition:
+    background 220ms ease,
+    transform 220ms ease,
+    opacity 160ms ease;
 }
 
 .wallpaper-switch-btn:hover {
@@ -383,12 +429,26 @@ function handleAddComponent(widgetId: WidgetId) {
 
 .wallpaper-switch-btn:disabled {
   cursor: not-allowed;
-  opacity: 0.45;
+  opacity: 0.68;
 }
 
 .wallpaper-switch-btn .material-symbols-outlined {
   font-size: 22px;
-  font-variation-settings: 'FILL' 1, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+  font-variation-settings:
+    'FILL' 1,
+    'wght' 300,
+    'GRAD' 0,
+    'opsz' 24;
+}
+
+.wallpaper-switch-btn.is-switching .material-symbols-outlined {
+  animation: wallpaper-spin 900ms linear infinite;
+}
+
+@keyframes wallpaper-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .main-canvas {
@@ -463,8 +523,7 @@ function handleAddComponent(widgetId: WidgetId) {
 .office-layout :deep(.vgl-item--placeholder) {
   border: 1px dashed rgba(255, 255, 255, 0.34);
   border-radius: var(--widget-radius-1x1, 18px);
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(160, 208, 203, 0.08));
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(160, 208, 203, 0.08));
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.12),
     0 12px 28px rgba(0, 0, 0, 0.14);
@@ -554,7 +613,9 @@ function handleAddComponent(widgetId: WidgetId) {
 /* Banner Transition */
 .banner-fade-enter-active,
 .banner-fade-leave-active {
-  transition: opacity 250ms ease, transform 250ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    opacity 250ms ease,
+    transform 250ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .banner-fade-enter-from {
   opacity: 0;
@@ -568,7 +629,9 @@ function handleAddComponent(widgetId: WidgetId) {
 /* Tab Switching sliding transitions */
 .tab-slide-enter-active,
 .tab-slide-leave-active {
-  transition: opacity 320ms ease, transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    opacity 320ms ease,
+    transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
   will-change: transform, opacity;
 }
 
@@ -615,8 +678,6 @@ function handleAddComponent(widgetId: WidgetId) {
   font-size: 14px !important;
   font-weight: bold;
 }
-
-
 
 /* iOS Jiggle/Shake Animation */
 @keyframes jiggle {

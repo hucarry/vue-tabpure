@@ -24,14 +24,14 @@ const quickToolsPage0: QuickTool[] = [
   { id: 'calculator', name: '计算器', icon: 'calculate' },
   { id: 'loan', name: '住房贷款', icon: 'percent' },
   { id: 'tax', name: '个人所得税', icon: 'person' },
-  { id: 'length', name: '长度单位', icon: 'straighten' }
+  { id: 'length', name: '长度单位', icon: 'straighten' },
 ]
 
 const quickToolsPage1: QuickTool[] = [
   { id: 'relative', name: '亲戚称呼', icon: 'family_restroom' },
   { id: 'exchange', name: '货币汇率', icon: 'currency_exchange' },
   { id: 'uppercase', name: '大写金额', icon: 'format_size' },
-  { id: 'bmi', name: 'BMI计算', icon: 'monitor_weight' }
+  { id: 'bmi', name: 'BMI计算', icon: 'monitor_weight' },
 ]
 
 const allToolsList = [
@@ -55,14 +55,14 @@ const allToolsList = [
   { id: 'power', name: '功率转换', icon: 'bolt', category: '单位转换' },
   { id: 'pressure', name: '压强转换', icon: 'compress', category: '单位转换' },
   { id: 'force', name: '力转换', icon: 'fitness_center', category: '单位转换' },
-  { id: 'thermal', name: '热能转换', icon: 'mode_heat', category: '单位转换' }
+  { id: 'thermal', name: '热能转换', icon: 'mode_heat', category: '单位转换' },
 ]
 
 // Filtered tools list for sidebar
 const filteredTools = computed(() => {
   const query = searchQuery.value.trim().toLowerCase()
   if (!query) return allToolsList
-  return allToolsList.filter(t => t.name.toLowerCase().includes(query))
+  return allToolsList.filter((t) => t.name.toLowerCase().includes(query))
 })
 
 // Navigation & Trigger Detail Panel
@@ -90,7 +90,7 @@ function handleCalcInput(char: string) {
     calcExpression.value = ''
     calcResult.value = '0'
   }
-  
+
   if (char === 'AC') {
     calcExpression.value = ''
     calcResult.value = '0'
@@ -103,9 +103,9 @@ function handleCalcInput(char: string) {
         .replace(/×/g, '*')
         .replace(/÷/g, '/')
         .replace(/%/g, '/100')
-      
+
       if (!sanitized.trim()) return
-      
+
       // Simple safe evaluation function via Function constructor
       const res = new Function(`return (${sanitized})`)()
       if (res === null || res === undefined || isNaN(res)) {
@@ -137,7 +137,7 @@ const loanRate = ref(4.2) // 商贷利率%
 const loanResult = computed(() => {
   const principalVal = loanAmount.value * 10000
   const months = loanTermYears.value * 12
-  const monthlyRate = (loanRate.value / 100) / 12
+  const monthlyRate = loanRate.value / 100 / 12
 
   if (principalVal <= 0 || months <= 0) {
     return { monthlyPay: '0', totalInterest: '0', totalRepay: '0', detailList: [] }
@@ -155,7 +155,7 @@ const loanResult = computed(() => {
       monthlyPay: monthlyPayVal.toFixed(2),
       totalInterest: totalInterestVal.toFixed(2),
       totalRepay: totalRepayVal.toFixed(2),
-      type: '等额本息'
+      type: '等额本息',
     }
   } else {
     // 等额本金
@@ -163,7 +163,8 @@ const loanResult = computed(() => {
     const monthlyPrincipal = principalVal / months
     let totalInterestVal = 0
     const firstMonthPay = monthlyPrincipal + principalVal * monthlyRate
-    const lastMonthPay = monthlyPrincipal + (principalVal - (months - 1) * monthlyPrincipal) * monthlyRate
+    const lastMonthPay =
+      monthlyPrincipal + (principalVal - (months - 1) * monthlyPrincipal) * monthlyRate
 
     for (let i = 0; i < months; i++) {
       const interest = (principalVal - i * monthlyPrincipal) * monthlyRate
@@ -175,7 +176,7 @@ const loanResult = computed(() => {
       monthlyPay: `${firstMonthPay.toFixed(2)} ... ${lastMonthPay.toFixed(2)}`,
       totalInterest: totalInterestVal.toFixed(2),
       totalRepay: totalRepayVal.toFixed(2),
-      type: '等额本金'
+      type: '等额本金',
     }
   }
 })
@@ -189,9 +190,14 @@ const taxInsurance = ref(2000) // 五险一金/专项扣除
 const taxSpecialDeductions = ref(1500) // 专项附加扣除
 
 const taxResult = computed(() => {
-  const taxable = taxIncome.value - taxThreshold.value - taxInsurance.value - taxSpecialDeductions.value
+  const taxable =
+    taxIncome.value - taxThreshold.value - taxInsurance.value - taxSpecialDeductions.value
   if (taxable <= 0) {
-    return { taxPaid: '0.00', afterTax: (taxIncome.value - taxInsurance.value).toFixed(2), rate: '0%' }
+    return {
+      taxPaid: '0.00',
+      afterTax: (taxIncome.value - taxInsurance.value).toFixed(2),
+      rate: '0%',
+    }
   }
 
   // Monthly progressive tax rates
@@ -226,7 +232,7 @@ const taxResult = computed(() => {
   return {
     taxPaid: taxPaidVal.toFixed(2),
     afterTax: afterTaxVal.toFixed(2),
-    rate: `${rate * 100}%`
+    rate: `${rate * 100}%`,
   }
 })
 
@@ -238,41 +244,41 @@ const relativeResult = ref('自己')
 
 // Tiny map of common relations
 const relativeMap: Record<string, string> = {
-  '我': '自己',
-  '我的爸爸': '爸爸',
-  '我的妈妈': '妈妈',
-  '我的哥哥': '哥哥',
-  '我的弟弟': '弟弟',
-  '我的姐姐': '姐姐',
-  '我的妹妹': '妹妹',
-  '我的老公': '老公',
-  '我的老婆': '老婆',
-  '我的儿子': '儿子',
-  '我的女儿': '女儿',
-  '我的爸爸的爸爸': '爷爷',
-  '我的爸爸的妈妈': '奶奶',
-  '我的爸爸的哥哥': '伯父',
-  '我的爸爸的弟弟': '叔叔',
-  '我的爸爸的姐姐': '姑姑',
-  '我的爸爸的妹妹': '姑姑',
-  '我的妈妈的爸爸': '外公',
-  '我的妈妈的妈妈': '外婆',
-  '我的妈妈的哥哥': '舅舅',
-  '我的妈妈的弟弟': '舅舅',
-  '我的妈妈的姐姐': '姨妈',
-  '我的妈妈的妹妹': '姨妈',
-  '我的老公的爸爸': '公公',
-  '我的老公的妈妈': '婆婆',
-  '我的老婆的爸爸': '岳父',
-  '我的老婆的妈妈': '岳母',
-  '我的儿子的儿子': '孙子',
-  '我的儿子的女儿': '孙女',
-  '我的女儿的儿子': '外孙',
-  '我的女儿的女儿': '外孙女',
-  '我的爸爸的爸爸的爸爸': '太爷爷',
-  '我的爸爸的爸爸的妈妈': '太奶奶',
-  '我的爸爸的爸爸的姐姐': '姑奶奶',
-  '我的爸爸的爸爸的妹妹': '姑奶奶',
+  我: '自己',
+  我的爸爸: '爸爸',
+  我的妈妈: '妈妈',
+  我的哥哥: '哥哥',
+  我的弟弟: '弟弟',
+  我的姐姐: '姐姐',
+  我的妹妹: '妹妹',
+  我的老公: '老公',
+  我的老婆: '老婆',
+  我的儿子: '儿子',
+  我的女儿: '女儿',
+  我的爸爸的爸爸: '爷爷',
+  我的爸爸的妈妈: '奶奶',
+  我的爸爸的哥哥: '伯父',
+  我的爸爸的弟弟: '叔叔',
+  我的爸爸的姐姐: '姑姑',
+  我的爸爸的妹妹: '姑姑',
+  我的妈妈的爸爸: '外公',
+  我的妈妈的妈妈: '外婆',
+  我的妈妈的哥哥: '舅舅',
+  我的妈妈的弟弟: '舅舅',
+  我的妈妈的姐姐: '姨妈',
+  我的妈妈的妹妹: '姨妈',
+  我的老公的爸爸: '公公',
+  我的老公的妈妈: '婆婆',
+  我的老婆的爸爸: '岳父',
+  我的老婆的妈妈: '岳母',
+  我的儿子的儿子: '孙子',
+  我的儿子的女儿: '孙女',
+  我的女儿的儿子: '外孙',
+  我的女儿的女儿: '外孙女',
+  我的爸爸的爸爸的爸爸: '太爷爷',
+  我的爸爸的爸爸的妈妈: '太奶奶',
+  我的爸爸的爸爸的姐姐: '姑奶奶',
+  我的爸爸的爸爸的妹妹: '姑奶奶',
 }
 
 function handleRelativeInput(relation: string) {
@@ -313,8 +319,8 @@ const currencyRates: Record<string, number> = {
   USD: 7.24,
   EUR: 7.85,
   JPY: 0.046,
-  GBP: 9.20,
-  HKD: 0.93
+  GBP: 9.2,
+  HKD: 0.93,
 }
 
 const exchangeResult = computed(() => {
@@ -335,17 +341,17 @@ function numberToChinese(numStr: string | number): string {
   const num = parseFloat(String(numStr))
   if (isNaN(num)) return '零元整'
   if (num === 0) return '零元整'
-  
+
   const fraction = ['角', '分'] as const
   const digit = ['零', '壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖'] as const
   const unit = [
     ['元', '万', '亿'],
-    ['', '拾', '佰', '仟']
+    ['', '拾', '佰', '仟'],
   ] as const
-  
+
   const head = num < 0 ? '欠' : ''
   let absoluteVal = Math.abs(num)
-  
+
   let s = ''
   const fractionDigits = Math.round((absoluteVal - Math.floor(absoluteVal)) * 100)
   const jiao = Math.floor(fractionDigits / 10)
@@ -354,7 +360,7 @@ function numberToChinese(numStr: string | number): string {
     if (jiao > 0) s += (digit[jiao] ?? '') + (fraction[0] ?? '')
     if (fen > 0) s += (digit[fen] ?? '') + (fraction[1] ?? '')
   }
-  
+
   absoluteVal = Math.floor(absoluteVal)
   for (let i = 0; i < unit[0].length && absoluteVal > 0; i++) {
     let p = ''
@@ -364,10 +370,15 @@ function numberToChinese(numStr: string | number): string {
     }
     s = p.replace(/(零.)*零$/, '').replace(/^$/, '零') + (unit[0][i] ?? '') + s
   }
-  
-  return head + s.replace(/(零.)*零元/, '元')
-    .replace(/(零.)+/g, '零')
-    .replace(/^整$/, '零元整') + (fractionDigits === 0 ? '整' : '')
+
+  return (
+    head +
+    s
+      .replace(/(零.)*零元/, '元')
+      .replace(/(零.)+/g, '零')
+      .replace(/^整$/, '零元整') +
+    (fractionDigits === 0 ? '整' : '')
+  )
 }
 
 // ----------------------------------------------------
@@ -380,7 +391,7 @@ const bmiResult = computed(() => {
   const h = bmiHeight.value / 100
   const w = bmiWeight.value
   if (h <= 0 || w <= 0) return { val: '--', status: '--', color: '' }
-  
+
   const bmiVal = w / (h * h)
   let status = '正常'
   let color = '#10b981'
@@ -401,7 +412,7 @@ const bmiResult = computed(() => {
   return {
     val: bmiVal.toFixed(1),
     status,
-    color
+    color,
   }
 })
 
@@ -453,7 +464,7 @@ const lengthUnits = {
   li: { name: '里', factor: 500 },
   chi: { name: '尺', factor: 0.3333333 },
   inch: { name: '英寸 (in)', factor: 0.0254 },
-  foot: { name: '英尺 (ft)', factor: 0.3048 }
+  foot: { name: '英尺 (ft)', factor: 0.3048 },
 }
 
 const massUnits = {
@@ -463,7 +474,7 @@ const massUnits = {
   ton: { name: '吨 (t)', factor: 1000 },
   jin: { name: '斤', factor: 0.5 },
   liang: { name: '两', factor: 0.05 },
-  lb: { name: '磅 (lb)', factor: 0.45359237 }
+  lb: { name: '磅 (lb)', factor: 0.45359237 },
 }
 
 const areaUnits = {
@@ -472,14 +483,14 @@ const areaUnits = {
   sq_km: { name: '平方千米 (㎢)', factor: 1000000 },
   mu: { name: '亩', factor: 666.6667 },
   ha: { name: '公顷 (ha)', factor: 10000 },
-  sq_ft: { name: '平方英尺 (sq ft)', factor: 0.092903 }
+  sq_ft: { name: '平方英尺 (sq ft)', factor: 0.092903 },
 }
 
 const volumeUnits = {
   l: { name: '升 (L)', factor: 1 },
   ml: { name: '毫升 (mL)', factor: 0.001 },
   cube_m: { name: '立方米 (m³)', factor: 1000 },
-  gal: { name: '加仑 (gal, 美)', factor: 3.7854 }
+  gal: { name: '加仑 (gal, 美)', factor: 3.7854 },
 }
 
 const timeUnits = {
@@ -487,34 +498,34 @@ const timeUnits = {
   ms: { name: '毫秒 (ms)', factor: 0.001 },
   min: { name: '分钟 (min)', factor: 60 },
   h: { name: '小时 (h)', factor: 3600 },
-  d: { name: '天 (d)', factor: 86400 }
+  d: { name: '天 (d)', factor: 86400 },
 }
 
 const speedUnits = {
   m_s: { name: '米/秒 (m/s)', factor: 1 },
   km_h: { name: '公里/小时 (km/h)', factor: 0.27778 },
   mph: { name: '英里/小时 (mph)', factor: 0.44704 },
-  knot: { name: '节 (knot)', factor: 0.5144 }
+  knot: { name: '节 (knot)', factor: 0.5144 },
 }
 
 const powerUnits = {
   w: { name: '瓦特 (W)', factor: 1 },
   kw: { name: '千瓦 (kW)', factor: 1000 },
   mw: { name: '兆瓦 (MW)', factor: 1000000 },
-  hp: { name: '马力 (hp)', factor: 735.5 }
+  hp: { name: '马力 (hp)', factor: 735.5 },
 }
 
 const pressureUnits = {
   pa: { name: '帕斯卡 (Pa)', factor: 1 },
   kpa: { name: '千帕 (kPa)', factor: 1000 },
   bar: { name: '巴 (bar)', factor: 100000 },
-  atm: { name: '标准大气压 (atm)', factor: 101325 }
+  atm: { name: '标准大气压 (atm)', factor: 101325 },
 }
 
 const forceUnits = {
   n: { name: '牛顿 (N)', factor: 1 },
   kn: { name: '千牛 (kN)', factor: 1000 },
-  kgf: { name: '千克力 (kgf)', factor: 9.80665 }
+  kgf: { name: '千克力 (kgf)', factor: 9.80665 },
 }
 
 const thermalUnits = {
@@ -522,23 +533,27 @@ const thermalUnits = {
   kj: { name: '千焦 (kJ)', factor: 1000 },
   cal: { name: '卡路里 (cal)', factor: 4.184 },
   kcal: { name: '千卡 (kcal)', factor: 4184 },
-  kwh: { name: '千瓦时 (kWh, 度)', factor: 3600000 }
+  kwh: { name: '千瓦时 (kWh, 度)', factor: 3600000 },
 }
 
 const angleUnits = {
   deg: { name: '度 (deg)', factor: 1 },
   rad: { name: '弧度 (rad)', factor: 57.2958 },
-  grad: { name: '百分度 (grad)', factor: 0.9 }
+  grad: { name: '百分度 (grad)', factor: 0.9 },
 }
 
-function convertGeneric(inputVal: number, activeUnit: string, unitMap: Record<string, { name: string, factor: number }>) {
+function convertGeneric(
+  inputVal: number,
+  activeUnit: string,
+  unitMap: Record<string, { name: string; factor: number }>,
+) {
   const selected = unitMap[activeUnit]
   if (!selected) return []
   const baseVal = inputVal * selected.factor
   return Object.entries(unitMap).map(([key, val]) => ({
     key,
     name: val.name,
-    value: (baseVal / val.factor).toFixed(4).replace(/\.?0+$/, '')
+    value: (baseVal / val.factor).toFixed(4).replace(/\.?0+$/, ''),
   }))
 }
 
@@ -549,11 +564,11 @@ const tempResultList = computed(() => {
   let c = tempInput.value
   if (tempType.value === 'f') c = (tempInput.value - 32) / 1.8
   if (tempType.value === 'k') c = tempInput.value - 273.15
-  
+
   return [
     { name: '摄氏度 (°C)', value: c.toFixed(2) },
     { name: '华氏度 (°F)', value: (c * 1.8 + 32).toFixed(2) },
-    { name: '开氏度 (K)', value: (c + 273.15).toFixed(2) }
+    { name: '开氏度 (K)', value: (c + 273.15).toFixed(2) },
   ]
 })
 
@@ -576,7 +591,7 @@ const baseResultList = computed(() => {
       { name: '二进制 (Bin)', value: '无效输入' },
       { name: '八进制 (Oct)', value: '无效输入' },
       { name: '十进制 (Dec)', value: '无效输入' },
-      { name: '十六进制 (Hex)', value: '无效输入' }
+      { name: '十六进制 (Hex)', value: '无效输入' },
     ]
   }
 
@@ -584,17 +599,16 @@ const baseResultList = computed(() => {
     { name: '二进制 (Bin)', value: dec.toString(2) },
     { name: '八进制 (Oct)', value: dec.toString(8) },
     { name: '十进制 (Dec)', value: dec.toString(10) },
-    { name: '十六进制 (Hex)', value: dec.toString(16).toUpperCase() }
+    { name: '十六进制 (Hex)', value: dec.toString(16).toUpperCase() },
   ]
 })
-
 </script>
 
 <template>
   <div class="converter-widget-shell" :class="`converter-widget-shell-${layoutSize}`">
     <!-- 1x1 Minimal Layout -->
-    <article 
-      v-if="layoutSize === '1x1'" 
+    <article
+      v-if="layoutSize === '1x1'"
       class="converter-widget converter-widget-1x1"
       @dblclick.stop="handleDblClick"
     >
@@ -603,8 +617,8 @@ const baseResultList = computed(() => {
     </article>
 
     <!-- 1x2 Horizontal Layout -->
-    <article 
-      v-else-if="layoutSize === '1x2'" 
+    <article
+      v-else-if="layoutSize === '1x2'"
       class="converter-widget converter-widget-1x2"
       @dblclick.stop="handleDblClick"
     >
@@ -625,8 +639,8 @@ const baseResultList = computed(() => {
     </article>
 
     <!-- 2x1 Vertical Layout -->
-    <article 
-      v-else-if="layoutSize === '2x1'" 
+    <article
+      v-else-if="layoutSize === '2x1'"
       class="converter-widget converter-widget-2x1"
       @dblclick.stop="handleDblClick"
     >
@@ -644,24 +658,24 @@ const baseResultList = computed(() => {
     </article>
 
     <!-- 2x2 Standard Grid Layout (Default) -->
-    <article 
-      v-else-if="layoutSize === '2x2'" 
+    <article
+      v-else-if="layoutSize === '2x2'"
       class="converter-widget converter-widget-2x2"
       @dblclick.stop="handleDblClick"
     >
       <header class="widget-header-row">
-        <button 
-          class="nav-arrow" 
-          type="button" 
+        <button
+          class="nav-arrow"
+          type="button"
           aria-label="上一页"
           @click.stop="pageIndex = pageIndex === 0 ? 1 : 0"
         >
           <span class="material-symbols-outlined">chevron_left</span>
         </button>
         <h3>换算器</h3>
-        <button 
-          class="nav-arrow" 
-          type="button" 
+        <button
+          class="nav-arrow"
+          type="button"
           aria-label="下一页"
           @click.stop="pageIndex = pageIndex === 0 ? 1 : 0"
         >
@@ -671,9 +685,9 @@ const baseResultList = computed(() => {
 
       <!-- Page 1 Grid -->
       <div v-if="pageIndex === 0" class="shortcut-grid">
-        <button 
-          v-for="tool in quickToolsPage0" 
-          :key="tool.id" 
+        <button
+          v-for="tool in quickToolsPage0"
+          :key="tool.id"
           class="converter-shortcut-btn"
           type="button"
           @click.stop="openTool(tool.id)"
@@ -685,9 +699,9 @@ const baseResultList = computed(() => {
 
       <!-- Page 2 Grid -->
       <div v-else class="shortcut-grid">
-        <button 
-          v-for="tool in quickToolsPage1" 
-          :key="tool.id" 
+        <button
+          v-for="tool in quickToolsPage1"
+          :key="tool.id"
           class="converter-shortcut-btn"
           type="button"
           @click.stop="openTool(tool.id)"
@@ -699,16 +713,12 @@ const baseResultList = computed(() => {
     </article>
 
     <!-- 2x4 Wide Grid Layout -->
-    <article 
-      v-else
-      class="converter-widget converter-widget-2x4"
-      @dblclick.stop="handleDblClick"
-    >
+    <article v-else class="converter-widget converter-widget-2x4" @dblclick.stop="handleDblClick">
       <div class="layout-2x4-split">
         <!-- Left: Quick tools grid -->
         <div class="left-tools-grid">
-          <button 
-            v-for="tool in [...quickToolsPage0, ...quickToolsPage1]" 
+          <button
+            v-for="tool in [...quickToolsPage0, ...quickToolsPage1]"
             :key="tool.id"
             class="converter-shortcut-btn"
             type="button"
@@ -729,17 +739,17 @@ const baseResultList = computed(() => {
             <button type="button" class="btn-ctrl" @click.stop="handleCalcInput('DEL')">DEL</button>
             <button type="button" class="btn-op" @click.stop="handleCalcInput('÷')">÷</button>
             <button type="button" class="btn-op" @click.stop="handleCalcInput('×')">×</button>
-            
+
             <button type="button" class="btn-num" @click.stop="handleCalcInput('7')">7</button>
             <button type="button" class="btn-num" @click.stop="handleCalcInput('8')">8</button>
             <button type="button" class="btn-num" @click.stop="handleCalcInput('9')">9</button>
             <button type="button" class="btn-op" @click.stop="handleCalcInput('-')">-</button>
-            
+
             <button type="button" class="btn-num" @click.stop="handleCalcInput('4')">4</button>
             <button type="button" class="btn-num" @click.stop="handleCalcInput('5')">5</button>
             <button type="button" class="btn-num" @click.stop="handleCalcInput('6')">6</button>
             <button type="button" class="btn-op" @click.stop="handleCalcInput('+')">+</button>
-            
+
             <button type="button" class="btn-num" @click.stop="handleCalcInput('1')">1</button>
             <button type="button" class="btn-num" @click.stop="handleCalcInput('2')">2</button>
             <button type="button" class="btn-num" @click.stop="handleCalcInput('3')">3</button>
@@ -767,13 +777,13 @@ const baseResultList = computed(() => {
             <main class="modal-layout">
               <!-- Left Sidebar: Tools list -->
               <aside class="modal-sidebar">
-                <input 
-                  v-model="searchQuery" 
-                  class="sidebar-search" 
-                  type="text" 
+                <input
+                  v-model="searchQuery"
+                  class="sidebar-search"
+                  type="text"
                   placeholder="搜索实用工具..."
                 />
-                
+
                 <div class="sidebar-list">
                   <button
                     v-for="tool in filteredTools"
@@ -797,36 +807,44 @@ const baseResultList = computed(() => {
                     <div class="calc-expression-val">{{ calcExpression || ' ' }}</div>
                     <div class="calc-result-val">{{ calcResult }}</div>
                   </div>
-                  
+
                   <div class="calc-grid-buttons">
                     <button type="button" class="btn-ctrl" @click="handleCalcInput('(')">(</button>
                     <button type="button" class="btn-ctrl" @click="handleCalcInput(')')">)</button>
                     <button type="button" class="btn-ctrl" @click="handleCalcInput('%')">%</button>
-                    <button type="button" class="btn-ctrl btn-clear" @click="handleCalcInput('AC')">AC</button>
+                    <button type="button" class="btn-ctrl btn-clear" @click="handleCalcInput('AC')">
+                      AC
+                    </button>
                     <button type="button" class="btn-ctrl" @click="handleCalcInput('DEL')">
                       <span class="material-symbols-outlined">backspace</span>
                     </button>
-                    
+
                     <button type="button" class="btn-num" @click="handleCalcInput('7')">7</button>
                     <button type="button" class="btn-num" @click="handleCalcInput('8')">8</button>
                     <button type="button" class="btn-num" @click="handleCalcInput('9')">9</button>
                     <button type="button" class="btn-op" @click="handleCalcInput('+')">+</button>
-                    
+
                     <button type="button" class="btn-num" @click="handleCalcInput('4')">4</button>
                     <button type="button" class="btn-num" @click="handleCalcInput('5')">5</button>
                     <button type="button" class="btn-num" @click="handleCalcInput('6')">6</button>
                     <button type="button" class="btn-op" @click="handleCalcInput('-')">-</button>
-                    
+
                     <button type="button" class="btn-num" @click="handleCalcInput('1')">1</button>
                     <button type="button" class="btn-num" @click="handleCalcInput('2')">2</button>
                     <button type="button" class="btn-num" @click="handleCalcInput('3')">3</button>
                     <button type="button" class="btn-op" @click="handleCalcInput('×')">×</button>
-                    
-                    <button type="button" class="btn-op btn-font-small" @click="handleCalcInput('大写')">大写</button>
+
+                    <button
+                      type="button"
+                      class="btn-op btn-font-small"
+                      @click="handleCalcInput('大写')"
+                    >
+                      大写
+                    </button>
                     <button type="button" class="btn-num" @click="handleCalcInput('0')">0</button>
                     <button type="button" class="btn-num" @click="handleCalcInput('.')">.</button>
                     <button type="button" class="btn-op" @click="handleCalcInput('÷')">÷</button>
-                    
+
                     <button type="button" class="btn-equal" @click="handleCalcInput('=')">=</button>
                   </div>
                 </div>
@@ -838,22 +856,32 @@ const baseResultList = computed(() => {
                     <div class="form-group">
                       <label>贷款方式</label>
                       <div class="btn-group-toggle">
-                        <button 
-                          :class="{ active: loanType === 'principal_interest' }" 
-                          type="button" 
+                        <button
+                          :class="{ active: loanType === 'principal_interest' }"
+                          type="button"
                           @click="loanType = 'principal_interest'"
-                        >等额本息 (每月还款固定)</button>
-                        <button 
-                          :class="{ active: loanType === 'principal' }" 
-                          type="button" 
+                        >
+                          等额本息 (每月还款固定)
+                        </button>
+                        <button
+                          :class="{ active: loanType === 'principal' }"
+                          type="button"
                           @click="loanType = 'principal'"
-                        >等额本金 (首月还款最多)</button>
+                        >
+                          等额本金 (首月还款最多)
+                        </button>
                       </div>
                     </div>
-                    
+
                     <div class="form-group">
                       <label>贷款金额 (万元)</label>
-                      <input v-model.number="loanAmount" type="number" min="1" max="9999" class="form-input" />
+                      <input
+                        v-model.number="loanAmount"
+                        type="number"
+                        min="1"
+                        max="9999"
+                        class="form-input"
+                      />
                     </div>
 
                     <div class="form-group">
@@ -870,7 +898,12 @@ const baseResultList = computed(() => {
 
                     <div class="form-group">
                       <label>贷款利率 (%)</label>
-                      <input v-model.number="loanRate" type="number" step="0.01" class="form-input" />
+                      <input
+                        v-model.number="loanRate"
+                        type="number"
+                        step="0.01"
+                        class="form-input"
+                      />
                     </div>
                   </div>
 
@@ -908,7 +941,11 @@ const baseResultList = computed(() => {
                     </div>
                     <div class="form-group">
                       <label>专项附加扣除金额 (元)</label>
-                      <input v-model.number="taxSpecialDeductions" type="number" class="form-input" />
+                      <input
+                        v-model.number="taxSpecialDeductions"
+                        type="number"
+                        class="form-input"
+                      />
                     </div>
                   </div>
 
@@ -934,12 +971,14 @@ const baseResultList = computed(() => {
                   <div class="unit-input-row">
                     <input v-model.number="conversionInput" type="number" class="form-input" />
                     <select v-model="activeLengthUnit" class="form-select">
-                      <option v-for="(v, k) in lengthUnits" :key="k" :value="k">{{ v.name }}</option>
+                      <option v-for="(v, k) in lengthUnits" :key="k" :value="k">
+                        {{ v.name }}
+                      </option>
                     </select>
                   </div>
                   <div class="unit-grid-results">
-                    <div 
-                      v-for="unit in convertGeneric(conversionInput, activeLengthUnit, lengthUnits)" 
+                    <div
+                      v-for="unit in convertGeneric(conversionInput, activeLengthUnit, lengthUnits)"
                       :key="unit.key"
                       class="unit-card"
                     >
@@ -957,20 +996,48 @@ const baseResultList = computed(() => {
                     <div class="calc-result-val">{{ relativeResult }}</div>
                   </div>
                   <div class="relative-grid-buttons">
-                    <button type="button" class="btn-relative" @click="handleRelativeInput('爸爸')">父</button>
-                    <button type="button" class="btn-relative" @click="handleRelativeInput('妈妈')">母</button>
-                    <button type="button" class="btn-relative" @click="handleRelativeInput('哥哥')">兄</button>
-                    <button type="button" class="btn-relative" @click="handleRelativeInput('弟弟')">弟</button>
-                    
-                    <button type="button" class="btn-relative" @click="handleRelativeInput('姐姐')">姐</button>
-                    <button type="button" class="btn-relative" @click="handleRelativeInput('妹妹')">妹</button>
-                    <button type="button" class="btn-relative" @click="handleRelativeInput('老公')">夫</button>
-                    <button type="button" class="btn-relative" @click="handleRelativeInput('老婆')">妻</button>
-                    
-                    <button type="button" class="btn-relative" @click="handleRelativeInput('儿子')">子</button>
-                    <button type="button" class="btn-relative" @click="handleRelativeInput('女儿')">女</button>
-                    <button type="button" class="btn-ctrl" @click="handleRelativeInput('DEL')">DEL</button>
-                    <button type="button" class="btn-ctrl btn-clear" @click="handleRelativeInput('AC')">AC</button>
+                    <button type="button" class="btn-relative" @click="handleRelativeInput('爸爸')">
+                      父
+                    </button>
+                    <button type="button" class="btn-relative" @click="handleRelativeInput('妈妈')">
+                      母
+                    </button>
+                    <button type="button" class="btn-relative" @click="handleRelativeInput('哥哥')">
+                      兄
+                    </button>
+                    <button type="button" class="btn-relative" @click="handleRelativeInput('弟弟')">
+                      弟
+                    </button>
+
+                    <button type="button" class="btn-relative" @click="handleRelativeInput('姐姐')">
+                      姐
+                    </button>
+                    <button type="button" class="btn-relative" @click="handleRelativeInput('妹妹')">
+                      妹
+                    </button>
+                    <button type="button" class="btn-relative" @click="handleRelativeInput('老公')">
+                      夫
+                    </button>
+                    <button type="button" class="btn-relative" @click="handleRelativeInput('老婆')">
+                      妻
+                    </button>
+
+                    <button type="button" class="btn-relative" @click="handleRelativeInput('儿子')">
+                      子
+                    </button>
+                    <button type="button" class="btn-relative" @click="handleRelativeInput('女儿')">
+                      女
+                    </button>
+                    <button type="button" class="btn-ctrl" @click="handleRelativeInput('DEL')">
+                      DEL
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-ctrl btn-clear"
+                      @click="handleRelativeInput('AC')"
+                    >
+                      AC
+                    </button>
                   </div>
                 </div>
 
@@ -988,9 +1055,13 @@ const baseResultList = computed(() => {
                         <option value="GBP">英镑 (GBP)</option>
                         <option value="HKD">港币 (HKD)</option>
                       </select>
-                      <input v-model.number="exchangeAmount" type="number" class="form-input mt-4" />
+                      <input
+                        v-model.number="exchangeAmount"
+                        type="number"
+                        class="form-input mt-4"
+                      />
                     </div>
-                    
+
                     <span class="material-symbols-outlined swap-icon">sync_alt</span>
 
                     <div class="exchange-col">
@@ -1013,13 +1084,19 @@ const baseResultList = computed(() => {
                   <h3>财务大写金额转换器</h3>
                   <div class="form-group">
                     <label>输入数字金额</label>
-                    <input v-model="uppercaseInput" type="text" class="form-input text-lg font-bold" />
+                    <input
+                      v-model="uppercaseInput"
+                      type="text"
+                      class="form-input text-lg font-bold"
+                    />
                   </div>
-                  
+
                   <div class="result-show-box mt-6">
                     <div class="result-item flex-col items-start gap-2">
                       <span class="res-lbl text-xs">大写金额：</span>
-                      <span class="res-val highlight text-xl font-bold tracking-wide">{{ uppercaseOutput }}</span>
+                      <span class="res-val highlight text-xl font-bold tracking-wide">{{
+                        uppercaseOutput
+                      }}</span>
                     </div>
                   </div>
                 </div>
@@ -1041,11 +1118,15 @@ const baseResultList = computed(() => {
                   <div class="result-show-box">
                     <div class="result-item">
                       <span class="res-lbl">BMI指数：</span>
-                      <span class="res-val highlight" :style="{ color: bmiResult.color }">{{ bmiResult.val }}</span>
+                      <span class="res-val highlight" :style="{ color: bmiResult.color }">{{
+                        bmiResult.val
+                      }}</span>
                     </div>
                     <div class="result-item">
                       <span class="res-lbl">体型状态：</span>
-                      <span class="res-val font-bold" :style="{ color: bmiResult.color }">{{ bmiResult.status }}</span>
+                      <span class="res-val font-bold" :style="{ color: bmiResult.color }">{{
+                        bmiResult.status
+                      }}</span>
                     </div>
                   </div>
                 </div>
@@ -1056,11 +1137,23 @@ const baseResultList = computed(() => {
                   <div class="form-group">
                     <label>计算模式</label>
                     <div class="btn-group-toggle">
-                      <button :class="{ active: dateCalcMode === 'interval' }" type="button" @click="dateCalcMode = 'interval'">相差天数</button>
-                      <button :class="{ active: dateCalcMode === 'offset' }" type="button" @click="dateCalcMode = 'offset'">日期推算</button>
+                      <button
+                        :class="{ active: dateCalcMode === 'interval' }"
+                        type="button"
+                        @click="dateCalcMode = 'interval'"
+                      >
+                        相差天数
+                      </button>
+                      <button
+                        :class="{ active: dateCalcMode === 'offset' }"
+                        type="button"
+                        @click="dateCalcMode = 'offset'"
+                      >
+                        日期推算
+                      </button>
                     </div>
                   </div>
-                  
+
                   <div class="form-grid mt-4">
                     <div class="form-group">
                       <label>开始日期</label>
@@ -1094,7 +1187,11 @@ const baseResultList = computed(() => {
                     </select>
                   </div>
                   <div class="unit-grid-results">
-                    <div v-for="unit in convertGeneric(conversionInput, activeTimeUnit, timeUnits)" :key="unit.key" class="unit-card">
+                    <div
+                      v-for="unit in convertGeneric(conversionInput, activeTimeUnit, timeUnits)"
+                      :key="unit.key"
+                      class="unit-card"
+                    >
                       <span class="unit-name">{{ unit.name }}</span>
                       <span class="unit-val">{{ unit.value }}</span>
                     </div>
@@ -1111,7 +1208,11 @@ const baseResultList = computed(() => {
                     </select>
                   </div>
                   <div class="unit-grid-results">
-                    <div v-for="unit in convertGeneric(conversionInput, activeMassUnit, massUnits)" :key="unit.key" class="unit-card">
+                    <div
+                      v-for="unit in convertGeneric(conversionInput, activeMassUnit, massUnits)"
+                      :key="unit.key"
+                      class="unit-card"
+                    >
                       <span class="unit-name">{{ unit.name }}</span>
                       <span class="unit-val">{{ unit.value }}</span>
                     </div>
@@ -1128,7 +1229,11 @@ const baseResultList = computed(() => {
                     </select>
                   </div>
                   <div class="unit-grid-results">
-                    <div v-for="unit in convertGeneric(conversionInput, activeAngleUnit, angleUnits)" :key="unit.key" class="unit-card">
+                    <div
+                      v-for="unit in convertGeneric(conversionInput, activeAngleUnit, angleUnits)"
+                      :key="unit.key"
+                      class="unit-card"
+                    >
                       <span class="unit-name">{{ unit.name }}</span>
                       <span class="unit-val">{{ unit.value }}</span>
                     </div>
@@ -1165,7 +1270,11 @@ const baseResultList = computed(() => {
                     </select>
                   </div>
                   <div class="unit-grid-results">
-                    <div v-for="unit in convertGeneric(conversionInput, activeAreaUnit, areaUnits)" :key="unit.key" class="unit-card">
+                    <div
+                      v-for="unit in convertGeneric(conversionInput, activeAreaUnit, areaUnits)"
+                      :key="unit.key"
+                      class="unit-card"
+                    >
                       <span class="unit-name">{{ unit.name }}</span>
                       <span class="unit-val">{{ unit.value }}</span>
                     </div>
@@ -1178,11 +1287,17 @@ const baseResultList = computed(() => {
                   <div class="unit-input-row">
                     <input v-model.number="conversionInput" type="number" class="form-input" />
                     <select v-model="activeVolumeUnit" class="form-select">
-                      <option v-for="(v, k) in volumeUnits" :key="k" :value="k">{{ v.name }}</option>
+                      <option v-for="(v, k) in volumeUnits" :key="k" :value="k">
+                        {{ v.name }}
+                      </option>
                     </select>
                   </div>
                   <div class="unit-grid-results">
-                    <div v-for="unit in convertGeneric(conversionInput, activeVolumeUnit, volumeUnits)" :key="unit.key" class="unit-card">
+                    <div
+                      v-for="unit in convertGeneric(conversionInput, activeVolumeUnit, volumeUnits)"
+                      :key="unit.key"
+                      class="unit-card"
+                    >
                       <span class="unit-name">{{ unit.name }}</span>
                       <span class="unit-val">{{ unit.value }}</span>
                     </div>
@@ -1218,7 +1333,11 @@ const baseResultList = computed(() => {
                     </select>
                   </div>
                   <div class="unit-grid-results">
-                    <div v-for="unit in convertGeneric(conversionInput, activeSpeedUnit, speedUnits)" :key="unit.key" class="unit-card">
+                    <div
+                      v-for="unit in convertGeneric(conversionInput, activeSpeedUnit, speedUnits)"
+                      :key="unit.key"
+                      class="unit-card"
+                    >
                       <span class="unit-name">{{ unit.name }}</span>
                       <span class="unit-val">{{ unit.value }}</span>
                     </div>
@@ -1235,7 +1354,11 @@ const baseResultList = computed(() => {
                     </select>
                   </div>
                   <div class="unit-grid-results">
-                    <div v-for="unit in convertGeneric(conversionInput, activePowerUnit, powerUnits)" :key="unit.key" class="unit-card">
+                    <div
+                      v-for="unit in convertGeneric(conversionInput, activePowerUnit, powerUnits)"
+                      :key="unit.key"
+                      class="unit-card"
+                    >
                       <span class="unit-name">{{ unit.name }}</span>
                       <span class="unit-val">{{ unit.value }}</span>
                     </div>
@@ -1248,11 +1371,21 @@ const baseResultList = computed(() => {
                   <div class="unit-input-row">
                     <input v-model.number="conversionInput" type="number" class="form-input" />
                     <select v-model="activePressureUnit" class="form-select">
-                      <option v-for="(v, k) in pressureUnits" :key="k" :value="k">{{ v.name }}</option>
+                      <option v-for="(v, k) in pressureUnits" :key="k" :value="k">
+                        {{ v.name }}
+                      </option>
                     </select>
                   </div>
                   <div class="unit-grid-results">
-                    <div v-for="unit in convertGeneric(conversionInput, activePressureUnit, pressureUnits)" :key="unit.key" class="unit-card">
+                    <div
+                      v-for="unit in convertGeneric(
+                        conversionInput,
+                        activePressureUnit,
+                        pressureUnits,
+                      )"
+                      :key="unit.key"
+                      class="unit-card"
+                    >
                       <span class="unit-name">{{ unit.name }}</span>
                       <span class="unit-val">{{ unit.value }}</span>
                     </div>
@@ -1269,7 +1402,11 @@ const baseResultList = computed(() => {
                     </select>
                   </div>
                   <div class="unit-grid-results">
-                    <div v-for="unit in convertGeneric(conversionInput, activeForceUnit, forceUnits)" :key="unit.key" class="unit-card">
+                    <div
+                      v-for="unit in convertGeneric(conversionInput, activeForceUnit, forceUnits)"
+                      :key="unit.key"
+                      class="unit-card"
+                    >
                       <span class="unit-name">{{ unit.name }}</span>
                       <span class="unit-val">{{ unit.value }}</span>
                     </div>
@@ -1282,11 +1419,21 @@ const baseResultList = computed(() => {
                   <div class="unit-input-row">
                     <input v-model.number="conversionInput" type="number" class="form-input" />
                     <select v-model="activeThermalUnit" class="form-select">
-                      <option v-for="(v, k) in thermalUnits" :key="k" :value="k">{{ v.name }}</option>
+                      <option v-for="(v, k) in thermalUnits" :key="k" :value="k">
+                        {{ v.name }}
+                      </option>
                     </select>
                   </div>
                   <div class="unit-grid-results">
-                    <div v-for="unit in convertGeneric(conversionInput, activeThermalUnit, thermalUnits)" :key="unit.key" class="unit-card">
+                    <div
+                      v-for="unit in convertGeneric(
+                        conversionInput,
+                        activeThermalUnit,
+                        thermalUnits,
+                      )"
+                      :key="unit.key"
+                      class="unit-card"
+                    >
                       <span class="unit-name">{{ unit.name }}</span>
                       <span class="unit-val">{{ unit.value }}</span>
                     </div>
@@ -1361,7 +1508,9 @@ const baseResultList = computed(() => {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.1),
     0 20px 48px rgba(0, 0, 0, 0.3);
-  transition: filter 220ms ease, transform 220ms ease;
+  transition:
+    filter 220ms ease,
+    transform 220ms ease;
   transform-origin: left top;
   cursor: pointer;
   touch-action: none;
@@ -1537,8 +1686,12 @@ const baseResultList = computed(() => {
   font-size: 24px;
 }
 
-.icon-color-sky { color: #38bdf8; }
-.icon-color-rose { color: #fb7185; }
+.icon-color-sky {
+  color: #38bdf8;
+}
+.icon-color-rose {
+  color: #fb7185;
+}
 
 /* 2x4 styles */
 .converter-widget-2x4 {
@@ -1616,10 +1769,24 @@ const baseResultList = computed(() => {
   opacity: 0.85;
 }
 
-.btn-ctrl { background: #475569; color: #fff; }
-.btn-op { background: #38bdf8; color: #fff; }
-.btn-num { background: rgba(255, 255, 255, 0.12); color: #fff; }
-.btn-eq { background: #2563eb; color: #fff; grid-row: span 2; height: 100% !important; }
+.btn-ctrl {
+  background: #475569;
+  color: #fff;
+}
+.btn-op {
+  background: #38bdf8;
+  color: #fff;
+}
+.btn-num {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+.btn-eq {
+  background: #2563eb;
+  color: #fff;
+  grid-row: span 2;
+  height: 100% !important;
+}
 
 /* ----------------------------------------------------
    Modal & Detail Panel Styling
@@ -1644,7 +1811,7 @@ const baseResultList = computed(() => {
   border-radius: 24px;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 30px 80px rgba(0,0,0,0.35);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
   overflow: hidden;
   color: #1e293b;
 }
@@ -1911,7 +2078,8 @@ const baseResultList = computed(() => {
   color: #475569;
 }
 
-.form-input, .form-select {
+.form-input,
+.form-select {
   height: 40px;
   border: 1px solid #cbd5e1;
   border-radius: 10px;
@@ -1923,7 +2091,8 @@ const baseResultList = computed(() => {
   color: #0f172a;
 }
 
-.form-input:focus, .form-select:focus {
+.form-input:focus,
+.form-select:focus {
   border-color: #2563eb;
   background: #ffffff;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
@@ -1952,7 +2121,7 @@ const baseResultList = computed(() => {
 .btn-group-toggle button.active {
   background: #ffffff;
   color: #0f172a;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
 .result-show-box {
@@ -2121,16 +2290,34 @@ const baseResultList = computed(() => {
   border-radius: 10px;
 }
 
-.mt-4 { margin-top: 16px; }
-.mt-6 { margin-top: 24px; }
-.text-lg { font-size: 18px; }
-.text-xl { font-size: 20px; }
-.text-red-500 { color: #ef4444; }
-.font-bold { font-weight: 700; }
-.tracking-wide { letter-spacing: 0.5px; }
+.mt-4 {
+  margin-top: 16px;
+}
+.mt-6 {
+  margin-top: 24px;
+}
+.text-lg {
+  font-size: 18px;
+}
+.text-xl {
+  font-size: 20px;
+}
+.text-red-500 {
+  color: #ef4444;
+}
+.font-bold {
+  font-weight: 700;
+}
+.tracking-wide {
+  letter-spacing: 0.5px;
+}
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 </style>

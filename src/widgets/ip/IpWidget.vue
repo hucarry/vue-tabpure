@@ -37,7 +37,7 @@ const details = ref<IpDetails>({
   status: 'loading',
   baiduLatency: null,
   cfLatency: null,
-  githubLatency: null
+  githubLatency: null,
 })
 
 // WebRTC Local IP detection
@@ -47,21 +47,21 @@ async function detectLocalIp() {
     pc.createDataChannel('')
     const offer = await pc.createOffer()
     await pc.setLocalDescription(offer)
-    
+
     pc.onicecandidate = (ice) => {
       if (!ice || !ice.candidate || !ice.candidate.candidate) {
         if (localIp.value === '获取中...') localIp.value = '192.168.1.100 (模拟)'
         return
       }
       const ipMatch = /([0-9]{1,3}(\.[0-9]{1,3}){3}|[a-f0-9]{1,4}(:[a-f0-9]{1,4}){7})/.exec(
-        ice.candidate.candidate
+        ice.candidate.candidate,
       )
       if (ipMatch && ipMatch[1]) {
         localIp.value = ipMatch[1]
       }
       pc.close()
     }
-    
+
     // Timeout fallback
     setTimeout(() => {
       if (localIp.value === '获取中...') {
@@ -88,12 +88,12 @@ async function testLatency(url: string): Promise<number> {
 async function fetchIpInfo() {
   isRefreshing.value = true
   details.value.status = 'loading'
-  
+
   try {
     const res = await fetch('https://api.ip.sb/geoip')
     if (!res.ok) throw new Error('Failed to fetch from ip.sb')
     const data = await res.json()
-    
+
     details.value.ip = data.ip || 'Unknown'
     details.value.country = data.country || ''
     details.value.countryCode = data.country_code || ''
@@ -121,13 +121,13 @@ async function fetchIpInfo() {
   const [baidu, cf, github] = await Promise.all([
     testLatency('https://www.baidu.com/favicon.ico'),
     testLatency('https://1.1.1.1/cdn-cgi/trace'),
-    testLatency('https://github.com/favicon.ico')
+    testLatency('https://github.com/favicon.ico'),
   ])
-  
+
   details.value.baiduLatency = baidu
   details.value.cfLatency = cf
   details.value.githubLatency = github
-  
+
   isRefreshing.value = false
 }
 
@@ -161,7 +161,7 @@ function openDetailPanel(event: MouseEvent | PointerEvent) {
   const dx = pointerStart.value ? event.clientX - pointerStart.value.x : 0
   const dy = pointerStart.value ? event.clientY - pointerStart.value.y : 0
   const isDragClick = hasDragged.value || Math.sqrt(dx * dx + dy * dy) > dragClickThreshold
-  
+
   pointerStart.value = null
   hasDragged.value = false
 
@@ -210,7 +210,7 @@ const browserInfo = computed(() => {
   const ua = navigator.userAgent
   let browser = '未知浏览器'
   let os = '未知系统'
-  
+
   if (ua.includes('Firefox')) browser = 'Firefox'
   else if (ua.includes('Chrome')) browser = 'Chrome'
   else if (ua.includes('Safari')) browser = 'Safari'
@@ -253,7 +253,7 @@ const browserInfo = computed(() => {
             <span class="geo-label">{{ locationText }}</span>
           </footer>
         </div>
-        
+
         <!-- Right: Diagnostic stats -->
         <div class="ip-right-diagnostic">
           <h4 class="diagnostic-title">网络连接诊断</h4>
@@ -268,7 +268,9 @@ const browserInfo = computed(() => {
             </div>
             <div class="diag-item">
               <span class="diag-label">Cloudflare</span>
-              <span class="diag-val">{{ details.cfLatency ? `${details.cfLatency}ms` : '--' }}</span>
+              <span class="diag-val">{{
+                details.cfLatency ? `${details.cfLatency}ms` : '--'
+              }}</span>
             </div>
             <div class="diag-item">
               <span class="diag-label">系统环境</span>
@@ -292,9 +294,18 @@ const browserInfo = computed(() => {
           <span class="geo-label">{{ locationText }}</span>
         </footer>
         <div class="bottom-latency-bar">
-          <span class="latency-label">延迟: <b :class="latencyClass">{{ overallLatencyText }}</b></span>
-          <button class="refresh-ip-btn" type="button" @click.stop="fetchIpInfo" :disabled="isRefreshing">
-            <span class="material-symbols-outlined refresh-icon" :class="{ rotating: isRefreshing }">refresh</span>
+          <span class="latency-label"
+            >延迟: <b :class="latencyClass">{{ overallLatencyText }}</b></span
+          >
+          <button
+            class="refresh-ip-btn"
+            type="button"
+            @click.stop="fetchIpInfo"
+            :disabled="isRefreshing"
+          >
+            <span class="material-symbols-outlined refresh-icon" :class="{ rotating: isRefreshing }"
+              >refresh</span
+            >
           </button>
         </div>
       </div>
@@ -312,7 +323,9 @@ const browserInfo = computed(() => {
       <div v-else-if="layoutSize === '2x1'" class="layout-body-2x1">
         <span class="pulse-dot" :class="latencyClass"></span>
         <span class="ip-2x1-title">公网 IP</span>
-        <span class="ip-2x1-val mono">{{ details.ip.split('.').slice(0,2).join('.') + '.*.*' }}</span>
+        <span class="ip-2x1-val mono">{{
+          details.ip.split('.').slice(0, 2).join('.') + '.*.*'
+        }}</span>
         <span class="ip-2x1-geo">{{ details.city || '探测中' }}</span>
       </div>
 
@@ -347,14 +360,25 @@ const browserInfo = computed(() => {
                 <div class="diag-status-row">
                   <div class="status-indicator">
                     <span class="pulse-dot large-dot" :class="latencyClass"></span>
-                    <span class="status-title">{{ details.status === 'success' ? '连接良好' : '检测中...' }}</span>
+                    <span class="status-title">{{
+                      details.status === 'success' ? '连接良好' : '检测中...'
+                    }}</span>
                   </div>
-                  <button class="retest-btn" type="button" @click="fetchIpInfo" :disabled="isRefreshing">
-                    <span class="material-symbols-outlined btn-refresh-icon" :class="{ rotating: isRefreshing }">refresh</span>
+                  <button
+                    class="retest-btn"
+                    type="button"
+                    @click="fetchIpInfo"
+                    :disabled="isRefreshing"
+                  >
+                    <span
+                      class="material-symbols-outlined btn-refresh-icon"
+                      :class="{ rotating: isRefreshing }"
+                      >refresh</span
+                    >
                     <span>重新测试</span>
                   </button>
                 </div>
-                
+
                 <div class="main-ip-display">
                   <span class="diag-ip-val">{{ details.ip }}</span>
                   <span class="diag-isp-val">{{ details.isp }} · {{ details.asn }}</span>
@@ -392,23 +416,43 @@ const browserInfo = computed(() => {
                   <div class="latency-row">
                     <span class="target-name">国内骨干网 (Baidu)</span>
                     <div class="bar-wrapper">
-                      <div class="speed-bar" :style="{ width: `${Math.min(100, (details.baiduLatency || 0) / 3)}%` }" :class="latencyClass"></div>
+                      <div
+                        class="speed-bar"
+                        :style="{ width: `${Math.min(100, (details.baiduLatency || 0) / 3)}%` }"
+                        :class="latencyClass"
+                      ></div>
                     </div>
-                    <span class="target-ms">{{ details.baiduLatency !== null ? `${details.baiduLatency}ms` : '测试中' }}</span>
+                    <span class="target-ms">{{
+                      details.baiduLatency !== null ? `${details.baiduLatency}ms` : '测试中'
+                    }}</span>
                   </div>
                   <div class="latency-row">
                     <span class="target-name">国际联络节点 (Cloudflare)</span>
                     <div class="bar-wrapper">
-                      <div class="speed-bar" :style="{ width: `${Math.min(100, (details.cfLatency || 0) / 5)}%` }" :class="details.cfLatency && details.cfLatency < 120 ? 'good' : 'normal'"></div>
+                      <div
+                        class="speed-bar"
+                        :style="{ width: `${Math.min(100, (details.cfLatency || 0) / 5)}%` }"
+                        :class="details.cfLatency && details.cfLatency < 120 ? 'good' : 'normal'"
+                      ></div>
                     </div>
-                    <span class="target-ms">{{ details.cfLatency !== null ? `${details.cfLatency}ms` : '测试中' }}</span>
+                    <span class="target-ms">{{
+                      details.cfLatency !== null ? `${details.cfLatency}ms` : '测试中'
+                    }}</span>
                   </div>
                   <div class="latency-row">
                     <span class="target-name">开发者社区 (GitHub)</span>
                     <div class="bar-wrapper">
-                      <div class="speed-bar" :style="{ width: `${Math.min(100, (details.githubLatency || 0) / 10)}%` }" :class="details.githubLatency && details.githubLatency < 250 ? 'normal' : 'bad'"></div>
+                      <div
+                        class="speed-bar"
+                        :style="{ width: `${Math.min(100, (details.githubLatency || 0) / 10)}%` }"
+                        :class="
+                          details.githubLatency && details.githubLatency < 250 ? 'normal' : 'bad'
+                        "
+                      ></div>
                     </div>
-                    <span class="target-ms">{{ details.githubLatency !== null ? `${details.githubLatency}ms` : '测试中' }}</span>
+                    <span class="target-ms">{{
+                      details.githubLatency !== null ? `${details.githubLatency}ms` : '测试中'
+                    }}</span>
                   </div>
                 </div>
               </section>
@@ -465,7 +509,6 @@ const browserInfo = computed(() => {
   --label-center-x: calc(var(--tile-w) / 2);
 }
 
-
 .ip-widget {
   display: flex;
   min-width: 0;
@@ -480,7 +523,9 @@ const browserInfo = computed(() => {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.15),
     0 20px 48px rgba(0, 0, 0, 0.2);
-  transition: filter 220ms ease, transform 220ms ease;
+  transition:
+    filter 220ms ease,
+    transform 220ms ease;
   transform-origin: left top;
   cursor: pointer;
   touch-action: none;
@@ -550,7 +595,7 @@ const browserInfo = computed(() => {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  border-right: 1px solid rgba(255,255,255,0.08);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
   padding-right: 16px;
   height: 100%;
 }
@@ -592,9 +637,15 @@ const browserInfo = computed(() => {
   font-weight: 700;
 }
 
-.diag-val.good { color: #10b981; }
-.diag-val.normal { color: #f59e0b; }
-.diag-val.bad { color: #ef4444; }
+.diag-val.good {
+  color: #10b981;
+}
+.diag-val.normal {
+  color: #f59e0b;
+}
+.diag-val.bad {
+  color: #ef4444;
+}
 
 .mono {
   font-family: 'Courier New', Courier, monospace;
@@ -664,20 +715,26 @@ const browserInfo = computed(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-top: 1px solid rgba(255,255,255,0.06);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
   padding-top: 8px;
   margin-top: 8px;
   font-size: 11px;
 }
 
-.latency-label b.good { color: #10b981; }
-.latency-label b.normal { color: #f59e0b; }
-.latency-label b.bad { color: #ef4444; }
+.latency-label b.good {
+  color: #10b981;
+}
+.latency-label b.normal {
+  color: #f59e0b;
+}
+.latency-label b.bad {
+  color: #ef4444;
+}
 
 .refresh-ip-btn {
   background: transparent;
   border: 0;
-  color: rgba(255,255,255,0.6);
+  color: rgba(255, 255, 255, 0.6);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -697,8 +754,12 @@ const browserInfo = computed(() => {
 }
 
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* 1x2 Layout */
@@ -880,12 +941,12 @@ const browserInfo = computed(() => {
 .diag-card {
   border-radius: 20px;
   padding: 20px;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 .primary-diag-card {
   background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-  border: 1px solid rgba(255,255,255,0.06);
+  border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .diag-status-row {
@@ -912,7 +973,7 @@ const browserInfo = computed(() => {
 }
 
 .retest-btn {
-  background: rgba(255,255,255,0.08);
+  background: rgba(255, 255, 255, 0.08);
   border: 0;
   color: #fff;
   border-radius: 10px;
@@ -960,8 +1021,8 @@ const browserInfo = computed(() => {
 }
 
 .metric-card {
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.04);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.04);
   border-radius: 16px;
   padding: 14px;
   display: flex;
@@ -985,9 +1046,15 @@ const browserInfo = computed(() => {
   font-weight: 700;
 }
 
-.metric-val.good { color: #10b981; }
-.metric-val.normal { color: #f59e0b; }
-.metric-val.bad { color: #ef4444; }
+.metric-val.good {
+  color: #10b981;
+}
+.metric-val.normal {
+  color: #f59e0b;
+}
+.metric-val.bad {
+  color: #ef4444;
+}
 
 /* Latency Test List */
 .latency-list-section {
@@ -1004,8 +1071,8 @@ const browserInfo = computed(() => {
 }
 
 .latency-list {
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.04);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.04);
   border-radius: 18px;
   padding: 8px 16px;
 }
@@ -1014,7 +1081,7 @@ const browserInfo = computed(() => {
   display: flex;
   align-items: center;
   padding: 12px 0;
-  border-bottom: 1px solid rgba(255,255,255,0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .latency-row:last-child {
@@ -1031,7 +1098,7 @@ const browserInfo = computed(() => {
 .bar-wrapper {
   flex: 1;
   height: 6px;
-  background: rgba(255,255,255,0.05);
+  background: rgba(255, 255, 255, 0.05);
   border-radius: 99px;
   overflow: hidden;
   margin: 0 16px;
@@ -1043,9 +1110,15 @@ const browserInfo = computed(() => {
   transition: width 0.4s ease;
 }
 
-.speed-bar.good { background: #10b981; }
-.speed-bar.normal { background: #f59e0b; }
-.speed-bar.bad { background: #ef4444; }
+.speed-bar.good {
+  background: #10b981;
+}
+.speed-bar.normal {
+  background: #f59e0b;
+}
+.speed-bar.bad {
+  background: #ef4444;
+}
 
 .target-ms {
   font-size: 12px;
@@ -1057,16 +1130,25 @@ const browserInfo = computed(() => {
 
 /* Animation */
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes slideIn {
-  from { transform: translateX(100%); }
-  to { transform: translateX(0); }
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 
-.panel-fade-enter-active, .panel-fade-leave-active {
+.panel-fade-enter-active,
+.panel-fade-leave-active {
   transition: opacity 250ms;
 }
 .panel-fade-enter-active .ip-detail-drawer,
@@ -1074,7 +1156,8 @@ const browserInfo = computed(() => {
   transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.panel-fade-enter-from, .panel-fade-leave-to {
+.panel-fade-enter-from,
+.panel-fade-leave-to {
   opacity: 0;
 }
 .panel-fade-enter-from .ip-detail-drawer {

@@ -29,7 +29,7 @@ describe('useItabStore', () => {
         showQuote: false,
         iconStyle: 'triangle',
         timeFields: ['date', 42, 'seconds'],
-      })
+      }),
     )
 
     const store = useItabStore()
@@ -60,7 +60,7 @@ describe('useItabStore', () => {
           label: 'Example',
           url: 'https://example.com',
         }),
-      ])
+      ]),
     )
   })
 
@@ -78,7 +78,7 @@ describe('useItabStore', () => {
       url: 'https://google.com',
     })
     expect(JSON.parse(localStorage.getItem(linksStorageKey) ?? '{}').search).toEqual(
-      expect.arrayContaining([expect.objectContaining({ id: 'google', label: 'Google Search' })])
+      expect.arrayContaining([expect.objectContaining({ id: 'google', label: 'Google Search' })]),
     )
   })
 
@@ -100,12 +100,16 @@ describe('useItabStore', () => {
     store.removeItem('office', 'component:notes')
     store.addWidgetToTab('office', 'component:notes')
 
-    expect(store.widgetsByTab.office.some((widgetId) => widgetId.startsWith('component:notes#'))).toBe(true)
-    expect(store.layouts.office.some((item) => String(item.i).startsWith('component:notes#'))).toBe(true)
+    expect(
+      store.widgetsByTab.office.some((widgetId) => widgetId.startsWith('component:notes#')),
+    ).toBe(true)
+    expect(store.layouts.office.some((item) => String(item.i).startsWith('component:notes#'))).toBe(
+      true,
+    )
     expect(
       JSON.parse(localStorage.getItem(widgetsStorageKey) ?? '{}').office.some((widgetId: string) =>
-        widgetId.startsWith('component:notes#')
-      )
+        widgetId.startsWith('component:notes#'),
+      ),
     ).toBe(true)
   })
 
@@ -118,9 +122,12 @@ describe('useItabStore', () => {
 
     expect(store.widgetsByTab.office).not.toContain('component:notes')
     expect(store.layouts.office.some((item) => item.i === 'component:notes')).toBe(false)
-    expect(store.layouts.office.find((item) => item.i === 'app:bilibili')).toMatchObject({ w: 2, h: 2 })
+    expect(store.layouts.office.find((item) => item.i === 'app:bilibili')).toMatchObject({
+      w: 2,
+      h: 2,
+    })
     expect(JSON.parse(localStorage.getItem(widgetsStorageKey) ?? '{}').office).not.toContain(
-      'component:notes'
+      'component:notes',
     )
   })
 
@@ -142,7 +149,7 @@ describe('useItabStore', () => {
     store.setItemSize('search', 'app:google', '1x1')
 
     expect(JSON.parse(localStorage.getItem(layoutsStorageKey) ?? '{}').search).toEqual(
-      expect.arrayContaining([expect.objectContaining({ i: 'app:google', w: 1, h: 1 })])
+      expect.arrayContaining([expect.objectContaining({ i: 'app:google', w: 1, h: 1 })]),
     )
 
     setActivePinia(createPinia())
@@ -166,7 +173,7 @@ describe('useItabStore', () => {
     await nextTick()
 
     expect(JSON.parse(localStorage.getItem(layoutsStorageKey) ?? '{}').search).toEqual(
-      expect.arrayContaining([expect.objectContaining({ i: 'app:google', x: 2, y: 3 })])
+      expect.arrayContaining([expect.objectContaining({ i: 'app:google', x: 2, y: 3 })]),
     )
   })
 
@@ -175,7 +182,7 @@ describe('useItabStore', () => {
       widgetsStorageKey,
       JSON.stringify({
         search: ['component:notes'],
-      })
+      }),
     )
     setActivePinia(createPinia())
 

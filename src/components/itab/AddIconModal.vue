@@ -2,7 +2,12 @@
 import { ref, computed, onUnmounted, watch } from 'vue'
 import type { AppLink, LayoutSize, WidgetId } from '../../types/itab'
 import { widgetDefinitions, widgetComponentRegistry } from '../../widgets/registry'
-import { iconColors, predefinedWebsites, websiteCategories, type RecommendedWebsite } from './addIconModalData'
+import {
+  iconColors,
+  predefinedWebsites,
+  websiteCategories,
+  type RecommendedWebsite,
+} from './addIconModalData'
 import { useCustomIconForm, type LinkPayload } from '../../composables/useCustomIconForm'
 
 const props = defineProps<{
@@ -66,7 +71,8 @@ let isTiltListening = false
 
 function startTiltListeners() {
   if (isTiltListening) return
-  if (typeof document === 'undefined' || typeof window === 'undefined' || prefersReducedMotion()) return
+  if (typeof document === 'undefined' || typeof window === 'undefined' || prefersReducedMotion())
+    return
 
   document.addEventListener('pointermove', handleTiltPointerMove)
   document.addEventListener('pointerout', handleTiltPointerOut)
@@ -90,7 +96,7 @@ watch(
     }
     stopTiltListeners()
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 onUnmounted(stopTiltListeners)
@@ -114,17 +120,20 @@ const {
 } = useCustomIconForm()
 
 // Watch opening / editingLink change to prefill custom tab
-watch(() => props.isOpen, (newVal) => {
-  if (newVal) {
-    if (props.editingLink) {
-      activeSidebarTab.value = 'custom'
-      resetForEdit(props.editingLink)
-    } else {
-      activeSidebarTab.value = 'widget'
-      resetForAdd()
+watch(
+  () => props.isOpen,
+  (newVal) => {
+    if (newVal) {
+      if (props.editingLink) {
+        activeSidebarTab.value = 'custom'
+        resetForEdit(props.editingLink)
+      } else {
+        activeSidebarTab.value = 'widget'
+        resetForAdd()
+      }
     }
-  }
-})
+  },
+)
 
 // Search & Categories
 const searchQuery = ref('')
@@ -138,7 +147,7 @@ function handleAddCustom(keepOpen = false) {
   if (props.editingLink) {
     emit('update-link', {
       id: props.editingLink.id,
-      ...payload
+      ...payload,
     })
   } else {
     emit('add-link', payload)
@@ -158,9 +167,10 @@ function handleAddCustom(keepOpen = false) {
 const displayedWebsites = computed(() => {
   const list = predefinedWebsites[selectedCategory.value] || []
   if (!searchQuery.value) return list
-  return list.filter(item =>
-    item.name.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
-    item.desc.toLowerCase().includes(searchQuery.value.toLowerCase())
+  return list.filter(
+    (item) =>
+      item.name.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
+      item.desc.toLowerCase().includes(searchQuery.value.toLowerCase()),
   )
 })
 
@@ -170,7 +180,7 @@ function handleAddWebsite(item: RecommendedWebsite) {
     label: item.name,
     url: item.url,
     iconText: item.iconText,
-    symbol: item.symbol
+    symbol: item.symbol,
   })
 }
 
@@ -188,6 +198,10 @@ const converterSizeIndex = ref(3) // default to '2x2'
 const converterSize = computed(() => sizes[converterSizeIndex.value] as LayoutSize)
 const bookmarksSizeIndex = ref(3) // default to '2x2'
 const bookmarksSize = computed(() => sizes[bookmarksSizeIndex.value] as LayoutSize)
+const calendarSizeIndex = ref(3) // default to '2x2'
+const calendarSize = computed(() => sizes[calendarSizeIndex.value] as LayoutSize)
+const pomodoroSizeIndex = ref(3) // default to '2x2'
+const pomodoroSize = computed(() => sizes[pomodoroSizeIndex.value] as LayoutSize)
 
 function cycleSize(currentIndex: number, direction: number): number {
   const next = currentIndex + direction
@@ -203,10 +217,19 @@ function cycleSize(currentIndex: number, direction: number): number {
 function getWidgetStyle(size: LayoutSize) {
   let w = 79.2
   let h = 79.2
-  if (size === '1x2') { w = 199.2; h = 79.2; }
-  else if (size === '2x1') { w = 79.2; h = 199.2; }
-  else if (size === '2x2') { w = 199.2; h = 199.2; }
-  else if (size === '2x4') { w = 439.2; h = 199.2; }
+  if (size === '1x2') {
+    w = 199.2
+    h = 79.2
+  } else if (size === '2x1') {
+    w = 79.2
+    h = 199.2
+  } else if (size === '2x2') {
+    w = 199.2
+    h = 199.2
+  } else if (size === '2x4') {
+    w = 439.2
+    h = 199.2
+  }
 
   const previewBounds: Record<LayoutSize, { width: number; height: number }> = {
     '1x1': { width: 66, height: 66 },
@@ -240,24 +263,24 @@ function handleAddWidget(widgetId: WidgetId) {
         <div class="modal-body-layout">
           <!-- Left Sidebar Navigation (Standalone, no header above it) -->
           <aside class="modal-sidebar">
-            <button 
-              class="sidebar-item" 
+            <button
+              class="sidebar-item"
               :class="{ active: activeSidebarTab === 'widget' }"
               @click="activeSidebarTab = 'widget'"
             >
               <span class="material-symbols-outlined">widgets</span>
               <span>小组件</span>
             </button>
-            <button 
-              class="sidebar-item" 
+            <button
+              class="sidebar-item"
               :class="{ active: activeSidebarTab === 'nav' }"
               @click="activeSidebarTab = 'nav'"
             >
               <span class="material-symbols-outlined">explore</span>
               <span>网址导航</span>
             </button>
-            <button 
-              class="sidebar-item" 
+            <button
+              class="sidebar-item"
               :class="{ active: activeSidebarTab === 'custom' }"
               @click="activeSidebarTab = 'custom'"
             >
@@ -272,10 +295,10 @@ function handleAddWidget(widgetId: WidgetId) {
             <header class="modal-top-header">
               <div class="search-box-wrapper">
                 <span class="material-symbols-outlined search-icon">search</span>
-                <input 
-                  v-model="searchQuery" 
-                  type="text" 
-                  placeholder="输入并搜索" 
+                <input
+                  v-model="searchQuery"
+                  type="text"
+                  placeholder="输入并搜索"
                   class="modal-search-input"
                 />
               </div>
@@ -306,9 +329,9 @@ function handleAddWidget(widgetId: WidgetId) {
             </nav>
 
             <nav v-else-if="activeSidebarTab === 'nav'" class="categories-bar">
-              <button 
-                v-for="cat in categories" 
-                :key="cat" 
+              <button
+                v-for="cat in categories"
+                :key="cat"
                 class="category-btn"
                 :class="{ active: selectedCategory === cat }"
                 @click="selectedCategory = cat"
@@ -330,421 +353,714 @@ function handleAddWidget(widgetId: WidgetId) {
 
             <!-- Scrollable widgets/nav/custom content areas -->
             <main class="modal-content-area">
-            
-            <!-- Category 1: Widgets Panel -->
-            <template v-if="activeSidebarTab === 'widget'">
-              <div class="widgets-cards-grid">
-                
-                <!-- Widget 1: 备忘录 (Notes) -->
-                <div class="widget-promo-card">
-                  <div class="promo-card-info">
-                    <h4 class="promo-title">备忘录</h4>
-                    <p class="promo-desc">记录日期、提示和临时想法 (预览尺寸: {{ notesSize }})</p>
-                  </div>
-                  <div class="promo-card-preview-area">
-                    <button class="arrow-btn left-arrow" type="button" @click="notesSizeIndex = cycleSize(notesSizeIndex, -1)">
-                      <span class="material-symbols-outlined">chevron_left</span>
-                    </button>
-                    <div class="preview-device-mock live-widget-preview">
-                      <div class="live-widget-wrapper">
-                        <div class="live-widget-inner" :style="getWidgetStyle(notesSize)">
-                          <component :is="widgetComponentRegistry['component:notes']" :layout-size="notesSize" />
+              <!-- Category 1: Widgets Panel -->
+              <template v-if="activeSidebarTab === 'widget'">
+                <div class="widgets-cards-grid">
+                  <!-- Widget 1: 备忘录 (Notes) -->
+                  <div class="widget-promo-card">
+                    <div class="promo-card-info">
+                      <h4 class="promo-title">备忘录</h4>
+                      <p class="promo-desc">记录日期、提示和临时想法 (预览尺寸: {{ notesSize }})</p>
+                    </div>
+                    <div class="promo-card-preview-area">
+                      <button
+                        class="arrow-btn left-arrow"
+                        type="button"
+                        @click="notesSizeIndex = cycleSize(notesSizeIndex, -1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_left</span>
+                      </button>
+                      <div class="preview-device-mock live-widget-preview">
+                        <div class="live-widget-wrapper">
+                          <div class="live-widget-inner" :style="getWidgetStyle(notesSize)">
+                            <component
+                              :is="widgetComponentRegistry['component:notes']"
+                              :layout-size="notesSize"
+                            />
+                          </div>
                         </div>
                       </div>
+                      <button
+                        class="arrow-btn right-arrow"
+                        type="button"
+                        @click="notesSizeIndex = cycleSize(notesSizeIndex, 1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_right</span>
+                      </button>
                     </div>
-                    <button class="arrow-btn right-arrow" type="button" @click="notesSizeIndex = cycleSize(notesSizeIndex, 1)">
-                      <span class="material-symbols-outlined">chevron_right</span>
-                    </button>
-                  </div>
-                  <!-- Dots indicators -->
-                  <div class="carousel-dots">
-                    <span 
-                      v-for="(sz, idx) in sizes" 
-                      :key="sz" 
-                      class="dot" 
-                      :class="{ active: notesSizeIndex === idx }"
-                      @click="notesSizeIndex = idx"
-                      :title="sz"
-                      style="cursor: pointer;"
-                    ></span>
-                  </div>
-                  <div class="promo-footer">
-                    <span class="fire-hot">
-                      <span class="material-symbols-outlined fire-icon">local_fire_department</span>
-                      <span>999+</span>
-                    </span>
-                    <button class="add-widget-promo-btn" type="button" @click="handleAddWidget('component:notes')">添加</button>
-                  </div>
-                </div>
-
-                <!-- Widget 2: 天气预报 (Weather) -->
-                <div class="widget-promo-card">
-                  <div class="promo-card-info">
-                    <h4 class="promo-title">天气预报</h4>
-                    <p class="promo-desc">实时天气预报、多尺寸磁贴及详细气象面板 (预览尺寸: {{ weatherSize }})</p>
-                  </div>
-                  <div class="promo-card-preview-area">
-                    <button class="arrow-btn left-arrow" type="button" @click="weatherSizeIndex = cycleSize(weatherSizeIndex, -1)">
-                      <span class="material-symbols-outlined">chevron_left</span>
-                    </button>
-                    <div class="preview-device-mock live-widget-preview">
-                      <div class="live-widget-wrapper">
-                        <div class="live-widget-inner" :style="getWidgetStyle(weatherSize)">
-                          <component :is="widgetComponentRegistry['component:weather']" :layout-size="weatherSize" />
-                        </div>
-                      </div>
+                    <!-- Dots indicators -->
+                    <div class="carousel-dots">
+                      <span
+                        v-for="(sz, idx) in sizes"
+                        :key="sz"
+                        class="dot"
+                        :class="{ active: notesSizeIndex === idx }"
+                        @click="notesSizeIndex = idx"
+                        :title="sz"
+                        style="cursor: pointer"
+                      ></span>
                     </div>
-                    <button class="arrow-btn right-arrow" type="button" @click="weatherSizeIndex = cycleSize(weatherSizeIndex, 1)">
-                      <span class="material-symbols-outlined">chevron_right</span>
-                    </button>
-                  </div>
-                  <!-- Dots indicators -->
-                  <div class="carousel-dots">
-                    <span 
-                      v-for="(sz, idx) in sizes" 
-                      :key="sz" 
-                      class="dot" 
-                      :class="{ active: weatherSizeIndex === idx }"
-                      @click="weatherSizeIndex = idx"
-                      :title="sz"
-                      style="cursor: pointer;"
-                    ></span>
-                  </div>
-                  <div class="promo-footer">
-                    <span class="fire-hot">
-                      <span class="material-symbols-outlined fire-icon">local_fire_department</span>
-                      <span>999+</span>
-                    </span>
-                    <button class="add-widget-promo-btn" type="button" @click="handleAddWidget('component:weather')">添加</button>
-                  </div>
-                </div>
-
-                <!-- Widget 3: 倒数日 (Countdown) -->
-                <div class="widget-promo-card">
-                  <div class="promo-card-info">
-                    <h4 class="promo-title">倒数日</h4>
-                    <p class="promo-desc">记录日期、纪念日与倒数日，支持多种模板与日历展示 (预览尺寸: {{ countdownSize }})</p>
-                  </div>
-                  <div class="promo-card-preview-area">
-                    <button class="arrow-btn left-arrow" type="button" @click="countdownSizeIndex = cycleSize(countdownSizeIndex, -1)">
-                      <span class="material-symbols-outlined">chevron_left</span>
-                    </button>
-                    <div class="preview-device-mock live-widget-preview">
-                      <div class="live-widget-wrapper">
-                        <div class="live-widget-inner" :style="getWidgetStyle(countdownSize)">
-                          <component :is="widgetComponentRegistry['component:countdown']" :layout-size="countdownSize" />
-                        </div>
-                      </div>
-                    </div>
-                    <button class="arrow-btn right-arrow" type="button" @click="countdownSizeIndex = cycleSize(countdownSizeIndex, 1)">
-                      <span class="material-symbols-outlined">chevron_right</span>
-                    </button>
-                  </div>
-                  <!-- Dots indicators -->
-                  <div class="carousel-dots">
-                    <span 
-                      v-for="(sz, idx) in sizes" 
-                      :key="sz" 
-                      class="dot" 
-                      :class="{ active: countdownSizeIndex === idx }"
-                      @click="countdownSizeIndex = idx"
-                      :title="sz"
-                      style="cursor: pointer;"
-                    ></span>
-                  </div>
-                  <div class="promo-footer">
-                    <span class="fire-hot">
-                      <span class="material-symbols-outlined fire-icon">local_fire_department</span>
-                      <span>999+</span>
-                    </span>
-                    <button class="add-widget-promo-btn" type="button" @click="handleAddWidget('component:countdown')">添加</button>
-                  </div>
-                </div>
-
-                <!-- Widget 4: IP地址 (IP) -->
-                <div class="widget-promo-card">
-                  <div class="promo-card-info">
-                    <h4 class="promo-title">IP地址</h4>
-                    <p class="promo-desc">显示公网IP、地理位置、运营商及网络延迟诊断 (预览尺寸: {{ ipSize }})</p>
-                  </div>
-                  <div class="promo-card-preview-area">
-                    <button class="arrow-btn left-arrow" type="button" @click="ipSizeIndex = cycleSize(ipSizeIndex, -1)">
-                      <span class="material-symbols-outlined">chevron_left</span>
-                    </button>
-                    <div class="preview-device-mock live-widget-preview">
-                      <div class="live-widget-wrapper">
-                        <div class="live-widget-inner" :style="getWidgetStyle(ipSize)">
-                          <component :is="widgetComponentRegistry['component:ip']" :layout-size="ipSize" />
-                        </div>
-                      </div>
-                    </div>
-                    <button class="arrow-btn right-arrow" type="button" @click="ipSizeIndex = cycleSize(ipSizeIndex, 1)">
-                      <span class="material-symbols-outlined">chevron_right</span>
-                    </button>
-                  </div>
-                  <!-- Dots indicators -->
-                  <div class="carousel-dots">
-                    <span 
-                      v-for="(sz, idx) in sizes" 
-                      :key="sz" 
-                      class="dot" 
-                      :class="{ active: ipSizeIndex === idx }"
-                      @click="ipSizeIndex = idx"
-                      :title="sz"
-                      style="cursor: pointer;"
-                    ></span>
-                  </div>
-                  <div class="promo-footer">
-                    <span class="fire-hot">
-                      <span class="material-symbols-outlined fire-icon">local_fire_department</span>
-                      <span>999+</span>
-                    </span>
-                    <button class="add-widget-promo-btn" type="button" @click="handleAddWidget('component:ip')">添加</button>
-                  </div>
-                </div>
-
-                <!-- Widget 5: 换算器 (Converter) -->
-                <div class="widget-promo-card">
-                  <div class="promo-card-info">
-                    <h4 class="promo-title">换算器</h4>
-                    <p class="promo-desc">汇集计算器、房贷、个税、单位换算等多种实用工具 (预览尺寸: {{ converterSize }})</p>
-                  </div>
-                  <div class="promo-card-preview-area">
-                    <button class="arrow-btn left-arrow" type="button" @click="converterSizeIndex = cycleSize(converterSizeIndex, -1)">
-                      <span class="material-symbols-outlined">chevron_left</span>
-                    </button>
-                    <div class="preview-device-mock live-widget-preview">
-                      <div class="live-widget-wrapper">
-                        <div class="live-widget-inner" :style="getWidgetStyle(converterSize)">
-                          <component :is="widgetComponentRegistry['component:converter']" :layout-size="converterSize" />
-                        </div>
-                      </div>
-                    </div>
-                    <button class="arrow-btn right-arrow" type="button" @click="converterSizeIndex = cycleSize(converterSizeIndex, 1)">
-                      <span class="material-symbols-outlined">chevron_right</span>
-                    </button>
-                  </div>
-                  <!-- Dots indicators -->
-                  <div class="carousel-dots">
-                    <span 
-                      v-for="(sz, idx) in sizes" 
-                      :key="sz" 
-                      class="dot" 
-                      :class="{ active: converterSizeIndex === idx }"
-                      @click="converterSizeIndex = idx"
-                      :title="sz"
-                      style="cursor: pointer;"
-                    ></span>
-                  </div>
-                  <div class="promo-footer">
-                    <span class="fire-hot">
-                      <span class="material-symbols-outlined fire-icon">local_fire_department</span>
-                      <span>999+</span>
-                    </span>
-                    <button class="add-widget-promo-btn" type="button" @click="handleAddWidget('component:converter')">添加</button>
-                  </div>
-                </div>
-
-                <!-- Widget 6: 书签管理 (Bookmarks) -->
-                <div class="widget-promo-card">
-                  <div class="promo-card-info">
-                    <h4 class="promo-title">书签管理</h4>
-                    <p class="promo-desc">集中管理您的网页书签，并支持批量导入到桌面导航 (预览尺寸: {{ bookmarksSize }})</p>
-                  </div>
-                  <div class="promo-card-preview-area">
-                    <button class="arrow-btn left-arrow" type="button" @click="bookmarksSizeIndex = cycleSize(bookmarksSizeIndex, -1)">
-                      <span class="material-symbols-outlined">chevron_left</span>
-                    </button>
-                    <div class="preview-device-mock live-widget-preview">
-                      <div class="live-widget-wrapper">
-                        <div class="live-widget-inner" :style="getWidgetStyle(bookmarksSize)">
-                          <component :is="widgetComponentRegistry['component:bookmarks']" :layout-size="bookmarksSize" />
-                        </div>
-                      </div>
-                    </div>
-                    <button class="arrow-btn right-arrow" type="button" @click="bookmarksSizeIndex = cycleSize(bookmarksSizeIndex, 1)">
-                      <span class="material-symbols-outlined">chevron_right</span>
-                    </button>
-                  </div>
-                  <!-- Dots indicators -->
-                  <div class="carousel-dots">
-                    <span 
-                      v-for="(sz, idx) in sizes" 
-                      :key="sz" 
-                      class="dot" 
-                      :class="{ active: bookmarksSizeIndex === idx }"
-                      @click="bookmarksSizeIndex = idx"
-                      :title="sz"
-                      style="cursor: pointer;"
-                    ></span>
-                  </div>
-                  <div class="promo-footer">
-                    <span class="fire-hot">
-                      <span class="material-symbols-outlined fire-icon">local_fire_department</span>
-                      <span>999+</span>
-                    </span>
-                    <button class="add-widget-promo-btn" type="button" @click="handleAddWidget('component:bookmarks')">添加</button>
-                  </div>
-                </div>
-
-              </div>
-            </template>
-
-            <!-- Category 2: Web Navigation Panel -->
-            <template v-else-if="activeSidebarTab === 'nav'">
-              <div class="cards-scroll-container">
-                <div class="cards-grid navigation-cards-grid">
-                  <div v-for="item in displayedWebsites" :key="item.name" class="nav-website-card">
-                    <!-- Icon wrapper with solid colored background -->
-                    <div class="nav-card-icon-wrapper" :style="{ background: item.symbol ? '#ef4444' : '#3b82f6' }">
-                      <span v-if="item.symbol" class="material-symbols-outlined nav-card-icon">{{ item.symbol }}</span>
-                      <span v-else class="nav-card-icon-text">{{ item.iconText || item.name[0] }}</span>
-                    </div>
-                    <!-- Right content layout -->
-                    <div class="nav-card-main-content">
-                      <div class="nav-card-title-row">
-                        <h4 class="nav-card-title">{{ item.name }}</h4>
-                        <span class="material-symbols-outlined nav-card-link-icon">link</span>
-                      </div>
-                      <p class="nav-card-desc">{{ item.desc }}</p>
-                      <div class="nav-card-footer">
-                        <button 
-                          class="nav-card-add-btn" 
-                          type="button"
-                          @click="handleAddWebsite(item)"
+                    <div class="promo-footer">
+                      <span class="fire-hot">
+                        <span class="material-symbols-outlined fire-icon"
+                          >local_fire_department</span
                         >
-                          添加
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <!-- Load more button at the bottom center -->
-                <div class="load-more-row">
-                  <button class="load-more-btn" type="button">加载更多</button>
-                </div>
-              </div>
-            </template>
-
-            <!-- Category 3: Custom Icon Designer -->
-            <template v-else-if="activeSidebarTab === 'custom'">
-              <div class="custom-icon-designer">
-                
-                <!-- Form Fields -->
-                <div class="designer-form">
-                  
-                  <div class="designer-row">
-                    <label class="row-label">地址</label>
-                    <div class="input-with-action">
-                      <span class="material-symbols-outlined input-prefix-icon">link</span>
-                      <input 
-                        v-model="customUrl" 
-                        type="text" 
-                        placeholder="https://" 
-                        class="designer-input"
-                      />
-                      <button class="fetch-btn" type="button" @click="fetchIcon" :disabled="isFetchingIcon">
-                        {{ isFetchingIcon ? '获取中' : '获取图标' }}
+                        <span>999+</span>
+                      </span>
+                      <button
+                        class="add-widget-promo-btn"
+                        type="button"
+                        @click="handleAddWidget('component:notes')"
+                      >
+                        添加
                       </button>
                     </div>
                   </div>
 
-                  <div class="designer-row">
-                    <label class="row-label">名称</label>
-                    <div class="input-container">
-                      <span class="material-symbols-outlined input-prefix-icon">edit</span>
-                      <input 
-                        v-model="customName" 
-                        type="text" 
-                        placeholder="网站名称" 
-                        class="designer-input"
-                      />
+                  <!-- Widget 2: 天气预报 (Weather) -->
+                  <div class="widget-promo-card">
+                    <div class="promo-card-info">
+                      <h4 class="promo-title">天气预报</h4>
+                      <p class="promo-desc">
+                        实时天气预报、多尺寸磁贴及详细气象面板 (预览尺寸: {{ weatherSize }})
+                      </p>
                     </div>
-                  </div>
-
-                  <div class="designer-row">
-                    <label class="row-label">图标颜色</label>
-                    <div class="color-palette">
-                      <button 
-                        v-for="color in iconColors" 
-                        :key="color" 
-                        class="color-swatch"
-                        :style="{ background: color }"
-                        :class="{ active: selectedColor === color }"
+                    <div class="promo-card-preview-area">
+                      <button
+                        class="arrow-btn left-arrow"
                         type="button"
-                        @click="selectedColor = color"
-                      />
+                        @click="weatherSizeIndex = cycleSize(weatherSizeIndex, -1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_left</span>
+                      </button>
+                      <div class="preview-device-mock live-widget-preview">
+                        <div class="live-widget-wrapper">
+                          <div class="live-widget-inner" :style="getWidgetStyle(weatherSize)">
+                            <component
+                              :is="widgetComponentRegistry['component:weather']"
+                              :layout-size="weatherSize"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        class="arrow-btn right-arrow"
+                        type="button"
+                        @click="weatherSizeIndex = cycleSize(weatherSizeIndex, 1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_right</span>
+                      </button>
+                    </div>
+                    <!-- Dots indicators -->
+                    <div class="carousel-dots">
+                      <span
+                        v-for="(sz, idx) in sizes"
+                        :key="sz"
+                        class="dot"
+                        :class="{ active: weatherSizeIndex === idx }"
+                        @click="weatherSizeIndex = idx"
+                        :title="sz"
+                        style="cursor: pointer"
+                      ></span>
+                    </div>
+                    <div class="promo-footer">
+                      <span class="fire-hot">
+                        <span class="material-symbols-outlined fire-icon"
+                          >local_fire_department</span
+                        >
+                        <span>999+</span>
+                      </span>
+                      <button
+                        class="add-widget-promo-btn"
+                        type="button"
+                        @click="handleAddWidget('component:weather')"
+                      >
+                        添加
+                      </button>
                     </div>
                   </div>
 
-                  <div class="designer-row">
-                    <label class="row-label">图标文字</label>
-                    <div class="input-container icon-text-input-wrap">
-                      <span class="material-symbols-outlined input-prefix-icon">edit_note</span>
-                      <input 
-                        v-model="customIconText" 
-                        type="text" 
-                        placeholder="A" 
-                        class="designer-input"
-                        maxlength="4"
-                      />
+                  <!-- Widget 3: 倒数日 (Countdown) -->
+                  <div class="widget-promo-card">
+                    <div class="promo-card-info">
+                      <h4 class="promo-title">倒数日</h4>
+                      <p class="promo-desc">
+                        记录日期、纪念日与倒数日，支持多种模板与日历展示 (预览尺寸:
+                        {{ countdownSize }})
+                      </p>
+                    </div>
+                    <div class="promo-card-preview-area">
+                      <button
+                        class="arrow-btn left-arrow"
+                        type="button"
+                        @click="countdownSizeIndex = cycleSize(countdownSizeIndex, -1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_left</span>
+                      </button>
+                      <div class="preview-device-mock live-widget-preview">
+                        <div class="live-widget-wrapper">
+                          <div class="live-widget-inner" :style="getWidgetStyle(countdownSize)">
+                            <component
+                              :is="widgetComponentRegistry['component:countdown']"
+                              :layout-size="countdownSize"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        class="arrow-btn right-arrow"
+                        type="button"
+                        @click="countdownSizeIndex = cycleSize(countdownSizeIndex, 1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_right</span>
+                      </button>
+                    </div>
+                    <!-- Dots indicators -->
+                    <div class="carousel-dots">
+                      <span
+                        v-for="(sz, idx) in sizes"
+                        :key="sz"
+                        class="dot"
+                        :class="{ active: countdownSizeIndex === idx }"
+                        @click="countdownSizeIndex = idx"
+                        :title="sz"
+                        style="cursor: pointer"
+                      ></span>
+                    </div>
+                    <div class="promo-footer">
+                      <span class="fire-hot">
+                        <span class="material-symbols-outlined fire-icon"
+                          >local_fire_department</span
+                        >
+                        <span>999+</span>
+                      </span>
+                      <button
+                        class="add-widget-promo-btn"
+                        type="button"
+                        @click="handleAddWidget('component:countdown')"
+                      >
+                        添加
+                      </button>
                     </div>
                   </div>
 
-                  <!-- Preview Options -->
-                  <div class="designer-row select-preview-row">
-                    <div class="previews-group">
-                      <div class="preview-option-card" :class="{ selected: iconType === 'text' }" @click="iconType = 'text'">
-                        <div class="preview-box text-preview squircle-preview-box" :style="{ background: selectedColor }">
-                          {{ computedIconText }}
-                          <span v-if="iconType === 'text'" class="checkmark-badge">✓</span>
+                  <!-- Widget 4: IP地址 (IP) -->
+                  <div class="widget-promo-card">
+                    <div class="promo-card-info">
+                      <h4 class="promo-title">IP地址</h4>
+                      <p class="promo-desc">
+                        显示公网IP、地理位置、运营商及网络延迟诊断 (预览尺寸: {{ ipSize }})
+                      </p>
+                    </div>
+                    <div class="promo-card-preview-area">
+                      <button
+                        class="arrow-btn left-arrow"
+                        type="button"
+                        @click="ipSizeIndex = cycleSize(ipSizeIndex, -1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_left</span>
+                      </button>
+                      <div class="preview-device-mock live-widget-preview">
+                        <div class="live-widget-wrapper">
+                          <div class="live-widget-inner" :style="getWidgetStyle(ipSize)">
+                            <component
+                              :is="widgetComponentRegistry['component:ip']"
+                              :layout-size="ipSize"
+                            />
+                          </div>
                         </div>
-                        <span class="preview-label">文字图标</span>
                       </div>
-
-                      <div v-if="officialIconUrl" class="preview-option-card" :class="{ selected: iconType === 'official' }" @click="iconType = 'official'">
-                        <div class="preview-box official-preview squircle-preview-box" :style="{ background: selectedColor }">
-                          <img :src="officialIconUrl" alt="官方图标" style="max-width: 60%; max-height: 60%; object-fit: contain; pointer-events: none;" />
-                          <span v-if="iconType === 'official'" class="checkmark-badge">✓</span>
-                        </div>
-                        <span class="preview-label">官方图标</span>
-                      </div>
-
-                      <div class="preview-option-card upload-trigger" :class="{ selected: iconType === 'image' }" @click="iconType = 'image'">
-                        <div class="preview-box upload-box squircle-preview-box">
-                          <span class="material-symbols-outlined">add</span>
-                        </div>
-                        <span class="preview-label">上传</span>
-                      </div>
+                      <button
+                        class="arrow-btn right-arrow"
+                        type="button"
+                        @click="ipSizeIndex = cycleSize(ipSizeIndex, 1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_right</span>
+                      </button>
+                    </div>
+                    <!-- Dots indicators -->
+                    <div class="carousel-dots">
+                      <span
+                        v-for="(sz, idx) in sizes"
+                        :key="sz"
+                        class="dot"
+                        :class="{ active: ipSizeIndex === idx }"
+                        @click="ipSizeIndex = idx"
+                        :title="sz"
+                        style="cursor: pointer"
+                      ></span>
+                    </div>
+                    <div class="promo-footer">
+                      <span class="fire-hot">
+                        <span class="material-symbols-outlined fire-icon"
+                          >local_fire_department</span
+                        >
+                        <span>999+</span>
+                      </span>
+                      <button
+                        class="add-widget-promo-btn"
+                        type="button"
+                        @click="handleAddWidget('component:ip')"
+                      >
+                        添加
+                      </button>
                     </div>
                   </div>
 
-                  <!-- Form Submits -->
-                  <div class="designer-row submit-actions-row">
-                    <button 
-                      class="designer-btn save-btn" 
-                      type="button"
-                      :disabled="!customName || !customUrl"
-                      @click="handleAddCustom(false)"
-                    >
-                      保存
-                    </button>
-                    <button 
-                      v-if="!props.editingLink"
-                      class="designer-btn continue-btn" 
-                      type="button"
-                      :disabled="!customName || !customUrl"
-                      @click="handleAddCustom(true)"
-                    >
-                      保存并继续
-                    </button>
+                  <!-- Widget 5: 换算器 (Converter) -->
+                  <div class="widget-promo-card">
+                    <div class="promo-card-info">
+                      <h4 class="promo-title">换算器</h4>
+                      <p class="promo-desc">
+                        汇集计算器、房贷、个税、单位换算等多种实用工具 (预览尺寸:
+                        {{ converterSize }})
+                      </p>
+                    </div>
+                    <div class="promo-card-preview-area">
+                      <button
+                        class="arrow-btn left-arrow"
+                        type="button"
+                        @click="converterSizeIndex = cycleSize(converterSizeIndex, -1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_left</span>
+                      </button>
+                      <div class="preview-device-mock live-widget-preview">
+                        <div class="live-widget-wrapper">
+                          <div class="live-widget-inner" :style="getWidgetStyle(converterSize)">
+                            <component
+                              :is="widgetComponentRegistry['component:converter']"
+                              :layout-size="converterSize"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        class="arrow-btn right-arrow"
+                        type="button"
+                        @click="converterSizeIndex = cycleSize(converterSizeIndex, 1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_right</span>
+                      </button>
+                    </div>
+                    <!-- Dots indicators -->
+                    <div class="carousel-dots">
+                      <span
+                        v-for="(sz, idx) in sizes"
+                        :key="sz"
+                        class="dot"
+                        :class="{ active: converterSizeIndex === idx }"
+                        @click="converterSizeIndex = idx"
+                        :title="sz"
+                        style="cursor: pointer"
+                      ></span>
+                    </div>
+                    <div class="promo-footer">
+                      <span class="fire-hot">
+                        <span class="material-symbols-outlined fire-icon"
+                          >local_fire_department</span
+                        >
+                        <span>999+</span>
+                      </span>
+                      <button
+                        class="add-widget-promo-btn"
+                        type="button"
+                        @click="handleAddWidget('component:converter')"
+                      >
+                        添加
+                      </button>
+                    </div>
                   </div>
 
+                  <!-- Widget 6: 书签管理 (Bookmarks) -->
+                  <div class="widget-promo-card">
+                    <div class="promo-card-info">
+                      <h4 class="promo-title">书签管理</h4>
+                      <p class="promo-desc">
+                        集中管理您的网页书签，并支持批量导入到桌面导航 (预览尺寸:
+                        {{ bookmarksSize }})
+                      </p>
+                    </div>
+                    <div class="promo-card-preview-area">
+                      <button
+                        class="arrow-btn left-arrow"
+                        type="button"
+                        @click="bookmarksSizeIndex = cycleSize(bookmarksSizeIndex, -1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_left</span>
+                      </button>
+                      <div class="preview-device-mock live-widget-preview">
+                        <div class="live-widget-wrapper">
+                          <div class="live-widget-inner" :style="getWidgetStyle(bookmarksSize)">
+                            <component
+                              :is="widgetComponentRegistry['component:bookmarks']"
+                              :layout-size="bookmarksSize"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        class="arrow-btn right-arrow"
+                        type="button"
+                        @click="bookmarksSizeIndex = cycleSize(bookmarksSizeIndex, 1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_right</span>
+                      </button>
+                    </div>
+                    <!-- Dots indicators -->
+                    <div class="carousel-dots">
+                      <span
+                        v-for="(sz, idx) in sizes"
+                        :key="sz"
+                        class="dot"
+                        :class="{ active: bookmarksSizeIndex === idx }"
+                        @click="bookmarksSizeIndex = idx"
+                        :title="sz"
+                        style="cursor: pointer"
+                      ></span>
+                    </div>
+                    <div class="promo-footer">
+                      <span class="fire-hot">
+                        <span class="material-symbols-outlined fire-icon"
+                          >local_fire_department</span
+                        >
+                        <span>999+</span>
+                      </span>
+                      <button
+                        class="add-widget-promo-btn"
+                        type="button"
+                        @click="handleAddWidget('component:bookmarks')"
+                      >
+                        添加
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Widget 7: 万年历 (Calendar) -->
+                  <div class="widget-promo-card">
+                    <div class="promo-card-info">
+                      <h4 class="promo-title">万年历</h4>
+                      <p class="promo-desc">
+                        提供公农历转换、节气、黄历宜忌查询以及日程代办管理 (预览尺寸:
+                        {{ calendarSize }})
+                      </p>
+                    </div>
+                    <div class="promo-card-preview-area">
+                      <button
+                        class="arrow-btn left-arrow"
+                        type="button"
+                        @click="calendarSizeIndex = cycleSize(calendarSizeIndex, -1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_left</span>
+                      </button>
+                      <div class="preview-device-mock live-widget-preview">
+                        <div class="live-widget-wrapper">
+                          <div class="live-widget-inner" :style="getWidgetStyle(calendarSize)">
+                            <component
+                              :is="widgetComponentRegistry['component:calendar']"
+                              :layout-size="calendarSize"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        class="arrow-btn right-arrow"
+                        type="button"
+                        @click="calendarSizeIndex = cycleSize(calendarSizeIndex, 1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_right</span>
+                      </button>
+                    </div>
+                    <!-- Dots indicators -->
+                    <div class="carousel-dots">
+                      <span
+                        v-for="(sz, idx) in sizes"
+                        :key="sz"
+                        class="dot"
+                        :class="{ active: calendarSizeIndex === idx }"
+                        @click="calendarSizeIndex = idx"
+                        :title="sz"
+                        style="cursor: pointer"
+                      ></span>
+                    </div>
+                    <div class="promo-footer">
+                      <span class="fire-hot">
+                        <span class="material-symbols-outlined fire-icon"
+                          >local_fire_department</span
+                        >
+                        <span>999+</span>
+                      </span>
+                      <button
+                        class="add-widget-promo-btn"
+                        type="button"
+                        @click="handleAddWidget('component:calendar')"
+                      >
+                        添加
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Widget 8: 番茄时钟 (Pomodoro) -->
+                  <div class="widget-promo-card">
+                    <div class="promo-card-info">
+                      <h4 class="promo-title">番茄时钟</h4>
+                      <p class="promo-desc">
+                        经典番茄工作法时钟，支持自定义专注与休息时间，并自带白噪音控制与历史专注统计
+                        (预览尺寸:
+                        {{ pomodoroSize }})
+                      </p>
+                    </div>
+                    <div class="promo-card-preview-area">
+                      <button
+                        class="arrow-btn left-arrow"
+                        type="button"
+                        @click="pomodoroSizeIndex = cycleSize(pomodoroSizeIndex, -1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_left</span>
+                      </button>
+                      <div class="preview-device-mock live-widget-preview">
+                        <div class="live-widget-wrapper">
+                          <div class="live-widget-inner" :style="getWidgetStyle(pomodoroSize)">
+                            <component
+                              :is="widgetComponentRegistry['component:pomodoro']"
+                              :layout-size="pomodoroSize"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        class="arrow-btn right-arrow"
+                        type="button"
+                        @click="pomodoroSizeIndex = cycleSize(pomodoroSizeIndex, 1)"
+                      >
+                        <span class="material-symbols-outlined">chevron_right</span>
+                      </button>
+                    </div>
+                    <!-- Dots indicators -->
+                    <div class="carousel-dots">
+                      <span
+                        v-for="(sz, idx) in sizes"
+                        :key="sz"
+                        class="dot"
+                        :class="{ active: pomodoroSizeIndex === idx }"
+                        @click="pomodoroSizeIndex = idx"
+                        :title="sz"
+                        style="cursor: pointer"
+                      ></span>
+                    </div>
+                    <div class="promo-footer">
+                      <span class="fire-hot">
+                        <span class="material-symbols-outlined fire-icon"
+                          >local_fire_department</span
+                        >
+                        <span>999+</span>
+                      </span>
+                      <button
+                        class="add-widget-promo-btn"
+                        type="button"
+                        @click="handleAddWidget('component:pomodoro')"
+                      >
+                        添加
+                      </button>
+                    </div>
+                  </div>
                 </div>
+              </template>
 
-              </div>
-            </template>
-          </main>
+              <!-- Category 2: Web Navigation Panel -->
+              <template v-else-if="activeSidebarTab === 'nav'">
+                <div class="cards-scroll-container">
+                  <div class="cards-grid navigation-cards-grid">
+                    <div
+                      v-for="item in displayedWebsites"
+                      :key="item.name"
+                      class="nav-website-card"
+                    >
+                      <!-- Icon wrapper with solid colored background -->
+                      <div
+                        class="nav-card-icon-wrapper"
+                        :style="{ background: item.symbol ? '#ef4444' : '#3b82f6' }"
+                      >
+                        <span v-if="item.symbol" class="material-symbols-outlined nav-card-icon">{{
+                          item.symbol
+                        }}</span>
+                        <span v-else class="nav-card-icon-text">{{
+                          item.iconText || item.name[0]
+                        }}</span>
+                      </div>
+                      <!-- Right content layout -->
+                      <div class="nav-card-main-content">
+                        <div class="nav-card-title-row">
+                          <h4 class="nav-card-title">{{ item.name }}</h4>
+                          <span class="material-symbols-outlined nav-card-link-icon">link</span>
+                        </div>
+                        <p class="nav-card-desc">{{ item.desc }}</p>
+                        <div class="nav-card-footer">
+                          <button
+                            class="nav-card-add-btn"
+                            type="button"
+                            @click="handleAddWebsite(item)"
+                          >
+                            添加
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Load more button at the bottom center -->
+                  <div class="load-more-row">
+                    <button class="load-more-btn" type="button">加载更多</button>
+                  </div>
+                </div>
+              </template>
+
+              <!-- Category 3: Custom Icon Designer -->
+              <template v-else-if="activeSidebarTab === 'custom'">
+                <div class="custom-icon-designer">
+                  <!-- Form Fields -->
+                  <div class="designer-form">
+                    <div class="designer-row">
+                      <label class="row-label">地址</label>
+                      <div class="input-with-action">
+                        <span class="material-symbols-outlined input-prefix-icon">link</span>
+                        <input
+                          v-model="customUrl"
+                          type="text"
+                          placeholder="https://"
+                          class="designer-input"
+                        />
+                        <button
+                          class="fetch-btn"
+                          type="button"
+                          @click="fetchIcon"
+                          :disabled="isFetchingIcon"
+                        >
+                          {{ isFetchingIcon ? '获取中' : '获取图标' }}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="designer-row">
+                      <label class="row-label">名称</label>
+                      <div class="input-container">
+                        <span class="material-symbols-outlined input-prefix-icon">edit</span>
+                        <input
+                          v-model="customName"
+                          type="text"
+                          placeholder="网站名称"
+                          class="designer-input"
+                        />
+                      </div>
+                    </div>
+
+                    <div class="designer-row">
+                      <label class="row-label">图标颜色</label>
+                      <div class="color-palette">
+                        <button
+                          v-for="color in iconColors"
+                          :key="color"
+                          class="color-swatch"
+                          :style="{ background: color }"
+                          :class="{ active: selectedColor === color }"
+                          type="button"
+                          @click="selectedColor = color"
+                        />
+                      </div>
+                    </div>
+
+                    <div class="designer-row">
+                      <label class="row-label">图标文字</label>
+                      <div class="input-container icon-text-input-wrap">
+                        <span class="material-symbols-outlined input-prefix-icon">edit_note</span>
+                        <input
+                          v-model="customIconText"
+                          type="text"
+                          placeholder="A"
+                          class="designer-input"
+                          maxlength="4"
+                        />
+                      </div>
+                    </div>
+
+                    <!-- Preview Options -->
+                    <div class="designer-row select-preview-row">
+                      <div class="previews-group">
+                        <div
+                          class="preview-option-card"
+                          :class="{ selected: iconType === 'text' }"
+                          @click="iconType = 'text'"
+                        >
+                          <div
+                            class="preview-box text-preview squircle-preview-box"
+                            :style="{ background: selectedColor }"
+                          >
+                            {{ computedIconText }}
+                            <span v-if="iconType === 'text'" class="checkmark-badge">✓</span>
+                          </div>
+                          <span class="preview-label">文字图标</span>
+                        </div>
+
+                        <div
+                          v-if="officialIconUrl"
+                          class="preview-option-card"
+                          :class="{ selected: iconType === 'official' }"
+                          @click="iconType = 'official'"
+                        >
+                          <div
+                            class="preview-box official-preview squircle-preview-box"
+                            :style="{ background: selectedColor }"
+                          >
+                            <img
+                              :src="officialIconUrl"
+                              alt="官方图标"
+                              style="
+                                max-width: 60%;
+                                max-height: 60%;
+                                object-fit: contain;
+                                pointer-events: none;
+                              "
+                            />
+                            <span v-if="iconType === 'official'" class="checkmark-badge">✓</span>
+                          </div>
+                          <span class="preview-label">官方图标</span>
+                        </div>
+
+                        <div
+                          class="preview-option-card upload-trigger"
+                          :class="{ selected: iconType === 'image' }"
+                          @click="iconType = 'image'"
+                        >
+                          <div class="preview-box upload-box squircle-preview-box">
+                            <span class="material-symbols-outlined">add</span>
+                          </div>
+                          <span class="preview-label">上传</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Form Submits -->
+                    <div class="designer-row submit-actions-row">
+                      <button
+                        class="designer-btn save-btn"
+                        type="button"
+                        :disabled="!customName || !customUrl"
+                        @click="handleAddCustom(false)"
+                      >
+                        保存
+                      </button>
+                      <button
+                        v-if="!props.editingLink"
+                        class="designer-btn continue-btn"
+                        type="button"
+                        :disabled="!customName || !customUrl"
+                        @click="handleAddCustom(true)"
+                      >
+                        保存并继续
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </template>
+            </main>
           </div>
         </div>
       </div>
@@ -772,7 +1088,7 @@ function handleAddWidget(widgetId: WidgetId) {
   backdrop-filter: blur(50px);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 28px;
-  box-shadow: 
+  box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.15),
     0 30px 70px rgba(0, 0, 0, 0.55);
   color: #f3f4f6;
@@ -1486,7 +1802,8 @@ function handleAddWidget(widgetId: WidgetId) {
   flex-shrink: 0;
 }
 
-.input-container, .input-with-action {
+.input-container,
+.input-with-action {
   position: relative;
   flex: 1;
   display: flex;
@@ -1554,7 +1871,9 @@ function handleAddWidget(widgetId: WidgetId) {
   border: 2px solid transparent;
   cursor: pointer;
   padding: 0;
-  transition: transform 150ms ease, border-color 150ms ease;
+  transition:
+    transform 150ms ease,
+    border-color 150ms ease;
 }
 
 .color-swatch:hover {

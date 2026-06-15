@@ -42,114 +42,164 @@ const activeSidebarTab = ref<SettingsTab>('subscribe')
 // Form reactive values computed map to store
 const newTabSearch = computed({
   get: () => itabStore.settings.newTabSearch,
-  set: (val) => { itabStore.settings.newTabSearch = val }
+  set: (val) => {
+    itabStore.settings.newTabSearch = val
+  },
 })
 const newTabIcon = computed({
   get: () => itabStore.settings.newTabIcon,
-  set: (val) => { itabStore.settings.newTabIcon = val }
+  set: (val) => {
+    itabStore.settings.newTabIcon = val
+  },
 })
 
 const showSearch = computed({
   get: () => itabStore.settings.showSearch,
-  set: (val) => { itabStore.settings.showSearch = val }
+  set: (val) => {
+    itabStore.settings.showSearch = val
+  },
 })
 const searchHeight = computed({
   get: () => itabStore.settings.searchHeight,
-  set: (val) => { itabStore.settings.searchHeight = Number(val) }
+  set: (val) => {
+    itabStore.settings.searchHeight = Number(val)
+  },
 })
 const searchRadius = computed({
   get: () => itabStore.settings.searchRadius,
-  set: (val) => { itabStore.settings.searchRadius = Number(val) }
+  set: (val) => {
+    itabStore.settings.searchRadius = Number(val)
+  },
 })
 const searchOpacity = computed({
   get: () => itabStore.settings.searchOpacity,
-  set: (val) => { itabStore.settings.searchOpacity = Number(val) }
+  set: (val) => {
+    itabStore.settings.searchOpacity = Number(val)
+  },
 })
 const searchHistory = computed({
   get: () => itabStore.settings.searchHistory,
-  set: (val) => { itabStore.settings.searchHistory = val }
+  set: (val) => {
+    itabStore.settings.searchHistory = val
+  },
 })
 const autoTranslate = computed({
   get: () => itabStore.settings.autoTranslate,
-  set: (val) => { itabStore.settings.autoTranslate = val }
+  set: (val) => {
+    itabStore.settings.autoTranslate = val
+  },
 })
 const searchSuggestion = computed({
   get: () => itabStore.settings.searchSuggestion,
-  set: (val) => { itabStore.settings.searchSuggestion = val }
+  set: (val) => {
+    itabStore.settings.searchSuggestion = val
+  },
 })
 
 const iconStyle = computed({
   get: () => itabStore.settings.iconStyle,
-  set: (val) => { itabStore.settings.iconStyle = val }
+  set: (val) => {
+    itabStore.settings.iconStyle = val
+  },
 })
 const iconSize = computed({
   get: () => itabStore.settings.iconSize,
-  set: (val) => { itabStore.settings.iconSize = Number(val) }
+  set: (val) => {
+    itabStore.settings.iconSize = Number(val)
+  },
 })
 const iconRadius = computed({
   get: () => itabStore.settings.iconRadius,
-  set: (val) => { itabStore.settings.iconRadius = Number(val) }
+  set: (val) => {
+    itabStore.settings.iconRadius = Number(val)
+  },
 })
 const iconOpacity = computed({
   get: () => itabStore.settings.iconOpacity,
-  set: (val) => { itabStore.settings.iconOpacity = Number(val) }
+  set: (val) => {
+    itabStore.settings.iconOpacity = Number(val)
+  },
 })
 const syncSpacing = computed({
   get: () => itabStore.settings.syncSpacing,
-  set: (val) => { itabStore.settings.syncSpacing = val }
+  set: (val) => {
+    itabStore.settings.syncSpacing = val
+  },
 })
 const iconSpacing = computed({
   get: () => itabStore.settings.iconSpacing,
-  set: (val) => { itabStore.settings.iconSpacing = Number(val) }
+  set: (val) => {
+    itabStore.settings.iconSpacing = Number(val)
+  },
 })
 const showIconName = computed({
   get: () => itabStore.settings.showIconName,
-  set: (val) => { itabStore.settings.showIconName = val }
+  set: (val) => {
+    itabStore.settings.showIconName = val
+  },
 })
 const iconTextSize = computed({
   get: () => itabStore.settings.iconTextSize,
-  set: (val) => { itabStore.settings.iconTextSize = Number(val) }
+  set: (val) => {
+    itabStore.settings.iconTextSize = Number(val)
+  },
 })
 const iconNameColor = computed({
   get: () => itabStore.settings.iconNameColor,
-  set: (val) => { itabStore.settings.iconNameColor = val }
+  set: (val) => {
+    itabStore.settings.iconNameColor = val
+  },
 })
 const iconUnit = computed({
   get: () => itabStore.settings.iconUnit,
-  set: (val) => { itabStore.settings.iconUnit = val }
+  set: (val) => {
+    itabStore.settings.iconUnit = val
+  },
 })
 const iconMaxWidth = computed({
   get: () => itabStore.settings.iconMaxWidth,
-  set: (val) => { itabStore.settings.iconMaxWidth = Number(val) }
+  set: (val) => {
+    itabStore.settings.iconMaxWidth = Number(val)
+  },
 })
 
 // dateTime
 const showTime = computed({
   get: () => itabStore.settings.showTime,
-  set: (val) => { itabStore.settings.showTime = val }
+  set: (val) => {
+    itabStore.settings.showTime = val
+  },
 })
 const timeFields = computed({
   get: () => itabStore.settings.timeFields || [],
-  set: (val) => { itabStore.settings.timeFields = val }
+  set: (val) => {
+    itabStore.settings.timeFields = val
+  },
 })
 const timeSize = computed({
   get: () => itabStore.settings.timeSize,
-  set: (val) => { itabStore.settings.timeSize = Number(val) }
+  set: (val) => {
+    itabStore.settings.timeSize = Number(val)
+  },
 })
 const timeFont = computed({
   get: () => itabStore.settings.timeFont,
-  set: (val) => { itabStore.settings.timeFont = val }
+  set: (val) => {
+    itabStore.settings.timeFont = val
+  },
 })
 const timeColor = computed({
   get: () => itabStore.settings.timeColor,
-  set: (val) => { itabStore.settings.timeColor = val }
+  set: (val) => {
+    itabStore.settings.timeColor = val
+  },
 })
 
 function toggleTimeField(field: string) {
   const fields = [...timeFields.value]
   const idx = fields.indexOf(field)
   if (idx !== -1) {
-    timeFields.value = fields.filter(f => f !== field)
+    timeFields.value = fields.filter((f) => f !== field)
   } else {
     timeFields.value = [...fields, field]
   }
@@ -158,58 +208,85 @@ function toggleTimeField(field: string) {
 // themeWallpaper
 const darkMode = computed({
   get: () => itabStore.settings.darkMode,
-  set: (val) => { itabStore.settings.darkMode = val }
+  set: (val) => {
+    itabStore.settings.darkMode = val
+  },
 })
 const followSystem = computed({
   get: () => itabStore.settings.followSystem,
-  set: (val) => { itabStore.settings.followSystem = val }
+  set: (val) => {
+    itabStore.settings.followSystem = val
+  },
 })
 const themeColor = computed({
   get: () => itabStore.settings.themeColor,
-  set: (val) => { itabStore.settings.themeColor = val }
+  set: (val) => {
+    itabStore.settings.themeColor = val
+  },
 })
 const wallpaperMask = computed({
   get: () => itabStore.settings.wallpaperMask,
-  set: (val) => { itabStore.settings.wallpaperMask = Number(val) }
+  set: (val) => {
+    itabStore.settings.wallpaperMask = Number(val)
+  },
 })
 const wallpaperBlur = computed({
   get: () => itabStore.settings.wallpaperBlur,
-  set: (val) => { itabStore.settings.wallpaperBlur = Number(val) }
+  set: (val) => {
+    itabStore.settings.wallpaperBlur = Number(val)
+  },
 })
 const autoWallpaper = computed({
   get: () => itabStore.settings.autoWallpaper,
-  set: (val) => { itabStore.settings.autoWallpaper = val }
+  set: (val) => {
+    itabStore.settings.autoWallpaper = val
+  },
 })
 const showWallpaperSwitch = computed({
   get: () => itabStore.settings.showWallpaperSwitch,
-  set: (val) => { itabStore.settings.showWallpaperSwitch = val }
+  set: (val) => {
+    itabStore.settings.showWallpaperSwitch = val
+  },
 })
 const wallpaperUrl = computed({
   get: () => itabStore.settings.wallpaperUrl,
-  set: (val) => { itabStore.settings.wallpaperUrl = val }
+  set: (val) => {
+    itabStore.settings.wallpaperUrl = val
+  },
 })
 const wallpaperSource = computed({
   get: () => itabStore.settings.wallpaperSource,
-  set: (val) => { itabStore.settings.wallpaperSource = val }
+  set: (val) => {
+    itabStore.settings.wallpaperSource = val
+  },
 })
 const wallpaperAuthor = computed({
   get: () => itabStore.settings.wallpaperAuthor || '',
-  set: (val) => { itabStore.settings.wallpaperAuthor = val }
+  set: (val) => {
+    itabStore.settings.wallpaperAuthor = val
+  },
 })
 const wallpaperAuthorUrl = computed({
   get: () => itabStore.settings.wallpaperAuthorUrl || '',
-  set: (val) => { itabStore.settings.wallpaperAuthorUrl = val }
+  set: (val) => {
+    itabStore.settings.wallpaperAuthorUrl = val
+  },
 })
 const wallpaperDownloadUrl = computed({
   get: () => itabStore.settings.wallpaperDownloadUrl || '',
-  set: (val) => { itabStore.settings.wallpaperDownloadUrl = val }
+  set: (val) => {
+    itabStore.settings.wallpaperDownloadUrl = val
+  },
 })
-const defaultWallpaperUrl = 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80'
+const defaultWallpaperUrl =
+  'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80'
 const wallpaperFileInputRef = ref<HTMLInputElement | null>(null)
 const wallpaperStatus = ref('')
 const isFetchingWallpaper = ref(false)
 const wallpaperPreviewUrl = computed(() => wallpaperUrl.value || defaultWallpaperUrl)
-const pexelsApiKey = ((import.meta as unknown as { env?: Record<string, string> }).env?.VITE_PEXELS_API_KEY || '').trim()
+const pexelsApiKey = (
+  (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_PEXELS_API_KEY || ''
+).trim()
 
 interface PexelsPhoto {
   photographer: string
@@ -259,17 +336,20 @@ async function fetchPexelsWallpaper() {
 
   try {
     const page = Math.max(1, Math.floor(Math.random() * 30))
-    const response = await fetch(`https://api.pexels.com/v1/search?query=nature%20wallpaper&orientation=landscape&per_page=1&page=${page}`, {
-      headers: {
-        Authorization: pexelsApiKey,
+    const response = await fetch(
+      `https://api.pexels.com/v1/search?query=nature%20wallpaper&orientation=landscape&per_page=1&page=${page}`,
+      {
+        headers: {
+          Authorization: pexelsApiKey,
+        },
       },
-    })
+    )
 
     if (!response.ok) {
       throw new Error('Pexels request failed')
     }
 
-    const data = await response.json() as PexelsSearchResponse
+    const data = (await response.json()) as PexelsSearchResponse
     const photo = data.photos[0]
     if (!photo) {
       throw new Error('No wallpaper found')
@@ -308,37 +388,53 @@ function downloadWallpaper() {
 // layout
 const layoutMode = computed({
   get: () => itabStore.settings.layoutMode,
-  set: (val) => { itabStore.settings.layoutMode = val }
+  set: (val) => {
+    itabStore.settings.layoutMode = val
+  },
 })
 const showQuote = computed({
   get: () => itabStore.settings.showQuote,
-  set: (val) => { itabStore.settings.showQuote = val }
+  set: (val) => {
+    itabStore.settings.showQuote = val
+  },
 })
 
 // sidebar
 const sidebarPosition = computed({
   get: () => itabStore.settings.sidebarPosition,
-  set: (val) => { itabStore.settings.sidebarPosition = val }
+  set: (val) => {
+    itabStore.settings.sidebarPosition = val
+  },
 })
 const sidebarAutoHide = computed({
   get: () => itabStore.settings.sidebarAutoHide,
-  set: (val) => { itabStore.settings.sidebarAutoHide = val }
+  set: (val) => {
+    itabStore.settings.sidebarAutoHide = val
+  },
 })
 const sidebarRememberGroup = computed({
   get: () => itabStore.settings.sidebarRememberGroup,
-  set: (val) => { itabStore.settings.sidebarRememberGroup = val }
+  set: (val) => {
+    itabStore.settings.sidebarRememberGroup = val
+  },
 })
 const sidebarScrollGroup = computed({
   get: () => itabStore.settings.sidebarScrollGroup,
-  set: (val) => { itabStore.settings.sidebarScrollGroup = val }
+  set: (val) => {
+    itabStore.settings.sidebarScrollGroup = val
+  },
 })
 const sidebarOpacity = computed({
   get: () => itabStore.settings.sidebarOpacity,
-  set: (val) => { itabStore.settings.sidebarOpacity = Number(val) }
+  set: (val) => {
+    itabStore.settings.sidebarOpacity = Number(val)
+  },
 })
 const sidebarWidth = computed({
   get: () => itabStore.settings.sidebarWidth,
-  set: (val) => { itabStore.settings.sidebarWidth = Number(val) }
+  set: (val) => {
+    itabStore.settings.sidebarWidth = Number(val)
+  },
 })
 
 const backupEmail = ref('')
@@ -461,7 +557,7 @@ const timeColors = [
   '#fef08a',
   '#fef9c3',
   '#bbf7d0',
-  'linear-gradient(135deg, #ec4899, #3b82f6)'
+  'linear-gradient(135deg, #ec4899, #3b82f6)',
 ]
 
 const themeColors = [
@@ -474,7 +570,7 @@ const themeColors = [
   '#eab308',
   '#f97316',
   '#dc2626',
-  'linear-gradient(135deg, #3b82f6, #8b5cf6)'
+  'linear-gradient(135deg, #3b82f6, #8b5cf6)',
 ]
 
 const iconColors = [
@@ -485,7 +581,7 @@ const iconColors = [
   '#eab308',
   '#f97316',
   '#ef4444',
-  'linear-gradient(135deg, #f43f5e, #10b981)'
+  'linear-gradient(135deg, #f43f5e, #10b981)',
 ]
 
 function handleClose() {
@@ -512,13 +608,17 @@ function selectSettingsTab(tab: SettingsTab) {
         <!-- Sidebar Navigation -->
         <aside class="modal-sidebar">
           <!-- User Profile Icon Section -->
-          <div 
-            class="user-profile-header" 
+          <div
+            class="user-profile-header"
             :class="{ active: activeSidebarTab === 'user' }"
             @click="activeSidebarTab = 'user'"
           >
             <div class="user-avatar-wrap">
-              <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCUv2Ljjc64AkP--cGig7Zbi4AiCKMPjEYmnD6pm-O3DOH5HlnH09IrAM_VaOuNxFH8pnWxzIVu2g-9jz2NuaNff7RcUsTqQcrpLpzpFgB5mmsiw33tGJsmKPYqEaEoO6CBCk976FKBbgpSdoHlCpYfp5k8qt26rmSDixiUeakUghGiXzKnabzuxllt59naO1zQiENjdXdnDp8jFYkmFuQ04C5evZwrljKy2nsDEnox00VFClbvhSOaD3bCZGgwWAYUpYFaUs1yLsYG" alt="用户头像" class="user-avatar" />
+              <img
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuCUv2Ljjc64AkP--cGig7Zbi4AiCKMPjEYmnD6pm-O3DOH5HlnH09IrAM_VaOuNxFH8pnWxzIVu2g-9jz2NuaNff7RcUsTqQcrpLpzpFgB5mmsiw33tGJsmKPYqEaEoO6CBCk976FKBbgpSdoHlCpYfp5k8qt26rmSDixiUeakUghGiXzKnabzuxllt59naO1zQiENjdXdnDp8jFYkmFuQ04C5evZwrljKy2nsDEnox00VFClbvhSOaD3bCZGgwWAYUpYFaUs1yLsYG"
+                alt="用户头像"
+                class="user-avatar"
+              />
             </div>
             <span class="user-profile-name">葫芦</span>
           </div>
@@ -527,88 +627,88 @@ function selectSettingsTab(tab: SettingsTab) {
 
           <!-- Rest of the tabs -->
           <div class="sidebar-menu-list">
-            <button 
-              class="sidebar-item" 
+            <button
+              class="sidebar-item"
               :class="{ active: activeSidebarTab === 'subscribe' }"
               @click="activeSidebarTab = 'subscribe'"
             >
               <span class="material-symbols-outlined">stars</span>
               <span>订阅中心</span>
             </button>
-            <button 
-              class="sidebar-item" 
+            <button
+              class="sidebar-item"
               :class="{ active: activeSidebarTab === 'openMethod' }"
               @click="activeSidebarTab = 'openMethod'"
             >
               <span class="material-symbols-outlined">open_in_new</span>
               <span>打开方式</span>
             </button>
-            <button 
-              class="sidebar-item" 
+            <button
+              class="sidebar-item"
               :class="{ active: activeSidebarTab === 'searchBar' }"
               @click="activeSidebarTab = 'searchBar'"
             >
               <span class="material-symbols-outlined">search</span>
               <span>搜索栏</span>
             </button>
-            <button 
-              class="sidebar-item" 
+            <button
+              class="sidebar-item"
               :class="{ active: activeSidebarTab === 'icon' }"
               @click="activeSidebarTab = 'icon'"
             >
               <span class="material-symbols-outlined">crop_square</span>
               <span>图标</span>
             </button>
-            <button 
-              class="sidebar-item" 
+            <button
+              class="sidebar-item"
               :class="{ active: activeSidebarTab === 'dateTime' }"
               @click="activeSidebarTab = 'dateTime'"
             >
               <span class="material-symbols-outlined">schedule</span>
               <span>时间/日期</span>
             </button>
-            <button 
-              class="sidebar-item" 
+            <button
+              class="sidebar-item"
               :class="{ active: activeSidebarTab === 'themeWallpaper' }"
               @click="activeSidebarTab = 'themeWallpaper'"
             >
               <span class="material-symbols-outlined">palette</span>
               <span>主题/壁纸</span>
             </button>
-            <button 
-              class="sidebar-item" 
+            <button
+              class="sidebar-item"
               :class="{ active: activeSidebarTab === 'layout' }"
               @click="activeSidebarTab = 'layout'"
             >
               <span class="material-symbols-outlined">grid_view</span>
               <span>布局</span>
             </button>
-            <button 
-              class="sidebar-item" 
+            <button
+              class="sidebar-item"
               :class="{ active: activeSidebarTab === 'sidebar' }"
               @click="activeSidebarTab = 'sidebar'"
             >
               <span class="material-symbols-outlined">dock_to_left</span>
               <span>侧边栏</span>
             </button>
-            <button 
-              class="sidebar-item" 
+            <button
+              class="sidebar-item"
               :class="{ active: activeSidebarTab === 'backup' }"
               @click="selectSettingsTab('backup')"
             >
               <span class="material-symbols-outlined">cloud_sync</span>
               <span>备份与恢复</span>
             </button>
-            <button 
-              class="sidebar-item" 
+            <button
+              class="sidebar-item"
               :class="{ active: activeSidebarTab === 'reset' }"
               @click="activeSidebarTab = 'reset'"
             >
               <span class="material-symbols-outlined">settings_backup_restore</span>
               <span>重置设置</span>
             </button>
-            <button 
-              class="sidebar-item" 
+            <button
+              class="sidebar-item"
               :class="{ active: activeSidebarTab === 'about' }"
               @click="activeSidebarTab = 'about'"
             >
@@ -624,17 +724,32 @@ function selectSettingsTab(tab: SettingsTab) {
           <header class="modal-top-header">
             <div class="header-titles">
               <h2 class="settings-panel-title">
-                {{ activeSidebarTab === 'user' ? '个人信息' :
-                   activeSidebarTab === 'subscribe' ? '订阅中心' :
-                   activeSidebarTab === 'openMethod' ? '打开方式' :
-                   activeSidebarTab === 'searchBar' ? '搜索栏' :
-                   activeSidebarTab === 'icon' ? '图标' : '选项设置' }}
+                {{
+                  activeSidebarTab === 'user'
+                    ? '个人信息'
+                    : activeSidebarTab === 'subscribe'
+                      ? '订阅中心'
+                      : activeSidebarTab === 'openMethod'
+                        ? '打开方式'
+                        : activeSidebarTab === 'searchBar'
+                          ? '搜索栏'
+                          : activeSidebarTab === 'icon'
+                            ? '图标'
+                            : '选项设置'
+                }}
               </h2>
               <p class="settings-panel-subtitle">
-                {{ activeSidebarTab === 'subscribe' ? '订阅更多丰富功能' :
-                   activeSidebarTab === 'openMethod' ? '图标、搜索结果' :
-                   activeSidebarTab === 'searchBar' ? '搜索栏样式、翻译' :
-                   activeSidebarTab === 'icon' ? '图标样式、图标间距、宽度' : '' }}
+                {{
+                  activeSidebarTab === 'subscribe'
+                    ? '订阅更多丰富功能'
+                    : activeSidebarTab === 'openMethod'
+                      ? '图标、搜索结果'
+                      : activeSidebarTab === 'searchBar'
+                        ? '搜索栏样式、翻译'
+                        : activeSidebarTab === 'icon'
+                          ? '图标样式、图标间距、宽度'
+                          : ''
+                }}
               </p>
             </div>
             <!-- Close Button -->
@@ -645,13 +760,16 @@ function selectSettingsTab(tab: SettingsTab) {
 
           <!-- Main Scroll Content Area -->
           <main class="modal-content-area">
-            
             <!-- PANEL 1: USER PROFILE -->
             <div v-if="activeSidebarTab === 'user'" class="settings-group-stack">
               <div class="settings-card user-info-card">
                 <div class="user-avatar-row">
                   <div class="avatar-large-wrap">
-                    <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCUv2Ljjc64AkP--cGig7Zbi4AiCKMPjEYmnD6pm-O3DOH5HlnH09IrAM_VaOuNxFH8pnWxzIVu2g-9jz2NuaNff7RcUsTqQcrpLpzpFgB5mmsiw33tGJsmKPYqEaEoO6CBCk976FKBbgpSdoHlCpYfp5k8qt26rmSDixiUeakUghGiXzKnabzuxllt59naO1zQiENjdXdnDp8jFYkmFuQ04C5evZwrljKy2nsDEnox00VFClbvhSOaD3bCZGgwWAYUpYFaUs1yLsYG" alt="Avatar" class="avatar-large" />
+                    <img
+                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuCUv2Ljjc64AkP--cGig7Zbi4AiCKMPjEYmnD6pm-O3DOH5HlnH09IrAM_VaOuNxFH8pnWxzIVu2g-9jz2NuaNff7RcUsTqQcrpLpzpFgB5mmsiw33tGJsmKPYqEaEoO6CBCk976FKBbgpSdoHlCpYfp5k8qt26rmSDixiUeakUghGiXzKnabzuxllt59naO1zQiENjdXdnDp8jFYkmFuQ04C5evZwrljKy2nsDEnox00VFClbvhSOaD3bCZGgwWAYUpYFaUs1yLsYG"
+                      alt="Avatar"
+                      class="avatar-large"
+                    />
                   </div>
                   <button class="avatar-more-btn">
                     <span class="material-symbols-outlined">more_horiz</span>
@@ -686,7 +804,9 @@ function selectSettingsTab(tab: SettingsTab) {
               </div>
 
               <!-- Action Card 1 -->
-              <button class="settings-card action-single-card flex justify-center text-blue-400 font-semibold">
+              <button
+                class="settings-card action-single-card flex justify-center text-blue-400 font-semibold"
+              >
                 同步到本地
               </button>
 
@@ -694,20 +814,30 @@ function selectSettingsTab(tab: SettingsTab) {
 
               <!-- Action Card 2 -->
               <div class="settings-card flex flex-col gap-4 p-5">
-                <button class="text-left text-blue-400 font-semibold hover:opacity-80">立即备份</button>
+                <button class="text-left text-blue-400 font-semibold hover:opacity-80">
+                  立即备份
+                </button>
                 <div class="card-inner-divider"></div>
-                <button class="text-left text-blue-400 font-semibold hover:opacity-80">恢复历史数据</button>
+                <button class="text-left text-blue-400 font-semibold hover:opacity-80">
+                  恢复历史数据
+                </button>
               </div>
 
               <!-- Action Card 3 -->
               <div class="settings-card flex flex-col gap-4 p-5">
-                <button class="text-left text-blue-400 font-semibold hover:opacity-80">导出本地数据</button>
+                <button class="text-left text-blue-400 font-semibold hover:opacity-80">
+                  导出本地数据
+                </button>
                 <div class="card-inner-divider"></div>
-                <button class="text-left text-blue-400 font-semibold hover:opacity-80">导入备份数据</button>
+                <button class="text-left text-blue-400 font-semibold hover:opacity-80">
+                  导入备份数据
+                </button>
               </div>
 
               <!-- Logout -->
-              <button class="settings-card action-single-card flex justify-center text-red-500 font-semibold">
+              <button
+                class="settings-card action-single-card flex justify-center text-red-500 font-semibold"
+              >
                 退出登录
               </button>
             </div>
@@ -717,7 +847,9 @@ function selectSettingsTab(tab: SettingsTab) {
               <div class="settings-card p-5 flex flex-col gap-4">
                 <div class="flex flex-col gap-1">
                   <span class="font-medium text-[14px] text-gray-800">Supabase 云同步</span>
-                  <span class="text-xs text-gray-400">{{ backupStatusText || '使用邮箱魔法链接登录后同步数据' }}</span>
+                  <span class="text-xs text-gray-400">{{
+                    backupStatusText || '使用邮箱魔法链接登录后同步数据'
+                  }}</span>
                 </div>
                 <div class="flex gap-2">
                   <input
@@ -731,7 +863,9 @@ function selectSettingsTab(tab: SettingsTab) {
                     type="button"
                     :disabled="isBackupBusy"
                     @click="handleBackupLogin"
-                  >登录</button>
+                  >
+                    登录
+                  </button>
                 </div>
               </div>
 
@@ -752,14 +886,18 @@ function selectSettingsTab(tab: SettingsTab) {
                   type="button"
                   :disabled="isBackupBusy"
                   @click="handleUploadBackup"
-                >立即备份</button>
+                >
+                  立即备份
+                </button>
                 <div class="card-inner-divider"></div>
                 <button
                   class="text-left text-blue-400 font-semibold hover:opacity-80 disabled:opacity-50"
                   type="button"
                   :disabled="isBackupBusy"
                   @click="handleRestoreCloudBackup"
-                >恢复历史数据</button>
+                >
+                  恢复历史数据
+                </button>
               </div>
 
               <div class="settings-card flex flex-col gap-4 p-5">
@@ -767,14 +905,18 @@ function selectSettingsTab(tab: SettingsTab) {
                   class="text-left text-blue-400 font-semibold hover:opacity-80"
                   type="button"
                   @click="exportBackupFile"
-                >导出本地数据</button>
+                >
+                  导出本地数据
+                </button>
                 <div class="card-inner-divider"></div>
                 <button
                   class="text-left text-blue-400 font-semibold hover:opacity-80 disabled:opacity-50"
                   type="button"
                   :disabled="isBackupBusy"
                   @click="openBackupFilePicker"
-                >导入备份数据</button>
+                >
+                  导入备份数据
+                </button>
                 <input
                   ref="backupFileInputRef"
                   type="file"
@@ -801,7 +943,9 @@ function selectSettingsTab(tab: SettingsTab) {
               </div>
 
               <!-- Orders button -->
-              <button class="settings-card p-5 flex justify-between items-center text-left hover:bg-white/5 transition-colors">
+              <button
+                class="settings-card p-5 flex justify-between items-center text-left hover:bg-white/5 transition-colors"
+              >
                 <span class="font-semibold text-[15px] text-white">我的订单</span>
                 <span class="material-symbols-outlined text-white/40">chevron_right</span>
               </button>
@@ -844,7 +988,13 @@ function selectSettingsTab(tab: SettingsTab) {
                     <span class="slider-title">搜索栏高度</span>
                     <span class="slider-val">{{ searchHeight }} px</span>
                   </div>
-                  <input type="range" min="30" max="80" v-model="searchHeight" class="settings-range-slider" />
+                  <input
+                    type="range"
+                    min="30"
+                    max="80"
+                    v-model="searchHeight"
+                    class="settings-range-slider"
+                  />
                 </div>
 
                 <!-- Slider 2 -->
@@ -853,16 +1003,31 @@ function selectSettingsTab(tab: SettingsTab) {
                     <span class="slider-title">搜索栏圆角</span>
                     <span class="slider-val">{{ searchRadius }} px</span>
                   </div>
-                  <input type="range" min="0" max="40" v-model="searchRadius" class="settings-range-slider" />
+                  <input
+                    type="range"
+                    min="0"
+                    max="40"
+                    v-model="searchRadius"
+                    class="settings-range-slider"
+                  />
                 </div>
 
                 <!-- Slider 3 -->
                 <div class="slider-row-item">
                   <div class="slider-meta">
                     <span class="slider-title">搜索栏透明</span>
-                    <span class="slider-val">{{ parseFloat(String(searchOpacity)).toFixed(2) }}</span>
+                    <span class="slider-val">{{
+                      parseFloat(String(searchOpacity)).toFixed(2)
+                    }}</span>
                   </div>
-                  <input type="range" min="0" max="1" step="0.05" v-model="searchOpacity" class="settings-range-slider" />
+                  <input
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.05"
+                    v-model="searchOpacity"
+                    class="settings-range-slider"
+                  />
                 </div>
               </div>
 
@@ -887,7 +1052,9 @@ function selectSettingsTab(tab: SettingsTab) {
               <!-- Suggestion Toggle -->
               <div class="settings-card p-5 flex justify-between items-center">
                 <span class="font-medium text-[14px]">开启搜索建议</span>
-                <button class="bg-blue-500 text-white font-semibold text-xs px-4 py-1.5 rounded-lg hover:bg-blue-600 transition-colors">
+                <button
+                  class="bg-blue-500 text-white font-semibold text-xs px-4 py-1.5 rounded-lg hover:bg-blue-600 transition-colors"
+                >
                   开启
                 </button>
               </div>
@@ -907,7 +1074,7 @@ function selectSettingsTab(tab: SettingsTab) {
               <div class="settings-card p-5 flex flex-col gap-6">
                 <!-- Icon type toggles (Default vs Circular) -->
                 <div class="flex gap-4">
-                  <button 
+                  <button
                     class="icon-layout-option flex-1 flex flex-col items-center gap-3 p-4 rounded-xl border border-white/5 bg-white/5"
                     :class="{ active: iconStyle === 'default' }"
                     @click="iconStyle = 'default'"
@@ -918,12 +1085,14 @@ function selectSettingsTab(tab: SettingsTab) {
                     <span class="text-xs font-semibold">默认</span>
                   </button>
 
-                  <button 
+                  <button
                     class="icon-layout-option flex-1 flex flex-col items-center gap-3 p-4 rounded-xl border border-white/5 bg-white/5"
                     :class="{ active: iconStyle === 'circle' }"
                     @click="iconStyle = 'circle'"
                   >
-                    <div class="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center">
+                    <div
+                      class="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center"
+                    >
                       <span class="material-symbols-outlined text-white/80">pets</span>
                     </div>
                     <span class="text-xs font-semibold">圆形</span>
@@ -936,7 +1105,13 @@ function selectSettingsTab(tab: SettingsTab) {
                     <span class="slider-title">图标大小</span>
                     <span class="slider-val">{{ iconSize }} px</span>
                   </div>
-                  <input type="range" min="40" max="96" v-model="iconSize" class="settings-range-slider" />
+                  <input
+                    type="range"
+                    min="40"
+                    max="96"
+                    v-model="iconSize"
+                    class="settings-range-slider"
+                  />
                 </div>
 
                 <div class="slider-row-item">
@@ -944,15 +1119,30 @@ function selectSettingsTab(tab: SettingsTab) {
                     <span class="slider-title">图标圆角</span>
                     <span class="slider-val">{{ iconRadius }} px</span>
                   </div>
-                  <input type="range" min="0" max="48" v-model="iconRadius" class="settings-range-slider" />
+                  <input
+                    type="range"
+                    min="0"
+                    max="48"
+                    v-model="iconRadius"
+                    class="settings-range-slider"
+                  />
                 </div>
 
                 <div class="slider-row-item">
                   <div class="slider-meta">
                     <span class="slider-title">不透明度</span>
-                    <span class="slider-val">{{ parseFloat(String(iconOpacity)).toFixed(2) }} %</span>
+                    <span class="slider-val"
+                      >{{ parseFloat(String(iconOpacity)).toFixed(2) }} %</span
+                    >
                   </div>
-                  <input type="range" min="0.1" max="1" step="0.05" v-model="iconOpacity" class="settings-range-slider" />
+                  <input
+                    type="range"
+                    min="0.1"
+                    max="1"
+                    step="0.05"
+                    v-model="iconOpacity"
+                    class="settings-range-slider"
+                  />
                 </div>
               </div>
 
@@ -974,7 +1164,13 @@ function selectSettingsTab(tab: SettingsTab) {
                     <span class="slider-title">图标间距</span>
                     <span class="slider-val">{{ iconSpacing }} px</span>
                   </div>
-                  <input type="range" min="10" max="64" v-model="iconSpacing" class="settings-range-slider" />
+                  <input
+                    type="range"
+                    min="10"
+                    max="64"
+                    v-model="iconSpacing"
+                    class="settings-range-slider"
+                  />
                 </div>
               </div>
 
@@ -993,20 +1189,31 @@ function selectSettingsTab(tab: SettingsTab) {
                     <span class="slider-title">文字大小</span>
                     <span class="slider-val">{{ iconTextSize }} px</span>
                   </div>
-                  <input type="range" min="10" max="24" v-model="iconTextSize" class="settings-range-slider" />
+                  <input
+                    type="range"
+                    min="10"
+                    max="24"
+                    v-model="iconTextSize"
+                    class="settings-range-slider"
+                  />
                 </div>
 
                 <div class="flex flex-col gap-2">
                   <span class="text-xs text-white/50 font-medium">名称颜色</span>
                   <div class="color-palette-horizontal mt-1">
-                    <button 
-                      v-for="c in iconColors" 
-                      :key="c" 
-                      class="color-swatch-item flex items-center justify-center border border-white/10" 
+                    <button
+                      v-for="c in iconColors"
+                      :key="c"
+                      class="color-swatch-item flex items-center justify-center border border-white/10"
                       :style="{ background: c }"
                       @click="iconNameColor = c"
                     >
-                      <span v-if="iconNameColor === c" class="material-symbols-outlined text-[14px]" :style="{ color: c === '#ffffff' ? '#000000' : '#ffffff' }">done</span>
+                      <span
+                        v-if="iconNameColor === c"
+                        class="material-symbols-outlined text-[14px]"
+                        :style="{ color: c === '#ffffff' ? '#000000' : '#ffffff' }"
+                        >done</span
+                      >
                     </button>
                   </div>
                 </div>
@@ -1015,31 +1222,35 @@ function selectSettingsTab(tab: SettingsTab) {
               <!-- Max Width settings -->
               <div class="settings-card p-5 flex flex-col gap-6">
                 <span class="font-medium text-[14px]">图标最大宽度</span>
-                
+
                 <div class="flex items-center justify-between">
                   <span class="text-xs text-white/50">单位</span>
                   <div class="toggle-unit-bar">
-                    <button 
-                      class="unit-btn" 
+                    <button
+                      class="unit-btn"
                       :class="{ active: iconUnit === 'px' }"
                       @click="iconUnit = 'px'"
-                    >px</button>
-                    <button 
-                      class="unit-btn" 
+                    >
+                      px
+                    </button>
+                    <button
+                      class="unit-btn"
                       :class="{ active: iconUnit === '%' }"
                       @click="iconUnit = '%'"
-                    >%</button>
+                    >
+                      %
+                    </button>
                   </div>
                 </div>
 
                 <div class="slider-row-item">
-                  <input 
-                    type="range" 
-                    :min="iconUnit === '%' ? 50 : 600" 
-                    :max="iconUnit === '%' ? 100 : 1800" 
-                    :step="iconUnit === '%' ? 5 : 50" 
-                    v-model="iconMaxWidth" 
-                    class="settings-range-slider" 
+                  <input
+                    type="range"
+                    :min="iconUnit === '%' ? 50 : 600"
+                    :max="iconUnit === '%' ? 100 : 1800"
+                    :step="iconUnit === '%' ? 5 : 50"
+                    v-model="iconMaxWidth"
+                    class="settings-range-slider"
                   />
                   <div class="flex justify-between mt-2 text-[12px] text-white/50">
                     <span>{{ iconMaxWidth }} {{ iconUnit }}</span>
@@ -1048,7 +1259,7 @@ function selectSettingsTab(tab: SettingsTab) {
               </div>
 
               <!-- Reset Layout button -->
-              <button 
+              <button
                 class="settings-card p-5 flex justify-center text-red-500 font-semibold hover:bg-white/5 transition-colors"
                 @click="itabStore.resetIconSettings"
               >
@@ -1070,44 +1281,68 @@ function selectSettingsTab(tab: SettingsTab) {
 
                 <!-- Fields grid selectors -->
                 <div class="grid grid-cols-3 gap-3 p-4 bg-gray-50/50 rounded-xl">
-                  <button 
+                  <button
                     class="py-2.5 px-4 text-xs font-semibold rounded-lg border transition-all text-center"
-                    :class="timeFields.includes('date') ? 'border-blue-500 bg-blue-50/20 text-blue-500' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'"
+                    :class="
+                      timeFields.includes('date')
+                        ? 'border-blue-500 bg-blue-50/20 text-blue-500'
+                        : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+                    "
                     @click="toggleTimeField('date')"
                   >
                     月日
                   </button>
-                  <button 
+                  <button
                     class="py-2.5 px-4 text-xs font-semibold rounded-lg border transition-all text-center"
-                    :class="timeFields.includes('week') ? 'border-blue-500 bg-blue-50/20 text-blue-500' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'"
+                    :class="
+                      timeFields.includes('week')
+                        ? 'border-blue-500 bg-blue-50/20 text-blue-500'
+                        : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+                    "
                     @click="toggleTimeField('week')"
                   >
                     周
                   </button>
-                  <button 
+                  <button
                     class="py-2.5 px-4 text-xs font-semibold rounded-lg border transition-all text-center"
-                    :class="timeFields.includes('lunar') ? 'border-blue-500 bg-blue-50/20 text-blue-500' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'"
+                    :class="
+                      timeFields.includes('lunar')
+                        ? 'border-blue-500 bg-blue-50/20 text-blue-500'
+                        : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+                    "
                     @click="toggleTimeField('lunar')"
                   >
                     农历
                   </button>
-                  <button 
+                  <button
                     class="py-2.5 px-4 text-xs font-semibold rounded-lg border transition-all text-center"
-                    :class="timeFields.includes('hour24') ? 'border-blue-500 bg-blue-50/20 text-blue-500' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'"
+                    :class="
+                      timeFields.includes('hour24')
+                        ? 'border-blue-500 bg-blue-50/20 text-blue-500'
+                        : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+                    "
                     @click="toggleTimeField('hour24')"
                   >
                     24
                   </button>
-                  <button 
+                  <button
                     class="py-2.5 px-4 text-xs font-semibold rounded-lg border transition-all text-center"
-                    :class="timeFields.includes('seconds') ? 'border-blue-500 bg-blue-50/20 text-blue-500' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'"
+                    :class="
+                      timeFields.includes('seconds')
+                        ? 'border-blue-500 bg-blue-50/20 text-blue-500'
+                        : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+                    "
                     @click="toggleTimeField('seconds')"
                   >
                     秒
                   </button>
-                  <button 
+                  <button
                     class="py-2.5 px-4 text-xs font-semibold rounded-lg border transition-all text-center"
-                    :class="timeFields.includes('bold') ? 'border-blue-500 bg-blue-50/20 text-blue-500' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'"
+                    :class="
+                      timeFields.includes('bold')
+                        ? 'border-blue-500 bg-blue-50/20 text-blue-500'
+                        : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+                    "
                     @click="toggleTimeField('bold')"
                   >
                     粗体
@@ -1120,14 +1355,23 @@ function selectSettingsTab(tab: SettingsTab) {
                     <span class="slider-title">大小</span>
                     <span class="slider-val">{{ timeSize }} px</span>
                   </div>
-                  <input type="range" min="30" max="150" v-model="timeSize" class="settings-range-slider" />
+                  <input
+                    type="range"
+                    min="30"
+                    max="150"
+                    v-model="timeSize"
+                    class="settings-range-slider"
+                  />
                 </div>
 
                 <!-- Font Select Box -->
                 <div class="flex justify-between items-center">
                   <span class="font-medium text-[14px]">字体</span>
                   <div class="relative">
-                    <select v-model="timeFont" class="bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 text-xs text-gray-700 focus:outline-none focus:border-blue-500 cursor-pointer">
+                    <select
+                      v-model="timeFont"
+                      class="bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 text-xs text-gray-700 focus:outline-none focus:border-blue-500 cursor-pointer"
+                    >
                       <option value="HarmonyOS">HarmonyOS</option>
                       <option value="system-ui">系统默认</option>
                       <option value="serif">宋体/衬线</option>
@@ -1140,14 +1384,19 @@ function selectSettingsTab(tab: SettingsTab) {
                 <div class="flex flex-col gap-2">
                   <span class="text-xs text-gray-500 font-medium">颜色</span>
                   <div class="color-palette-horizontal">
-                    <button 
-                      v-for="c in timeColors" 
-                      :key="c" 
-                      class="color-swatch-item flex items-center justify-center border border-gray-200" 
+                    <button
+                      v-for="c in timeColors"
+                      :key="c"
+                      class="color-swatch-item flex items-center justify-center border border-gray-200"
                       :style="{ background: c }"
                       @click="timeColor = c"
                     >
-                      <span v-if="timeColor === c" class="material-symbols-outlined text-[14px]" :style="{ color: c === '#ffffff' ? '#000000' : '#ffffff' }">done</span>
+                      <span
+                        v-if="timeColor === c"
+                        class="material-symbols-outlined text-[14px]"
+                        :style="{ color: c === '#ffffff' ? '#000000' : '#ffffff' }"
+                        >done</span
+                      >
                     </button>
                   </div>
                 </div>
@@ -1177,14 +1426,19 @@ function selectSettingsTab(tab: SettingsTab) {
                 <div class="flex flex-col gap-2">
                   <span class="text-xs text-gray-500 font-medium">主题色</span>
                   <div class="color-palette-horizontal">
-                    <button 
-                      v-for="c in themeColors" 
-                      :key="c" 
-                      class="color-swatch-item flex items-center justify-center border border-gray-200" 
+                    <button
+                      v-for="c in themeColors"
+                      :key="c"
+                      class="color-swatch-item flex items-center justify-center border border-gray-200"
                       :style="{ background: c }"
                       @click="themeColor = c"
                     >
-                      <span v-if="themeColor === c" class="material-symbols-outlined text-[14px]" :style="{ color: c === '#ffffff' ? '#000000' : '#ffffff' }">done</span>
+                      <span
+                        v-if="themeColor === c"
+                        class="material-symbols-outlined text-[14px]"
+                        :style="{ color: c === '#ffffff' ? '#000000' : '#ffffff' }"
+                        >done</span
+                      >
                     </button>
                   </div>
                 </div>
@@ -1193,10 +1447,16 @@ function selectSettingsTab(tab: SettingsTab) {
               <!-- Wallpaper settings -->
               <div class="settings-card p-5 flex flex-col gap-5">
                 <span class="font-medium text-[14px]">壁纸</span>
-                
+
                 <!-- Wallpaper preview card -->
-                <div class="relative w-full h-[180px] rounded-xl overflow-hidden bg-slate-900 border border-gray-200/50 flex flex-col justify-end p-4">
-                  <img :src="wallpaperPreviewUrl" alt="Wallpaper Preview" class="absolute inset-0 w-full h-full object-cover" />
+                <div
+                  class="relative w-full h-[180px] rounded-xl overflow-hidden bg-slate-900 border border-gray-200/50 flex flex-col justify-end p-4"
+                >
+                  <img
+                    :src="wallpaperPreviewUrl"
+                    alt="Wallpaper Preview"
+                    class="absolute inset-0 w-full h-full object-cover"
+                  />
                   <div class="absolute inset-0 bg-black/20"></div>
                   <input
                     ref="wallpaperFileInputRef"
@@ -1210,18 +1470,24 @@ function selectSettingsTab(tab: SettingsTab) {
                       class="flex-1 py-2 bg-white/95 hover:bg-white text-gray-800 text-xs font-semibold rounded-lg shadow transition-all text-center"
                       type="button"
                       @click="openWallpaperFilePicker"
-                    >更换壁纸</button>
+                    >
+                      更换壁纸
+                    </button>
                     <button
                       class="flex-1 py-2 bg-white/95 hover:bg-white text-gray-800 text-xs font-semibold rounded-lg shadow transition-all text-center disabled:opacity-60"
                       type="button"
                       :disabled="isFetchingWallpaper"
                       @click="fetchPexelsWallpaper"
-                    >{{ isFetchingWallpaper ? '获取中' : '在线壁纸' }}</button>
+                    >
+                      {{ isFetchingWallpaper ? '获取中' : '在线壁纸' }}
+                    </button>
                     <button
                       class="flex-1 py-2 bg-white/95 hover:bg-white text-gray-800 text-xs font-semibold rounded-lg shadow transition-all text-center"
                       type="button"
                       @click="downloadWallpaper"
-                    >下载壁纸</button>
+                    >
+                      下载壁纸
+                    </button>
                   </div>
                 </div>
                 <div v-if="wallpaperStatus || wallpaperAuthor" class="text-xs text-gray-400">
@@ -1231,7 +1497,8 @@ function selectSettingsTab(tab: SettingsTab) {
                     target="_blank"
                     rel="noopener noreferrer"
                     class="hover:text-blue-500"
-                  >{{ wallpaperStatus || `来自 Pexels · ${wallpaperAuthor}` }}</a>
+                    >{{ wallpaperStatus || `来自 Pexels · ${wallpaperAuthor}` }}</a
+                  >
                   <span v-else>{{ wallpaperStatus }}</span>
                 </div>
 
@@ -1241,7 +1508,14 @@ function selectSettingsTab(tab: SettingsTab) {
                     <span class="slider-title">遮罩浓度</span>
                     <span class="slider-val">{{ (wallpaperMask * 100).toFixed(0) }} %</span>
                   </div>
-                  <input type="range" min="0" max="1" step="0.05" v-model="wallpaperMask" class="settings-range-slider" />
+                  <input
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.05"
+                    v-model="wallpaperMask"
+                    class="settings-range-slider"
+                  />
                 </div>
 
                 <div class="slider-row-item">
@@ -1249,7 +1523,13 @@ function selectSettingsTab(tab: SettingsTab) {
                     <span class="slider-title">模糊度</span>
                     <span class="slider-val">{{ wallpaperBlur }} %</span>
                   </div>
-                  <input type="range" min="0" max="20" v-model="wallpaperBlur" class="settings-range-slider" />
+                  <input
+                    type="range"
+                    min="0"
+                    max="20"
+                    v-model="wallpaperBlur"
+                    class="settings-range-slider"
+                  />
                 </div>
               </div>
 
@@ -1257,7 +1537,10 @@ function selectSettingsTab(tab: SettingsTab) {
               <div class="settings-card p-5 flex justify-between items-center">
                 <span class="font-medium text-[14px]">自动壁纸</span>
                 <div>
-                  <select v-model="autoWallpaper" class="bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 text-xs text-gray-700 focus:outline-none focus:border-blue-500 cursor-pointer">
+                  <select
+                    v-model="autoWallpaper"
+                    class="bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 text-xs text-gray-700 focus:outline-none focus:border-blue-500 cursor-pointer"
+                  >
                     <option value="none">不自动切换</option>
                     <option value="daily">每日切换</option>
                     <option value="hourly">每小时切换</option>
@@ -1278,37 +1561,67 @@ function selectSettingsTab(tab: SettingsTab) {
             <!-- PANEL: LAYOUT -->
             <div v-else-if="activeSidebarTab === 'layout'" class="settings-group-stack">
               <div class="settings-card p-5 flex flex-col gap-6">
-                <span class="text-xs text-gray-500 font-semibold text-center mb-1">点击桌面时间也可以快速切换极简模式</span>
-                
+                <span class="text-xs text-gray-500 font-semibold text-center mb-1"
+                  >点击桌面时间也可以快速切换极简模式</span
+                >
+
                 <div class="flex gap-4">
                   <!-- Widget layout card -->
-                  <button 
+                  <button
                     class="flex-1 flex flex-col items-center gap-3 p-4 rounded-xl border transition-all bg-gray-50/50"
-                    :class="layoutMode === 'widget' ? 'border-blue-500 bg-blue-50/20 text-blue-600' : 'border-gray-200 text-gray-500 hover:bg-gray-100/30'"
+                    :class="
+                      layoutMode === 'widget'
+                        ? 'border-blue-500 bg-blue-50/20 text-blue-600'
+                        : 'border-gray-200 text-gray-500 hover:bg-gray-100/30'
+                    "
                     @click="layoutMode = 'widget'"
                   >
                     <!-- Layout schematic (Widget) -->
-                    <div class="w-full h-24 rounded-lg bg-gray-200/50 flex flex-col items-center justify-center gap-2 p-3">
+                    <div
+                      class="w-full h-24 rounded-lg bg-gray-200/50 flex flex-col items-center justify-center gap-2 p-3"
+                    >
                       <div class="w-16 h-4 bg-gray-400/30 rounded"></div>
                       <div class="grid grid-cols-4 gap-1 w-full mt-2">
                         <div v-for="n in 8" :key="n" class="h-4 bg-gray-400/40 rounded-sm"></div>
                       </div>
                     </div>
-                    <span class="px-5 py-1 text-xs font-semibold rounded-full" :class="layoutMode === 'widget' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-600'">组件</span>
+                    <span
+                      class="px-5 py-1 text-xs font-semibold rounded-full"
+                      :class="
+                        layoutMode === 'widget'
+                          ? 'bg-blue-500 text-white'
+                          : 'bg-gray-200 text-gray-600'
+                      "
+                      >组件</span
+                    >
                   </button>
 
                   <!-- Simple layout card -->
-                  <button 
+                  <button
                     class="flex-1 flex flex-col items-center gap-3 p-4 rounded-xl border transition-all bg-gray-50/50"
-                    :class="layoutMode === 'simple' ? 'border-blue-500 bg-blue-50/20 text-blue-600' : 'border-gray-200 text-gray-500 hover:bg-gray-100/30'"
+                    :class="
+                      layoutMode === 'simple'
+                        ? 'border-blue-500 bg-blue-50/20 text-blue-600'
+                        : 'border-gray-200 text-gray-500 hover:bg-gray-100/30'
+                    "
                     @click="layoutMode = 'simple'"
                   >
                     <!-- Layout schematic (Simple) -->
-                    <div class="w-full h-24 rounded-lg bg-gray-200/50 flex flex-col items-center justify-center p-3">
+                    <div
+                      class="w-full h-24 rounded-lg bg-gray-200/50 flex flex-col items-center justify-center p-3"
+                    >
                       <div class="w-20 h-6 bg-gray-400/40 rounded mb-2"></div>
                       <div class="w-28 h-1 bg-gray-400/30 rounded mt-2"></div>
                     </div>
-                    <span class="px-5 py-1 text-xs font-semibold rounded-full" :class="layoutMode === 'simple' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-600'">极简</span>
+                    <span
+                      class="px-5 py-1 text-xs font-semibold rounded-full"
+                      :class="
+                        layoutMode === 'simple'
+                          ? 'bg-blue-500 text-white'
+                          : 'bg-gray-200 text-gray-600'
+                      "
+                      >极简</span
+                    >
                   </button>
                 </div>
 
@@ -1327,42 +1640,69 @@ function selectSettingsTab(tab: SettingsTab) {
             <!-- PANEL: SIDEBAR -->
             <div v-else-if="activeSidebarTab === 'sidebar'" class="settings-group-stack">
               <div class="settings-card p-5 flex flex-col gap-6">
-                
                 <div class="flex gap-4">
                   <!-- Left Sidebar Option -->
-                  <button 
+                  <button
                     class="flex-1 flex flex-col items-center gap-3 p-4 rounded-xl border transition-all bg-gray-50/50"
-                    :class="sidebarPosition === 'left' ? 'border-blue-500 bg-blue-50/20 text-blue-600' : 'border-gray-200 text-gray-500 hover:bg-gray-100/30'"
+                    :class="
+                      sidebarPosition === 'left'
+                        ? 'border-blue-500 bg-blue-50/20 text-blue-600'
+                        : 'border-gray-200 text-gray-500 hover:bg-gray-100/30'
+                    "
                     @click="sidebarPosition = 'left'"
                   >
                     <!-- Left Sidebar schematic -->
                     <div class="w-full h-20 rounded-lg bg-gray-200/50 flex p-1.5 gap-2.5">
-                      <div class="w-3.5 h-full bg-blue-500/70 rounded-sm flex flex-col gap-1.5 p-1 items-center">
+                      <div
+                        class="w-3.5 h-full bg-blue-500/70 rounded-sm flex flex-col gap-1.5 p-1 items-center"
+                      >
                         <div class="w-1.5 h-1.5 rounded-full bg-white"></div>
                         <div class="w-1.5 h-1.5 rounded-full bg-white/60"></div>
                         <div class="w-1.5 h-1.5 rounded-full bg-white/60"></div>
                       </div>
                       <div class="flex-1 h-full bg-gray-400/20 rounded-sm"></div>
                     </div>
-                    <span class="px-5 py-1 text-xs font-semibold rounded-full" :class="sidebarPosition === 'left' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-600'">左侧</span>
+                    <span
+                      class="px-5 py-1 text-xs font-semibold rounded-full"
+                      :class="
+                        sidebarPosition === 'left'
+                          ? 'bg-blue-500 text-white'
+                          : 'bg-gray-200 text-gray-600'
+                      "
+                      >左侧</span
+                    >
                   </button>
 
                   <!-- Right Sidebar Option -->
-                  <button 
+                  <button
                     class="flex-1 flex flex-col items-center gap-3 p-4 rounded-xl border transition-all bg-gray-50/50"
-                    :class="sidebarPosition === 'right' ? 'border-blue-500 bg-blue-50/20 text-blue-600' : 'border-gray-200 text-gray-500 hover:bg-gray-100/30'"
+                    :class="
+                      sidebarPosition === 'right'
+                        ? 'border-blue-500 bg-blue-50/20 text-blue-600'
+                        : 'border-gray-200 text-gray-500 hover:bg-gray-100/30'
+                    "
                     @click="sidebarPosition = 'right'"
                   >
                     <!-- Right Sidebar schematic -->
                     <div class="w-full h-20 rounded-lg bg-gray-200/50 flex p-1.5 gap-2.5">
                       <div class="flex-1 h-full bg-gray-400/20 rounded-sm"></div>
-                      <div class="w-3.5 h-full bg-blue-500/70 rounded-sm flex flex-col gap-1.5 p-1 items-center">
+                      <div
+                        class="w-3.5 h-full bg-blue-500/70 rounded-sm flex flex-col gap-1.5 p-1 items-center"
+                      >
                         <div class="w-1.5 h-1.5 rounded-full bg-white"></div>
                         <div class="w-1.5 h-1.5 rounded-full bg-white/60"></div>
                         <div class="w-1.5 h-1.5 rounded-full bg-white/60"></div>
                       </div>
                     </div>
-                    <span class="px-5 py-1 text-xs font-semibold rounded-full" :class="sidebarPosition === 'right' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-600'">右侧</span>
+                    <span
+                      class="px-5 py-1 text-xs font-semibold rounded-full"
+                      :class="
+                        sidebarPosition === 'right'
+                          ? 'bg-blue-500 text-white'
+                          : 'bg-gray-200 text-gray-600'
+                      "
+                      >右侧</span
+                    >
                   </button>
                 </div>
 
@@ -1395,9 +1735,18 @@ function selectSettingsTab(tab: SettingsTab) {
                 <div class="slider-row-item">
                   <div class="slider-meta">
                     <span class="slider-title">透明度</span>
-                    <span class="slider-val">{{ parseFloat(String(sidebarOpacity)).toFixed(2) }}</span>
+                    <span class="slider-val">{{
+                      parseFloat(String(sidebarOpacity)).toFixed(2)
+                    }}</span>
                   </div>
-                  <input type="range" min="0.05" max="0.9" step="0.05" v-model="sidebarOpacity" class="settings-range-slider" />
+                  <input
+                    type="range"
+                    min="0.05"
+                    max="0.9"
+                    step="0.05"
+                    v-model="sidebarOpacity"
+                    class="settings-range-slider"
+                  />
                 </div>
 
                 <div class="slider-row-item">
@@ -1405,19 +1754,29 @@ function selectSettingsTab(tab: SettingsTab) {
                     <span class="slider-title">宽度</span>
                     <span class="slider-val">{{ sidebarWidth }} px</span>
                   </div>
-                  <input type="range" min="30" max="80" v-model="sidebarWidth" class="settings-range-slider" />
+                  <input
+                    type="range"
+                    min="30"
+                    max="80"
+                    v-model="sidebarWidth"
+                    class="settings-range-slider"
+                  />
                 </div>
               </div>
             </div>
 
             <!-- PANEL: RESET SETTINGS -->
             <div v-else-if="activeSidebarTab === 'reset'" class="settings-group-stack">
-              <div class="settings-card p-5 flex justify-between items-center bg-white border border-gray-200/50">
+              <div
+                class="settings-card p-5 flex justify-between items-center bg-white border border-gray-200/50"
+              >
                 <div class="flex flex-col gap-1 max-w-[280px]">
                   <span class="font-medium text-[14px] text-gray-800">重置设置</span>
-                  <span class="text-xs text-gray-400">重置成默认配置，如壁纸、布局，但不会重置图标</span>
+                  <span class="text-xs text-gray-400"
+                    >重置成默认配置，如壁纸、布局，但不会重置图标</span
+                  >
                 </div>
-                <button 
+                <button
                   class="bg-blue-500 hover:bg-blue-600 text-white font-semibold text-xs px-5 py-2 rounded-lg transition-colors"
                   @click="itabStore.resetConfigSettings"
                 >
@@ -1425,12 +1784,14 @@ function selectSettingsTab(tab: SettingsTab) {
                 </button>
               </div>
 
-              <div class="settings-card p-5 flex justify-between items-center bg-white border border-gray-200/50">
+              <div
+                class="settings-card p-5 flex justify-between items-center bg-white border border-gray-200/50"
+              >
                 <div class="flex flex-col gap-1 max-w-[280px]">
                   <span class="font-medium text-[14px] text-gray-800">重置图标</span>
                   <span class="text-xs text-gray-400">重置您的图标成默认</span>
                 </div>
-                <button 
+                <button
                   class="bg-blue-500 hover:bg-blue-600 text-white font-semibold text-xs px-5 py-2 rounded-lg transition-colors"
                   @click="itabStore.resetIconSettings"
                 >
@@ -1444,7 +1805,6 @@ function selectSettingsTab(tab: SettingsTab) {
               <span class="material-symbols-outlined text-[48px] opacity-30">construction</span>
               <p class="mt-4 text-[14px]">该面板正在建设中...</p>
             </div>
-
           </main>
         </div>
       </div>
@@ -1514,7 +1874,10 @@ function selectSettingsTab(tab: SettingsTab) {
   display: flex;
   overflow: hidden;
   color: #1f2937;
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
 }
 
 /* Sidebar styles */
@@ -1883,19 +2246,19 @@ function selectSettingsTab(tab: SettingsTab) {
   cursor: pointer;
   inset: 0;
   background-color: rgba(0, 0, 0, 0.08);
-  transition: .2s;
+  transition: 0.2s;
   border-radius: 22px;
 }
 
 .switch-slider:before {
   position: absolute;
-  content: "";
+  content: '';
   height: 16px;
   width: 16px;
   left: 3px;
   bottom: 3px;
   background-color: white;
-  transition: .2s;
+  transition: 0.2s;
   border-radius: 50%;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
 }
@@ -2022,7 +2385,7 @@ input:checked + .switch-slider:before {
 .unit-btn.active {
   background: #ffffff;
   color: #111827;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
 /* Drawer Transitions */

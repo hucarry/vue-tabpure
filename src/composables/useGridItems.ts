@@ -22,7 +22,11 @@ export function useGridItems(store: GridItemsStore) {
 
   function getWidgetComponent(itemId: string) {
     if (itemId.startsWith('component:')) {
-      return widgetComponentRegistry[getWidgetDefinitionId(itemId) as keyof typeof widgetComponentRegistry] || null
+      return (
+        widgetComponentRegistry[
+          getWidgetDefinitionId(itemId) as keyof typeof widgetComponentRegistry
+        ] || null
+      )
     }
     return AppIconTile
   }

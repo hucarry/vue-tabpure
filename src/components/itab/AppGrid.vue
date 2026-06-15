@@ -254,7 +254,11 @@ onUnmounted(() => {
 
 .material-symbols-outlined {
   font-size: 36px;
-  font-variation-settings: 'FILL' 0, 'wght' 350, 'GRAD' 0, 'opsz' 32;
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 350,
+    'GRAD' 0,
+    'opsz' 32;
 }
 
 .icon-bilibili {

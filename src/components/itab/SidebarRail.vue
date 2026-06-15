@@ -37,22 +37,94 @@ const currentIconPage = ref(0)
 
 const addIconOptions = [
   // Page 1 (28 icons)
-  'inbox', 'favorite', 'music_note', 'chat_bubble', 'business_center', 'sports_esports', 'work',
-  'category', 'code', 'school', 'menu_book', 'build', 'thumb_up', 'star',
-  'toys', 'flight', 'public', 'grid_view', 'construction', 'eco', 'image',
-  'workspace_premium', 'fitness_center', 'local_parking', 'near_me', 'flag', 'bookmark', 'shopping_basket',
-  
+  'inbox',
+  'favorite',
+  'music_note',
+  'chat_bubble',
+  'business_center',
+  'sports_esports',
+  'work',
+  'category',
+  'code',
+  'school',
+  'menu_book',
+  'build',
+  'thumb_up',
+  'star',
+  'toys',
+  'flight',
+  'public',
+  'grid_view',
+  'construction',
+  'eco',
+  'image',
+  'workspace_premium',
+  'fitness_center',
+  'local_parking',
+  'near_me',
+  'flag',
+  'bookmark',
+  'shopping_basket',
+
   // Page 2 (28 icons)
-  'terminal', 'database', 'cloud', 'settings', 'key', 'security', 'monitoring',
-  'mail', 'phone', 'person', 'groups', 'share', 'hub', 'forum',
-  'credit_card', 'account_balance', 'savings', 'trending_up', 'payments', 'receipt_long', 'wallet',
-  'calendar_month', 'schedule', 'notifications', 'lightbulb', 'info', 'help', 'search',
-  
+  'terminal',
+  'database',
+  'cloud',
+  'settings',
+  'key',
+  'security',
+  'monitoring',
+  'mail',
+  'phone',
+  'person',
+  'groups',
+  'share',
+  'hub',
+  'forum',
+  'credit_card',
+  'account_balance',
+  'savings',
+  'trending_up',
+  'payments',
+  'receipt_long',
+  'wallet',
+  'calendar_month',
+  'schedule',
+  'notifications',
+  'lightbulb',
+  'info',
+  'help',
+  'search',
+
   // Page 3 (28 icons)
-  'movie', 'theater_comedy', 'palette', 'brush', 'photo_camera', 'headphones', 'tv',
-  'restaurant', 'local_cafe', 'fastfood', 'cake', 'wine_bar', 'hotel', 'storefront',
-  'home', 'apartment', 'pets', 'directions_car', 'directions_bike', 'explore', 'map',
-  'sunny', 'umbrella', 'thermostat', 'bolt', 'science', 'psychology', 'anchor'
+  'movie',
+  'theater_comedy',
+  'palette',
+  'brush',
+  'photo_camera',
+  'headphones',
+  'tv',
+  'restaurant',
+  'local_cafe',
+  'fastfood',
+  'cake',
+  'wine_bar',
+  'hotel',
+  'storefront',
+  'home',
+  'apartment',
+  'pets',
+  'directions_car',
+  'directions_bike',
+  'explore',
+  'map',
+  'sunny',
+  'umbrella',
+  'thermostat',
+  'bolt',
+  'science',
+  'psychology',
+  'anchor',
 ]
 
 const addIconPages = computed(() => {
@@ -63,7 +135,6 @@ const addIconPages = computed(() => {
   }
   return pages
 })
-
 
 const canDelete = computed(() => props.items.length > 1)
 
@@ -198,7 +269,12 @@ onBeforeUnmount(() => {
     </nav>
 
     <div class="bottom-actions">
-      <button class="nav-button" aria-label="请作者喝杯咖啡" type="button" @click="openDonationPanel">
+      <button
+        class="nav-button"
+        aria-label="请作者喝杯咖啡"
+        type="button"
+        @click="openDonationPanel"
+      >
         <span class="material-symbols-outlined" aria-hidden="true">coffee</span>
       </button>
       <button class="nav-button" aria-label="设置" type="button" @click="emit('open-settings')">
@@ -266,16 +342,24 @@ onBeforeUnmount(() => {
       <form class="sidebar-add-panel" @submit.prevent="saveAddPanel">
         <header class="sidebar-editor-header">
           <h2>添加分组</h2>
-          <button class="sidebar-editor-close" aria-label="关闭" type="button" @click="closeAddPanel">
+          <button
+            class="sidebar-editor-close"
+            aria-label="关闭"
+            type="button"
+            @click="closeAddPanel"
+          >
             <span class="material-symbols-outlined">close</span>
           </button>
         </header>
 
         <div class="sidebar-icon-carousel-viewport">
-          <div class="sidebar-icon-carousel-track" :style="{ transform: `translateX(-${currentIconPage * 100}%)` }">
-            <div 
-              v-for="(page, pageIdx) in addIconPages" 
-              :key="pageIdx" 
+          <div
+            class="sidebar-icon-carousel-track"
+            :style="{ transform: `translateX(-${currentIconPage * 100}%)` }"
+          >
+            <div
+              v-for="(page, pageIdx) in addIconPages"
+              :key="pageIdx"
               class="sidebar-icon-grid-page"
             >
               <button
@@ -294,9 +378,9 @@ onBeforeUnmount(() => {
 
         <!-- 分页指示器 -->
         <div class="sidebar-icon-pagination">
-          <span 
-            v-for="(page, pageIdx) in addIconPages" 
-            :key="pageIdx" 
+          <span
+            v-for="(page, pageIdx) in addIconPages"
+            :key="pageIdx"
             class="sidebar-icon-pagination-dot"
             :class="{ active: currentIconPage === pageIdx }"
             @click="currentIconPage = pageIdx"
@@ -310,19 +394,30 @@ onBeforeUnmount(() => {
 
         <footer class="sidebar-editor-actions">
           <button class="sidebar-editor-primary" type="submit">保存</button>
-          <button class="sidebar-editor-secondary" type="button" @click="closeAddPanel">取消</button>
+          <button class="sidebar-editor-secondary" type="button" @click="closeAddPanel">
+            取消
+          </button>
         </footer>
       </form>
     </div>
 
-    <div v-if="isDonationPanelOpen" class="sidebar-editor-backdrop" @click.self="closeDonationPanel">
+    <div
+      v-if="isDonationPanelOpen"
+      class="sidebar-editor-backdrop"
+      @click.self="closeDonationPanel"
+    >
       <section class="donation-panel">
         <header class="sidebar-editor-header">
           <div>
             <h2>请作者喝杯咖啡</h2>
             <p>感谢你的支持，可以使用支付宝或微信打赏。</p>
           </div>
-          <button class="sidebar-editor-close" aria-label="关闭" type="button" @click="closeDonationPanel">
+          <button
+            class="sidebar-editor-close"
+            aria-label="关闭"
+            type="button"
+            @click="closeDonationPanel"
+          >
             <span class="material-symbols-outlined">close</span>
           </button>
         </header>
@@ -473,8 +568,7 @@ onBeforeUnmount(() => {
   opacity: 1;
   background-color: transparent;
   border-color: transparent;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .nav-button-active::before {
@@ -508,7 +602,11 @@ onBeforeUnmount(() => {
   position: relative;
   z-index: 1;
   font-size: 21px;
-  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 300,
+    'GRAD' 0,
+    'opsz' 24;
 }
 
 .sidebar-context-menu {
@@ -575,10 +673,12 @@ onBeforeUnmount(() => {
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 20px;
   padding: 22px;
-  background: radial-gradient(circle at top left, rgba(59, 130, 246, 0.15) 0%, transparent 60%), linear-gradient(135deg, rgba(20, 26, 38, 0.92) 0%, rgba(10, 14, 22, 0.97) 100%);
+  background:
+    radial-gradient(circle at top left, rgba(59, 130, 246, 0.15) 0%, transparent 60%),
+    linear-gradient(135deg, rgba(20, 26, 38, 0.92) 0%, rgba(10, 14, 22, 0.97) 100%);
   backdrop-filter: blur(20px);
   color: #fff;
-  box-shadow: 
+  box-shadow:
     0 24px 70px rgba(0, 0, 0, 0.5),
     inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
@@ -590,10 +690,12 @@ onBeforeUnmount(() => {
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 20px;
   padding: 22px 22px 24px;
-  background: radial-gradient(circle at top left, rgba(59, 130, 246, 0.15) 0%, transparent 60%), linear-gradient(135deg, rgba(20, 26, 38, 0.92) 0%, rgba(10, 14, 22, 0.97) 100%);
+  background:
+    radial-gradient(circle at top left, rgba(59, 130, 246, 0.15) 0%, transparent 60%),
+    linear-gradient(135deg, rgba(20, 26, 38, 0.92) 0%, rgba(10, 14, 22, 0.97) 100%);
   backdrop-filter: blur(20px);
   color: #fff;
-  box-shadow: 
+  box-shadow:
     0 24px 70px rgba(0, 0, 0, 0.5),
     inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }

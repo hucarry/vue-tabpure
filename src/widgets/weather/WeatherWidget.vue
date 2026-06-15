@@ -11,18 +11,26 @@ const title = '天气预报'
 const activeCity = ref(localStorage.getItem('itab-weather-city') || '北京')
 
 // 模拟的天气数据库，保障无 key 情况下完美流畅展示
-const weatherDatabase: Record<string, {
-  temp: number
-  condition: 'sunny' | 'cloudy' | 'rainy' | 'snowy'
-  conditionCn: string
-  humidity: string
-  wind: string
-  aqi: number
-  aqiText: string
-  hourly: { time: string; temp: number; icon: string }[]
-  forecast: { day: string; temp: string; condition: 'sunny' | 'cloudy' | 'rainy' | 'snowy'; conditionCn: string }[]
-}> = {
-  '北京': {
+const weatherDatabase: Record<
+  string,
+  {
+    temp: number
+    condition: 'sunny' | 'cloudy' | 'rainy' | 'snowy'
+    conditionCn: string
+    humidity: string
+    wind: string
+    aqi: number
+    aqiText: string
+    hourly: { time: string; temp: number; icon: string }[]
+    forecast: {
+      day: string
+      temp: string
+      condition: 'sunny' | 'cloudy' | 'rainy' | 'snowy'
+      conditionCn: string
+    }[]
+  }
+> = {
+  北京: {
     temp: 26,
     condition: 'sunny',
     conditionCn: '晴',
@@ -45,9 +53,9 @@ const weatherDatabase: Record<string, {
       { day: '周一', temp: '14° / 24°', condition: 'cloudy', conditionCn: '阴' },
       { day: '周二', temp: '16° / 27°', condition: 'sunny', conditionCn: '晴' },
       { day: '周三', temp: '17° / 28°', condition: 'sunny', conditionCn: '晴' },
-    ]
+    ],
   },
-  '上海': {
+  上海: {
     temp: 22,
     condition: 'rainy',
     conditionCn: '中雨',
@@ -70,9 +78,9 @@ const weatherDatabase: Record<string, {
       { day: '周一', temp: '19° / 24°', condition: 'rainy', conditionCn: '阵雨' },
       { day: '周二', temp: '18° / 25°', condition: 'cloudy', conditionCn: '多云' },
       { day: '周三', temp: '19° / 26°', condition: 'sunny', conditionCn: '晴' },
-    ]
+    ],
   },
-  '广州': {
+  广州: {
     temp: 29,
     condition: 'cloudy',
     conditionCn: '多云',
@@ -95,9 +103,9 @@ const weatherDatabase: Record<string, {
       { day: '周一', temp: '25° / 31°', condition: 'cloudy', conditionCn: '多云' },
       { day: '周二', temp: '26° / 32°', condition: 'sunny', conditionCn: '晴' },
       { day: '周三', temp: '25° / 33°', condition: 'sunny', conditionCn: '晴' },
-    ]
+    ],
   },
-  '深圳': {
+  深圳: {
     temp: 30,
     condition: 'sunny',
     conditionCn: '晴',
@@ -120,9 +128,9 @@ const weatherDatabase: Record<string, {
       { day: '周一', temp: '25° / 31°', condition: 'cloudy', conditionCn: '多云' },
       { day: '周二', temp: '26° / 32°', condition: 'sunny', conditionCn: '晴' },
       { day: '周三', temp: '26° / 32°', condition: 'sunny', conditionCn: '晴' },
-    ]
+    ],
   },
-  '杭州': {
+  杭州: {
     temp: 20,
     condition: 'rainy',
     conditionCn: '阴有小雨',
@@ -145,9 +153,9 @@ const weatherDatabase: Record<string, {
       { day: '周一', temp: '16° / 22°', condition: 'rainy', conditionCn: '阵雨' },
       { day: '周二', temp: '17° / 24°', condition: 'sunny', conditionCn: '晴' },
       { day: '周三', temp: '18° / 25°', condition: 'sunny', conditionCn: '多云' },
-    ]
+    ],
   },
-  '成都': {
+  成都: {
     temp: 21,
     condition: 'cloudy',
     conditionCn: '阴天',
@@ -170,8 +178,8 @@ const weatherDatabase: Record<string, {
       { day: '周一', temp: '18° / 26°', condition: 'sunny', conditionCn: '多云' },
       { day: '周二', temp: '19° / 27°', condition: 'sunny', conditionCn: '晴' },
       { day: '周三', temp: '18° / 25°', condition: 'cloudy', conditionCn: '阴' },
-    ]
-  }
+    ],
+  },
 }
 
 // 默认兜底城市天气（如搜索一个不存在的城市，提供算法随机数模拟或指向北京）
@@ -190,7 +198,7 @@ const isSearching = ref(false)
 function searchCity() {
   const query = searchCityInput.value.trim()
   if (!query) return
-  
+
   if (weatherDatabase[query]) {
     activeCity.value = query
     localStorage.setItem('itab-weather-city', query)
@@ -198,8 +206,9 @@ function searchCity() {
     // 动态生成新的城市模拟数据，增强体验
     const conditions: ('sunny' | 'cloudy' | 'rainy' | 'snowy')[] = ['sunny', 'cloudy', 'rainy']
     const conditionCns = { sunny: '晴', cloudy: '多云', rainy: '阵雨', snowy: '小雪' }
-    const selectedCond: 'sunny' | 'cloudy' | 'rainy' | 'snowy' = conditions[Math.floor(Math.random() * conditions.length)] || 'sunny'
-    
+    const selectedCond: 'sunny' | 'cloudy' | 'rainy' | 'snowy' =
+      conditions[Math.floor(Math.random() * conditions.length)] || 'sunny'
+
     weatherDatabase[query] = {
       temp: 18 + Math.floor(Math.random() * 12),
       condition: selectedCond,
@@ -216,14 +225,19 @@ function searchCity() {
         { time: '晚上10:00', temp: 15, icon: selectedCond },
       ],
       forecast: [
-        { day: '周四 (今天)', temp: '15° / 24°', condition: selectedCond, conditionCn: conditionCns[selectedCond] },
+        {
+          day: '周四 (今天)',
+          temp: '15° / 24°',
+          condition: selectedCond,
+          conditionCn: conditionCns[selectedCond],
+        },
         { day: '周五', temp: '16° / 25°', condition: 'sunny', conditionCn: '晴' },
         { day: '周六', temp: '17° / 26°', condition: 'cloudy', conditionCn: '多云' },
         { day: '周日', temp: '15° / 22°', condition: 'rainy', conditionCn: '小雨' },
         { day: '周一', temp: '16° / 24°', condition: 'sunny', conditionCn: '晴' },
         { day: '周二', temp: '18° / 27°', condition: 'sunny', conditionCn: '晴' },
         { day: '周三', temp: '17° / 25°', condition: 'cloudy', conditionCn: '多云' },
-      ]
+      ],
     }
     activeCity.value = query
     localStorage.setItem('itab-weather-city', query)
@@ -282,13 +296,13 @@ function openDetailPanel(event: PointerEvent | MouseEvent) {
     event.stopPropagation()
     return
   }
-  
+
   // 排除点击输入框和某些控制按钮
   const target = event.target as HTMLElement
   if (target.closest('.city-config-btn') || target.closest('input') || target.closest('button')) {
     return
   }
-  
+
   showDetailPanel.value = true
 }
 
@@ -311,8 +325,8 @@ const weatherThemeClass = computed(() => {
 <template>
   <div class="weather-widget-shell" :class="`weather-widget-shell-${layoutSize}`">
     <!-- 主卡片视图 -->
-    <article 
-      class="weather-widget" 
+    <article
+      class="weather-widget"
       :class="[`weather-widget-${layoutSize}`, weatherThemeClass]"
       :aria-label="title"
       @pointerdown="handlePointerDown"
@@ -323,9 +337,15 @@ const weatherThemeClass = computed(() => {
       <!-- 1x1 极小布局：展示大温度和天气图标 -->
       <div v-if="layoutSize === '1x1'" class="layout-body-1x1">
         <span class="material-symbols-outlined weather-icon-main">
-          {{ defaultWeatherData.condition === 'sunny' ? 'wb_sunny' : 
-             defaultWeatherData.condition === 'cloudy' ? 'cloud' : 
-             defaultWeatherData.condition === 'rainy' ? 'water_drop' : 'ac_unit' }}
+          {{
+            defaultWeatherData.condition === 'sunny'
+              ? 'wb_sunny'
+              : defaultWeatherData.condition === 'cloudy'
+                ? 'cloud'
+                : defaultWeatherData.condition === 'rainy'
+                  ? 'water_drop'
+                  : 'ac_unit'
+          }}
         </span>
         <div class="temp-display-1x1">{{ defaultWeatherData.temp }}°</div>
       </div>
@@ -334,14 +354,22 @@ const weatherThemeClass = computed(() => {
       <div v-else-if="layoutSize === '1x2'" class="layout-body-1x2">
         <div class="layout-left">
           <span class="material-symbols-outlined weather-icon-large">
-            {{ defaultWeatherData.condition === 'sunny' ? 'wb_sunny' : 
-               defaultWeatherData.condition === 'cloudy' ? 'cloud' : 
-               defaultWeatherData.condition === 'rainy' ? 'water_drop' : 'ac_unit' }}
+            {{
+              defaultWeatherData.condition === 'sunny'
+                ? 'wb_sunny'
+                : defaultWeatherData.condition === 'cloudy'
+                  ? 'cloud'
+                  : defaultWeatherData.condition === 'rainy'
+                    ? 'water_drop'
+                    : 'ac_unit'
+            }}
           </span>
         </div>
         <div class="layout-right">
           <div class="city-name">{{ activeCity }}</div>
-          <div class="status-desc">{{ defaultWeatherData.conditionCn }} · {{ defaultWeatherData.temp }}°C</div>
+          <div class="status-desc">
+            {{ defaultWeatherData.conditionCn }} · {{ defaultWeatherData.temp }}°C
+          </div>
         </div>
       </div>
 
@@ -349,9 +377,15 @@ const weatherThemeClass = computed(() => {
       <div v-else-if="layoutSize === '2x1'" class="layout-body-2x1">
         <div class="city-name">{{ activeCity }}</div>
         <span class="material-symbols-outlined weather-icon-large jiggle-hover">
-          {{ defaultWeatherData.condition === 'sunny' ? 'wb_sunny' : 
-             defaultWeatherData.condition === 'cloudy' ? 'cloud' : 
-             defaultWeatherData.condition === 'rainy' ? 'water_drop' : 'ac_unit' }}
+          {{
+            defaultWeatherData.condition === 'sunny'
+              ? 'wb_sunny'
+              : defaultWeatherData.condition === 'cloudy'
+                ? 'cloud'
+                : defaultWeatherData.condition === 'rainy'
+                  ? 'water_drop'
+                  : 'ac_unit'
+          }}
         </span>
         <div class="temp-big">{{ defaultWeatherData.temp }}°C</div>
         <div class="status-desc">{{ defaultWeatherData.conditionCn }}</div>
@@ -372,10 +406,10 @@ const weatherThemeClass = computed(() => {
 
         <!-- 极简内嵌搜索框 -->
         <div v-if="isSearching" class="inline-search-bar" @click.stop>
-          <input 
-            v-model="searchCityInput" 
-            type="text" 
-            placeholder="输入城市名 (如 上海)" 
+          <input
+            v-model="searchCityInput"
+            type="text"
+            placeholder="输入城市名 (如 上海)"
             @keydown.enter="searchCity"
           />
           <button type="button" @click="searchCity">确定</button>
@@ -386,14 +420,22 @@ const weatherThemeClass = computed(() => {
             <span class="temp-num">{{ defaultWeatherData.temp }}</span>
             <span class="temp-unit">°C</span>
             <span class="material-symbols-outlined weather-main-icon">
-              {{ defaultWeatherData.condition === 'sunny' ? 'wb_sunny' : 
-                 defaultWeatherData.condition === 'cloudy' ? 'cloud' : 
-                 defaultWeatherData.condition === 'rainy' ? 'water_drop' : 'ac_unit' }}
+              {{
+                defaultWeatherData.condition === 'sunny'
+                  ? 'wb_sunny'
+                  : defaultWeatherData.condition === 'cloudy'
+                    ? 'cloud'
+                    : defaultWeatherData.condition === 'rainy'
+                      ? 'water_drop'
+                      : 'ac_unit'
+              }}
             </span>
           </div>
           <div class="condition-row">
             {{ defaultWeatherData.conditionCn }}
-            <span class="aqi-badge" :class="`aqi-${defaultWeatherData.aqiText}`">空气{{ defaultWeatherData.aqiText }}</span>
+            <span class="aqi-badge" :class="`aqi-${defaultWeatherData.aqiText}`"
+              >空气{{ defaultWeatherData.aqiText }}</span
+            >
           </div>
         </div>
 
@@ -422,10 +464,10 @@ const weatherThemeClass = computed(() => {
           </div>
 
           <div v-if="isSearching" class="inline-search-bar inline-search-2x4" @click.stop>
-            <input 
-              v-model="searchCityInput" 
-              type="text" 
-              placeholder="输入城市" 
+            <input
+              v-model="searchCityInput"
+              type="text"
+              placeholder="输入城市"
               @keydown.enter="searchCity"
             />
             <button type="button" @click="searchCity">确定</button>
@@ -435,7 +477,9 @@ const weatherThemeClass = computed(() => {
             <div class="temp-huge">{{ defaultWeatherData.temp }}°</div>
             <div class="weather-meta">
               <div class="condition-text">{{ defaultWeatherData.conditionCn }}</div>
-              <div class="details-row">湿度 {{ defaultWeatherData.humidity }} | {{ defaultWeatherData.wind }}</div>
+              <div class="details-row">
+                湿度 {{ defaultWeatherData.humidity }} | {{ defaultWeatherData.wind }}
+              </div>
             </div>
           </div>
         </div>
@@ -444,16 +488,22 @@ const weatherThemeClass = computed(() => {
         <div class="body-2x4-right">
           <div class="forecast-title">下周预报</div>
           <div class="forecast-list">
-            <div 
-              v-for="(item, idx) in defaultWeatherData.forecast.slice(1, 5)" 
-              :key="idx" 
+            <div
+              v-for="(item, idx) in defaultWeatherData.forecast.slice(1, 5)"
+              :key="idx"
               class="forecast-item"
             >
               <span class="forecast-day">{{ item.day }}</span>
               <span class="material-symbols-outlined forecast-icon">
-                {{ item.condition === 'sunny' ? 'wb_sunny' : 
-                   item.condition === 'cloudy' ? 'cloud' : 
-                   item.condition === 'rainy' ? 'water_drop' : 'ac_unit' }}
+                {{
+                  item.condition === 'sunny'
+                    ? 'wb_sunny'
+                    : item.condition === 'cloudy'
+                      ? 'cloud'
+                      : item.condition === 'rainy'
+                        ? 'water_drop'
+                        : 'ac_unit'
+                }}
               </span>
               <span class="forecast-temp">{{ item.temp }}</span>
             </div>
@@ -468,7 +518,11 @@ const weatherThemeClass = computed(() => {
     <!-- 详情弹出面板 (使用 Teleport 渲染到 body 级以防止容器裁剪) -->
     <Teleport to="body">
       <Transition name="panel-fade">
-        <div v-if="showDetailPanel" class="weather-detail-overlay" @click.self="showDetailPanel = false">
+        <div
+          v-if="showDetailPanel"
+          class="weather-detail-overlay"
+          @click.self="showDetailPanel = false"
+        >
           <div class="weather-detail-drawer" :class="weatherThemeClass">
             <!-- 关闭按钮 -->
             <button class="close-drawer-btn" type="button" @click="showDetailPanel = false">
@@ -479,10 +533,10 @@ const weatherThemeClass = computed(() => {
             <header class="drawer-header">
               <div class="drawer-city-search">
                 <span class="material-symbols-outlined search-icon">search</span>
-                <input 
+                <input
                   v-model="searchCityInput"
-                  type="text" 
-                  placeholder="搜索城市 (例如：上海、成都、杭州)" 
+                  type="text"
+                  placeholder="搜索城市 (例如：上海、成都、杭州)"
                   @keydown.enter="searchCity"
                 />
                 <button class="search-confirm-btn" type="button" @click="searchCity">切换</button>
@@ -499,14 +553,22 @@ const weatherThemeClass = computed(() => {
                 </div>
                 <div class="main-condition-desc">
                   <span class="material-symbols-outlined inline-condition-icon">
-                    {{ defaultWeatherData.condition === 'sunny' ? 'wb_sunny' : 
-                       defaultWeatherData.condition === 'cloudy' ? 'cloud' : 
-                       defaultWeatherData.condition === 'rainy' ? 'water_drop' : 'ac_unit' }}
+                    {{
+                      defaultWeatherData.condition === 'sunny'
+                        ? 'wb_sunny'
+                        : defaultWeatherData.condition === 'cloudy'
+                          ? 'cloud'
+                          : defaultWeatherData.condition === 'rainy'
+                            ? 'water_drop'
+                            : 'ac_unit'
+                    }}
                   </span>
                   {{ defaultWeatherData.conditionCn }}
                 </div>
                 <div class="main-air-quality">
-                  <span class="aqi-tag">AQI {{ defaultWeatherData.aqi }} ({{ defaultWeatherData.aqiText }})</span>
+                  <span class="aqi-tag"
+                    >AQI {{ defaultWeatherData.aqi }} ({{ defaultWeatherData.aqiText }})</span
+                  >
                 </div>
               </div>
 
@@ -538,16 +600,22 @@ const weatherThemeClass = computed(() => {
               <section class="hourly-forecast-section">
                 <h3 class="section-title">逐小时预报</h3>
                 <div class="hourly-scroll-box">
-                  <div 
-                    v-for="(hour, idx) in defaultWeatherData.hourly" 
-                    :key="idx" 
+                  <div
+                    v-for="(hour, idx) in defaultWeatherData.hourly"
+                    :key="idx"
                     class="hourly-card"
                   >
                     <span class="hour-time">{{ hour.time }}</span>
                     <span class="material-symbols-outlined hour-icon">
-                      {{ hour.icon === 'sunny' ? 'wb_sunny' : 
-                         hour.icon === 'cloudy' ? 'cloud' : 
-                         hour.icon === 'rainy' ? 'water_drop' : 'ac_unit' }}
+                      {{
+                        hour.icon === 'sunny'
+                          ? 'wb_sunny'
+                          : hour.icon === 'cloudy'
+                            ? 'cloud'
+                            : hour.icon === 'rainy'
+                              ? 'water_drop'
+                              : 'ac_unit'
+                      }}
                     </span>
                     <span class="hour-temp">{{ hour.temp }}°</span>
                   </div>
@@ -558,17 +626,23 @@ const weatherThemeClass = computed(() => {
               <section class="week-forecast-section">
                 <h3 class="section-title">未来 7 天天气预报</h3>
                 <div class="week-forecast-list">
-                  <div 
-                    v-for="(day, idx) in defaultWeatherData.forecast" 
-                    :key="idx" 
+                  <div
+                    v-for="(day, idx) in defaultWeatherData.forecast"
+                    :key="idx"
                     class="week-row"
                   >
                     <span class="week-day-name">{{ day.day }}</span>
                     <span class="week-cond-desc">
                       <span class="material-symbols-outlined week-icon">
-                        {{ day.condition === 'sunny' ? 'wb_sunny' : 
-                           day.condition === 'cloudy' ? 'cloud' : 
-                           day.condition === 'rainy' ? 'water_drop' : 'ac_unit' }}
+                        {{
+                          day.condition === 'sunny'
+                            ? 'wb_sunny'
+                            : day.condition === 'cloudy'
+                              ? 'cloud'
+                              : day.condition === 'rainy'
+                                ? 'water_drop'
+                                : 'ac_unit'
+                        }}
                       </span>
                       {{ day.conditionCn }}
                     </span>
@@ -1245,16 +1319,25 @@ const weatherThemeClass = computed(() => {
 
 /* 动画效果 */
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes slideIn {
-  from { transform: translateX(100%); }
-  to { transform: translateX(0); }
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 
-.panel-fade-enter-active, .panel-fade-leave-active {
+.panel-fade-enter-active,
+.panel-fade-leave-active {
   transition: opacity 250ms;
 }
 .panel-fade-enter-active .weather-detail-drawer,
@@ -1262,7 +1345,8 @@ const weatherThemeClass = computed(() => {
   transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.panel-fade-enter-from, .panel-fade-leave-to {
+.panel-fade-enter-from,
+.panel-fade-leave-to {
   opacity: 0;
 }
 .panel-fade-enter-from .weather-detail-drawer {

@@ -1,11 +1,12 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @font-face {
   font-family: 'Material Icons';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('../../node_modules/@fontsource/material-icons/files/material-icons-latin-400-normal.woff2') format('woff2');
+  src: url('../../node_modules/@fontsource/material-icons/files/material-icons-latin-400-normal.woff2')
+    format('woff2');
 }
 
 :root {
@@ -44,13 +45,7 @@ body,
 
 body {
   overflow: hidden;
-  font-family:
-    "Segoe UI",
-    "Microsoft YaHei",
-    "PingFang SC",
-    "Hiragino Sans GB",
-    Arial,
-    sans-serif;
+  font-family: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', Arial, sans-serif;
 }
 
 button,
@@ -108,9 +103,3 @@ input {
     --main-footer-row: minmax(26px, 3dvh);
   }
 }
-
-
-
-
-
-

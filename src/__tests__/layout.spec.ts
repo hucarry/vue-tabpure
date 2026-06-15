@@ -22,7 +22,12 @@ describe('generateLayout', () => {
 
     const layout = generateLayout(links, 6, widgets, existingLayout)
 
-    expect(layout.find((item) => item.i === 'component:notes')).toMatchObject({ x: 0, y: 0, w: 2, h: 2 })
+    expect(layout.find((item) => item.i === 'component:notes')).toMatchObject({
+      x: 0,
+      y: 0,
+      w: 2,
+      h: 2,
+    })
     expect(layout.find((item) => item.i === 'app:alpha')).toMatchObject({ x: 2, y: 0 })
   })
 

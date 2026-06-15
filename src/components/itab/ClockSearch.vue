@@ -22,17 +22,55 @@ interface SearchEngineOption {
 }
 
 const searchEngines: SearchEngineOption[] = [
-  { id: 'bing', name: 'Bing', mark: 'B', logo: bingLogo, buildUrl: (query) => `https://www.bing.com/search?q=${query}` },
-  { id: 'baidu', name: '\u767e\u5ea6', mark: '\u767e', logo: baiduLogo, buildUrl: (query) => `https://www.baidu.com/s?wd=${query}` },
-  { id: 'google', name: 'Google', mark: 'G', logo: googleLogo, buildUrl: (query) => `https://www.google.com/search?q=${query}` },
-  { id: 'duckduckgo', name: 'DuckDuckGo', mark: 'D', logo: duckDuckGoLogo, buildUrl: (query) => `https://duckduckgo.com/?q=${query}` },
-  { id: 'sogou', name: '\u641c\u72d7', mark: '\u641c', logo: sogouLogo, buildUrl: (query) => `https://www.sogou.com/web?query=${query}` },
-  { id: 'so360', name: '360', mark: '360', logo: so360Logo, buildUrl: (query) => `https://www.so.com/s?q=${query}` },
+  {
+    id: 'bing',
+    name: 'Bing',
+    mark: 'B',
+    logo: bingLogo,
+    buildUrl: (query) => `https://www.bing.com/search?q=${query}`,
+  },
+  {
+    id: 'baidu',
+    name: '\u767e\u5ea6',
+    mark: '\u767e',
+    logo: baiduLogo,
+    buildUrl: (query) => `https://www.baidu.com/s?wd=${query}`,
+  },
+  {
+    id: 'google',
+    name: 'Google',
+    mark: 'G',
+    logo: googleLogo,
+    buildUrl: (query) => `https://www.google.com/search?q=${query}`,
+  },
+  {
+    id: 'duckduckgo',
+    name: 'DuckDuckGo',
+    mark: 'D',
+    logo: duckDuckGoLogo,
+    buildUrl: (query) => `https://duckduckgo.com/?q=${query}`,
+  },
+  {
+    id: 'sogou',
+    name: '\u641c\u72d7',
+    mark: '\u641c',
+    logo: sogouLogo,
+    buildUrl: (query) => `https://www.sogou.com/web?query=${query}`,
+  },
+  {
+    id: 'so360',
+    name: '360',
+    mark: '360',
+    logo: so360Logo,
+    buildUrl: (query) => `https://www.so.com/s?q=${query}`,
+  },
 ]
 
 const defaultSearchEngine = searchEngines[0] as SearchEngineOption
-const selectedSearchEngine = computed(() =>
-  searchEngines.find((engine) => engine.id === itabStore.settings.searchEngine) ?? defaultSearchEngine
+const selectedSearchEngine = computed(
+  () =>
+    searchEngines.find((engine) => engine.id === itabStore.settings.searchEngine) ??
+    defaultSearchEngine,
 )
 
 const now = shallowRef(new Date())
@@ -50,7 +88,15 @@ onUnmounted(() => {
   }
 })
 
-const weekdayLabels = ['\u661f\u671f\u65e5', '\u661f\u671f\u4e00', '\u661f\u671f\u4e8c', '\u661f\u671f\u4e09', '\u661f\u671f\u56db', '\u661f\u671f\u4e94', '\u661f\u671f\u516d']
+const weekdayLabels = [
+  '\u661f\u671f\u65e5',
+  '\u661f\u671f\u4e00',
+  '\u661f\u671f\u4e8c',
+  '\u661f\u671f\u4e09',
+  '\u661f\u671f\u56db',
+  '\u661f\u671f\u4e94',
+  '\u661f\u671f\u516d',
+]
 
 const displayClock = computed(() => {
   let hoursNum = now.value.getHours()
@@ -61,12 +107,12 @@ const displayClock = computed(() => {
     hoursNum = hoursNum % 12
     if (hoursNum === 0) hoursNum = 12
   }
-  
+
   const hours = String(hoursNum).padStart(2, '0')
   const minutes = String(now.value.getMinutes()).padStart(2, '0')
   const showSec = itabStore.settings.timeFields.includes('seconds')
   const seconds = showSec ? ':' + String(now.value.getSeconds()).padStart(2, '0') : ''
-  
+
   return `${ampm}${hours}:${minutes}${seconds}`
 })
 
@@ -75,7 +121,7 @@ const displayDate = computed(() => {
   const year = now.value.getFullYear()
   const month = now.value.getMonth() + 1
   const date = now.value.getDate()
-  
+
   if (itabStore.settings.timeFields.includes('date')) {
     parts.push(`${month}\u6708${date}\u65e5`)
   }
@@ -84,12 +130,13 @@ const displayDate = computed(() => {
   }
   if (itabStore.settings.timeFields.includes('lunar')) {
     const lunar = solarLunar.solar2lunar(year, month, date)
-    const lunarLabel = (typeof lunar === 'object' && lunar.monthCn && lunar.dayCn) 
-      ? `\u519c\u5386${lunar.monthCn}${lunar.dayCn}` 
-      : ''
+    const lunarLabel =
+      typeof lunar === 'object' && lunar.monthCn && lunar.dayCn
+        ? `\u519c\u5386${lunar.monthCn}${lunar.dayCn}`
+        : ''
     if (lunarLabel) parts.push(lunarLabel)
   }
-  
+
   return parts.join(' ')
 })
 
@@ -113,39 +160,41 @@ function selectSearchEngine(engineId: string) {
 
 <template>
   <header class="clock-search">
-    <h1 
+    <h1
       v-if="itabStore.settings.showTime"
-      class="clock-title" 
-      :style="{ 
+      class="clock-title"
+      :style="{
         fontSize: `${itabStore.settings.timeSize}px`,
-        fontFamily: itabStore.settings.timeFont === 'system-ui' ? 'system-ui' : itabStore.settings.timeFont,
+        fontFamily:
+          itabStore.settings.timeFont === 'system-ui' ? 'system-ui' : itabStore.settings.timeFont,
         color: itabStore.settings.timeColor,
-        fontWeight: itabStore.settings.timeFields.includes('bold') ? 'bold' : 'normal'
+        fontWeight: itabStore.settings.timeFields.includes('bold') ? 'bold' : 'normal',
       }"
     >
       {{ displayClock }}
     </h1>
-    
-    <p 
-      v-if="itabStore.settings.showTime && displayDate" 
+
+    <p
+      v-if="itabStore.settings.showTime && displayDate"
       class="date-label"
       :style="{
-        fontFamily: itabStore.settings.timeFont === 'system-ui' ? 'system-ui' : itabStore.settings.timeFont,
-        fontWeight: itabStore.settings.timeFields.includes('bold') ? 'bold' : 'normal'
+        fontFamily:
+          itabStore.settings.timeFont === 'system-ui' ? 'system-ui' : itabStore.settings.timeFont,
+        fontWeight: itabStore.settings.timeFields.includes('bold') ? 'bold' : 'normal',
       }"
     >
       {{ displayDate }}
     </p>
 
-    <form 
+    <form
       v-if="itabStore.settings.showSearch"
-      class="search-capsule" 
+      class="search-capsule"
       role="search"
       @submit.prevent="handleSearch"
       :style="{
         height: `${itabStore.settings.searchHeight}px`,
         borderRadius: `${itabStore.settings.searchRadius}px`,
-        backgroundColor: `rgba(255, 255, 255, ${itabStore.settings.searchOpacity})`
+        backgroundColor: `rgba(255, 255, 255, ${itabStore.settings.searchOpacity})`,
       }"
     >
       <div class="source-picker">
@@ -156,7 +205,11 @@ function selectSearchEngine(engineId: string) {
           :aria-expanded="isEngineMenuOpen"
           @click="toggleEngineMenu"
         >
-          <img class="source-logo" :src="selectedSearchEngine.logo" :alt="selectedSearchEngine.name" />
+          <img
+            class="source-logo"
+            :src="selectedSearchEngine.logo"
+            :alt="selectedSearchEngine.name"
+          />
           <span class="material-symbols-outlined expand-icon">expand_more</span>
         </button>
         <div v-if="isEngineMenuOpen" class="source-menu" role="menu">
@@ -180,11 +233,11 @@ function selectSearchEngine(engineId: string) {
           </button>
         </div>
       </div>
-      <input 
-        class="search-input" 
-        type="search" 
-        placeholder="输入搜索内容" 
-        aria-label="搜索内容" 
+      <input
+        class="search-input"
+        type="search"
+        placeholder="输入搜索内容"
+        aria-label="搜索内容"
         v-model="searchQuery"
       />
       <button class="search-button" type="submit" aria-label="搜索">
@@ -382,7 +435,11 @@ function selectSearchEngine(engineId: string) {
 }
 
 .material-symbols-outlined {
-  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 300,
+    'GRAD' 0,
+    'opsz' 24;
 }
 
 @media (max-width: 720px) {

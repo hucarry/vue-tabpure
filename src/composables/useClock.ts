@@ -18,10 +18,10 @@ export function useClock() {
     const month = now.value.getMonth() + 1
     const date = now.value.getDate()
     const weekday = weekdayLabels[now.value.getDay()]
-    
+
     const lunar = solarLunar.solar2lunar(year, month, date)
     const lunarLabel = typeof lunar === 'object' ? `农历${lunar.monthCn}${lunar.dayCn}` : ''
-    
+
     return `${month}月${date}日 ${weekday} ${lunarLabel}`.trim()
   })
 
@@ -42,4 +42,3 @@ export function useClock() {
     dateLabel,
   }
 }
-

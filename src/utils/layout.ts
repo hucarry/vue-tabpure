@@ -21,7 +21,7 @@ export function generateLayout(
   links: AppLink[],
   cols: number,
   widgets: WidgetLayoutDefinition[] = [],
-  existingLayout?: Layout
+  existingLayout?: Layout,
 ): Layout {
   const hasExistingLayout = existingLayout && existingLayout.length > 0
 
