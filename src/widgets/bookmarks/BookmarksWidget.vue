@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, nextTick } from 'vue'
 import type { LayoutSize } from '../../types/itab'
+import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 import { useItabStore } from '../../stores/itab'
 
@@ -564,13 +565,13 @@ watch(
     
 
     <!-- Teleported detail panel modal -->
-    <Teleport to="body">
-      <Transition name="fade">
-        <div v-if="showDetailPanel" class="bookmarks-modal-overlay" @click.self="closeDetailPanel">
-          <div class="bookmarks-modal-container">
-            <!-- Modal Header -->
-            <header class="modal-header">
-              <!-- Search Box -->
+    <WidgetPanel
+      v-model:show="showDetailPanel"
+      title="书签管理"
+      type="horizontal"
+    >
+      <template #header>
+        <!-- Search Box -->
               <div class="search-box-wrapper">
                 <span class="material-symbols-outlined search-icon">search</span>
                 <input
@@ -595,13 +596,9 @@ watch(
                   批量导入
                 </button>
               </div>
-
-              <div class="modal-window-actions">
-                <button class="modal-close-btn" type="button" @click="closeDetailPanel">
-                  <span class="material-symbols-outlined">close</span>
-                </button>
-              </div>
-            </header>
+      </template>
+      <!-- Modal Header -->
+            
 
             <!-- Modal Content Layout -->
             <main class="modal-layout">
@@ -725,10 +722,7 @@ watch(
                 </div>
               </section>
             </main>
-          </div>
-        </div>
-      </Transition>
-    </Teleport>
+    </WidgetPanel>
 
     <!-- Bookmark form modal Dialogs -->
     <Teleport to="body">
@@ -1252,43 +1246,12 @@ watch(
 
 
 /* Teleported Fullscreen Manager Panel Styling */
-.bookmarks-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(25px);
-  z-index: 9999;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
 
-.bookmarks-modal-container {
-  position: relative;
-  width: min(1000px, 94vw);
-  height: min(680px, 88vh);
-  background: rgba(30, 35, 45, 0.65);
-  backdrop-filter: blur(50px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 28px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.15),
-    0 30px 70px rgba(0, 0, 0, 0.6);
-  color: #fff;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
+
+
 
 /* Manager Header */
-.modal-header {
-  height: 72px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  display: flex;
-  align-items: center;
-  padding: 0 24px;
-  gap: 24px;
-}
+
 
 .search-box-wrapper {
   position: relative;
@@ -1383,24 +1346,9 @@ watch(
   align-items: center;
 }
 
-.modal-close-btn {
-  background: transparent;
-  border: 0;
-  color: rgba(255, 255, 255, 0.5);
-  cursor: pointer;
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 150ms;
-}
 
-.modal-close-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-}
+
+
 
 /* Manager Layout */
 .modal-layout {

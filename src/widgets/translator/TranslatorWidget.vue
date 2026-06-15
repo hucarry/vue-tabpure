@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
+import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 
 const props = defineProps<{
@@ -575,19 +576,19 @@ function triggerQuickTranslate() {
     </article>
 
     <!-- Premium Full Details Modal Overlay -->
-    <Teleport to="body">
-      <div v-if="showDetailPanel" class="translator-modal-overlay" @click.self="closeDetail">
-      <div class="translator-modal-container">
-        <!-- Header -->
-        <header class="modal-header">
-          <div class="modal-header-left">
+    <WidgetPanel
+      v-model:show="showDetailPanel"
+      title="在线翻译"
+      type="horizontal"
+    >
+      <template #header>
+        <div class="modal-header-left">
             <span class="material-symbols-outlined header-brand-icon">translate</span>
             <h2>智能翻译面板</h2>
           </div>
-          <button class="modal-close-btn" type="button" @click="closeDetail">
-            <span class="material-symbols-outlined">close</span>
-          </button>
-        </header>
+      </template>
+      <!-- Header -->
+        
 
         <!-- Tabs -->
         <nav class="modal-tabs">
@@ -802,9 +803,7 @@ function triggerQuickTranslate() {
             </div>
           </div>
         </main>
-      </div>
-    </div>
-  </Teleport>
+    </WidgetPanel>
 
     
   </WidgetShell>
@@ -1290,39 +1289,11 @@ function triggerQuickTranslate() {
 }
 
 /* --- Premium Modal Overlay Styling --- */
-.translator-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(12px);
-  z-index: 10000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: fadeIn 250ms ease-out;
-}
 
-.translator-modal-container {
-  width: 900px;
-  max-width: 95vw;
-  height: 600px;
-  background: #f8fafc;
-  border-radius: 20px;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
-  overflow: hidden;
-  color: #1e293b;
-}
 
-.modal-header {
-  padding: 16px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid #e2e8f0;
-  background: #ffffff;
-}
+
+
+
 .modal-header-left {
   display: flex;
   align-items: center;
@@ -1332,26 +1303,9 @@ function triggerQuickTranslate() {
   font-size: 28px;
   color: var(--translator-primary);
 }
-.modal-header h2 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-}
-.modal-close-btn {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  color: #94a3b8;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4px;
-  border-radius: 50%;
-}
-.modal-close-btn:hover {
-  background: #f1f5f9;
-  color: #1e293b;
-}
+
+
+
 
 /* Tabs list */
 .modal-tabs {

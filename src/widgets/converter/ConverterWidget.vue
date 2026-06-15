@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import type { LayoutSize } from '../../types/itab'
+import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 
 const props = defineProps<{
@@ -764,18 +765,13 @@ const baseResultList = computed(() => {
     
 
     <!-- Detail Tools Modal Panel (Teleport to body to prevent container clipping) -->
-    <Teleport to="body">
-      <Transition name="fade">
-        <div v-if="showDetailPanel" class="converter-modal-overlay" @click.self="closeDetailPanel">
-          <div class="converter-modal-container">
-            <header class="modal-header">
-              <h2>实用转换器工具箱</h2>
-              <button class="modal-close-btn" type="button" @click="closeDetailPanel">
-                <span class="material-symbols-outlined">close</span>
-              </button>
-            </header>
-
-            <main class="modal-layout">
+    <WidgetPanel
+      v-model:show="showDetailPanel"
+      title="实用转换器工具箱"
+      type="horizontal"
+    >
+      <div style="padding: 24px">
+        <main class="modal-layout">
               <!-- Left Sidebar: Tools list -->
               <aside class="modal-sidebar">
                 <input
@@ -1442,10 +1438,8 @@ const baseResultList = computed(() => {
                 </div>
               </section>
             </main>
-          </div>
-        </div>
-      </Transition>
-    </Teleport>
+      </div>
+    </WidgetPanel>
   </WidgetShell>
 </template>
 
@@ -1717,65 +1711,17 @@ const baseResultList = computed(() => {
 /* ----------------------------------------------------
    Modal & Detail Panel Styling
    ---------------------------------------------------- */
-.converter-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(12px);
-  z-index: 10000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: fadeIn 250ms ease-out;
-}
 
-.converter-modal-container {
-  width: 900px;
-  max-width: 95vw;
-  height: 620px;
-  background: #f8fafc;
-  border-radius: 24px;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
-  overflow: hidden;
-  color: #1e293b;
-}
 
-.modal-header {
-  padding: 16px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid #e2e8f0;
-  background: #ffffff;
-}
 
-.modal-header h2 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-  color: #0f172a;
-}
 
-.modal-close-btn {
-  border: 0;
-  background: #f1f5f9;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s;
-  color: #64748b;
-}
 
-.modal-close-btn:hover {
-  background: #e2e8f0;
-  color: #0f172a;
-}
+
+
+
+
+
+
 
 .modal-layout {
   flex: 1;

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, onMounted, onUnmounted, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
+import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 
 const props = defineProps<{
@@ -395,17 +396,13 @@ function getSvgPath(history: number[]): string {
     
 
     <!-- 弹出式自选管理层 -->
-    <Teleport to="body">
-      <Transition name="modal-fade">
-        <div v-if="showSettings" class="finance-modal-overlay" @click.self="showSettings = false">
-          <div class="finance-modal-container">
-            <button class="close-btn" @click="showSettings = false">
-              <span class="material-symbols-outlined">close</span>
-            </button>
-
-            <h2>自选股与基金管理</h2>
-
-            <div class="add-form">
+    <WidgetPanel
+      v-model:show="showSettings"
+      title="自选股与基金管理"
+      type="vertical"
+    >
+      <div style="padding: 24px">
+        <div class="add-form">
               <h3>新增自选</h3>
               <div class="form-row">
                 <input
@@ -458,10 +455,8 @@ function getSvgPath(history: number[]): string {
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </Transition>
-    </Teleport>
+      </div>
+    </WidgetPanel>
   </WidgetShell>
 </template>
 
@@ -816,49 +811,12 @@ function getSvgPath(history: number[]): string {
 }
 
 /* Modal Overlay Styling */
-.finance-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.85);
-  backdrop-filter: blur(12px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
-}
-.finance-modal-container {
-  background: #1e293b;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 24px;
-  width: 580px;
-  max-width: 90vw;
-  padding: 24px;
-  position: relative;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
-  color: #f1f5f9;
-}
-.close-btn {
-  position: absolute;
-  top: 18px;
-  right: 18px;
-  background: none;
-  border: none;
-  color: #94a3b8;
-  cursor: pointer;
-}
-.close-btn:hover {
-  color: #f8fafc;
-}
-.finance-modal-container h2 {
-  font-size: 18px;
-  font-weight: bold;
-  margin-bottom: 20px;
-}
-.finance-modal-container h3 {
-  font-size: 14px;
-  color: #94a3b8;
-  margin-bottom: 12px;
-}
+
+
+
+
+
+
 .add-form {
   margin-bottom: 24px;
   background: rgba(255, 255, 255, 0.03);

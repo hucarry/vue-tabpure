@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, onMounted, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
+import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 import { useItabStore } from '../../stores/itab'
 
@@ -527,18 +528,13 @@ function getBackgroundStyle(s: CountdownSettings) {
     
 
     <!-- Teleport modal overlay for editing -->
-    <Teleport to="body">
-      <Transition name="fade">
-        <div v-if="showDetailPanel" class="countdown-modal-overlay" @click.self="closeDetailPanel">
-          <div class="countdown-modal-container">
-            <header class="modal-header">
-              <h2>编辑倒数日</h2>
-              <button class="modal-close-btn" type="button" @click="closeDetailPanel">
-                <span class="material-symbols-outlined">close</span>
-              </button>
-            </header>
-
-            <main class="modal-layout">
+    <WidgetPanel
+      v-model:show="showDetailPanel"
+      title="编辑倒数日"
+      type="horizontal"
+    >
+      <div style="padding: 24px">
+        <main class="modal-layout">
               <!-- Left pane: Template lists -->
               <section class="modal-left-pane">
                 <h3 class="pane-title">组件模板列表</h3>
@@ -880,10 +876,8 @@ function getBackgroundStyle(s: CountdownSettings) {
                 添加为新组件
               </button>
             </footer>
-          </div>
-        </div>
-      </Transition>
-    </Teleport>
+      </div>
+    </WidgetPanel>
   </WidgetShell>
 </template>
 
@@ -1160,61 +1154,17 @@ function getBackgroundStyle(s: CountdownSettings) {
 
 
 /* Edit Modal Layout Styling */
-.countdown-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(12px);
-  z-index: 10000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: fadeIn 250ms ease-out;
-}
 
-.countdown-modal-container {
-  width: 900px;
-  max-width: 95vw;
-  height: 620px;
-  background: #f8fafc;
-  border-radius: 24px;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
-  overflow: hidden;
-  color: #1e293b;
-}
 
-.modal-header {
-  padding: 20px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid #e2e8f0;
-}
 
-.modal-header h2 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-}
 
-.modal-close-btn {
-  border: 0;
-  background: #f1f5f9;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s;
-}
 
-.modal-close-btn:hover {
-  background: #e2e8f0;
-}
+
+
+
+
+
+
 
 .modal-layout {
   flex: 1;
