@@ -433,9 +433,6 @@ function triggerQuickTranslate() {
           <span class="material-symbols-outlined widget-header-icon">translate</span>
           <span class="widget-header-title">在线翻译</span>
         </div>
-        <button class="btn-icon" type="button" title="打开详情/高级设置" @click.stop="openDetail">
-          <span class="material-symbols-outlined">open_in_full</span>
-        </button>
       </header>
 
       <div class="widget-body-2x2">
