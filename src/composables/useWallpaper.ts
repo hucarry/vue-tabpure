@@ -23,6 +23,19 @@ interface PexelsSearchResponse {
 const wallpaperLastSwitchKey = 'itab-wallpaper-last-switch'
 const pexelsApiKey = (import.meta.env.VITE_PEXELS_API_KEY ?? '').trim()
 
+const PEXELS_CONFIG = {
+  baseUrl: 'https://api.pexels.com/v1/search',
+  query: 'nature wallpaper',
+  orientation: 'landscape',
+  perPage: 1,
+  maxPage: 30,
+} as const
+
+const WALLPAPER_INTERVALS = {
+  hourly: 60 * 60 * 1000,
+  daily: 24 * 60 * 60 * 1000,
+} as const
+
 const fallbackWallpapers = [
   'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80',
   'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1920&q=80',
@@ -34,8 +47,8 @@ const fallbackWallpapers = [
   'https://images.unsplash.com/photo-1475924156734-496f6cac6ec1?auto=format&fit=crop&w=1920&q=80',
   'https://images.unsplash.com/photo-1433832597046-4f10e10ac764?auto=format&fit=crop&w=1920&q=80',
   'https://images.unsplash.com/photo-1518495973542-4542c06a5843?auto=format&fit=crop&w=1920&q=80',
-]
-const defaultFallbackWallpaper = fallbackWallpapers[0] as string
+] as const
+const defaultFallbackWallpaper = fallbackWallpapers[0]
 
 function pickFallbackWallpaper(currentUrl: string) {
   const available = fallbackWallpapers.filter((url) => url !== currentUrl)
@@ -78,15 +91,18 @@ export function useWallpaper(store: WallpaperStore) {
         return
       }
 
-      const page = Math.max(1, Math.floor(Math.random() * 30))
-      const response = await fetch(
-        `https://api.pexels.com/v1/search?query=nature%20wallpaper&orientation=landscape&per_page=1&page=${page}`,
-        {
-          headers: {
-            Authorization: pexelsApiKey,
-          },
+      const page = Math.max(1, Math.floor(Math.random() * PEXELS_CONFIG.maxPage))
+      const url = new URL(PEXELS_CONFIG.baseUrl)
+      url.searchParams.set('query', PEXELS_CONFIG.query)
+      url.searchParams.set('orientation', PEXELS_CONFIG.orientation)
+      url.searchParams.set('per_page', String(PEXELS_CONFIG.perPage))
+      url.searchParams.set('page', String(page))
+
+      const response = await fetch(url.toString(), {
+        headers: {
+          Authorization: pexelsApiKey,
         },
-      )
+      })
 
       if (!response.ok) {
         throw new Error('Pexels request failed')
@@ -118,8 +134,8 @@ export function useWallpaper(store: WallpaperStore) {
     }
 
     const lastSwitch = Number(localStorage.getItem(wallpaperLastSwitchKey) || 0)
-    const interval =
-      store.settings.autoWallpaper === 'hourly' ? 60 * 60 * 1000 : 24 * 60 * 60 * 1000
+    const interval = WALLPAPER_INTERVALS[store.settings.autoWallpaper as keyof typeof WALLPAPER_INTERVALS] ?? WALLPAPER_INTERVALS.daily
+
     if (Date.now() - lastSwitch >= interval) {
       void switchOnlineWallpaper()
     }

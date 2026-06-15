@@ -38,8 +38,12 @@ function getTiltPreviewFromEvent(event: PointerEvent) {
   return target.closest<HTMLElement>('.live-widget-inner')
 }
 
+let reducedMotionCache: boolean | null = null
 function prefersReducedMotion() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (reducedMotionCache === null) {
+    reducedMotionCache = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  }
+  return reducedMotionCache
 }
 
 function handleTiltPointerMove(event: PointerEvent) {
@@ -185,83 +189,62 @@ function handleAddWebsite(item: RecommendedWebsite) {
 }
 
 const sizes: LayoutSize[] = ['1x1', '1x2', '2x1', '2x2', '2x4']
-const notesSizeIndex = ref(3) // default to '2x2'
-const weatherSizeIndex = ref(3) // default to '2x2'
-const countdownSizeIndex = ref(3) // default to '2x2'
-const ipSizeIndex = ref(3) // default to '2x2'
+const notesSizeIndex = ref(3)
+const weatherSizeIndex = ref(3)
+const countdownSizeIndex = ref(3)
+const ipSizeIndex = ref(3)
+const converterSizeIndex = ref(3)
+const bookmarksSizeIndex = ref(3)
+const calendarSizeIndex = ref(3)
+const pomodoroSizeIndex = ref(3)
+const financeSizeIndex = ref(3)
+const poemSizeIndex = ref(3)
+const quoteSizeIndex = ref(3)
+const todoSizeIndex = ref(3)
+const offworkSizeIndex = ref(3)
+const musicSizeIndex = ref(3)
+const woodenfishSizeIndex = ref(3)
+const translatorSizeIndex = ref(3)
+const soundscapeSizeIndex = ref(3)
+const netspeedSizeIndex = ref(3)
+const clipboardSizeIndex = ref(3)
+const answersSizeIndex = ref(3)
+const hotlistSizeIndex = ref(3)
 
 const notesSize = computed(() => sizes[notesSizeIndex.value] as LayoutSize)
 const weatherSize = computed(() => sizes[weatherSizeIndex.value] as LayoutSize)
 const countdownSize = computed(() => sizes[countdownSizeIndex.value] as LayoutSize)
 const ipSize = computed(() => sizes[ipSizeIndex.value] as LayoutSize)
-const converterSizeIndex = ref(3) // default to '2x2'
 const converterSize = computed(() => sizes[converterSizeIndex.value] as LayoutSize)
-const bookmarksSizeIndex = ref(3) // default to '2x2'
 const bookmarksSize = computed(() => sizes[bookmarksSizeIndex.value] as LayoutSize)
-const calendarSizeIndex = ref(3) // default to '2x2'
 const calendarSize = computed(() => sizes[calendarSizeIndex.value] as LayoutSize)
-const pomodoroSizeIndex = ref(3) // default to '2x2'
 const pomodoroSize = computed(() => sizes[pomodoroSizeIndex.value] as LayoutSize)
-const financeSizeIndex = ref(3) // default to '2x2'
 const financeSize = computed(() => sizes[financeSizeIndex.value] as LayoutSize)
-const poemSizeIndex = ref(3) // default to '2x2'
 const poemSize = computed(() => sizes[poemSizeIndex.value] as LayoutSize)
-const quoteSizeIndex = ref(3) // default to '2x2'
 const quoteSize = computed(() => sizes[quoteSizeIndex.value] as LayoutSize)
-const todoSizeIndex = ref(3) // default to '2x2'
 const todoSize = computed(() => sizes[todoSizeIndex.value] as LayoutSize)
-const offworkSizeIndex = ref(3) // default to '2x2'
 const offworkSize = computed(() => sizes[offworkSizeIndex.value] as LayoutSize)
-const musicSizeIndex = ref(3) // default to '2x2'
 const musicSize = computed(() => sizes[musicSizeIndex.value] as LayoutSize)
-
-const woodenfishSizeIndex = ref(3) // default to '2x2'
 const woodenfishSize = computed(() => sizes[woodenfishSizeIndex.value] as LayoutSize)
-
-const translatorSizeIndex = ref(3) // default to '2x2'
 const translatorSize = computed(() => sizes[translatorSizeIndex.value] as LayoutSize)
-
-const soundscapeSizeIndex = ref(3) // default to '2x2'
 const soundscapeSize = computed(() => sizes[soundscapeSizeIndex.value] as LayoutSize)
-
-const netspeedSizeIndex = ref(3) // default to '2x2'
 const netspeedSize = computed(() => sizes[netspeedSizeIndex.value] as LayoutSize)
-
-const clipboardSizeIndex = ref(3) // default to '2x2'
 const clipboardSize = computed(() => sizes[clipboardSizeIndex.value] as LayoutSize)
-
-const answersSizeIndex = ref(3) // default to '2x2'
 const answersSize = computed(() => sizes[answersSizeIndex.value] as LayoutSize)
-
-const hotlistSizeIndex = ref(3) // default to '2x2'
 const hotlistSize = computed(() => sizes[hotlistSizeIndex.value] as LayoutSize)
 
 function cycleSize(currentIndex: number, direction: number): number {
   const next = currentIndex + direction
-  if (next < 0) {
-    return sizes.length - 1
-  } else if (next >= sizes.length) {
-    return 0
-  } else {
-    return next
-  }
+  return (next + sizes.length) % sizes.length
 }
 
 function getWidgetStyle(size: LayoutSize) {
-  let w = 79.2
-  let h = 79.2
-  if (size === '1x2') {
-    w = 199.2
-    h = 79.2
-  } else if (size === '2x1') {
-    w = 79.2
-    h = 199.2
-  } else if (size === '2x2') {
-    w = 199.2
-    h = 199.2
-  } else if (size === '2x4') {
-    w = 439.2
-    h = 199.2
+  const widgetDimensions: Record<LayoutSize, { w: number; h: number }> = {
+    '1x1': { w: 79.2, h: 79.2 },
+    '1x2': { w: 199.2, h: 79.2 },
+    '2x1': { w: 79.2, h: 199.2 },
+    '2x2': { w: 199.2, h: 199.2 },
+    '2x4': { w: 439.2, h: 199.2 },
   }
 
   const previewBounds: Record<LayoutSize, { width: number; height: number }> = {
@@ -271,6 +254,8 @@ function getWidgetStyle(size: LayoutSize) {
     '2x2': { width: 140, height: 140 },
     '2x4': { width: 340, height: 140 },
   }
+
+  const { w, h } = widgetDimensions[size]
   const { width: maxW, height: maxH } = previewBounds[size]
   const scale = Math.min(maxW / w, maxH / h)
 

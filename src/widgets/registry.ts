@@ -19,6 +19,9 @@ export const widgetDefinitionsById = Object.fromEntries(
   widgetDefinitions.map((widget) => [widget.id, widget]),
 ) as Record<WidgetId, WidgetDefinition>
 
+// Generate precise union type for all registered widget IDs
+export type RegisteredWidgetId = (typeof widgetDefinitions)[number]['id']
+
 export function getWidgetDefinitionId(widgetInstanceId: string) {
   return widgetInstanceId.split('#')[0] as WidgetId
 }
