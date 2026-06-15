@@ -575,6 +575,11 @@ onUnmounted(() => {
   --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
   --tile-w: var(--icon-w);
   --tile-h: var(--icon-w);
+  --label-center-x: calc(var(--tile-w) / 2);
+  --col-w: calc((100cqw - (var(--col-num) + 1) * var(--grid-row-gap)) / var(--col-num));
+  --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
+  --widget-w-4: calc(3 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
+  --widget-h-2: calc(1 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
 
   position: relative;
   display: grid;
@@ -588,33 +593,49 @@ onUnmounted(() => {
   --tile-h: var(--icon-w);
 }
 .soundscape-widget-shell-1x2 {
-  --tile-w: calc(2 * var(--icon-base-w) + 12px);
+  --tile-w: var(--widget-w-2);
   --tile-h: var(--icon-w);
 }
 .soundscape-widget-shell-2x1 {
   --tile-w: var(--icon-w);
-  --tile-h: calc(2 * var(--icon-base-h) + 12px);
+  --tile-h: var(--widget-h-2);
 }
 .soundscape-widget-shell-2x2 {
-  --tile-w: calc(2 * var(--icon-base-w) + 12px);
-  --tile-h: calc(2 * var(--icon-base-h) + 12px);
+  --tile-w: var(--widget-w-2);
+  --tile-h: var(--widget-h-2);
 }
 .soundscape-widget-shell-2x4 {
-  --tile-w: calc(4 * var(--icon-base-w) + 36px);
-  --tile-h: calc(2 * var(--icon-base-h) + 12px);
+  --tile-w: var(--widget-w-4);
+  --tile-h: var(--widget-h-2);
 }
 
 .soundscape-widget {
-  width: 100% !important;
-  height: 100% !important;
+  width: var(--tile-w) !important;
+  height: var(--tile-h) !important;
   background: linear-gradient(135deg, #101827 0%, #050b14 100%);
   border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 20px;
+  border-radius: var(--widget-radius-2x2, 32px);
   overflow: hidden;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
   color: #e2e8f0;
   user-select: none;
+}
+
+.soundscape-widget-1x1 {
+  border-radius: var(--widget-radius-1x1, 18.4px) !important;
+}
+.soundscape-widget-1x2 {
+  border-radius: var(--widget-radius-1x2, 28px) !important;
+}
+.soundscape-widget-2x1 {
+  border-radius: var(--widget-radius-2x1, 30px) !important;
+}
+.soundscape-widget-2x2 {
+  border-radius: var(--widget-radius-2x2, 32px) !important;
+}
+.soundscape-widget-2x4 {
+  border-radius: var(--widget-radius-2x4, 32px) !important;
 }
 
 .soundscape-widget:hover {
@@ -625,15 +646,14 @@ onUnmounted(() => {
 
 .soundscape-widget-label {
   position: absolute;
-  bottom: -20px;
-  left: 0;
-  right: 0;
-  text-align: center;
-  font-size: 11px;
+  top: calc(var(--tile-h) + 6px);
+  left: var(--label-center-x);
   color: rgba(255, 255, 255, 0.6);
+  font-size: 11px;
   font-weight: 500;
-  pointer-events: none;
+  transform: translateX(-50%);
   white-space: nowrap;
+  pointer-events: none;
 }
 
 /* 1x1 Mini Layout */

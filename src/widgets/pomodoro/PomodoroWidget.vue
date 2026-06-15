@@ -645,8 +645,8 @@ onUnmounted(() => {
 
 .pomodoro-widget-label {
   position: absolute;
-  top: calc(100% + 4px);
-  left: 50%;
+  top: calc(var(--tile-h) + 6px);
+  left: var(--label-center-x);
   color: rgba(255, 255, 255, 0.85);
   font-size: 11px;
   font-weight: bold;

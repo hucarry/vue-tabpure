@@ -1,5 +1,11 @@
 /// <reference types="vite/client" />
 
+declare module '*.vue' {
+  import type { DefineComponent } from 'vue'
+  const component: DefineComponent<{}, {}, any>
+  export default component
+}
+
 declare module 'solarlunar' {
   export interface SolarLunarResult {
     lYear: number;
@@ -28,4 +34,5 @@ declare module 'solarlunar' {
   };
   export default solarLunar;
 }
+
 

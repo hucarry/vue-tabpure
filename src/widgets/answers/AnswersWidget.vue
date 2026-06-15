@@ -442,6 +442,23 @@ function clearHistory() {
   perspective: 1000px;
   user-select: none;
   cursor: pointer;
+  border-radius: var(--widget-radius-2x2, 32px);
+}
+
+.answers-widget-1x1 {
+  border-radius: var(--widget-radius-1x1, 18.4px) !important;
+}
+.answers-widget-1x2 {
+  border-radius: var(--widget-radius-1x2, 28px) !important;
+}
+.answers-widget-2x1 {
+  border-radius: var(--widget-radius-2x1, 30px) !important;
+}
+.answers-widget-2x2 {
+  border-radius: var(--widget-radius-2x2, 32px) !important;
+}
+.answers-widget-2x4 {
+  border-radius: var(--widget-radius-2x4, 32px) !important;
 }
 
 .card-inner {
@@ -451,6 +468,7 @@ function clearHistory() {
   text-align: center;
   transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
   transform-style: preserve-3d;
+  border-radius: inherit;
 }
 
 .answers-widget.is-card-flipped .card-inner {

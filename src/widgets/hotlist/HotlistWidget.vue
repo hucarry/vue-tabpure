@@ -7,6 +7,8 @@ const props = defineProps<{
   widgetId?: string
 }>()
 
+const title = '热搜榜单'
+
 // Types definitions
 interface HotItem {
   id: string
@@ -262,12 +264,13 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div 
-    class="hotlist-widget-shell" 
-    :class="`hotlist-widget-${layoutSize}`"
-    @pointerdown="handlePointerDown"
-    @pointermove="handlePointerMove"
-  >
+  <div class="hotlist-widget-shell" :class="`hotlist-widget-shell-${layoutSize}`">
+    <div
+      class="hotlist-widget"
+      :class="[`hotlist-widget-${layoutSize}`]"
+      @pointerdown="handlePointerDown"
+      @pointermove="handlePointerMove"
+    >
     <!-- Layout 1x1: Mini square -->
     <div v-if="layoutSize === '1x1'" class="tile-1x1" @click="cycleSource">
       <div class="mini-header" :style="{ color: currentSourceConfig.color }">
@@ -531,6 +534,9 @@ onUnmounted(() => {
         </div>
       </div>
     </div>
+    </div>
+
+    <span class="hotlist-widget-label">{{ title }}</span>
 
     <!-- Detail popup modal for standard 2x2 layout -->
     <Teleport to="body">
@@ -569,9 +575,49 @@ onUnmounted(() => {
 
 <style scoped>
 .hotlist-widget-shell {
+  --tile-scale: 0.9;
+  --icon-base-w: var(--icon-unit-size, 88px);
+  --icon-base-h: 88px;
+  --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
+  --tile-w: var(--icon-w);
+  --tile-h: var(--icon-w);
+  --col-w: calc((100cqw - (var(--col-num) + 1) * var(--grid-row-gap)) / var(--col-num));
+  --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
+  --widget-w-4: calc(3 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
+  --widget-h-2: calc(1 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
+
+  position: relative;
+  display: grid;
   width: 100%;
   height: 100%;
-  border-radius: 16px;
+  place-items: start;
+}
+
+.hotlist-widget-shell-1x1 {
+  --tile-w: var(--icon-w);
+  --tile-h: var(--icon-w);
+}
+.hotlist-widget-shell-1x2 {
+  --tile-w: var(--widget-w-2);
+  --tile-h: var(--icon-w);
+}
+.hotlist-widget-shell-2x1 {
+  --tile-w: var(--icon-w);
+  --tile-h: var(--widget-h-2);
+}
+.hotlist-widget-shell-2x2 {
+  --tile-w: var(--widget-w-2);
+  --tile-h: var(--widget-h-2);
+}
+.hotlist-widget-shell-2x4 {
+  --tile-w: var(--widget-w-4);
+  --tile-h: var(--widget-h-2);
+}
+
+.hotlist-widget {
+  width: var(--tile-w) !important;
+  height: var(--tile-h) !important;
+  border-radius: var(--widget-radius-2x2, 32px);
   background: rgba(20, 24, 33, 0.45);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -583,6 +629,28 @@ onUnmounted(() => {
   user-select: none;
   display: flex;
   flex-direction: column;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.hotlist-widget:hover {
+  border-color: rgba(255, 255, 255, 0.12);
+  transform: translateY(-1px);
+}
+
+.hotlist-widget-1x1 {
+  border-radius: var(--widget-radius-1x1, 18.4px) !important;
+}
+.hotlist-widget-1x2 {
+  border-radius: var(--widget-radius-1x2, 28px) !important;
+}
+.hotlist-widget-2x1 {
+  border-radius: var(--widget-radius-2x1, 30px) !important;
+}
+.hotlist-widget-2x2 {
+  border-radius: var(--widget-radius-2x2, 32px) !important;
+}
+.hotlist-widget-2x4 {
+  border-radius: var(--widget-radius-2x4, 32px) !important;
 }
 
 /* Custom Scrollbar */

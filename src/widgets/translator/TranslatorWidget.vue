@@ -7,6 +7,8 @@ const props = defineProps<{
   widgetId?: string
 }>()
 
+const title = '在线翻译'
+
 // Languages definition
 interface Language {
   code: string
@@ -359,7 +361,7 @@ function triggerQuickTranslate() {
 </script>
 
 <template>
-  <div class="translator-widget-shell" :class="`translator-widget-${layoutSize}`">
+  <div class="translator-widget-shell" :class="`translator-widget-shell-${layoutSize}`">
     
     <!-- 1x1 Minimal Layout -->
     <article
@@ -804,12 +806,25 @@ function triggerQuickTranslate() {
       </div>
     </div>
 
+    <span class="translator-widget-label">{{ title }}</span>
   </div>
 </template>
 
 <style scoped>
 /* Base widget CSS variable themes */
 .translator-widget-shell {
+  --tile-scale: 0.9;
+  --icon-base-w: var(--icon-unit-size, 88px);
+  --icon-base-h: 88px;
+  --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
+  --tile-w: var(--icon-w);
+  --tile-h: var(--icon-w);
+  --label-center-x: calc(var(--tile-w) / 2);
+  --col-w: calc((100cqw - (var(--col-num) + 1) * var(--grid-row-gap)) / var(--col-num));
+  --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
+  --widget-w-4: calc(3 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
+  --widget-h-2: calc(1 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
+
   --translator-primary: #3b82f6;
   --translator-primary-hover: #2563eb;
   --translator-bg: #ffffff;
@@ -818,11 +833,34 @@ function triggerQuickTranslate() {
   --translator-text-muted: #64748b;
   --translator-border: #e2e8f0;
   
+  position: relative;
+  display: grid;
   width: 100%;
   height: 100%;
+  place-items: start;
   box-sizing: border-box;
-  overflow: hidden;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.translator-widget-shell-1x1 {
+  --tile-w: var(--icon-w);
+  --tile-h: var(--icon-w);
+}
+.translator-widget-shell-1x2 {
+  --tile-w: var(--widget-w-2);
+  --tile-h: var(--icon-w);
+}
+.translator-widget-shell-2x1 {
+  --tile-w: var(--icon-w);
+  --tile-h: var(--widget-h-2);
+}
+.translator-widget-shell-2x2 {
+  --tile-w: var(--widget-w-2);
+  --tile-h: var(--widget-h-2);
+}
+.translator-widget-shell-2x4 {
+  --tile-w: var(--widget-w-4);
+  --tile-h: var(--widget-h-2);
 }
 
 /* Material symbols adjustments */
@@ -835,15 +873,31 @@ function triggerQuickTranslate() {
 .translator-widget {
   background: var(--translator-bg);
   color: var(--translator-text);
-  border-radius: 16px;
-  width: 100%;
-  height: 100%;
+  border-radius: var(--widget-radius-2x2, 32px);
+  width: var(--tile-w) !important;
+  height: var(--tile-h) !important;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   position: relative;
   transition: all 0.3s ease;
   overflow: hidden;
+}
+
+.translator-widget-1x1 {
+  border-radius: var(--widget-radius-1x1, 18.4px) !important;
+}
+.translator-widget-1x2 {
+  border-radius: var(--widget-radius-1x2, 28px) !important;
+}
+.translator-widget-2x1 {
+  border-radius: var(--widget-radius-2x1, 30px) !important;
+}
+.translator-widget-2x2 {
+  border-radius: var(--widget-radius-2x2, 32px) !important;
+}
+.translator-widget-2x4 {
+  border-radius: var(--widget-radius-2x4, 32px) !important;
 }
 
 /* --- 1x1 Mini Layout --- */
