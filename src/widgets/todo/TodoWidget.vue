@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import type { LayoutSize } from '../../types/itab'
-import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import WidgetCardHeader from '../../components/itab/WidgetCardHeader.vue'
 import WidgetEmpty from '../../components/itab/WidgetEmpty.vue'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
+import TodoManager from './components/TodoManager.vue'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -56,7 +56,7 @@ const completedTodos = computed(() => todos.value.filter((t) => t.completed))
 
 const totalPending = computed(() => pendingTodos.value.length)
 
-// Add & Toggle Todo
+// Add & Toggle Todo (for inline layouts)
 const newTodoText = ref('')
 const newPriority = ref<'high' | 'medium' | 'low'>('medium')
 
@@ -88,7 +88,6 @@ function clearCompleted() {
 // 控制详情面板
 const showDetail = ref(false)
 </script>
-
 
 <template>
   <WidgetShell :layout-size="layoutSize" :title="title" @click="showDetail = true">
@@ -207,99 +206,13 @@ const showDetail = ref(false)
       </WidgetLayout>
     </article>
 
-    <!-- 待办分类管理大面板 (Teleport) -->
-    <WidgetPanel
-      v-model:show="showDetail"
-      title="待办事项管理"
-      type="vertical"
-    >
-      <div style="padding: 24px">
-        <!-- 新增面板 -->
-        <div class="modal-add-form">
-          <input
-            v-model="newTodoText"
-            type="text"
-            placeholder="输入待办..."
-            class="text-input"
-            @keydown.enter="addTodo"
-          />
-          <select v-model="newPriority" class="select-input">
-            <option value="high">高优先级</option>
-            <option value="medium">中优先级</option>
-            <option value="low">低优先级</option>
-          </select>
-          <button class="modal-add-submit" @click="addTodo">添加</button>
-        </div>
-
-        <!-- 任务列表容器 -->
-        <div class="modal-list-wrapper">
-          <div class="list-section">
-            <h3>未完成 ({{ pendingTodos.length }})</h3>
-            <div class="list-items">
-              <TransitionGroup name="widget-list">
-                <div v-for="item in pendingTodos" :key="item.id" class="modal-todo-row">
-                  <div class="left-parts">
-                    <button class="check-circle" @click="toggleTodo(item.id)">
-                      <span class="material-symbols-outlined">radio_button_unchecked</span>
-                    </button>
-                    <span class="todo-label" :class="item.priority">{{ item.text }}</span>
-                  </div>
-                  <button class="del-btn" @click="deleteTodo(item.id)">
-                    <span class="material-symbols-outlined">delete</span>
-                  </button>
-                </div>
-              </TransitionGroup>
-              <div v-if="pendingTodos.length === 0" class="empty-list-lbl">
-                暂无未完成的待办任务。
-              </div>
-            </div>
-          </div>
-
-          <div class="list-section">
-            <div class="section-title-row">
-              <h3>已完成 ({{ completedTodos.length }})</h3>
-              <button
-                v-if="completedTodos.length > 0"
-                class="clear-all-link"
-                @click="clearCompleted"
-              >
-                清空已完成
-              </button>
-            </div>
-            <div class="list-items">
-              <TransitionGroup name="widget-list">
-                <div
-                  v-for="item in completedTodos"
-                  :key="item.id"
-                  class="modal-todo-row completed"
-                >
-                  <div class="left-parts">
-                    <button class="check-circle done" @click="toggleTodo(item.id)">
-                      <span class="material-symbols-outlined">check_circle</span>
-                    </button>
-                    <span class="todo-label line-through">{{ item.text }}</span>
-                  </div>
-                  <button class="del-btn" @click="deleteTodo(item.id)">
-                    <span class="material-symbols-outlined">delete</span>
-                  </button>
-                </div>
-              </TransitionGroup>
-              <div v-if="completedTodos.length === 0" class="empty-list-lbl">
-                暂无已完成的历史记录。
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </WidgetPanel>
+    <!-- 待办大面板 (Teleport) -->
+    <TodoManager v-model:show="showDetail" v-model:todos="todos" />
   </WidgetShell>
 </template>
 
 <style scoped>
-
-
 .todo-widget {
-  /* 只保留特定样式，其余继承自 WidgetShell */
   background: rgba(30, 41, 59, 0.75);
   padding: 12px;
 }
@@ -360,12 +273,6 @@ const showDetail = ref(false)
   text-overflow: ellipsis;
   flex-grow: 1;
 }
-.todo-empty-1x2 {
-  width: 100%;
-  text-align: center;
-  font-size: 12px;
-  color: #64748b;
-}
 
 /* 业务样式 - 2x1 */
 .todo-header-mini {
@@ -414,40 +321,8 @@ const showDetail = ref(false)
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.todo-empty-mini {
-  font-size: 11px;
-  color: #475569;
-  text-align: center;
-  margin-top: 20px;
-}
 
 /* 业务样式 - 2x2 */
-.tile-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-}
-.title-text {
-  font-size: 12px;
-  font-weight: 600;
-  color: #94a3b8;
-}
-.add-trigger-btn {
-  background: none;
-  border: none;
-  color: #64748b;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  padding: 2px;
-}
-.add-trigger-btn:hover {
-  color: #f8fafc;
-}
-.add-trigger-btn .material-symbols-outlined {
-  font-size: 18px;
-}
 .todo-list-std {
   display: flex;
   flex-direction: column;
@@ -468,12 +343,6 @@ const showDetail = ref(false)
   overflow: hidden;
   text-overflow: ellipsis;
   flex-grow: 1;
-}
-.todo-empty-std {
-  text-align: center;
-  font-size: 12px;
-  color: #475569;
-  margin-top: 30px;
 }
 
 /* 业务样式 - 2x4 */
@@ -496,6 +365,10 @@ const showDetail = ref(false)
   border-radius: 6px;
   font-size: 12px;
   flex-grow: 1;
+  outline: none;
+}
+.todo-input-inline:focus {
+  border-color: rgba(59, 130, 246, 0.5);
 }
 .priority-select-inline {
   background: #0f172a;
@@ -504,6 +377,10 @@ const showDetail = ref(false)
   padding: 0 4px;
   border-radius: 6px;
   font-size: 12px;
+  outline: none;
+}
+.priority-select-inline:focus {
+  border-color: rgba(59, 130, 246, 0.5);
 }
 .add-btn-inline {
   background: #2563eb;
@@ -514,6 +391,10 @@ const showDetail = ref(false)
   font-size: 11px;
   font-weight: bold;
   cursor: pointer;
+  transition: background 0.2s;
+}
+.add-btn-inline:hover {
+  background: #1d4ed8;
 }
 .todo-list-large {
   display: flex;
@@ -547,18 +428,13 @@ const showDetail = ref(false)
   opacity: 0.5;
   display: flex;
   align-items: center;
+  transition: opacity 0.2s;
 }
 .del-row-btn:hover {
   opacity: 1;
 }
 .del-row-btn .material-symbols-outlined {
   font-size: 16px;
-}
-.todo-empty-large {
-  text-align: center;
-  font-size: 12px;
-  color: #475569;
-  margin-top: 20px;
 }
 
 .tile-right {
@@ -615,154 +491,5 @@ const showDetail = ref(false)
 .archive-btn .material-symbols-outlined {
   font-size: 14px;
 }
-
-/* Modal Styling */
-
-
-
-
-
-
-.modal-add-form {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 20px;
-  background: rgba(255, 255, 255, 0.03);
-  padding: 10px;
-  border-radius: 12px;
-}
-.modal-add-form .text-input {
-  flex-grow: 1;
-  background: #0f172a;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #f8fafc;
-  padding: 8px 12px;
-  border-radius: 8px;
-  font-size: 13px;
-}
-.modal-add-form .select-input {
-  background: #0f172a;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #f8fafc;
-  padding: 8px;
-  border-radius: 8px;
-  font-size: 13px;
-}
-.modal-add-submit {
-  background: #2563eb;
-  border: none;
-  color: white;
-  padding: 8px 16px;
-  border-radius: 8px;
-  font-weight: bold;
-  font-size: 13px;
-  cursor: pointer;
-}
-.modal-add-submit:hover {
-  background: #1d4ed8;
-}
-
-.modal-list-wrapper {
-  max-height: 280px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding-right: 4px;
-}
-.list-section h3 {
-  font-size: 13px;
-  color: #94a3b8;
-  margin-bottom: 8px;
-}
-.section-title-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-}
-.clear-all-link {
-  background: none;
-  border: none;
-  color: #ef4444;
-  font-size: 11px;
-  cursor: pointer;
-  padding: 0;
-}
-.clear-all-link:hover {
-  text-decoration: underline;
-}
-.list-items {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.modal-todo-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.04);
-  padding: 8px 12px;
-  border-radius: 10px;
-}
-.modal-todo-row.completed {
-  opacity: 0.6;
-}
-.left-parts {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  overflow: hidden;
-}
-.check-circle {
-  background: none;
-  border: none;
-  color: #94a3b8;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  padding: 0;
-}
-.check-circle.done {
-  color: #10b981;
-}
-.check-circle .material-symbols-outlined {
-  font-size: 18px;
-}
-.todo-label {
-  font-size: 13px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.todo-label.line-through {
-  text-decoration: line-through;
-  color: #64748b;
-  border-left: 0;
-  padding-left: 0;
-}
-.del-btn {
-  background: none;
-  border: none;
-  color: #ef4444;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-}
-.del-btn:hover {
-  color: #f87171;
-}
-.empty-list-lbl {
-  font-size: 12px;
-  color: #475569;
-  text-align: center;
-  padding: 10px 0;
-}
-
-
-
-/* Transitions */
-
-
 </style>
+

@@ -1,4 +1,6 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { useWidgetStorage } from '../composables/useWidgetStorage'
+import { nextTick } from 'vue'
 import { getDefaultWidgetsByTab } from '../widgets/registry'
 import {
   cloneWidgetsByTab,
@@ -68,5 +70,49 @@ describe('widgetStorage', () => {
     saveWidgetsByTab(widgets)
 
     expect(localStorage.getItem(widgetsStorageKey)).toContain('"office"')
+  })
+})
+
+describe('useWidgetStorage', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    vi.restoreAllMocks()
+  })
+
+  it('reads defaultValue when no storage data exists', () => {
+    const data = useWidgetStorage('test-key-none', 'default-val')
+    expect(data.value).toBe('default-val')
+  })
+
+  it('saves changes to localStorage', async () => {
+    const data = useWidgetStorage('test-key-save', 'initial')
+    data.value = 'updated'
+    await nextTick()
+    expect(localStorage.getItem('test-key-save')).toBe(JSON.stringify('updated'))
+  })
+
+  it('automatically applies migration from registry if baseKey matches', () => {
+    const data = useWidgetStorage<any[]>('itab-notes', [])
+    expect(data.value.length).toBeGreaterThan(0)
+    expect(data.value[0].title).toBe('2026-06-03')
+  })
+
+  it('falls back to memory store when localStorage throws quota or access errors', async () => {
+    const setItemSpy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError')
+    })
+    const getItemSpy = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('SecurityError')
+    })
+
+    const data = useWidgetStorage('test-key-fallback', 'fallback-default')
+    data.value = 'fallback-updated'
+    await nextTick()
+
+    const data2 = useWidgetStorage('test-key-fallback', 'fallback-default')
+    expect(data2.value).toBe('fallback-updated')
+
+    setItemSpy.mockRestore()
+    getItemSpy.mockRestore()
   })
 })

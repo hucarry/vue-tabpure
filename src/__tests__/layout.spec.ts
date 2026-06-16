@@ -50,4 +50,29 @@ describe('generateLayout', () => {
 
     expect(addIndex).toBeGreaterThan(betaIndex)
   })
+
+  it('clamps and pushes items down when columns shrink to avoid overlap and jiggling', () => {
+    const existingLayout: Layout = [
+      { i: 'component:notes', x: 4, y: 0, w: 2, h: 2 },
+      { i: 'app:alpha', x: 0, y: 0, w: 1, h: 1 },
+      { i: 'app:beta', x: 2, y: 1, w: 1, h: 1 },
+    ]
+
+    const layout = generateLayout(links, 4, widgets, existingLayout)
+
+    expect(layout.find((item) => item.i === 'component:notes')).toMatchObject({
+      x: 2,
+      y: 0,
+      w: 2,
+      h: 2,
+    })
+    expect(layout.find((item) => item.i === 'app:alpha')).toMatchObject({
+      x: 0,
+      y: 0,
+    })
+    expect(layout.find((item) => item.i === 'app:beta')).toMatchObject({
+      x: 2,
+      y: 2,
+    })
+  })
 })

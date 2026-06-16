@@ -1,4 +1,5 @@
 import { ref, watch, type Ref } from 'vue'
+import { schemaRegistry } from '../utils/schemaRegistry'
 
 /**
  * Widget 存储选项
@@ -17,77 +18,101 @@ export interface WidgetStorageOptions {
 }
 
 /**
- * 微型原生 IndexedDB 读写适配器，避免引入外部依赖
+ * 微型原生 IndexedDB 读写适配器，已增强健壮性与异常检测
  */
 const DB_NAME = 'itab-widgets-db'
 const STORE_NAME = 'widget-store'
 
+let isIDBSupported = typeof indexedDB !== 'undefined'
+const memoryStore = new Map<string, any>()
+
 function getIDBValue(key: string): Promise<any> {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
+    if (!isIDBSupported) {
+      reject(new Error('IndexedDB is not supported or marked as failed'))
+      return
+    }
     try {
       const request = indexedDB.open(DB_NAME, 1)
+      
+      // 设置超时保护，以防在某些浏览器环境下 open 挂起不响应
+      const timeoutId = setTimeout(() => {
+        isIDBSupported = false
+        reject(new Error('IndexedDB open timeout'))
+      }, 150)
+
       request.onupgradeneeded = () => {
         request.result.createObjectStore(STORE_NAME)
       }
       request.onsuccess = () => {
+        clearTimeout(timeoutId)
         const db = request.result
         try {
           const tx = db.transaction(STORE_NAME, 'readonly')
           const store = tx.objectStore(STORE_NAME)
           const getReq = store.get(key)
           getReq.onsuccess = () => resolve(getReq.result)
-          getReq.onerror = () => resolve(undefined)
-        } catch {
-          resolve(undefined)
+          getReq.onerror = () => reject(getReq.error)
+        } catch (e) {
+          reject(e)
         }
       }
-      request.onerror = () => resolve(undefined)
-    } catch {
-      resolve(undefined)
+      request.onerror = () => {
+        clearTimeout(timeoutId)
+        isIDBSupported = false
+        reject(request.error)
+      }
+    } catch (e) {
+      isIDBSupported = false
+      reject(e)
     }
   })
 }
 
 function setIDBValue(key: string, value: any): Promise<void> {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
+    if (!isIDBSupported) {
+      reject(new Error('IndexedDB is not supported or marked as failed'))
+      return
+    }
     try {
       const request = indexedDB.open(DB_NAME, 1)
+      
+      const timeoutId = setTimeout(() => {
+        isIDBSupported = false
+        reject(new Error('IndexedDB open timeout'))
+      }, 150)
+
       request.onupgradeneeded = () => {
         request.result.createObjectStore(STORE_NAME)
       }
       request.onsuccess = () => {
+        clearTimeout(timeoutId)
         const db = request.result
         try {
           const tx = db.transaction(STORE_NAME, 'readwrite')
           const store = tx.objectStore(STORE_NAME)
           store.put(value, key)
           tx.oncomplete = () => resolve()
-          tx.onerror = () => resolve()
-        } catch {
-          resolve()
+          tx.onerror = () => reject(tx.error)
+        } catch (e) {
+          reject(e)
         }
       }
-      request.onerror = () => resolve()
-    } catch {
-      resolve()
+      request.onerror = () => {
+        clearTimeout(timeoutId)
+        isIDBSupported = false
+        reject(request.error)
+      }
+    } catch (e) {
+      isIDBSupported = false
+      reject(e)
     }
   })
 }
 
 /**
- * 响应式 Widget 存储 Hook，支持同步 localStorage 或异步 indexedDB
- *
- * @example
- * // 全局共享数据 (localStorage)
- * const items = useWidgetStorage('todo-items', [])
- *
- * @example
- * // 按实例隔离且使用 IndexedDB
- * const notes = useWidgetStorage('itab-notes', [], {
- *   widgetId: props.widgetId,
- *   driver: 'indexedDB',
- *   debounce: 300
- * })
+ * 响应式 Widget 存储 Hook，支持同步 localStorage 或异步 indexedDB，并支持安全降级机制
  */
 export function useWidgetStorage<T>(
   baseKey: string,
@@ -95,26 +120,45 @@ export function useWidgetStorage<T>(
   options?: WidgetStorageOptions
 ): Ref<T> {
   const finalKey = getFinalKey(baseKey, options)
+  const migrateFn = options?.migrate || schemaRegistry[baseKey]?.migrate
   const isTest = typeof (globalThis as any).process !== 'undefined' && (globalThis as any).process.env?.NODE_ENV === 'test'
-  const isIDB = options?.driver === 'indexedDB' && !isTest
+  
+  // 判断当前驱动类型，若 IndexedDB 失败，自动降级回退到 localStorage
+  let activeDriver = options?.driver || 'localStorage'
+  if (activeDriver === 'indexedDB' && (!isIDBSupported || isTest)) {
+    activeDriver = 'localStorage'
+  }
+
+  const isIDB = activeDriver === 'indexedDB'
 
   // 1. 初始化状态
-  // 如果是 IndexedDB 驱动，首帧直接使用 defaultValue，后续通过异步读取进行覆盖
-  const data = ref<T>(isIDB ? defaultValue : loadFromStorage(finalKey, defaultValue, options)) as Ref<T>
+  // 如果是 IndexedDB 驱动，首帧使用 defaultValue，后续异步覆盖；若在 localStorage，立即读取
+  const data = ref<T>(isIDB ? defaultValue : loadFromStorage(finalKey, defaultValue, migrateFn)) as Ref<T>
 
-  // 2. 如果是 IndexedDB，触发异步加载
+  // 2. 如果是 IndexedDB，触发异步加载并附带 localStorage/Memory 容错读取
   if (isIDB) {
-    getIDBValue(finalKey).then((val) => {
-      let parsed = val !== undefined ? val : defaultValue
-      if (options?.migrate) {
-        parsed = options.migrate(parsed)
-      }
-      data.value = parsed
-    })
+    getIDBValue(finalKey)
+      .then((val) => {
+        let parsed = val !== undefined ? val : loadFromStorage(finalKey, defaultValue, migrateFn)
+        if (migrateFn) {
+          parsed = migrateFn(parsed)
+        }
+        data.value = parsed
+      })
+      .catch((err) => {
+        console.warn(`[useWidgetStorage] IndexedDB read failed for key "${finalKey}", falling back to localStorage:`, err)
+        // 标记并降级
+        isIDBSupported = false
+        let parsed = loadFromStorage(finalKey, defaultValue, migrateFn)
+        if (migrateFn) {
+          parsed = migrateFn(parsed)
+        }
+        data.value = parsed
+      })
   }
 
   // 3. 监听变化并自动保存
-  setupAutoSave(data, finalKey, options)
+  setupAutoSave(data, finalKey, { ...options, driver: activeDriver })
 
   return data
 }
@@ -130,25 +174,30 @@ function getFinalKey(baseKey: string, options?: WidgetStorageOptions): string {
 }
 
 /**
- * 从 localStorage 加载数据
+ * 从 localStorage (或 memoryStore 内存暂存) 加载数据
  */
 function loadFromStorage<T>(
   key: string,
   defaultValue: T,
-  options?: WidgetStorageOptions
+  migrateFn?: (oldData: any) => any
 ): T {
   try {
+    // 优先尝试从内存，防止 localStorage 完全被禁用抛错
+    if (memoryStore.has(key)) {
+      return memoryStore.get(key)
+    }
+
     const raw = localStorage.getItem(key)
     let parsed = raw !== null ? JSON.parse(raw) : defaultValue
 
     // 应用数据迁移
-    if (options?.migrate) {
-      parsed = options.migrate(parsed)
+    if (migrateFn) {
+      parsed = migrateFn(parsed)
     }
 
     return parsed
   } catch (e) {
-    console.warn(`[useWidgetStorage] Failed to load from key "${key}":`, e)
+    console.warn(`[useWidgetStorage] Failed to load from key "${key}" via localStorage:`, e)
     return defaultValue
   }
 }
@@ -182,21 +231,35 @@ function setupAutoSave<T>(
 }
 
 /**
- * 保存数据到指定物理存储介质
+ * 保存数据到指定存储介质，具备自动降级策略
  */
 function saveData(key: string, value: any, driver?: 'localStorage' | 'indexedDB'): void {
   const isTest = typeof (globalThis as any).process !== 'undefined' && (globalThis as any).process.env?.NODE_ENV === 'test'
-  if (driver === 'indexedDB' && !isTest) {
+  
+  // 更新内存缓存，保持数据最新
+  memoryStore.set(key, value)
+
+  if (driver === 'indexedDB' && !isTest && isIDBSupported) {
     // 使用深拷贝断开 Vue Proxy 的关联，防止 structuredClone 克隆异常
     const pureVal = JSON.parse(JSON.stringify(value))
     setIDBValue(key, pureVal).catch((e) => {
-      console.error(`[useWidgetStorage] Failed to save to IndexedDB key "${key}":`, e)
+      console.warn(`[useWidgetStorage] Failed to save to IndexedDB key "${key}", falling back to localStorage:`, e)
+      isIDBSupported = false
+      saveToLocalStorage(key, value)
     })
   } else {
-    try {
-      localStorage.setItem(key, JSON.stringify(value))
-    } catch (e) {
-      console.error(`[useWidgetStorage] Failed to save to localStorage key "${key}":`, e)
-    }
+    saveToLocalStorage(key, value)
   }
 }
+
+/**
+ * 保存到 localStorage 的安全包装器（异常捕获）
+ */
+function saveToLocalStorage(key: string, value: any): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch (e) {
+    console.error(`[useWidgetStorage] Failed to save to localStorage key "${key}" (Memory fallback active):`, e)
+  }
+}
+

@@ -71,20 +71,36 @@ export function generateLayout(
     }
   }
 
-  const itemsToPlace: LayoutItemToPlace[] = []
+  const existingItemsToPlace: {
+    id: string
+    w: number
+    h: number
+    idealX: number
+    idealY: number
+  }[] = []
+  const newItemsToPlace: LayoutItemToPlace[] = []
   let addItemToPlace: LayoutItemToPlace | null = null
 
   widgets.forEach((widget) => {
     const itemId = widget.instanceId ?? widget.id
     const existing = existingLayout?.find((item) => item.i === itemId)
-    itemsToPlace.push({
-      id: itemId,
-      w: existing?.w ?? widget.w,
-      h: existing?.h ?? widget.h,
-      defaultW: widget.w,
-      defaultH: widget.h,
-      existingItem: existing,
-    })
+    if (existing) {
+      existingItemsToPlace.push({
+        id: itemId,
+        w: existing.w,
+        h: existing.h,
+        idealX: Math.max(0, Math.min(cols - existing.w, existing.x)),
+        idealY: existing.y,
+      })
+    } else {
+      newItemsToPlace.push({
+        id: itemId,
+        w: widget.w,
+        h: widget.h,
+        defaultW: widget.w,
+        defaultH: widget.h,
+      })
+    }
   })
 
   links.forEach((link) => {
@@ -102,40 +118,46 @@ export function generateLayout(
     if (link.id === 'add') {
       addItemToPlace = itemData
     } else {
-      itemsToPlace.push(itemData)
+      if (existing) {
+        existingItemsToPlace.push({
+          id: itemId,
+          w: existing.w,
+          h: existing.h,
+          idealX: Math.max(0, Math.min(cols - existing.w, existing.x)),
+          idealY: existing.y,
+        })
+      } else {
+        newItemsToPlace.push(itemData)
+      }
     }
   })
 
-  const pendingItems: LayoutItemToPlace[] = []
+  // 1. 先排布已有位置的组件，优先保持 Y 轴顺序以防抖动
+  existingItemsToPlace.sort((a, b) => a.idealY - b.idealY || a.idealX - b.idealX)
 
-  itemsToPlace.forEach((item) => {
-    const existing = item.existingItem
-    if (
-      existing &&
-      existing.x >= 0 &&
-      existing.y >= 0 &&
-      existing.x + item.w <= cols &&
-      !isAreaOccupied(existing.x, existing.y, item.w, item.h)
-    ) {
-      layoutItems.push({
-        i: item.id,
-        x: existing.x,
-        y: existing.y,
-        w: item.w,
-        h: item.h,
-        minW: 1,
-        minH: 1,
-      })
-      occupyArea(existing.x, existing.y, item.w, item.h)
-    } else {
-      pendingItems.push(item)
+  existingItemsToPlace.forEach((item) => {
+    let x = item.idealX
+    let y = item.idealY
+    while (isAreaOccupied(x, y, item.w, item.h)) {
+      y++
     }
+    layoutItems.push({
+      i: item.id,
+      x,
+      y,
+      w: item.w,
+      h: item.h,
+      minW: 1,
+      minH: 1,
+    })
+    occupyArea(x, y, item.w, item.h)
   })
 
+  // 2. 排布新增的组件
   let currentX = 0
   let currentY = 0
 
-  function placePendingItem(item: LayoutItemToPlace) {
+  function placeNewItem(item: LayoutItemToPlace) {
     let found = false
     while (!found) {
       if (!isAreaOccupied(currentX, currentY, item.w, item.h)) {
@@ -167,10 +189,31 @@ export function generateLayout(
     }
   }
 
-  pendingItems.forEach(placePendingItem)
+  newItemsToPlace.forEach(placeNewItem)
 
-  if (addItemToPlace) {
-    placePendingItem(addItemToPlace)
+  // 3. 最后排布 “添加” 按钮
+  const addItem = addItemToPlace as LayoutItemToPlace | null
+  if (addItem) {
+    const existing = addItem.existingItem
+    if (existing) {
+      let x = Math.max(0, Math.min(cols - addItem.w, existing.x))
+      let y = existing.y
+      while (isAreaOccupied(x, y, addItem.w, addItem.h)) {
+        y++
+      }
+      layoutItems.push({
+        i: addItem.id,
+        x,
+        y,
+        w: addItem.w,
+        h: addItem.h,
+        minW: 1,
+        minH: 1,
+      })
+      occupyArea(x, y, addItem.w, addItem.h)
+    } else {
+      placeNewItem(addItem)
+    }
   }
 
   return layoutItems
