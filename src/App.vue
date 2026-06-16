@@ -706,4 +706,22 @@ function toggleSimpleMode() {
   animation-duration: 0.22s;
   animation-delay: -0.15s;
 }
+
+@media (max-width: 720px) {
+  .top-action-cluster {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    gap: 8px;
+  }
+  .top-action-cluster :deep(.status-button),
+  .wallpaper-switch-btn {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  .top-action-cluster :deep(.status-button) .material-symbols-outlined,
+  .wallpaper-switch-btn .material-symbols-outlined {
+    font-size: 18px !important;
+  }
+}
 </style>

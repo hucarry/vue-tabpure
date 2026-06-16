@@ -460,7 +460,13 @@ onBeforeUnmount(() => {
   border-left: var(--sidebar-border-left, 0);
   background: rgba(255, 255, 255, var(--sidebar-opacity, 0.13));
   backdrop-filter: blur(40px);
-  overflow: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.sidebar-rail::-webkit-scrollbar {
+  display: none;
 }
 
 .avatar-button,
@@ -1055,5 +1061,23 @@ onBeforeUnmount(() => {
 .sidebar-editor-secondary:hover {
   background: rgba(255, 255, 255, 0.1);
   color: #fff;
+}
+
+@media (max-width: 720px) {
+  .sidebar-rail {
+    width: 56px !important;
+    gap: 12px;
+    padding: 12px 0;
+  }
+  .nav-list,
+  .bottom-actions {
+    gap: 8px;
+  }
+  .nav-button-with-label {
+    height: 38px !important;
+  }
+  .nav-label {
+    display: none;
+  }
 }
 </style>
