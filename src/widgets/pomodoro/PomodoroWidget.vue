@@ -3,7 +3,6 @@ import { computed, ref, onUnmounted, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
-import { useWidgetClick } from '../../composables/useWidgetClick'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 const props = defineProps<{
@@ -245,15 +244,6 @@ function saveSettingsAction() {
   showDetail.value = false
 }
 
-// 解决拖拽冲突的 pointer 监控逻辑
-const {
-  onPointerDown: handlePointerDown,
-  onPointerMove: handlePointerMove,
-  onPointerUp: handlePointerUp,
-} = useWidgetClick(() => {
-  showDetail.value = true
-})
-
 onUnmounted(() => {
   if (timerId !== undefined) {
     window.clearInterval(timerId)
@@ -263,13 +253,10 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="title">
+  <WidgetShell :layout-size="layoutSize" :title="title" @click="showDetail = true">
     <article
       class="pomodoro-widget"
       :class="[`pomodoro-widget-${layoutSize}`, `mode-${mode}`]"
-      @pointerdown="handlePointerDown"
-      @pointermove="handlePointerMove"
-      @pointerup="handlePointerUp"
     >
       <!-- 1x1 极小尺寸 -->
       <div
@@ -535,26 +522,9 @@ onUnmounted(() => {
 
 
 .pomodoro-widget {
-  width: var(--tile-w) !important;
-  height: var(--tile-h) !important;
-  border-radius: var(--widget-radius) !important;
-  
-  
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  box-sizing: border-box;
-  
+  /* 基础样式继承自 WidgetShell，只保留特定样式 */
   background: rgba(26, 36, 43, 0.82); /* 科技磨砂深蓝 */
   color: #e3f2fd;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.15),
-    0 12px 36px rgba(0, 0, 0, 0.25);
-  transition:
-    transform 220ms ease,
-    box-shadow 220ms ease,
-    background-color 300ms ease;
-  cursor: pointer;
   padding: 12px;
 }
 
@@ -566,15 +536,6 @@ onUnmounted(() => {
 .pomodoro-widget.mode-rest {
   background: rgba(39, 174, 96, 0.88);
 }
-
-.pomodoro-widget:hover {
-  transform: scale(1.02);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    0 18px 48px rgba(0, 0, 0, 0.35);
-}
-
-
 
 /* 1x1 极小尺寸 */
 .pomodoro-tile-1x1 {

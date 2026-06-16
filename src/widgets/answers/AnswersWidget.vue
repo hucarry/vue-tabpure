@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
+import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -65,7 +66,10 @@ const questionText = ref('')
 const currentAnswer = ref('')
 const currentOracle = ref(singleOracles[0]!)
 const isFlipped = ref(false)
-const history = ref<{ question: string; answer: string; time: string }[]>([])
+const history = useWidgetStorage<{ question: string; answer: string; time: string }[]>(
+  'itab:answers-history',
+  []
+)
 
 // 预设问题启发
 const presetQuestions = [
@@ -75,27 +79,10 @@ const presetQuestions = [
   '当下的困惑能迎刃而解吗？',
 ]
 
-// 读取/写入历史记录
+// 随机初始化
 onMounted(() => {
-  const saved = localStorage.getItem('itab:answers-history')
-  if (saved) {
-    try {
-      history.value = JSON.parse(saved)
-    } catch (e) {
-      // ignore
-    }
-  }
-  // 随机初始化
   currentOracle.value = singleOracles[Math.floor(Math.random() * singleOracles.length)]!
 })
-
-watch(
-  history,
-  (newVal) => {
-    localStorage.setItem('itab:answers-history', JSON.stringify(newVal.slice(0, 50)))
-  },
-  { deep: true },
-)
 
 // 提问并翻牌
 function askQuestion() {

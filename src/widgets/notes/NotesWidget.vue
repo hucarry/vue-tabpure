@@ -44,30 +44,38 @@ function formatTimestamp(date: Date) {
   return `${year}-${month}-${day} ${hour}:${minute}:${second}`
 }
 
-function createDefaultNote(): NoteEntry {
-  return {
-    id: `note_${Date.now()}`,
-    title: localStorage.getItem('itab-note-date') || '2026-06-03',
-    content: localStorage.getItem('itab-note-content') || '双击卡片即可编辑备忘内容',
-    createdAt: localStorage.getItem('itab-note-created-at') || '2026-06-04 10:44:52',
-    updatedAt: localStorage.getItem('itab-note-updated-at') || '2026-6-4 10:44:57',
-    pinned: false,
-  }
-}
+// 响应式数据：备忘列表和当前选中项，兼容旧的单条 localStorage 数据
+const notes = useWidgetStorage<NoteEntry[]>(notesStorageKey, [], {
+  migrate: (old) => {
+    // 情况 1：空数据 -> 尝试从旧版单条备忘迁移
+    if (!Array.isArray(old) || old.length === 0) {
+      const legacyTitle = localStorage.getItem('itab-note-date')
+      const legacyContent = localStorage.getItem('itab-note-content')
 
-function loadNotes() {
-  try {
-    const raw = localStorage.getItem(notesStorageKey)
-    if (!raw) {
-      return [createDefaultNote()]
+      if (legacyTitle || legacyContent) {
+        return [{
+          id: `note_${Date.now()}`,
+          title: legacyTitle || '2026-06-03',
+          content: legacyContent || '双击卡片即可编辑备忘内容',
+          createdAt: localStorage.getItem('itab-note-created-at') || '2026-06-04 10:44:52',
+          updatedAt: localStorage.getItem('itab-note-updated-at') || '2026-6-4 10:44:57',
+          pinned: false
+        }]
+      }
+
+      // 都没有，创建默认备忘
+      return [{
+        id: `note_${Date.now()}`,
+        title: '2026-06-03',
+        content: '双击卡片即可编辑备忘内容',
+        createdAt: '2026-06-04 10:44:52',
+        updatedAt: '2026-6-4 10:44:57',
+        pinned: false
+      }]
     }
 
-    const parsed = JSON.parse(raw)
-    if (!Array.isArray(parsed) || parsed.length === 0) {
-      return [createDefaultNote()]
-    }
-
-    const validNotes = parsed
+    // 情况 2：数组数据 -> 确保所有 note 都有 pinned 字段并过滤无效数据
+    const validNotes = old
       .filter(
         (note): note is NoteEntry =>
           note &&
@@ -79,16 +87,19 @@ function loadNotes() {
       )
       .map((note) => ({
         ...note,
-        pinned: Boolean(note.pinned),
+        pinned: note.pinned ?? false
       }))
-    return validNotes.length > 0 ? validNotes : [createDefaultNote()]
-  } catch {
-    return [createDefaultNote()]
-  }
-}
 
-// 响应式数据：备忘列表和当前选中项，兼容旧的单条 localStorage 数据
-const notes = useWidgetStorage<NoteEntry[]>(notesStorageKey, loadNotes())
+    return validNotes.length > 0 ? validNotes : [{
+      id: `note_${Date.now()}`,
+      title: '2026-06-03',
+      content: '双击卡片即可编辑备忘内容',
+      createdAt: '2026-06-04 10:44:52',
+      updatedAt: '2026-6-4 10:44:57',
+      pinned: false
+    }]
+  }
+})
 const activeNoteId = ref(localStorage.getItem(activeNoteStorageKey) || notes.value[0]?.id || '')
 if (!notes.value.some((note) => note.id === activeNoteId.value) && notes.value[0]) {
   activeNoteId.value = notes.value[0].id

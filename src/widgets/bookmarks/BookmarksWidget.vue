@@ -3,10 +3,10 @@ import { ref, computed, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
+import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import WidgetCardHeader from '../../components/itab/WidgetCardHeader.vue'
 import WidgetEmpty from '../../components/itab/WidgetEmpty.vue'
 import { useItabStore } from '../../stores/itab'
-import { useWidgetClick } from '../../composables/useWidgetClick'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 const props = defineProps<{
@@ -168,16 +168,7 @@ function toggleSelectItem(id: string) {
   }
 }
 
-// Drag safety handling using hook
-const {
-  onPointerDown: handlePointerDown,
-  onPointerMove: handlePointerMove,
-  onPointerUp: handlePointerUp,
-} = useWidgetClick((event) => {
-  const target = event.target as HTMLElement
-  if (target.closest('a') || target.closest('button')) return
-  showDetailPanel.value = true
-})
+// Click handling (delegated to WidgetShell)
 
 function selectFolder(folderId: string) {
   activeFolderId.value = folderId
@@ -368,153 +359,133 @@ watch(
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" title="书签管理">
-    <!-- 1x1 Minimal Layout -->
-    <article
-      v-if="layoutSize === '1x1'"
-      class="bookmarks-widget bookmarks-widget-1x1"
-      @pointerdown="handlePointerDown"
-      @pointermove="handlePointerMove"
-      @pointerup="handlePointerUp"
-    >
-      <div class="bookmark-badge">
-        <span class="material-symbols-outlined icon-large">bookmark</span>
-      </div>
-      <span class="label-1x1">书签管理</span>
-    </article>
-
-    <!-- 1x2 Horizontal Layout -->
-    <article
-      v-else-if="layoutSize === '1x2'"
-      class="bookmarks-widget bookmarks-widget-1x2"
-      @pointerdown="handlePointerDown"
-      @pointermove="handlePointerMove"
-      @pointerup="handlePointerUp"
-    >
-      <header class="widget-header">
-        <span class="material-symbols-outlined icon-small">bookmark</span>
-        <span>书签管理</span>
-      </header>
-      <div class="widget-shortcuts">
-        <a
-          v-for="item in shortcutItems.slice(0, 2)"
-          :key="item.id"
-          :href="item.url"
-          target="_blank"
-          class="shortcut-item-link"
-          @click.stop
-        >
-          <span class="icon-avatar">{{ item.name[0] }}</span>
-          <span class="shortcut-text">{{ item.name }}</span>
-        </a>
-      </div>
-    </article>
-
-    <!-- 2x1 Vertical Layout -->
-    <article
-      v-else-if="layoutSize === '2x1'"
-      class="bookmarks-widget bookmarks-widget-2x1"
-      @pointerdown="handlePointerDown"
-      @pointermove="handlePointerMove"
-      @pointerup="handlePointerUp"
-    >
-      <header class="widget-header">
-        <span class="material-symbols-outlined icon-small">bookmark</span>
-        <span>书签管理</span>
-      </header>
-      <div class="widget-shortcuts-vertical">
-        <a
-          v-for="item in shortcutItems.slice(0, 3)"
-          :key="item.id"
-          :href="item.url"
-          target="_blank"
-          class="shortcut-item-link"
-          @click.stop
-        >
-          <span class="icon-avatar">{{ item.name[0] }}</span>
-          <span class="shortcut-text">{{ item.name }}</span>
-        </a>
-      </div>
-    </article>
-
-    <!-- 2x2 Standard Layout -->
-    <article
-      v-else-if="layoutSize === '2x2'"
-      class="bookmarks-widget bookmarks-widget-2x2"
-      @pointerdown="handlePointerDown"
-      @pointermove="handlePointerMove"
-      @pointerup="handlePointerUp"
-    >
-      <WidgetCardHeader title="书签管理">
-        <button type="button" @click.stop="showDetailPanel = true">
-          <span class="material-symbols-outlined">launch</span>
-        </button>
-      </WidgetCardHeader>
-      <div class="shortcut-grid">
-        <a
-          v-for="item in shortcutItems.slice(0, 6)"
-          :key="item.id"
-          :href="item.url"
-          target="_blank"
-          class="grid-shortcut-link"
-          @click.stop
-        >
-          <div class="icon-box-wrapper">
-            <span class="icon-avatar-large">{{ item.name[0] }}</span>
+  <WidgetShell :layout-size="layoutSize" title="书签管理" @click="showDetailPanel = true">
+    <article class="bookmarks-widget">
+      <WidgetLayout :layout-size="layoutSize">
+        <!-- 1x1 Minimal Layout -->
+        <template #1x1>
+          <div class="bookmark-badge">
+            <span class="material-symbols-outlined icon-large">bookmark</span>
           </div>
-          <span class="shortcut-name">{{ item.name }}</span>
-        </a>
-      </div>
-    </article>
+          <span class="label-1x1">书签管理</span>
+        </template>
 
-    <!-- 2x4 Wide Layout -->
-    <article v-else class="bookmarks-widget bookmarks-widget-2x4">
-      <div class="layout-2x4-split">
-        <!-- Left: folders list -->
-        <div class="left-folders-panel">
-          <header class="folders-panel-title">我的书签文件夹</header>
-          <div class="folders-shortcuts-list">
-            <div
-              v-for="folder in folderShortcuts"
-              :key="folder.id"
-              class="folder-shortcut-row"
-              :class="{ active: activeFolderId === folder.id }"
-              @click.stop="activeFolderId = folder.id"
-            >
-              <span class="material-symbols-outlined folder-icon">folder</span>
-              <span class="folder-name-text">{{ folder.name }}</span>
-              <span class="folder-count-badge">{{ folderCounts[folder.id] || 0 }}</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right: shortcuts corresponding to selected folder -->
-        <div class="right-links-panel">
-          <header class="links-panel-title">
-            <span>{{ folders.find((f) => f.id === activeFolderId)?.name || '书签' }}</span>
-            <button class="panel-more-btn" type="button" @click.stop="showDetailPanel = true">
-              打开管理器
-            </button>
+        <!-- 1x2 Horizontal Layout -->
+        <template #1x2>
+          <header class="widget-header">
+            <span class="material-symbols-outlined icon-small">bookmark</span>
+            <span>书签管理</span>
           </header>
-          <div class="links-shortcuts-grid">
+          <div class="widget-shortcuts">
             <a
-              v-for="item in getFolderItems(activeFolderId)"
+              v-for="item in shortcutItems.slice(0, 2)"
               :key="item.id"
               :href="item.url"
               target="_blank"
-              class="links-shortcut-card"
+              class="shortcut-item-link"
               @click.stop
             >
-              <div class="card-icon">{{ item.name[0] }}</div>
-              <div class="card-info">
-                <span class="card-title">{{ item.name }}</span>
-                <span class="card-url">{{ item.url }}</span>
-              </div>
+              <span class="icon-avatar">{{ item.name[0] }}</span>
+              <span class="shortcut-text">{{ item.name }}</span>
             </a>
-            <WidgetEmpty v-if="getFolderItems(activeFolderId).length === 0" message="无快捷书签" />
           </div>
-        </div>
-      </div>
+        </template>
+
+        <!-- 2x1 Vertical Layout -->
+        <template #2x1>
+          <header class="widget-header">
+            <span class="material-symbols-outlined icon-small">bookmark</span>
+            <span>书签管理</span>
+          </header>
+          <div class="widget-shortcuts-vertical">
+            <a
+              v-for="item in shortcutItems.slice(0, 3)"
+              :key="item.id"
+              :href="item.url"
+              target="_blank"
+              class="shortcut-item-link"
+              @click.stop
+            >
+              <span class="icon-avatar">{{ item.name[0] }}</span>
+              <span class="shortcut-text">{{ item.name }}</span>
+            </a>
+          </div>
+        </template>
+
+        <!-- 2x2 Standard Layout -->
+        <template #2x2>
+          <WidgetCardHeader title="书签管理">
+            <button type="button" @click.stop="showDetailPanel = true">
+              <span class="material-symbols-outlined">launch</span>
+            </button>
+          </WidgetCardHeader>
+          <div class="shortcut-grid">
+            <a
+              v-for="item in shortcutItems.slice(0, 6)"
+              :key="item.id"
+              :href="item.url"
+              target="_blank"
+              class="grid-shortcut-link"
+              @click.stop
+            >
+              <div class="icon-box-wrapper">
+                <span class="icon-avatar-large">{{ item.name[0] }}</span>
+              </div>
+              <span class="shortcut-name">{{ item.name }}</span>
+            </a>
+          </div>
+        </template>
+
+        <!-- 2x4 Wide Layout -->
+        <template #2x4>
+          <div class="layout-2x4-split">
+            <!-- Left: folders list -->
+            <div class="left-folders-panel">
+              <header class="folders-panel-title">我的书签文件夹</header>
+              <div class="folders-shortcuts-list">
+                <div
+                  v-for="folder in folderShortcuts"
+                  :key="folder.id"
+                  class="folder-shortcut-row"
+                  :class="{ active: activeFolderId === folder.id }"
+                  @click.stop="activeFolderId = folder.id"
+                >
+                  <span class="material-symbols-outlined folder-icon">folder</span>
+                  <span class="folder-name-text">{{ folder.name }}</span>
+                  <span class="folder-count-badge">{{ folderCounts[folder.id] || 0 }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: shortcuts corresponding to selected folder -->
+            <div class="right-links-panel">
+              <header class="links-panel-title">
+                <span>{{ folders.find((f) => f.id === activeFolderId)?.name || '书签' }}</span>
+                <button class="panel-more-btn" type="button" @click.stop="showDetailPanel = true">
+                  打开管理器
+                </button>
+              </header>
+              <div class="links-shortcuts-grid">
+                <a
+                  v-for="item in getFolderItems(activeFolderId)"
+                  :key="item.id"
+                  :href="item.url"
+                  target="_blank"
+                  class="links-shortcut-card"
+                  @click.stop
+                >
+                  <div class="card-icon">{{ item.name[0] }}</div>
+                  <div class="card-info">
+                    <span class="card-title">{{ item.name }}</span>
+                    <span class="card-url">{{ item.url }}</span>
+                  </div>
+                </a>
+                <WidgetEmpty v-if="getFolderItems(activeFolderId).length === 0" message="无快捷书签" />
+              </div>
+            </div>
+          </div>
+        </template>
+      </WidgetLayout>
     </article>
 
     <!-- Teleported detail panel modal -->

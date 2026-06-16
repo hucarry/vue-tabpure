@@ -4,6 +4,7 @@ import solarLunar from 'solarlunar'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 import { useWidgetClick } from '../../composables/useWidgetClick'
+import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -22,22 +23,9 @@ interface ScheduleItem {
 // 存储结构：以 "YYYY-MM-DD" 为 key
 type ScheduleData = Record<string, ScheduleItem[]>
 
-const storageKey = 'itab-calendar-events'
-
-const loadSchedules = (): ScheduleData => {
-  try {
-    const raw = localStorage.getItem(storageKey)
-    return raw ? JSON.parse(raw) : {}
-  } catch {
-    return {}
-  }
-}
-
-const schedules = ref<ScheduleData>(loadSchedules())
-
-const saveSchedules = () => {
-  localStorage.setItem(storageKey, JSON.stringify(schedules.value))
-}
+const schedules = useWidgetStorage<ScheduleData>('itab-calendar-events', {}, {
+  scope: 'global'
+})
 
 // 时间状态
 const today = new Date()
@@ -340,13 +328,11 @@ function addEvent() {
     list.push(item)
     list.sort((a, b) => a.time.localeCompare(b.time))
   }
-  saveSchedules()
   newEventText.value = ''
 }
 
 function toggleEvent(item: ScheduleItem) {
   item.completed = !item.completed
-  saveSchedules()
 }
 
 function removeEvent(itemId: string) {
@@ -356,7 +342,6 @@ function removeEvent(itemId: string) {
     if (schedules.value[selectedDateStr.value]?.length === 0) {
       delete schedules.value[selectedDateStr.value]
     }
-    saveSchedules()
   }
 }
 

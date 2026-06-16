@@ -3,6 +3,7 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 import { useWidgetClick } from '../../composables/useWidgetClick'
+import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -28,26 +29,7 @@ const defaultSettings: UserSettings = {
   customNodeUrl: 'https://www.baidu.com/favicon.ico',
 }
 
-const settings = ref<UserSettings>({ ...defaultSettings })
-
-function loadSettings() {
-  try {
-    const saved = localStorage.getItem('itab:netspeed:settings')
-    if (saved) {
-      settings.value = { ...defaultSettings, ...JSON.parse(saved) }
-    }
-  } catch (e) {
-    console.error('Failed to load settings', e)
-  }
-}
-
-function saveSettings() {
-  try {
-    localStorage.setItem('itab:netspeed:settings', JSON.stringify(settings.value))
-  } catch (e) {
-    console.error('Failed to save settings', e)
-  }
-}
+const settings = useWidgetStorage<UserSettings>('itab:netspeed:settings', defaultSettings)
 
 // --- Network State & Simulation ---
 const downloadSpeed = ref(0) // MB/s
@@ -378,7 +360,6 @@ watch(
 )
 
 onMounted(() => {
-  loadSettings()
   // Add custom node if user has configured one
   if (settings.value.customNodeLabel && settings.value.customNodeUrl) {
     const exists = nodes.value.find((n) => n.id === 'custom')
@@ -840,7 +821,7 @@ const currentThemeClass = computed(() => `theme-${settings.value.theme}`)
                         type="button"
                         class="toggle-choice"
                         :class="{ active: settings.unit === 'MB/s' }"
-                        @click="settings.unit = 'MB/s'; saveSettings()"
+                        @click="settings.unit = 'MB/s'"
                       >
                         MB/s (字节/秒)
                       </button>
@@ -848,7 +829,7 @@ const currentThemeClass = computed(() => `theme-${settings.value.theme}`)
                         type="button"
                         class="toggle-choice"
                         :class="{ active: settings.unit === 'Mbps' }"
-                        @click="settings.unit = 'Mbps'; saveSettings()"
+                        @click="settings.unit = 'Mbps'"
                       >
                         Mbps (比特率)
                       </button>
@@ -865,7 +846,7 @@ const currentThemeClass = computed(() => `theme-${settings.value.theme}`)
                         type="button"
                         class="theme-btn"
                         :class="[{ active: settings.theme === t }, `theme-btn-${t}`]"
-                        @click="settings.theme = t; saveSettings()"
+                        @click="settings.theme = t"
                       >
                         {{
                           t === 'blue'
@@ -889,7 +870,6 @@ const currentThemeClass = computed(() => `theme-${settings.value.theme}`)
                       max="1000"
                       step="50"
                       v-model.number="settings.bandwidthLevel"
-                      @change="saveSettings"
                       class="custom-slider"
                     />
                     <div class="slider-labels">
@@ -904,7 +884,6 @@ const currentThemeClass = computed(() => `theme-${settings.value.theme}`)
                     <label>监控采样周期 ({{ settings.interval / 1000 }}秒)</label>
                     <select
                       v-model.number="settings.interval"
-                      @change="saveSettings"
                       class="custom-select"
                     >
                       <option :value="1000">1.0 秒 (高频)</option>
@@ -921,14 +900,12 @@ const currentThemeClass = computed(() => `theme-${settings.value.theme}`)
                       type="text"
                       v-model="settings.customNodeLabel"
                       placeholder="例如: 我的博客"
-                      @change="saveSettings"
                       class="custom-input"
                     />
                     <input
                       type="text"
                       v-model="settings.customNodeUrl"
                       placeholder="例如: https://example.com/favicon.ico"
-                      @change="saveSettings"
                       class="custom-input margin-top-8"
                     />
                   </div>

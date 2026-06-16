@@ -2,15 +2,14 @@
 import { computed, ref, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
-import { useWidgetClick } from '../../composables/useWidgetClick'
+import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 const props = defineProps<{
   layoutSize: LayoutSize
 }>()
 
-// 标题和当前选中的城市，支持本地缓存
 const title = '天气预报'
-const activeCity = ref(localStorage.getItem('itab-weather-city') || '北京')
+const activeCity = useWidgetStorage('itab-weather-city', '北京')
 
 // 模拟的天气数据库，保障无 key 情况下完美流畅展示
 const weatherDatabase: Record<
@@ -192,7 +191,6 @@ const defaultWeatherData = computed(() => {
 
 // 控制详情面板显示隐藏
 const showDetailPanel = ref(false)
-
 // 切换/搜索城市
 const searchCityInput = ref('')
 const isSearching = ref(false)
@@ -203,7 +201,6 @@ function searchCity() {
 
   if (weatherDatabase[query]) {
     activeCity.value = query
-    localStorage.setItem('itab-weather-city', query)
   } else {
     // 动态生成新的城市模拟数据，增强体验
     const conditions: ('sunny' | 'cloudy' | 'rainy' | 'snowy')[] = ['sunny', 'cloudy', 'rainy']
@@ -242,24 +239,10 @@ function searchCity() {
       ],
     }
     activeCity.value = query
-    localStorage.setItem('itab-weather-city', query)
   }
   searchCityInput.value = ''
   isSearching.value = false
 }
-
-// 监听小组件点击，防止拖拽过程中误触打开面板
-const {
-  onPointerDown: handlePointerDown,
-  onPointerMove: handlePointerMove,
-  onPointerUp: handlePointerUp,
-} = useWidgetClick((event) => {
-  const target = event.target as HTMLElement
-  if (target.closest('.city-config-btn') || target.closest('input') || target.closest('button')) {
-    return
-  }
-  showDetailPanel.value = true
-})
 
 // 天气主题背景色彩映射
 const weatherThemeClass = computed(() => {
@@ -270,18 +253,24 @@ const weatherThemeClass = computed(() => {
   if (temp <= 34) return 'theme-hot'
   return 'theme-scorching'
 })
+
+// 处理小组件点击，过滤掉按钮和输入框的点击
+function handleWidgetClick(event: PointerEvent) {
+  const target = event.target as HTMLElement
+  if (target.closest('.city-config-btn') || target.closest('input') || target.closest('button')) {
+    return
+  }
+  showDetailPanel.value = true
+}
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="title">
+  <WidgetShell :layout-size="layoutSize" :title="title" @click="handleWidgetClick">
     <!-- 主卡片视图 -->
     <article
       class="weather-widget"
       :class="[`weather-widget-${layoutSize}`, weatherThemeClass]"
       :aria-label="title"
-      @pointerdown="handlePointerDown"
-      @pointermove="handlePointerMove"
-      @pointerup="handlePointerUp"
     >
       <!-- 1x1 极小布局：展示大温度和天气图标 -->
       <div v-if="layoutSize === '1x1'" class="layout-body-1x1">
@@ -619,27 +608,8 @@ const weatherThemeClass = computed(() => {
 
 
 .weather-widget {
-  width: var(--tile-w) !important;
-  height: var(--tile-h) !important;
-  border-radius: var(--widget-radius) !important;
-  display: flex;
-  min-width: 0;
-  min-height: 0;
-  flex-direction: column;
-  overflow: hidden;
-  box-sizing: border-box;
-  border: 0;
-  
+  /* 只保留特定样式，基础样式继承自 WidgetShell */
   color: #ffffff;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    0 20px 48px rgba(0, 0, 0, 0.15);
-  transition:
-    filter 220ms ease,
-    transform 220ms ease;
-  transform-origin: left top;
-  cursor: pointer;
-  touch-action: none;
 }
 
 /* 温度主题背景颜色渐变 */
@@ -662,13 +632,6 @@ const weatherThemeClass = computed(() => {
 .theme-scorching {
   background: linear-gradient(135deg, #ef4444 0%, #991b1b 100%);
 }
-
-.weather-widget:hover {
-  filter: saturate(1.05) brightness(1.05);
-  transform: scale(1.02);
-}
-
-
 
 /* 1x1 样式 */
 

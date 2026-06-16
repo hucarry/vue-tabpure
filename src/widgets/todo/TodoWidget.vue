@@ -3,9 +3,9 @@ import { ref, computed } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
+import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import WidgetCardHeader from '../../components/itab/WidgetCardHeader.vue'
 import WidgetEmpty from '../../components/itab/WidgetEmpty.vue'
-import { useWidgetClick } from '../../composables/useWidgetClick'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 const props = defineProps<{
@@ -85,137 +85,126 @@ function clearCompleted() {
   todos.value = todos.value.filter((t) => !t.completed)
 }
 
-// 解决拖拽冲突的 pointer 监控逻辑
+// 控制详情面板
 const showDetail = ref(false)
-const {
-  onPointerDown: handlePointerDown,
-  onPointerMove: handlePointerMove,
-  onPointerUp: handlePointerUp,
-} = useWidgetClick(() => {
-  showDetail.value = true
-})
 </script>
 
 
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="title">
-    <article
-      class="todo-widget"
-      :class="[`todo-widget-${layoutSize}`]"
-      @pointerdown="handlePointerDown"
-      @pointermove="handlePointerMove"
-      @pointerup="handlePointerUp"
-    >
-      <!-- 1x1 极小尺寸 -->
-      <div v-if="layoutSize === '1x1'" class="todo-tile-1x1">
-        <span class="todo-count">{{ totalPending }}</span>
-        <span class="todo-unit">待办事项</span>
-      </div>
+  <WidgetShell :layout-size="layoutSize" :title="title" @click="showDetail = true">
+    <article class="todo-widget">
+      <WidgetLayout :layout-size="layoutSize">
+        <!-- 1x1 极小尺寸 -->
+        <template #1x1>
+          <span class="todo-count">{{ totalPending }}</span>
+          <span class="todo-unit">待办事项</span>
+        </template>
 
-      <!-- 1x2 扁长尺寸 -->
-      <div v-else-if="layoutSize === '1x2'" class="todo-tile-1x2">
-        <div v-if="pendingTodos.length > 0" class="todo-row-1x2">
-          <button class="checkbox-btn" @click.stop="toggleTodo(pendingTodos[0]!.id)">
-            <span class="material-symbols-outlined">radio_button_unchecked</span>
-          </button>
-          <span class="todo-text-1x2" :class="pendingTodos[0]!.priority">{{
-            pendingTodos[0]!.text
-          }}</span>
-        </div>
-        <WidgetEmpty v-else>🎉 今日事已毕！</WidgetEmpty>
-      </div>
-
-      <!-- 2x1 窄高尺寸 -->
-      <div v-else-if="layoutSize === '2x1'" class="todo-tile-2x1">
-        <div class="todo-header-mini">
-          <span>待办 ({{ totalPending }})</span>
-        </div>
-        <div class="todo-list-mini">
-          <div
-            v-for="item in pendingTodos.slice(0, 3)"
-            :key="item.id"
-            class="todo-item-mini"
-            @click.stop="toggleTodo(item.id)"
-          >
-            <span class="priority-dot" :class="item.priority"></span>
-            <span class="text-mini">{{ item.text }}</span>
-          </div>
-          <WidgetEmpty v-if="pendingTodos.length === 0">全完成了！</WidgetEmpty>
-        </div>
-      </div>
-
-      <!-- 2x2 标准网格 -->
-      <div v-else-if="layoutSize === '2x2'" class="todo-tile-2x2">
-        <WidgetCardHeader :title="`我的待办 (${totalPending})`">
-          <button @click.stop="showDetail = true">
-            <span class="material-symbols-outlined">add</span>
-          </button>
-        </WidgetCardHeader>
-
-        <div class="todo-list-std">
-          <div v-for="item in pendingTodos.slice(0, 4)" :key="item.id" class="todo-row-std">
-            <button class="checkbox-btn" @click.stop="toggleTodo(item.id)">
+        <!-- 1x2 扁长尺寸 -->
+        <template #1x2>
+          <div v-if="pendingTodos.length > 0" class="todo-row-1x2">
+            <button class="checkbox-btn" @click.stop="toggleTodo(pendingTodos[0]!.id)">
               <span class="material-symbols-outlined">radio_button_unchecked</span>
             </button>
-            <span class="todo-text-std" :class="item.priority">{{ item.text }}</span>
+            <span class="todo-text-1x2" :class="pendingTodos[0]!.priority">{{
+              pendingTodos[0]!.text
+            }}</span>
           </div>
-          <WidgetEmpty v-if="pendingTodos.length === 0" icon="fact_check">
-            暂无待办，享受当下吧！
-          </WidgetEmpty>
-        </div>
-      </div>
+          <WidgetEmpty v-else>🎉 今日事已毕！</WidgetEmpty>
+        </template>
 
-      <!-- 2x4 宽磁贴尺寸 -->
-      <div v-else-if="layoutSize === '2x4'" class="todo-tile-2x4">
-        <!-- 左侧：添加与待办列表 -->
-        <div class="tile-left">
-          <div class="add-row">
-            <input
-              v-model="newTodoText"
-              type="text"
-              placeholder="添加新任务..."
-              class="todo-input-inline"
-              @keydown.enter.stop="addTodo"
-            />
-            <select v-model="newPriority" class="priority-select-inline" @click.stop>
-              <option value="high">高</option>
-              <option value="medium">中</option>
-              <option value="low">低</option>
-            </select>
-            <button class="add-btn-inline" @click.stop="addTodo">添加</button>
+        <!-- 2x1 窄高尺寸 -->
+        <template #2x1>
+          <div class="todo-header-mini">
+            <span>待办 ({{ totalPending }})</span>
           </div>
-          <div class="todo-list-large">
-            <div v-for="item in pendingTodos.slice(0, 4)" :key="item.id" class="todo-row-large">
+          <div class="todo-list-mini">
+            <div
+              v-for="item in pendingTodos.slice(0, 3)"
+              :key="item.id"
+              class="todo-item-mini"
+              @click.stop="toggleTodo(item.id)"
+            >
+              <span class="priority-dot" :class="item.priority"></span>
+              <span class="text-mini">{{ item.text }}</span>
+            </div>
+            <WidgetEmpty v-if="pendingTodos.length === 0">全完成了！</WidgetEmpty>
+          </div>
+        </template>
+
+        <!-- 2x2 标准网格 -->
+        <template #2x2>
+          <WidgetCardHeader :title="`我的待办 (${totalPending})`">
+            <button @click.stop="showDetail = true">
+              <span class="material-symbols-outlined">add</span>
+            </button>
+          </WidgetCardHeader>
+
+          <div class="todo-list-std">
+            <div v-for="item in pendingTodos.slice(0, 4)" :key="item.id" class="todo-row-std">
               <button class="checkbox-btn" @click.stop="toggleTodo(item.id)">
                 <span class="material-symbols-outlined">radio_button_unchecked</span>
               </button>
-              <span class="todo-text-large" :class="item.priority">{{ item.text }}</span>
-              <button class="del-row-btn" @click.stop="deleteTodo(item.id)">
-                <span class="material-symbols-outlined">delete</span>
-              </button>
+              <span class="todo-text-std" :class="item.priority">{{ item.text }}</span>
             </div>
-            <WidgetEmpty v-if="pendingTodos.length === 0" icon="done_all">一切已就绪！</WidgetEmpty>
+            <WidgetEmpty v-if="pendingTodos.length === 0" icon="fact_check">
+              暂无待办，享受当下吧！
+            </WidgetEmpty>
           </div>
-        </div>
-        <!-- 右侧：统计与归档 -->
-        <div class="tile-right">
-          <span class="right-header">任务简报</span>
-          <div class="stats-box">
-            <div class="stat-item">
-              <span class="num">{{ pendingTodos.length }}</span>
-              <span class="lbl">未完成</span>
+        </template>
+
+        <!-- 2x4 宽磁贴尺寸 -->
+        <template #2x4>
+          <!-- 左侧：添加与待办列表 -->
+          <div class="tile-left">
+            <div class="add-row">
+              <input
+                v-model="newTodoText"
+                type="text"
+                placeholder="添加新任务..."
+                class="todo-input-inline"
+                @keydown.enter.stop="addTodo"
+              />
+              <select v-model="newPriority" class="priority-select-inline" @click.stop>
+                <option value="high">高</option>
+                <option value="medium">中</option>
+                <option value="low">低</option>
+              </select>
+              <button class="add-btn-inline" @click.stop="addTodo">添加</button>
             </div>
-            <div class="stat-item">
-              <span class="num">{{ completedTodos.length }}</span>
-              <span class="lbl">已完成</span>
+            <div class="todo-list-large">
+              <div v-for="item in pendingTodos.slice(0, 4)" :key="item.id" class="todo-row-large">
+                <button class="checkbox-btn" @click.stop="toggleTodo(item.id)">
+                  <span class="material-symbols-outlined">radio_button_unchecked</span>
+                </button>
+                <span class="todo-text-large" :class="item.priority">{{ item.text }}</span>
+                <button class="del-row-btn" @click.stop="deleteTodo(item.id)">
+                  <span class="material-symbols-outlined">delete</span>
+                </button>
+              </div>
+              <WidgetEmpty v-if="pendingTodos.length === 0" icon="done_all">一切已就绪！</WidgetEmpty>
             </div>
           </div>
-          <button v-if="completedTodos.length > 0" class="archive-btn" @click.stop="clearCompleted">
-            <span class="material-symbols-outlined">archive</span>
-            <span>归档已完成</span>
-          </button>
-        </div>
-      </div>
+          <!-- 右侧：统计与归档 -->
+          <div class="tile-right">
+            <span class="right-header">任务简报</span>
+            <div class="stats-box">
+              <div class="stat-item">
+                <span class="num">{{ pendingTodos.length }}</span>
+                <span class="lbl">未完成</span>
+              </div>
+              <div class="stat-item">
+                <span class="num">{{ completedTodos.length }}</span>
+                <span class="lbl">已完成</span>
+              </div>
+            </div>
+            <button v-if="completedTodos.length > 0" class="archive-btn" @click.stop="clearCompleted">
+              <span class="material-symbols-outlined">archive</span>
+              <span>归档已完成</span>
+            </button>
+          </div>
+        </template>
+      </WidgetLayout>
     </article>
 
     <!-- 待办分类管理大面板 (Teleport) -->
@@ -310,39 +299,10 @@ const {
 
 
 .todo-widget {
-  width: var(--tile-w) !important;
-  height: var(--tile-h) !important;
-  border-radius: var(--widget-radius) !important;
-  
-  
+  /* 只保留特定样式，其余继承自 WidgetShell */
   background: rgba(30, 41, 59, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  
-  overflow: hidden;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-  color: #f8fafc;
-  user-select: none;
-  cursor: pointer;
+  padding: 12px;
 }
-.todo-widget:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.55);
-}
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* Priority Colors */
 .high {
@@ -358,14 +318,7 @@ const {
   padding-left: 6px;
 }
 
-/* 1x1 Style */
-.todo-tile-1x1 {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  height: 100%;
-}
+/* 业务样式 - 1x1 */
 .todo-count {
   font-size: 26px;
   font-weight: 800;
@@ -377,13 +330,7 @@ const {
   color: #94a3b8;
 }
 
-/* 1x2 Style */
-.todo-tile-1x2 {
-  display: flex;
-  align-items: center;
-  height: 100%;
-  padding: 0 14px;
-}
+/* 业务样式 - 1x2 */
 .todo-row-1x2 {
   display: flex;
   align-items: center;
@@ -420,13 +367,7 @@ const {
   color: #64748b;
 }
 
-/* 2x1 Style */
-.todo-tile-2x1 {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 12px 8px;
-}
+/* 业务样式 - 2x1 */
 .todo-header-mini {
   font-size: 11px;
   font-weight: bold;
@@ -480,13 +421,7 @@ const {
   margin-top: 20px;
 }
 
-/* 2x2 Style */
-.todo-tile-2x2 {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 14px;
-}
+/* 业务样式 - 2x2 */
 .tile-header {
   display: flex;
   justify-content: space-between;
@@ -541,14 +476,7 @@ const {
   margin-top: 30px;
 }
 
-/* 2x4 Style */
-.todo-tile-2x4 {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  height: 100%;
-  padding: 16px;
-  gap: 16px;
-}
+/* 业务样式 - 2x4 */
 .tile-left {
   display: flex;
   flex-direction: column;

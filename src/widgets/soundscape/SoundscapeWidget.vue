@@ -3,6 +3,7 @@ import { ref, computed, onUnmounted, watch, onMounted } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 import { useWidgetClick } from '../../composables/useWidgetClick'
+import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -11,16 +12,12 @@ const props = defineProps<{
 
 const title = '白噪音空间'
 
-// --- Storage Keys ---
-const STORAGE_PREFIX = 'itab-soundscape-'
-const getStorageKey = (key: string) => `${STORAGE_PREFIX}${key}`
-
 // --- Audio State & Volumes ---
 const isPlaying = ref(false)
-const masterVolume = ref(Number(localStorage.getItem(getStorageKey('master-vol')) ?? '80'))
-const rainVolume = ref(Number(localStorage.getItem(getStorageKey('rain-vol')) ?? '50'))
-const waveVolume = ref(Number(localStorage.getItem(getStorageKey('wave-vol')) ?? '0'))
-const fireVolume = ref(Number(localStorage.getItem(getStorageKey('fire-vol')) ?? '30'))
+const masterVolume = useWidgetStorage('itab-soundscape-master-vol', 80)
+const rainVolume = useWidgetStorage('itab-soundscape-rain-vol', 50)
+const waveVolume = useWidgetStorage('itab-soundscape-wave-vol', 0)
+const fireVolume = useWidgetStorage('itab-soundscape-fire-vol', 30)
 
 // --- Timer State ---
 const timerOptions = [
@@ -233,22 +230,9 @@ function stopVisualizer() {
 
 // --- Watchers for Volumes ---
 watch(masterVolume, (newVol) => {
-  localStorage.setItem(getStorageKey('master-vol'), newVol.toString())
   if (gainNode && audioCtx) {
     gainNode.gain.setValueAtTime(newVol / 100, audioCtx.currentTime)
   }
-})
-
-watch(rainVolume, (newVol) => {
-  localStorage.setItem(getStorageKey('rain-vol'), newVol.toString())
-})
-
-watch(waveVolume, (newVol) => {
-  localStorage.setItem(getStorageKey('wave-vol'), newVol.toString())
-})
-
-watch(fireVolume, (newVol) => {
-  localStorage.setItem(getStorageKey('fire-vol'), newVol.toString())
 })
 
 // --- Presets List ---

@@ -1,14 +1,33 @@
 <script setup lang="ts">
 import type { LayoutSize } from '../../types/itab'
+import { useWidgetClick } from '../../composables/useWidgetClick'
 
 defineProps<{
   layoutSize: LayoutSize
   title?: string
 }>()
+
+const emit = defineEmits<{
+  click: [event: PointerEvent]
+}>()
+
+const {
+  onPointerDown: handlePointerDown,
+  onPointerMove: handlePointerMove,
+  onPointerUp: handlePointerUp,
+} = useWidgetClick((event) => {
+  emit('click', event)
+})
 </script>
 
 <template>
-  <div class="widget-shell" :class="`widget-shell-${layoutSize}`">
+  <div
+    class="widget-shell"
+    :class="`widget-shell-${layoutSize}`"
+    @pointerdown="handlePointerDown"
+    @pointermove="handlePointerMove"
+    @pointerup="handlePointerUp"
+  >
     <slot></slot>
     <span v-if="title" class="widget-shell-label">{{ title }}</span>
   </div>
@@ -35,6 +54,49 @@ defineProps<{
   width: 100%;
   height: 100%;
   place-items: start;
+}
+
+/* 🎨 统一小组件基础样式 - 自动应用到所有小组件根元素 */
+.widget-shell > :first-child {
+  width: var(--tile-w) !important;
+  height: var(--tile-h) !important;
+  border-radius: var(--widget-radius) !important;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+
+  /* 默认毛玻璃背景 - 各组件可覆盖 */
+  background: rgba(30, 41, 59, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+
+  /* 统一阴影和过渡效果 */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    0 12px 36px rgba(0, 0, 0, 0.25);
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    filter 220ms ease;
+
+  /* 统一文本和交互 */
+  color: #f8fafc;
+  user-select: none;
+  cursor: pointer;
+  touch-action: none;
+}
+
+/* 统一 hover 效果 */
+.widget-shell > :first-child:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 18px 48px rgba(0, 0, 0, 0.35);
+  filter: saturate(1.05) brightness(1.05);
 }
 
 /* 尺寸特定覆盖 */

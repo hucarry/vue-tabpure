@@ -3,6 +3,7 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 import { useWidgetClick } from '../../composables/useWidgetClick'
+import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -36,14 +37,21 @@ const defaultConfig: WoodenFishConfig = {
   theme: 'classic',
 }
 
-const STORAGE_CONFIG_KEY = 'itab-woodenfish-config'
-const STORAGE_STATS_KEY = 'itab-woodenfish-stats'
+// 使用 useWidgetStorage 替代手写 localStorage
+const config = useWidgetStorage<WoodenFishConfig>('itab-woodenfish-config', defaultConfig)
+const stats = useWidgetStorage<{ total: number; history: Record<string, number> }>(
+  'itab-woodenfish-stats',
+  { total: 0, history: {} }
+)
 
-// --- State ---
-const config = ref<WoodenFishConfig>({ ...defaultConfig })
-const totalCount = ref(0)
-const todayCount = ref(0)
-const history = ref<Record<string, number>>({})
+// 从 stats 中提取响应式数据
+const totalCount = computed(() => stats.value.total)
+const history = computed(() => stats.value.history)
+const todayCount = computed(() => {
+  const today = new Date().toISOString().split('T')[0]
+  return stats.value.history[today || ''] || 0
+})
+
 const showSettings = ref(false)
 
 // Floating texts
@@ -57,44 +65,6 @@ const stickHit = ref(false)
 // Autoplay Timer
 let autoplayInterval: number | undefined
 
-// --- Load / Save Data ---
-function loadData() {
-  try {
-    const rawConfig = localStorage.getItem(STORAGE_CONFIG_KEY)
-    if (rawConfig) {
-      config.value = { ...defaultConfig, ...JSON.parse(rawConfig) }
-    }
-  } catch (e) {
-    console.error('Failed to load woodenfish config', e)
-  }
-
-  try {
-    const rawStats = localStorage.getItem(STORAGE_STATS_KEY)
-    if (rawStats) {
-      const parsed = JSON.parse(rawStats)
-      totalCount.value = parsed.totalCount || 0
-      history.value = parsed.history || {}
-      checkTodayReset()
-    }
-  } catch (e) {
-    console.error('Failed to load woodenfish stats', e)
-  }
-}
-
-function saveConfig() {
-  localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(config.value))
-}
-
-function saveStats() {
-  localStorage.setItem(
-    STORAGE_STATS_KEY,
-    JSON.stringify({
-      totalCount: totalCount.value,
-      history: history.value,
-    }),
-  )
-}
-
 // --- Date Utils ---
 function getTodayStr() {
   const d = new Date()
@@ -106,7 +76,9 @@ function getTodayStr() {
 
 function checkTodayReset() {
   const today = getTodayStr()
-  todayCount.value = history.value[today] || 0
+  if (!stats.value.history[today]) {
+    stats.value.history[today] = 0
+  }
 }
 
 // --- Web Audio Sound Synthesizer ---
@@ -186,12 +158,9 @@ function thump(event?: PointerEvent) {
   playThumpSound()
 
   // Increment counters
-  totalCount.value++
+  stats.value.total++
   const today = getTodayStr()
-  history.value[today] = (history.value[today] || 0) + 1
-  todayCount.value = history.value[today]!
-
-  saveStats()
+  stats.value.history[today] = (stats.value.history[today] || 0) + 1
 
   // Float text
   let clickX = 100
@@ -298,7 +267,7 @@ const presetTexts = ['功德 +1', '烦恼 -1', '好运 +1', '暴富 +99', '工�
 
 // --- Lifecycles ---
 onMounted(() => {
-  loadData()
+  checkTodayReset()
   if (config.value.autoplay) {
     startAutoplay()
   }
@@ -629,7 +598,7 @@ onMounted(() => {
                     type="button"
                     class="theme-btn"
                     :class="[themeName, { active: config.theme === themeName }]"
-                    @click="config.theme = themeName as any; saveConfig()"
+                    @click="config.theme = themeName as any"
                   >
                     {{
                       themeName === 'classic'
