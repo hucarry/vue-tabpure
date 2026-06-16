@@ -108,7 +108,8 @@ export const useLayoutStore = defineStore('itab-layout', () => {
         const col = currentCols.value
         const tabLayouts = responsiveLayouts.value[tabId]
         if (tabLayouts) {
-          tabLayouts[col] = newLayouts[tabId].map((item) => ({ ...item }))
+          const currentLayout = newLayouts[tabId] ?? []
+          tabLayouts[col] = currentLayout.map((item) => ({ ...item }))
           // 如果当前是 12 列基准排版发生改变，自动清空其他分辨率下的缓存，下次切入时根据新基准重排
           if (col === 12) {
             tabLayouts[8] = []
@@ -139,7 +140,8 @@ export const useLayoutStore = defineStore('itab-layout', () => {
       const tabId = tabKey as TabId
       const tabLayouts = responsiveLayouts.value[tabId]
       if (tabLayouts) {
-        tabLayouts[currentCols.value] = layouts.value[tabId].map((item) => ({ ...item }))
+        const currentLayout = layouts.value[tabId] ?? []
+        tabLayouts[currentCols.value] = currentLayout.map((item) => ({ ...item }))
       }
     })
 
