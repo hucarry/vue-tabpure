@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetPanel from '../../components/itab/WidgetPanel.vue'
+import { useWidgetClick } from '../../composables/useWidgetClick'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 
 const props = defineProps<{
@@ -345,9 +346,13 @@ function openDetail() {
   activeTab.value = 'translate'
 }
 
-function handleDblClick() {
+const {
+  onPointerDown: handlePointerDown,
+  onPointerMove: handlePointerMove,
+  onPointerUp: handlePointerUp,
+} = useWidgetClick(() => {
   openDetail()
-}
+})
 
 function closeDetail() {
   showDetailPanel.value = false
@@ -369,8 +374,7 @@ function triggerQuickTranslate() {
     <article
       v-if="layoutSize === '1x1'"
       class="translator-widget translator-1x1-card"
-      @dblclick.stop="handleDblClick"
-      @click="openDetail"
+      @pointerdown="handlePointerDown" @pointermove="handlePointerMove" @pointerup="handlePointerUp"
     >
       <span class="material-symbols-outlined widget-main-icon">translate</span>
       <span class="widget-main-title">在线翻译</span>
@@ -380,7 +384,7 @@ function triggerQuickTranslate() {
     <article
       v-else-if="layoutSize === '1x2'"
       class="translator-widget translator-1x2-card"
-      @dblclick.stop="handleDblClick"
+      @pointerdown="handlePointerDown" @pointermove="handlePointerMove" @pointerup="handlePointerUp"
     >
       <div class="widget-header-row-mini">
         <span class="material-symbols-outlined header-mini-icon">translate</span>
@@ -404,7 +408,7 @@ function triggerQuickTranslate() {
     <article
       v-else-if="layoutSize === '2x1'"
       class="translator-widget translator-2x1-card"
-      @dblclick.stop="handleDblClick"
+      @pointerdown="handlePointerDown" @pointermove="handlePointerMove" @pointerup="handlePointerUp"
     >
       <div class="widget-2x1-header">
         <span class="title-text">在线翻译</span>
@@ -428,7 +432,7 @@ function triggerQuickTranslate() {
     <article
       v-else-if="layoutSize === '2x2'"
       class="translator-widget translator-2x2-card"
-      @dblclick.stop="handleDblClick"
+      @pointerdown="handlePointerDown" @pointermove="handlePointerMove" @pointerup="handlePointerUp"
     >
       <header class="widget-header">
         <div class="header-title-sec">
@@ -486,7 +490,7 @@ function triggerQuickTranslate() {
     </article>
 
     <!-- 2x4 Wide Layout -->
-    <article v-else class="translator-widget translator-2x4-card" @dblclick.stop="handleDblClick">
+    <article v-else class="translator-widget translator-2x4-card" @pointerdown="handlePointerDown" @pointermove="handlePointerMove" @pointerup="handlePointerUp">
       <div class="layout-2x4-wrapper">
         <div class="split-side left-side">
           <div class="side-header">

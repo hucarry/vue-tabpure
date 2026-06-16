@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
+import { useWidgetClick } from '../../composables/useWidgetClick'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -196,14 +197,11 @@ function formatTime(seconds: number): string {
 }
 
 // 拖拽冲突防范
-const pointerStart = ref<{ x: number; y: number } | null>(null)
-const hasDragged = ref(false)
-const dragClickThreshold = 6
-
-function handlePointerDown(event: PointerEvent) {
-  // 只响应主键
-  if (event.button !== 0) return
-  // 排除按钮或交互区域的触发，防止误伤拖拽
+const {
+  onPointerDown: handlePointerDown,
+  onPointerMove: handlePointerMove,
+  onPointerUp: handlePointerUp,
+} = useWidgetClick((event) => {
   const target = event.target as HTMLElement
   if (
     target.closest('button') ||
@@ -212,41 +210,8 @@ function handlePointerDown(event: PointerEvent) {
   ) {
     return
   }
-  pointerStart.value = { x: event.clientX, y: event.clientY }
-  hasDragged.value = false
-}
-
-function handlePointerMove(event: PointerEvent) {
-  if (!pointerStart.value) return
-  const dist = Math.hypot(
-    event.clientX - pointerStart.value.x,
-    event.clientY - pointerStart.value.y,
-  )
-  if (dist > dragClickThreshold) {
-    hasDragged.value = true
-  }
-}
-
-function handlePointerUp(event: PointerEvent) {
-  if (event.button !== 0) return
-  if (hasDragged.value) {
-    pointerStart.value = null
-    hasDragged.value = false
-    return
-  }
-  pointerStart.value = null
-  hasDragged.value = false
-
-  // 非拖拽点击卡片主体，可以触发播放/暂停
-  const target = event.target as HTMLElement
-  if (
-    !target.closest('button') &&
-    !target.closest('.progress-bar') &&
-    !target.closest('.volume-control')
-  ) {
-    togglePlay()
-  }
-}
+  togglePlay()
+})
 
 onMounted(() => {
   // 页面加载时默认不自动播放，等待用户点击

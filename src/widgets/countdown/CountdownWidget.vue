@@ -4,6 +4,7 @@ import type { LayoutSize } from '../../types/itab'
 import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 import { useItabStore } from '../../stores/itab'
+import { useWidgetClick } from '../../composables/useWidgetClick'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -16,38 +17,7 @@ const itabStore = useItabStore()
 const showDetailPanel = ref(false)
 const templateSize = ref<'2x2' | '2x4'>('2x2')
 
-// Drag protection
-const dragClickThreshold = 5
-const pointerStart = ref<{ x: number; y: number } | null>(null)
-const hasDragged = ref(false)
-
-function isPrimaryPointer(event: PointerEvent | MouseEvent) {
-  return event.button === 0
-}
-
-function getPointerDistance(event: PointerEvent | MouseEvent) {
-  if (!pointerStart.value) return 0
-  const dx = event.clientX - pointerStart.value.x
-  const dy = event.clientY - pointerStart.value.y
-  return Math.sqrt(dx * dx + dy * dy)
-}
-
-function handlePointerDown(event: PointerEvent) {
-  if (!isPrimaryPointer(event)) return
-  pointerStart.value = { x: event.clientX, y: event.clientY }
-  hasDragged.value = false
-}
-
-function handlePointerMove(event: PointerEvent) {
-  if (getPointerDistance(event) > dragClickThreshold) {
-    hasDragged.value = true
-  }
-}
-
-function handlePointerCancel() {
-  pointerStart.value = null
-  hasDragged.value = false
-}
+// Pointer logic is handled by useWidgetClick below
 
 // Settings Structure
 interface CountdownSettings {
@@ -117,33 +87,17 @@ watch(
 // Form editing temporary state
 const formState = ref<CountdownSettings>({ ...defaultSettings })
 
-function openDetailPanel(event: PointerEvent | MouseEvent) {
-  if (!isPrimaryPointer(event)) {
-    pointerStart.value = null
-    hasDragged.value = false
-    return
-  }
-
-  const isDragClick = hasDragged.value || getPointerDistance(event) > dragClickThreshold
-  pointerStart.value = null
-  hasDragged.value = false
-
-  if (isDragClick) {
-    event.preventDefault()
-    event.stopPropagation()
-    return
-  }
-
-  // Prevent opening if clicked inside control buttons
-  const target = event.target as HTMLElement
-  if (target.closest('button') || target.closest('input')) {
-    return
-  }
-
+const {
+  onPointerDown: handlePointerDown,
+  onPointerMove: handlePointerMove,
+  onPointerUp: handlePointerUp,
+} = useWidgetClick((event) => {
   loadSettings()
   formState.value = JSON.parse(JSON.stringify(settings.value))
   showDetailPanel.value = true
-}
+})
+
+function handlePointerCancel() {}
 
 function closeDetailPanel() {
   showDetailPanel.value = false
@@ -431,7 +385,7 @@ function getBackgroundStyle(s: CountdownSettings) {
       @pointerdown="handlePointerDown"
       @pointermove="handlePointerMove"
       @pointercancel="handlePointerCancel"
-      @dblclick.stop="openDetailPanel"
+      @pointerup="handlePointerUp"
     >
       <!-- Widget Content Wrapper based on Layout Sizes -->
       <div v-if="layoutSize === '2x4'" class="layout-body-2x4">

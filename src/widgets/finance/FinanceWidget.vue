@@ -3,6 +3,8 @@ import { computed, ref, onMounted, onUnmounted, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
+import { useWidgetClick } from '../../composables/useWidgetClick'
+import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -62,20 +64,7 @@ const defaultList: FinanceItem[] = [
 ]
 
 const storageKey = 'itab-finance-watchlist'
-const watchlist = ref<FinanceItem[]>(
-  (() => {
-    try {
-      const raw = localStorage.getItem(storageKey)
-      return raw ? JSON.parse(raw) : defaultList
-    } catch {
-      return defaultList
-    }
-  })(),
-)
-
-const saveWatchlist = () => {
-  localStorage.setItem(storageKey, JSON.stringify(watchlist.value))
-}
+const watchlist = useWidgetStorage<FinanceItem[]>(storageKey, defaultList)
 
 // 模拟实时行情变动
 let updateInterval: number | undefined
@@ -98,7 +87,6 @@ function simulateMarketDynamics() {
       history: newHistory,
     }
   })
-  saveWatchlist()
 }
 
 onMounted(() => {
@@ -135,7 +123,7 @@ const activeItem = computed(() => {
 })
 
 // 弹窗设置面板
-const showSettings = ref(false)
+const showDetail = ref(false)
 
 // 新增表单状态
 const newItemName = ref('')
@@ -161,7 +149,6 @@ function addItem() {
     ],
   }
   watchlist.value.push(item)
-  saveWatchlist()
 
   // 清空输入框
   newItemName.value = ''
@@ -171,48 +158,16 @@ function addItem() {
 
 function removeItem(id: string) {
   watchlist.value = watchlist.value.filter((item) => item.id !== id)
-  saveWatchlist()
 }
 
 // 解决拖拽冲突的 pointer 监控逻辑
-const pointerStart = ref<{ x: number; y: number } | null>(null)
-const hasDragged = ref(false)
-const dragClickThreshold = 6
-
-function handlePointerDown(event: PointerEvent) {
-  if (event.button !== 0) return
-  pointerStart.value = { x: event.clientX, y: event.clientY }
-  hasDragged.value = false
-}
-
-function handlePointerMove(event: PointerEvent) {
-  if (!pointerStart.value) return
-  const dist = Math.hypot(
-    event.clientX - pointerStart.value.x,
-    event.clientY - pointerStart.value.y,
-  )
-  if (dist > dragClickThreshold) {
-    hasDragged.value = true
-  }
-}
-
-function handlePointerUp(event: PointerEvent) {
-  if (event.button !== 0) return
-  if (hasDragged.value) {
-    pointerStart.value = null
-    hasDragged.value = false
-    return
-  }
-  pointerStart.value = null
-  hasDragged.value = false
-
-  const target = event.target as HTMLElement
-  if (target.closest('button') || target.closest('input') || target.closest('select')) {
-    return
-  }
-
-  showSettings.value = true
-}
+const {
+  onPointerDown: handlePointerDown,
+  onPointerMove: handlePointerMove,
+  onPointerUp: handlePointerUp,
+} = useWidgetClick(() => {
+  showDetail.value = true
+})
 
 // 迷你折线图 svg path 生成
 function getSvgPath(history: number[]): string {
@@ -307,7 +262,7 @@ function getSvgPath(history: number[]): string {
       <div v-else-if="layoutSize === '2x2'" class="finance-tile-2x2">
         <header class="tile-header">
           <span class="title-text">行情看板</span>
-          <button class="add-btn" @click.stop="showSettings = true">
+          <button class="add-btn" @click.stop="showDetail = true">
             <span class="material-symbols-outlined">settings</span>
           </button>
         </header>
@@ -336,7 +291,7 @@ function getSvgPath(history: number[]): string {
         <div class="tile-left">
           <header class="section-header">
             <span>自选列表</span>
-            <button class="settings-trigger-btn" @click.stop="showSettings = true">
+            <button class="settings-trigger-btn" @click.stop="showDetail = true">
               <span class="material-symbols-outlined">edit</span>
             </button>
           </header>
@@ -393,105 +348,88 @@ function getSvgPath(history: number[]): string {
       </div>
     </article>
 
-    
-
     <!-- 弹出式自选管理层 -->
     <WidgetPanel
-      v-model:show="showSettings"
+      v-model:show="showDetail"
       title="自选股与基金管理"
       type="vertical"
     >
       <div style="padding: 24px">
         <div class="add-form">
-              <h3>新增自选</h3>
-              <div class="form-row">
-                <input
-                  v-model="newItemName"
-                  type="text"
-                  placeholder="简称 (如: 腾讯控股)"
-                  class="text-input"
-                />
-                <input
-                  v-model="newItemCode"
-                  type="text"
-                  placeholder="代码 (如: 00700)"
-                  class="text-input"
-                />
-                <select v-model="newItemType" class="select-input">
-                  <option value="stock">股票</option>
-                  <option value="fund">基金</option>
-                </select>
-                <input
-                  v-model.number="newItemPrice"
-                  type="number"
-                  step="0.01"
-                  placeholder="当前价"
-                  class="num-input"
-                />
-                <button class="add-submit-btn" @click="addItem">添加</button>
-              </div>
-            </div>
+          <h3>新增自选</h3>
+          <div class="form-row">
+            <input
+              v-model="newItemName"
+              type="text"
+              placeholder="简称 (如: 腾讯控股)"
+              class="text-input"
+            />
+            <input
+              v-model="newItemCode"
+              type="text"
+              placeholder="代码 (如: 00700)"
+              class="text-input"
+            />
+            <select v-model="newItemType" class="select-input">
+              <option value="stock">股票</option>
+              <option value="fund">基金</option>
+            </select>
+            <input
+              v-model.number="newItemPrice"
+              type="number"
+              step="0.01"
+              placeholder="当前价"
+              class="num-input"
+            />
+            <button class="add-submit-btn" @click="addItem">添加</button>
+          </div>
+        </div>
 
-            <div class="watchlist-manager">
-              <h3>我的自选 ({{ watchlist.length }})</h3>
-              <div class="manager-list">
-                <div v-for="item in watchlist" :key="item.id" class="manager-item">
-                  <div class="item-info">
-                    <span class="item-name">{{ item.name }}</span>
-                    <span class="item-code">{{ item.code }}</span>
-                    <span class="item-tag" :class="item.type">{{
-                      item.type === 'stock' ? '股票' : '基金'
-                    }}</span>
-                  </div>
-                  <div class="item-actions">
-                    <span class="item-price">{{ item.price }}</span>
-                    <button class="del-btn" @click="removeItem(item.id)">
-                      <span class="material-symbols-outlined">delete</span>
-                    </button>
-                  </div>
+        <div class="watchlist-manager">
+          <h3>我的自选 ({{ watchlist.length }})</h3>
+          <div class="manager-list">
+            <TransitionGroup name="widget-list">
+              <div v-for="item in watchlist" :key="item.id" class="manager-item">
+                <div class="item-info">
+                  <span class="item-name">{{ item.name }}</span>
+                  <span class="item-code">{{ item.code }}</span>
+                  <span class="item-tag" :class="item.type">{{
+                    item.type === 'stock' ? '股票' : '基金'
+                  }}</span>
                 </div>
-                <div v-if="watchlist.length === 0" class="empty-manager">
-                  列表为空，请在上方添加您的第一只自选股或基金。
+                <div class="item-actions">
+                  <span class="item-price">{{ item.price }}</span>
+                  <button class="del-btn" @click="removeItem(item.id)">
+                    <span class="material-symbols-outlined">delete</span>
+                  </button>
                 </div>
               </div>
+            </TransitionGroup>
+            <div v-if="watchlist.length === 0" class="empty-manager">
+              列表为空，请在上方添加您的第一只自选股或基金。
             </div>
+          </div>
+        </div>
       </div>
     </WidgetPanel>
   </WidgetShell>
 </template>
 
 <style scoped>
-
-
 .finance-widget {
   width: var(--tile-w) !important;
   height: var(--tile-h) !important;
   border-radius: var(--widget-radius) !important;
-  
-  
   background: rgba(30, 41, 59, 0.7);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  
   overflow: hidden;
   box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
   color: #f8fafc;
   user-select: none;
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 .up {
   color: #f43f5e !important; /* 经典中国红 */
@@ -811,12 +749,6 @@ function getSvgPath(history: number[]): string {
 }
 
 /* Modal Overlay Styling */
-
-
-
-
-
-
 .add-form {
   margin-bottom: 24px;
   background: rgba(255, 255, 255, 0.03);
@@ -929,17 +861,5 @@ function getSvgPath(history: number[]): string {
   padding: 30px;
   color: #64748b;
   font-size: 13px;
-}
-
-
-
-/* Modal Fade Animation */
-.modal-fade-enter-active,
-.modal-fade-leave-active {
-  transition: opacity 0.25s ease;
-}
-.modal-fade-enter-from,
-.modal-fade-leave-to {
-  opacity: 0;
 }
 </style>

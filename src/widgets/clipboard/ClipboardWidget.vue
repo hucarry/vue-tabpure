@@ -2,6 +2,10 @@
 import { ref, computed } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetPanel from '../../components/itab/WidgetPanel.vue'
+import WidgetCardHeader from '../../components/itab/WidgetCardHeader.vue'
+import WidgetEmpty from '../../components/itab/WidgetEmpty.vue'
+import { useWidgetClick } from '../../composables/useWidgetClick'
+import { useWidgetStorage } from '../../composables/useWidgetStorage'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 
 const props = defineProps<{
@@ -26,20 +30,7 @@ const defaultItems: ClipboardItem[] = [
 ]
 
 const storageKey = 'itab-clipboard-items'
-const items = ref<ClipboardItem[]>(
-  (() => {
-    try {
-      const raw = localStorage.getItem(storageKey)
-      return raw ? JSON.parse(raw) : defaultItems
-    } catch {
-      return defaultItems
-    }
-  })(),
-)
-
-function saveItems() {
-  localStorage.setItem(storageKey, JSON.stringify(items.value))
-}
+const items = useWidgetStorage<ClipboardItem[]>(storageKey, defaultItems)
 
 // Search and Filter (for 2x4 and modal)
 const searchQuery = ref('')
@@ -68,14 +59,12 @@ function addItem() {
   items.value.unshift(item)
   newItemText.value = ''
   newItemLabel.value = ''
-  saveItems()
   triggerToast('添加成功')
 }
 
 // Delete Snippet
 function deleteItem(id: string) {
   items.value = items.value.filter((item) => item.id !== id)
-  saveItems()
   triggerToast('已删除')
 }
 
@@ -83,7 +72,6 @@ function deleteItem(id: string) {
 function clearAll() {
   if (confirm('确认清空所有剪贴板记录吗？')) {
     items.value = []
-    saveItems()
     triggerToast('已全部清空')
   }
 }
@@ -144,50 +132,16 @@ async function copyText(text: string, id?: string) {
 }
 
 // Pointer Drag & Click Safety
-const pointerStart = ref<{ x: number; y: number } | null>(null)
-const hasDragged = ref(false)
-const dragClickThreshold = 6
 const showDetail = ref(false)
-
-function handlePointerDown(event: PointerEvent) {
-  if (event.button !== 0) return
-  pointerStart.value = { x: event.clientX, y: event.clientY }
-  hasDragged.value = false
-}
-
-function handlePointerMove(event: PointerEvent) {
-  if (!pointerStart.value) return
-  const dist = Math.hypot(
-    event.clientX - pointerStart.value.x,
-    event.clientY - pointerStart.value.y,
-  )
-  if (dist > dragClickThreshold) {
-    hasDragged.value = true
-  }
-}
-
-function handlePointerUp(event: PointerEvent) {
-  if (event.button !== 0) return
-  if (hasDragged.value) {
-    pointerStart.value = null
-    hasDragged.value = false
-    return
-  }
-  pointerStart.value = null
-  hasDragged.value = false
-
+const {
+  onPointerDown: handlePointerDown,
+  onPointerMove: handlePointerMove,
+  onPointerUp: handlePointerUp,
+} = useWidgetClick((event) => {
   const target = event.target as HTMLElement
-  if (
-    target.closest('button') ||
-    target.closest('input') ||
-    target.closest('select') ||
-    target.closest('.interactive-item')
-  ) {
-    return
-  }
-
+  if (target.closest('.interactive-item')) return
   showDetail.value = true
-}
+})
 </script>
 
 <template>
@@ -235,7 +189,7 @@ function handlePointerUp(event: PointerEvent) {
             {{ items[0]?.label || items[0]?.text }}
           </span>
         </div>
-        <div v-else class="clip-empty-1x2">暂无数据</div>
+        <WidgetEmpty v-else>暂无数据</WidgetEmpty>
         <button class="add-btn-mini" @click.stop="showDetail = true">
           <span class="material-symbols-outlined">add</span>
         </button>
@@ -261,18 +215,16 @@ function handlePointerUp(event: PointerEvent) {
             </span>
             <span class="text-mini">{{ item.label || item.text }}</span>
           </div>
-          <div v-if="items.length === 0" class="clip-empty-mini">暂无记录</div>
+          <WidgetEmpty v-if="items.length === 0">暂无记录</WidgetEmpty>
         </div>
       </div>
 
-      <!-- 2x2: 标准网格 -->
       <div v-else-if="layoutSize === '2x2'" class="clip-tile-2x2">
-        <header class="tile-header">
-          <span class="title-text">快捷剪贴板 ({{ items.length }})</span>
-          <button class="add-trigger-btn" @click.stop="showDetail = true">
+        <WidgetCardHeader :title="`快捷剪贴板 (${items.length})`">
+          <button @click.stop="showDetail = true">
             <span class="material-symbols-outlined">add</span>
           </button>
-        </header>
+        </WidgetCardHeader>
 
         <!-- Inline Add Form -->
         <div class="inline-add-row">
@@ -306,7 +258,7 @@ function handlePointerUp(event: PointerEvent) {
               <span class="std-text" :class="{ 'no-label': !item.label }">{{ item.text }}</span>
             </div>
           </div>
-          <div v-if="items.length === 0" class="clip-empty-std">无常用记录，点击 + 添加</div>
+          <WidgetEmpty v-if="items.length === 0" icon="content_paste">无常用记录，点击 + 添加</WidgetEmpty>
         </div>
       </div>
 
@@ -345,7 +297,7 @@ function handlePointerUp(event: PointerEvent) {
                 <span class="material-symbols-outlined">delete</span>
               </button>
             </div>
-            <div v-if="filteredItems.length === 0" class="clip-empty-large">未找到相关短语</div>
+            <WidgetEmpty v-if="filteredItems.length === 0" icon="search">未找到相关短语</WidgetEmpty>
           </div>
         </div>
         <!-- Right Column: Add Panel & Stats -->
@@ -422,28 +374,30 @@ function handlePointerUp(event: PointerEvent) {
               <div class="list-section">
                 <h3>已保存短语 ({{ filteredItems.length }})</h3>
                 <div class="list-items">
-                  <div v-for="item in filteredItems" :key="item.id" class="modal-clip-row">
-                    <div class="left-parts interactive-item" @click="copyText(item.text, item.id)">
-                      <span
-                        class="material-symbols-outlined row-icon"
-                        :class="{ 'copied-success': copiedItemId === item.id }"
-                      >
-                        {{ copiedItemId === item.id ? 'check_circle' : 'content_paste' }}
-                      </span>
-                      <div class="label-info">
-                        <span class="row-label" v-if="item.label">{{ item.label }}</span>
-                        <span class="row-text" :class="{ 'no-label': !item.label }">{{
-                          item.text
-                        }}</span>
+                  <TransitionGroup name="widget-list">
+                    <div v-for="item in filteredItems" :key="item.id" class="modal-clip-row">
+                      <div class="left-parts interactive-item" @click="copyText(item.text, item.id)">
+                        <span
+                          class="material-symbols-outlined row-icon"
+                          :class="{ 'copied-success': copiedItemId === item.id }"
+                        >
+                          {{ copiedItemId === item.id ? 'check_circle' : 'content_paste' }}
+                        </span>
+                        <div class="label-info">
+                          <span class="row-label" v-if="item.label">{{ item.label }}</span>
+                          <span class="row-text" :class="{ 'no-label': !item.label }">{{
+                            item.text
+                          }}</span>
+                        </div>
                       </div>
+                      <button class="del-btn" @click="deleteItem(item.id)">
+                        <span class="material-symbols-outlined">delete</span>
+                      </button>
                     </div>
-                    <button class="del-btn" @click="deleteItem(item.id)">
-                      <span class="material-symbols-outlined">delete</span>
-                    </button>
-                  </div>
-                  <div v-if="filteredItems.length === 0" class="empty-list-lbl">
+                  </TransitionGroup>
+                  <WidgetEmpty v-if="filteredItems.length === 0" icon="content_paste_off">
                     暂无已保存的剪切板短语。
-                  </div>
+                  </WidgetEmpty>
                 </div>
               </div>
             </div>

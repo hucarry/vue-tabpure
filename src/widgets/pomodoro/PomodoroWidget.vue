@@ -3,6 +3,8 @@ import { computed, ref, onUnmounted, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
+import { useWidgetClick } from '../../composables/useWidgetClick'
+import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -18,8 +20,8 @@ const mode = ref<TimerMode>('focus')
 const status = ref<TimerStatus>('idle')
 
 // 基础时长配置 (秒)
-const focusDuration = ref(Number(localStorage.getItem('pomodoro-focus-time') || '1500')) // 默认 25 分钟
-const restDuration = ref(Number(localStorage.getItem('pomodoro-rest-time') || '300')) // 默认 5 分钟
+const focusDuration = useWidgetStorage('pomodoro-focus-time', 1500) // 默认 25 分钟
+const restDuration = useWidgetStorage('pomodoro-rest-time', 300) // 默认 5 分钟
 
 // 当前剩余秒数
 const timeLeft = ref(focusDuration.value)
@@ -34,21 +36,7 @@ interface FocusRecord {
   duration: number // 分钟
 }
 
-const storageHistoryKey = 'itab-pomodoro-history'
-const loadHistory = (): FocusRecord[] => {
-  try {
-    const raw = localStorage.getItem(storageHistoryKey)
-    return raw ? JSON.parse(raw) : []
-  } catch {
-    return []
-  }
-}
-
-const history = ref<FocusRecord[]>(loadHistory())
-
-const saveHistory = () => {
-  localStorage.setItem(storageHistoryKey, JSON.stringify(history.value))
-}
+const history = useWidgetStorage<FocusRecord[]>('itab-pomodoro-history', [])
 
 // 今日已完成番茄个数
 const todayCompletedCount = computed(() => {
@@ -213,7 +201,6 @@ function handleTimerComplete() {
       duration: Math.round(focusDuration.value / 60),
     }
     history.value.unshift(record)
-    saveHistory()
 
     // 切换到休息模式
     mode.value = 'rest'
@@ -236,9 +223,16 @@ function switchMode(newMode: TimerMode) {
 }
 
 // 设置弹窗逻辑
-const showSettings = ref(false)
+const showDetail = ref(false)
 const inputFocusTime = ref(Math.round(focusDuration.value / 60))
 const inputRestTime = ref(Math.round(restDuration.value / 60))
+
+watch(showDetail, (val) => {
+  if (val) {
+    inputFocusTime.value = Math.round(focusDuration.value / 60)
+    inputRestTime.value = Math.round(restDuration.value / 60)
+  }
+})
 
 function saveSettingsAction() {
   const fTime = Math.max(1, inputFocusTime.value) * 60
@@ -247,52 +241,18 @@ function saveSettingsAction() {
   focusDuration.value = fTime
   restDuration.value = rTime
 
-  localStorage.setItem('pomodoro-focus-time', String(fTime))
-  localStorage.setItem('pomodoro-rest-time', String(rTime))
-
   resetTimer()
-  showSettings.value = false
+  showDetail.value = false
 }
 
 // 解决拖拽冲突的 pointer 监控逻辑
-const pointerStart = ref<{ x: number; y: number } | null>(null)
-const hasDragged = ref(false)
-const dragClickThreshold = 6
-
-function handlePointerDown(event: PointerEvent) {
-  if (event.button !== 0) return
-  pointerStart.value = { x: event.clientX, y: event.clientY }
-  hasDragged.value = false
-}
-
-function handlePointerMove(event: PointerEvent) {
-  if (!pointerStart.value) return
-  const dist = Math.hypot(
-    event.clientX - pointerStart.value.x,
-    event.clientY - pointerStart.value.y,
-  )
-  if (dist > dragClickThreshold) {
-    hasDragged.value = true
-  }
-}
-
-function handlePointerUp(event: PointerEvent) {
-  if (event.button !== 0) return
-  if (hasDragged.value) {
-    pointerStart.value = null
-    hasDragged.value = false
-    return
-  }
-  pointerStart.value = null
-  hasDragged.value = false
-
-  const target = event.target as HTMLElement
-  if (target.closest('button') || target.closest('input') || target.closest('select')) {
-    return
-  }
-
-  showSettings.value = true
-}
+const {
+  onPointerDown: handlePointerDown,
+  onPointerMove: handlePointerMove,
+  onPointerUp: handlePointerUp,
+} = useWidgetClick(() => {
+  showDetail.value = true
+})
 
 onUnmounted(() => {
   if (timerId !== undefined) {
@@ -543,7 +503,7 @@ onUnmounted(() => {
               </div>
 
               <div class="form-actions">
-                <button class="action-btn cancel" @click="showSettings = false">取消</button>
+                <button class="action-btn cancel" @click="showDetail = false">取消</button>
                 <button class="action-btn save" @click="saveSettingsAction">保存配置</button>
               </div>
             </div>

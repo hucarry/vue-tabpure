@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
+import { useWidgetClick } from '../../composables/useWidgetClick'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -340,55 +341,19 @@ async function startSpeedTest() {
 }
 
 // Drag & Click Safety logic
-const dragClickThreshold = 5
-const pointerStart = ref<{ x: number; y: number } | null>(null)
-const hasDragged = ref(false)
-
-function handlePointerDown(event: PointerEvent) {
-  if (event.button !== 0) return
-  pointerStart.value = { x: event.clientX, y: event.clientY }
-  hasDragged.value = false
-}
-
-function handlePointerMove(event: PointerEvent) {
-  if (!pointerStart.value) return
-  const dx = event.clientX - pointerStart.value.x
-  const dy = event.clientY - pointerStart.value.y
-  if (Math.sqrt(dx * dx + dy * dy) > dragClickThreshold) {
-    hasDragged.value = true
-  }
-}
-
-function handlePointerCancel() {
-  pointerStart.value = null
-  hasDragged.value = false
-}
-
-function openDetailPanel(event: MouseEvent | PointerEvent) {
-  if (event.button !== 0) return
-  const dx = pointerStart.value ? event.clientX - pointerStart.value.x : 0
-  const dy = pointerStart.value ? event.clientY - pointerStart.value.y : 0
-  const isDragClick = hasDragged.value || Math.sqrt(dx * dx + dy * dy) > dragClickThreshold
-
-  pointerStart.value = null
-  hasDragged.value = false
-
-  if (isDragClick) {
-    event.preventDefault()
-    event.stopPropagation()
-    return
-  }
-
-  // Prevent action if clicking interactive buttons in the card
+const {
+  onPointerDown: handlePointerDown,
+  onPointerMove: handlePointerMove,
+  onPointerUp: handlePointerUp,
+} = useWidgetClick((event) => {
   const target = event.target as HTMLElement
   if (target.closest('.action-btn') || target.closest('.no-trigger')) {
     return
   }
-
   showDetailDrawer.value = true
   runDiagnostics()
   testAllNodes()
-}
+})
 
 // Keep updating simulator in background
 function startSimTimer() {
@@ -467,8 +432,7 @@ const currentThemeClass = computed(() => `theme-${settings.value.theme}`)
       :class="[`netspeed-widget-${layoutSize}`]"
       @pointerdown="handlePointerDown"
       @pointermove="handlePointerMove"
-      @pointercancel="handlePointerCancel"
-      @dblclick.stop="openDetailPanel"
+      @pointerup="handlePointerUp"
     >
       <!-- ================= 1x1 Layout ================= -->
       <div v-if="layoutSize === '1x1'" class="layout-body-1x1">

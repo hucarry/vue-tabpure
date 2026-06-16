@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
+import { useWidgetClick } from '../../composables/useWidgetClick'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -248,69 +249,17 @@ function searchCity() {
 }
 
 // 监听小组件点击，防止拖拽过程中误触打开面板
-const pointerStart = ref<{ x: number; y: number } | null>(null)
-const hasDragged = ref(false)
-const dragClickThreshold = 6
-
-function getPointerDistance(event: PointerEvent | MouseEvent) {
-  if (!pointerStart.value) return 0
-  return Math.hypot(event.clientX - pointerStart.value.x, event.clientY - pointerStart.value.y)
-}
-
-function isPrimaryPointer(event: PointerEvent | MouseEvent) {
-  return event.button === 0
-}
-
-function handlePointerDown(event: PointerEvent) {
-  if (!isPrimaryPointer(event)) {
-    pointerStart.value = null
-    hasDragged.value = false
-    return
-  }
-
-  pointerStart.value = {
-    x: event.clientX,
-    y: event.clientY,
-  }
-  hasDragged.value = false
-}
-
-function handlePointerMove(event: PointerEvent) {
-  if (getPointerDistance(event) > dragClickThreshold) {
-    hasDragged.value = true
-  }
-}
-
-function openDetailPanel(event: PointerEvent | MouseEvent) {
-  if (!isPrimaryPointer(event)) {
-    pointerStart.value = null
-    hasDragged.value = false
-    return
-  }
-
-  const isDragClick = hasDragged.value || getPointerDistance(event) > dragClickThreshold
-  pointerStart.value = null
-  hasDragged.value = false
-
-  if (isDragClick) {
-    event.preventDefault()
-    event.stopPropagation()
-    return
-  }
-
-  // 排除点击输入框和某些控制按钮
+const {
+  onPointerDown: handlePointerDown,
+  onPointerMove: handlePointerMove,
+  onPointerUp: handlePointerUp,
+} = useWidgetClick((event) => {
   const target = event.target as HTMLElement
   if (target.closest('.city-config-btn') || target.closest('input') || target.closest('button')) {
     return
   }
-
   showDetailPanel.value = true
-}
-
-function handlePointerCancel() {
-  pointerStart.value = null
-  hasDragged.value = false
-}
+})
 
 // 天气主题背景色彩映射
 const weatherThemeClass = computed(() => {
@@ -332,8 +281,7 @@ const weatherThemeClass = computed(() => {
       :aria-label="title"
       @pointerdown="handlePointerDown"
       @pointermove="handlePointerMove"
-      @pointercancel="handlePointerCancel"
-      @dblclick.stop="openDetailPanel"
+      @pointerup="handlePointerUp"
     >
       <!-- 1x1 极小布局：展示大温度和天气图标 -->
       <div v-if="layoutSize === '1x1'" class="layout-body-1x1">

@@ -1,9 +1,13 @@
 <script setup lang="ts">
-import { ref, computed, watch, nextTick } from 'vue'
+import { ref, computed, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
+import WidgetCardHeader from '../../components/itab/WidgetCardHeader.vue'
+import WidgetEmpty from '../../components/itab/WidgetEmpty.vue'
 import { useItabStore } from '../../stores/itab'
+import { useWidgetClick } from '../../composables/useWidgetClick'
+import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -118,43 +122,9 @@ const defaultItems: BookmarkItem[] = [
   { id: 'b20', folderId: 'f6', name: 'GitHub Trending', url: 'https://github.com/trending' },
 ]
 
-// Data initialization
-const folders = ref<BookmarkFolder[]>(loadFolders())
-const items = ref<BookmarkItem[]>(loadItems())
-
-function loadFolders(): BookmarkFolder[] {
-  const raw = localStorage.getItem(foldersStorageKey)
-  if (raw) {
-    try {
-      return JSON.parse(raw)
-    } catch {
-      return defaultFolders
-    }
-  }
-  localStorage.setItem(foldersStorageKey, JSON.stringify(defaultFolders))
-  return defaultFolders
-}
-
-function loadItems(): BookmarkItem[] {
-  const raw = localStorage.getItem(itemsStorageKey)
-  if (raw) {
-    try {
-      return JSON.parse(raw)
-    } catch {
-      return defaultItems
-    }
-  }
-  localStorage.setItem(itemsStorageKey, JSON.stringify(defaultItems))
-  return defaultItems
-}
-
-function saveFolders() {
-  localStorage.setItem(foldersStorageKey, JSON.stringify(folders.value))
-}
-
-function saveItems() {
-  localStorage.setItem(itemsStorageKey, JSON.stringify(items.value))
-}
+// Data initialization with useWidgetStorage
+const folders = useWidgetStorage<BookmarkFolder[]>(foldersStorageKey, defaultFolders)
+const items = useWidgetStorage<BookmarkItem[]>(itemsStorageKey, defaultItems)
 
 // Computed stats
 const folderCounts = computed(() => {
@@ -198,48 +168,20 @@ function toggleSelectItem(id: string) {
   }
 }
 
-// Drag safety double-click handling
-const pointerStart = ref<{ x: number; y: number } | null>(null)
-const hasDragged = ref(false)
-const dragClickThreshold = 6
-
-function handlePointerDown(event: PointerEvent) {
-  if (event.button !== 0) return
-  pointerStart.value = { x: event.clientX, y: event.clientY }
-  hasDragged.value = false
-}
-
-function handlePointerMove(event: PointerEvent) {
-  if (!pointerStart.value) return
-  if (
-    Math.hypot(event.clientX - pointerStart.value.x, event.clientY - pointerStart.value.y) >
-    dragClickThreshold
-  ) {
-    hasDragged.value = true
-  }
-}
-
-function openDetailPanel(event: PointerEvent | MouseEvent) {
-  if (event.button !== 0) return
-  const dragged = hasDragged.value
-  pointerStart.value = null
-  hasDragged.value = false
-
-  if (dragged) return
-
+// Drag safety handling using hook
+const {
+  onPointerDown: handlePointerDown,
+  onPointerMove: handlePointerMove,
+  onPointerUp: handlePointerUp,
+} = useWidgetClick((event) => {
   const target = event.target as HTMLElement
   if (target.closest('a') || target.closest('button')) return
-
   showDetailPanel.value = true
-}
+})
 
 function selectFolder(folderId: string) {
   activeFolderId.value = folderId
   searchQuery.value = ''
-}
-
-function closeDetailPanel() {
-  showDetailPanel.value = false
 }
 
 // Actions
@@ -280,7 +222,6 @@ function addBookmark() {
   }
 
   items.value.push(newItem)
-  saveItems()
   showAddBookmarkModal.value = false
 }
 
@@ -312,14 +253,12 @@ function saveEditBookmark() {
     return item
   })
 
-  saveItems()
   showEditBookmarkModal.value = false
 }
 
 function deleteBookmark(id: string) {
   items.value = items.value.filter((item) => item.id !== id)
   selectedItemIds.value.delete(id)
-  saveItems()
 }
 
 // Folders crud
@@ -352,7 +291,6 @@ function saveFolder() {
     }
     folders.value.push(newFolder)
   }
-  saveFolders()
   showFolderModal.value = false
 }
 
@@ -365,8 +303,6 @@ function deleteFolder(id: string) {
   if (confirm('确定删除该分类文件夹及其中所有的书签吗？')) {
     folders.value = folders.value.filter((f) => f.id !== id)
     items.value = items.value.filter((item) => item.folderId !== id)
-    saveFolders()
-    saveItems()
     if (activeFolderId.value === id) {
       activeFolderId.value = folders.value[0]?.id || ''
     }
@@ -434,7 +370,13 @@ watch(
 <template>
   <WidgetShell :layout-size="layoutSize" title="书签管理">
     <!-- 1x1 Minimal Layout -->
-    <article v-if="layoutSize === '1x1'" class="bookmarks-widget bookmarks-widget-1x1">
+    <article
+      v-if="layoutSize === '1x1'"
+      class="bookmarks-widget bookmarks-widget-1x1"
+      @pointerdown="handlePointerDown"
+      @pointermove="handlePointerMove"
+      @pointerup="handlePointerUp"
+    >
       <div class="bookmark-badge">
         <span class="material-symbols-outlined icon-large">bookmark</span>
       </div>
@@ -442,7 +384,13 @@ watch(
     </article>
 
     <!-- 1x2 Horizontal Layout -->
-    <article v-else-if="layoutSize === '1x2'" class="bookmarks-widget bookmarks-widget-1x2">
+    <article
+      v-else-if="layoutSize === '1x2'"
+      class="bookmarks-widget bookmarks-widget-1x2"
+      @pointerdown="handlePointerDown"
+      @pointermove="handlePointerMove"
+      @pointerup="handlePointerUp"
+    >
       <header class="widget-header">
         <span class="material-symbols-outlined icon-small">bookmark</span>
         <span>书签管理</span>
@@ -463,7 +411,13 @@ watch(
     </article>
 
     <!-- 2x1 Vertical Layout -->
-    <article v-else-if="layoutSize === '2x1'" class="bookmarks-widget bookmarks-widget-2x1">
+    <article
+      v-else-if="layoutSize === '2x1'"
+      class="bookmarks-widget bookmarks-widget-2x1"
+      @pointerdown="handlePointerDown"
+      @pointermove="handlePointerMove"
+      @pointerup="handlePointerUp"
+    >
       <header class="widget-header">
         <span class="material-symbols-outlined icon-small">bookmark</span>
         <span>书签管理</span>
@@ -484,14 +438,18 @@ watch(
     </article>
 
     <!-- 2x2 Standard Layout -->
-    <article v-else-if="layoutSize === '2x2'" class="bookmarks-widget bookmarks-widget-2x2">
-      <header class="widget-header-row">
-        <h3>书签管理</h3>
-        <button class="header-import-btn" type="button" @click.stop="showDetailPanel = true">
-          <span class="material-symbols-outlined btn-icon-small">launch</span>
-          <span>面板</span>
+    <article
+      v-else-if="layoutSize === '2x2'"
+      class="bookmarks-widget bookmarks-widget-2x2"
+      @pointerdown="handlePointerDown"
+      @pointermove="handlePointerMove"
+      @pointerup="handlePointerUp"
+    >
+      <WidgetCardHeader title="书签管理">
+        <button type="button" @click.stop="showDetailPanel = true">
+          <span class="material-symbols-outlined">launch</span>
         </button>
-      </header>
+      </WidgetCardHeader>
       <div class="shortcut-grid">
         <a
           v-for="item in shortcutItems.slice(0, 6)"
@@ -553,16 +511,11 @@ watch(
                 <span class="card-url">{{ item.url }}</span>
               </div>
             </a>
-            <div v-if="getFolderItems(activeFolderId).length === 0" class="empty-panel-state">
-              无快捷书签
-            </div>
+            <WidgetEmpty v-if="getFolderItems(activeFolderId).length === 0" message="无快捷书签" />
           </div>
         </div>
       </div>
     </article>
-
-    <!-- Label underneath card -->
-    
 
     <!-- Teleported detail panel modal -->
     <WidgetPanel
@@ -572,156 +525,155 @@ watch(
     >
       <template #header>
         <!-- Search Box -->
-              <div class="search-box-wrapper">
-                <span class="material-symbols-outlined search-icon">search</span>
-                <input
-                  v-model="searchQuery"
-                  type="text"
-                  placeholder="搜索全局书签..."
-                  class="modal-search-input"
-                />
-              </div>
+        <div class="search-box-wrapper">
+          <span class="material-symbols-outlined search-icon">search</span>
+          <input
+            v-model="searchQuery"
+            type="text"
+            placeholder="搜索全局书签..."
+            class="modal-search-input"
+          />
+        </div>
 
-              <!-- Integration options -->
-              <div class="import-integration-wrapper">
-                <span>导入到</span>
-                <div class="select-dropdown-container">
-                  <select v-model="targetTabId" class="header-select">
-                    <option v-for="tab in itabStore.sidebarNavItems" :key="tab.id" :value="tab.id">
-                      {{ tab.label }}
-                    </option>
-                  </select>
-                </div>
-                <button class="batch-import-btn" type="button" @click="batchImportToDesktop">
-                  批量导入
-                </button>
-              </div>
+        <!-- Integration options -->
+        <div class="import-integration-wrapper">
+          <span>导入到</span>
+          <div class="select-dropdown-container">
+            <select v-model="targetTabId" class="header-select">
+              <option v-for="tab in itabStore.sidebarNavItems" :key="tab.id" :value="tab.id">
+                {{ tab.label }}
+              </option>
+            </select>
+          </div>
+          <button class="batch-import-btn" type="button" @click="batchImportToDesktop">
+            批量导入
+          </button>
+        </div>
       </template>
-      <!-- Modal Header -->
-            
 
-            <!-- Modal Content Layout -->
-            <main class="modal-layout">
-              <!-- Left Sidebar: folders list -->
-              <aside class="modal-sidebar">
-                <div class="sidebar-list">
+      <!-- Modal Content Layout -->
+      <main class="modal-layout">
+        <!-- Left Sidebar: folders list -->
+        <aside class="modal-sidebar">
+          <div class="sidebar-list">
+            <button
+              v-for="folder in folders"
+              :key="folder.id"
+              class="sidebar-item"
+              :class="{ active: activeFolderId === folder.id && !searchQuery }"
+              type="button"
+              @click="selectFolder(folder.id)"
+            >
+              <span class="material-symbols-outlined folder-icon-colored">folder</span>
+              <span class="folder-name-label">{{ folder.name }}</span>
+              <span class="folder-count">{{ folderCounts[folder.id] || 0 }}</span>
+              <!-- Hover actions for custom folders -->
+              <span
+                v-if="folder.id !== 'f1' && folder.id !== 'f2'"
+                class="folder-actions-span"
+              >
+                <span
+                  class="material-symbols-outlined edit-f-btn"
+                  @click.stop="openEditFolder(folder)"
+                  >edit</span
+                >
+                <span
+                  class="material-symbols-outlined delete-f-btn"
+                  @click.stop="deleteFolder(folder.id)"
+                  >delete</span
+                >
+              </span>
+            </button>
+          </div>
+          <button class="add-folder-btn" type="button" @click="openAddFolder">
+            <span class="material-symbols-outlined">add</span>
+            <span>新建分类</span>
+          </button>
+        </aside>
+
+        <!-- Right Workspace: bookmarks table -->
+        <section class="modal-workspace">
+          <div class="workspace-actions-row">
+            <label class="select-all-label">
+              <input
+                type="checkbox"
+                :checked="isAllSelected"
+                @change="toggleSelectAll"
+                class="custom-checkbox"
+              />
+              <span>全选</span>
+            </label>
+            <button class="add-bookmark-btn" type="button" @click="openAddBookmark">
+              <span class="material-symbols-outlined">add_link</span>
+              <span>添加书签</span>
+            </button>
+          </div>
+
+          <!-- Bookmarks List -->
+          <div class="bookmarks-scroll-list">
+            <TransitionGroup name="widget-list">
+              <div v-for="item in displayedBookmarks" :key="item.id" class="bookmark-table-row">
+                <label class="row-checkbox-wrap">
+                  <input
+                    type="checkbox"
+                    :checked="selectedItemIds.has(item.id)"
+                    @change="toggleSelectItem(item.id)"
+                    class="custom-checkbox"
+                  />
+                </label>
+
+                <div class="bookmark-favicon-box" @click="openBookmark(item.url)">
+                  <img
+                    v-if="getFavicon(item.url)"
+                    :src="getFavicon(item.url)"
+                    alt="favicon"
+                    class="bookmark-favicon-img"
+                    @error="($event.target as HTMLElement).style.display = 'none'"
+                  />
+                  <span class="bookmark-favicon-fallback">{{ item.name[0] }}</span>
+                </div>
+
+                <div class="bookmark-main-info" @click="openBookmark(item.url)">
+                  <span class="bookmark-title-text">{{ item.name }}</span>
+                  <span class="bookmark-url-text">{{ item.url }}</span>
+                </div>
+
+                <!-- Actions on hover -->
+                <div class="row-hover-actions">
                   <button
-                    v-for="folder in folders"
-                    :key="folder.id"
-                    class="sidebar-item"
-                    :class="{ active: activeFolderId === folder.id && !searchQuery }"
+                    class="action-btn add-btn"
                     type="button"
-                    @click="selectFolder(folder.id)"
+                    title="导入到当前桌面选项卡"
+                    @click="importSingleToDesktop(item)"
                   >
-                    <span class="material-symbols-outlined folder-icon-colored">folder</span>
-                    <span class="folder-name-label">{{ folder.name }}</span>
-                    <span class="folder-count">{{ folderCounts[folder.id] || 0 }}</span>
-                    <!-- Hover actions for custom folders -->
-                    <span
-                      v-if="folder.id !== 'f1' && folder.id !== 'f2'"
-                      class="folder-actions-span"
-                    >
-                      <span
-                        class="material-symbols-outlined edit-f-btn"
-                        @click.stop="openEditFolder(folder)"
-                        >edit</span
-                      >
-                      <span
-                        class="material-symbols-outlined delete-f-btn"
-                        @click.stop="deleteFolder(folder.id)"
-                        >delete</span
-                      >
-                    </span>
+                    <span class="material-symbols-outlined">add</span>
+                  </button>
+                  <button
+                    class="action-btn edit-btn"
+                    type="button"
+                    title="编辑书签"
+                    @click="openEditBookmark(item)"
+                  >
+                    <span class="material-symbols-outlined">edit</span>
+                  </button>
+                  <button
+                    class="action-btn delete-btn"
+                    type="button"
+                    title="删除书签"
+                    @click="deleteBookmark(item.id)"
+                  >
+                    <span class="material-symbols-outlined">delete</span>
                   </button>
                 </div>
-                <button class="add-folder-btn" type="button" @click="openAddFolder">
-                  <span class="material-symbols-outlined">add</span>
-                  <span>新建分类</span>
-                </button>
-              </aside>
+              </div>
+            </TransitionGroup>
 
-              <!-- Right Workspace: bookmarks table -->
-              <section class="modal-workspace">
-                <div class="workspace-actions-row">
-                  <label class="select-all-label">
-                    <input
-                      type="checkbox"
-                      :checked="isAllSelected"
-                      @change="toggleSelectAll"
-                      class="custom-checkbox"
-                    />
-                    <span>全选</span>
-                  </label>
-                  <button class="add-bookmark-btn" type="button" @click="openAddBookmark">
-                    <span class="material-symbols-outlined">add_link</span>
-                    <span>添加书签</span>
-                  </button>
-                </div>
-
-                <!-- Bookmarks List -->
-                <div class="bookmarks-scroll-list">
-                  <div v-for="item in displayedBookmarks" :key="item.id" class="bookmark-table-row">
-                    <label class="row-checkbox-wrap">
-                      <input
-                        type="checkbox"
-                        :checked="selectedItemIds.has(item.id)"
-                        @change="toggleSelectItem(item.id)"
-                        class="custom-checkbox"
-                      />
-                    </label>
-
-                    <div class="bookmark-favicon-box" @click="openBookmark(item.url)">
-                      <img
-                        v-if="getFavicon(item.url)"
-                        :src="getFavicon(item.url)"
-                        alt="favicon"
-                        class="bookmark-favicon-img"
-                        @error="($event.target as HTMLElement).style.display = 'none'"
-                      />
-                      <span class="bookmark-favicon-fallback">{{ item.name[0] }}</span>
-                    </div>
-
-                    <div class="bookmark-main-info" @click="openBookmark(item.url)">
-                      <span class="bookmark-title-text">{{ item.name }}</span>
-                      <span class="bookmark-url-text">{{ item.url }}</span>
-                    </div>
-
-                    <!-- Actions on hover -->
-                    <div class="row-hover-actions">
-                      <button
-                        class="action-btn add-btn"
-                        type="button"
-                        title="导入到当前桌面选项卡"
-                        @click="importSingleToDesktop(item)"
-                      >
-                        <span class="material-symbols-outlined">add</span>
-                      </button>
-                      <button
-                        class="action-btn edit-btn"
-                        type="button"
-                        title="编辑书签"
-                        @click="openEditBookmark(item)"
-                      >
-                        <span class="material-symbols-outlined">edit</span>
-                      </button>
-                      <button
-                        class="action-btn delete-btn"
-                        type="button"
-                        title="删除书签"
-                        @click="deleteBookmark(item.id)"
-                      >
-                        <span class="material-symbols-outlined">delete</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  <div v-if="displayedBookmarks.length === 0" class="empty-bookmarks-state">
-                    <span class="material-symbols-outlined empty-icon">bookmark_border</span>
-                    <p>当前无书签项，点击上方“添加书签”按钮即可新增</p>
-                  </div>
-                </div>
-              </section>
-            </main>
+            <WidgetEmpty v-if="displayedBookmarks.length === 0" icon="bookmark_border">
+              当前无书签项，点击上方“添加书签”按钮即可新增
+            </WidgetEmpty>
+          </div>
+        </section>
+      </main>
     </WidgetPanel>
 
     <!-- Bookmark form modal Dialogs -->

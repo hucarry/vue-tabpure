@@ -104,3 +104,21 @@ input {
   }
 }
 
+
+
+/* 统一小组件列表过渡动画 */
+.widget-list-move,
+.widget-list-enter-active,
+.widget-list-leave-active {
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.widget-list-enter-from,
+.widget-list-leave-to {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.widget-list-leave-active {
+  position: absolute;
+}

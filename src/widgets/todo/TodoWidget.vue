@@ -1,8 +1,12 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
+import WidgetCardHeader from '../../components/itab/WidgetCardHeader.vue'
+import WidgetEmpty from '../../components/itab/WidgetEmpty.vue'
+import { useWidgetClick } from '../../composables/useWidgetClick'
+import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -45,20 +49,7 @@ const defaultTodos: TodoItem[] = [
 ]
 
 const storageKey = 'itab-todo-list'
-const todos = ref<TodoItem[]>(
-  (() => {
-    try {
-      const raw = localStorage.getItem(storageKey)
-      return raw ? JSON.parse(raw) : defaultTodos
-    } catch {
-      return defaultTodos
-    }
-  })(),
-)
-
-function saveTodos() {
-  localStorage.setItem(storageKey, JSON.stringify(todos.value))
-}
+const todos = useWidgetStorage<TodoItem[]>(storageKey, defaultTodos)
 
 const pendingTodos = computed(() => todos.value.filter((t) => !t.completed))
 const completedTodos = computed(() => todos.value.filter((t) => t.completed))
@@ -80,65 +71,31 @@ function addTodo() {
   }
   todos.value.unshift(item)
   newTodoText.value = ''
-  saveTodos()
 }
 
 function toggleTodo(id: string) {
   todos.value = todos.value.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t))
-  saveTodos()
 }
 
 function deleteTodo(id: string) {
   todos.value = todos.value.filter((t) => t.id !== id)
-  saveTodos()
 }
 
 function clearCompleted() {
   todos.value = todos.value.filter((t) => !t.completed)
-  saveTodos()
 }
 
 // 解决拖拽冲突的 pointer 监控逻辑
-const pointerStart = ref<{ x: number; y: number } | null>(null)
-const hasDragged = ref(false)
-const dragClickThreshold = 6
 const showDetail = ref(false)
-
-function handlePointerDown(event: PointerEvent) {
-  if (event.button !== 0) return
-  pointerStart.value = { x: event.clientX, y: event.clientY }
-  hasDragged.value = false
-}
-
-function handlePointerMove(event: PointerEvent) {
-  if (!pointerStart.value) return
-  const dist = Math.hypot(
-    event.clientX - pointerStart.value.x,
-    event.clientY - pointerStart.value.y,
-  )
-  if (dist > dragClickThreshold) {
-    hasDragged.value = true
-  }
-}
-
-function handlePointerUp(event: PointerEvent) {
-  if (event.button !== 0) return
-  if (hasDragged.value) {
-    pointerStart.value = null
-    hasDragged.value = false
-    return
-  }
-  pointerStart.value = null
-  hasDragged.value = false
-
-  const target = event.target as HTMLElement
-  if (target.closest('button') || target.closest('input') || target.closest('select')) {
-    return
-  }
-
+const {
+  onPointerDown: handlePointerDown,
+  onPointerMove: handlePointerMove,
+  onPointerUp: handlePointerUp,
+} = useWidgetClick(() => {
   showDetail.value = true
-}
+})
 </script>
+
 
 <template>
   <WidgetShell :layout-size="layoutSize" :title="title">
@@ -165,7 +122,7 @@ function handlePointerUp(event: PointerEvent) {
             pendingTodos[0]!.text
           }}</span>
         </div>
-        <div v-else class="todo-empty-1x2">🎉 今日事已毕！</div>
+        <WidgetEmpty v-else>🎉 今日事已毕！</WidgetEmpty>
       </div>
 
       <!-- 2x1 窄高尺寸 -->
@@ -183,18 +140,17 @@ function handlePointerUp(event: PointerEvent) {
             <span class="priority-dot" :class="item.priority"></span>
             <span class="text-mini">{{ item.text }}</span>
           </div>
-          <div v-if="pendingTodos.length === 0" class="todo-empty-mini">全完成了！</div>
+          <WidgetEmpty v-if="pendingTodos.length === 0">全完成了！</WidgetEmpty>
         </div>
       </div>
 
       <!-- 2x2 标准网格 -->
       <div v-else-if="layoutSize === '2x2'" class="todo-tile-2x2">
-        <header class="tile-header">
-          <span class="title-text">我的待办 ({{ totalPending }})</span>
-          <button class="add-trigger-btn" @click.stop="showDetail = true">
+        <WidgetCardHeader :title="`我的待办 (${totalPending})`">
+          <button @click.stop="showDetail = true">
             <span class="material-symbols-outlined">add</span>
           </button>
-        </header>
+        </WidgetCardHeader>
 
         <div class="todo-list-std">
           <div v-for="item in pendingTodos.slice(0, 4)" :key="item.id" class="todo-row-std">
@@ -203,9 +159,9 @@ function handlePointerUp(event: PointerEvent) {
             </button>
             <span class="todo-text-std" :class="item.priority">{{ item.text }}</span>
           </div>
-          <div v-if="pendingTodos.length === 0" class="todo-empty-std">
-            🌟 暂无待办，享受当下吧！
-          </div>
+          <WidgetEmpty v-if="pendingTodos.length === 0" icon="fact_check">
+            暂无待办，享受当下吧！
+          </WidgetEmpty>
         </div>
       </div>
 
@@ -238,7 +194,7 @@ function handlePointerUp(event: PointerEvent) {
                 <span class="material-symbols-outlined">delete</span>
               </button>
             </div>
-            <div v-if="pendingTodos.length === 0" class="todo-empty-large">一切已就绪！</div>
+            <WidgetEmpty v-if="pendingTodos.length === 0" icon="done_all">一切已就绪！</WidgetEmpty>
           </div>
         </div>
         <!-- 右侧：统计与归档 -->
@@ -262,8 +218,6 @@ function handlePointerUp(event: PointerEvent) {
       </div>
     </article>
 
-    
-
     <!-- 待办分类管理大面板 (Teleport) -->
     <WidgetPanel
       v-model:show="showDetail"
@@ -272,77 +226,81 @@ function handlePointerUp(event: PointerEvent) {
     >
       <div style="padding: 24px">
         <!-- 新增面板 -->
-            <div class="modal-add-form">
-              <input
-                v-model="newTodoText"
-                type="text"
-                placeholder="输入待办..."
-                class="text-input"
-                @keydown.enter="addTodo"
-              />
-              <select v-model="newPriority" class="select-input">
-                <option value="high">高优先级</option>
-                <option value="medium">中优先级</option>
-                <option value="low">低优先级</option>
-              </select>
-              <button class="modal-add-submit" @click="addTodo">添加</button>
-            </div>
+        <div class="modal-add-form">
+          <input
+            v-model="newTodoText"
+            type="text"
+            placeholder="输入待办..."
+            class="text-input"
+            @keydown.enter="addTodo"
+          />
+          <select v-model="newPriority" class="select-input">
+            <option value="high">高优先级</option>
+            <option value="medium">中优先级</option>
+            <option value="low">低优先级</option>
+          </select>
+          <button class="modal-add-submit" @click="addTodo">添加</button>
+        </div>
 
-            <!-- 任务列表容器 -->
-            <div class="modal-list-wrapper">
-              <div class="list-section">
-                <h3>未完成 ({{ pendingTodos.length }})</h3>
-                <div class="list-items">
-                  <div v-for="item in pendingTodos" :key="item.id" class="modal-todo-row">
-                    <div class="left-parts">
-                      <button class="check-circle" @click="toggleTodo(item.id)">
-                        <span class="material-symbols-outlined">radio_button_unchecked</span>
-                      </button>
-                      <span class="todo-label" :class="item.priority">{{ item.text }}</span>
-                    </div>
-                    <button class="del-btn" @click="deleteTodo(item.id)">
-                      <span class="material-symbols-outlined">delete</span>
+        <!-- 任务列表容器 -->
+        <div class="modal-list-wrapper">
+          <div class="list-section">
+            <h3>未完成 ({{ pendingTodos.length }})</h3>
+            <div class="list-items">
+              <TransitionGroup name="widget-list">
+                <div v-for="item in pendingTodos" :key="item.id" class="modal-todo-row">
+                  <div class="left-parts">
+                    <button class="check-circle" @click="toggleTodo(item.id)">
+                      <span class="material-symbols-outlined">radio_button_unchecked</span>
                     </button>
+                    <span class="todo-label" :class="item.priority">{{ item.text }}</span>
                   </div>
-                  <div v-if="pendingTodos.length === 0" class="empty-list-lbl">
-                    暂无未完成的待办任务。
-                  </div>
-                </div>
-              </div>
-
-              <div class="list-section">
-                <div class="section-title-row">
-                  <h3>已完成 ({{ completedTodos.length }})</h3>
-                  <button
-                    v-if="completedTodos.length > 0"
-                    class="clear-all-link"
-                    @click="clearCompleted"
-                  >
-                    清空已完成
+                  <button class="del-btn" @click="deleteTodo(item.id)">
+                    <span class="material-symbols-outlined">delete</span>
                   </button>
                 </div>
-                <div class="list-items">
-                  <div
-                    v-for="item in completedTodos"
-                    :key="item.id"
-                    class="modal-todo-row completed"
-                  >
-                    <div class="left-parts">
-                      <button class="check-circle done" @click="toggleTodo(item.id)">
-                        <span class="material-symbols-outlined">check_circle</span>
-                      </button>
-                      <span class="todo-label line-through">{{ item.text }}</span>
-                    </div>
-                    <button class="del-btn" @click="deleteTodo(item.id)">
-                      <span class="material-symbols-outlined">delete</span>
-                    </button>
-                  </div>
-                  <div v-if="completedTodos.length === 0" class="empty-list-lbl">
-                    暂无已完成的历史记录。
-                  </div>
-                </div>
+              </TransitionGroup>
+              <div v-if="pendingTodos.length === 0" class="empty-list-lbl">
+                暂无未完成的待办任务。
               </div>
             </div>
+          </div>
+
+          <div class="list-section">
+            <div class="section-title-row">
+              <h3>已完成 ({{ completedTodos.length }})</h3>
+              <button
+                v-if="completedTodos.length > 0"
+                class="clear-all-link"
+                @click="clearCompleted"
+              >
+                清空已完成
+              </button>
+            </div>
+            <div class="list-items">
+              <TransitionGroup name="widget-list">
+                <div
+                  v-for="item in completedTodos"
+                  :key="item.id"
+                  class="modal-todo-row completed"
+                >
+                  <div class="left-parts">
+                    <button class="check-circle done" @click="toggleTodo(item.id)">
+                      <span class="material-symbols-outlined">check_circle</span>
+                    </button>
+                    <span class="todo-label line-through">{{ item.text }}</span>
+                  </div>
+                  <button class="del-btn" @click="deleteTodo(item.id)">
+                    <span class="material-symbols-outlined">delete</span>
+                  </button>
+                </div>
+              </TransitionGroup>
+              <div v-if="completedTodos.length === 0" class="empty-list-lbl">
+                暂无已完成的历史记录。
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </WidgetPanel>
   </WidgetShell>

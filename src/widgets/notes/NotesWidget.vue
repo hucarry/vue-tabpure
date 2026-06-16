@@ -2,6 +2,10 @@
 import { computed, ref } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
+import WidgetCardHeader from '../../components/itab/WidgetCardHeader.vue'
+import WidgetEmpty from '../../components/itab/WidgetEmpty.vue'
+import { useWidgetClick } from '../../composables/useWidgetClick'
+import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 // 接收外部传入的小组件尺寸参数（例如：1x1, 1x2, 2x1, 2x2, 2x4 等）
 const props = defineProps<{
@@ -84,7 +88,7 @@ function loadNotes() {
 }
 
 // 响应式数据：备忘列表和当前选中项，兼容旧的单条 localStorage 数据
-const notes = ref<NoteEntry[]>(loadNotes())
+const notes = useWidgetStorage<NoteEntry[]>(notesStorageKey, loadNotes())
 const activeNoteId = ref(localStorage.getItem(activeNoteStorageKey) || notes.value[0]?.id || '')
 if (!notes.value.some((note) => note.id === activeNoteId.value) && notes.value[0]) {
   activeNoteId.value = notes.value[0].id
@@ -175,12 +179,7 @@ function saveNote() {
   if (activeNote.value) {
     activeNote.value.updatedAt = formatTimestamp(new Date())
   }
-  localStorage.setItem(notesStorageKey, JSON.stringify(notes.value))
   localStorage.setItem(activeNoteStorageKey, activeNoteId.value)
-  localStorage.setItem('itab-note-date', dateText.value)
-  localStorage.setItem('itab-note-content', contentText.value)
-  localStorage.setItem('itab-note-created-at', noteCreatedAt.value)
-  localStorage.setItem('itab-note-updated-at', noteUpdatedAt.value)
 }
 
 // 键盘事件监听：当按下 Enter 键（且没有同时按下 Shift 键换行）时，自动触发保存
@@ -190,71 +189,14 @@ function handleKeydown(event: KeyboardEvent) {
   }
 }
 
-// 采用与 AppIconTile 相同的 pointer 状态跟踪逻辑，完美兼顾组件拖拽与点击打开面板
-const pointerStart = ref<{ x: number; y: number } | null>(null)
-const hasDragged = ref(false)
-const dragClickThreshold = 6
-
-function getPointerDistance(event: PointerEvent | MouseEvent) {
-  if (!pointerStart.value) return 0
-  return Math.hypot(event.clientX - pointerStart.value.x, event.clientY - pointerStart.value.y)
-}
-
-function isPrimaryPointer(event: PointerEvent | MouseEvent) {
-  return event.button === 0
-}
-
-function handlePointerDown(event: PointerEvent) {
-  if (!isPrimaryPointer(event)) {
-    pointerStart.value = null
-    hasDragged.value = false
-    return
-  }
-
-  pointerStart.value = {
-    x: event.clientX,
-    y: event.clientY,
-  }
-  hasDragged.value = false
-}
-
-function handlePointerMove(event: PointerEvent) {
-  if (getPointerDistance(event) > dragClickThreshold) {
-    hasDragged.value = true
-  }
-}
-
-function openDetailPanel(event: PointerEvent | MouseEvent) {
-  if (!isPrimaryPointer(event)) {
-    pointerStart.value = null
-    hasDragged.value = false
-    return
-  }
-
-  const isDragClick = hasDragged.value || getPointerDistance(event) > dragClickThreshold
-  pointerStart.value = null
-  hasDragged.value = false
-
-  if (isDragClick) {
-    event.preventDefault()
-    event.stopPropagation()
-    return
-  }
-
-  // 排除点击输入框和输入状态，防止冲突
-  const target = event.target as HTMLElement
-  if (target.closest('input') || target.closest('textarea') || isEditing.value) {
-    return
-  }
-
+const {
+  onPointerDown: handlePointerDown,
+  onPointerMove: handlePointerMove,
+  onPointerUp: openDetailPanel,
+} = useWidgetClick((event) => {
+  if (isEditing.value) return
   showDetailPanel.value = true
-}
-
-function handlePointerCancel() {
-  pointerStart.value = null
-  hasDragged.value = false
-}
-
+})
 function closeDetailPanel() {
   saveNote()
   showDetailPanel.value = false
@@ -331,9 +273,7 @@ function deleteNote(noteId: string) {
       :aria-label="title"
       @pointerdown="handlePointerDown"
       @pointermove="handlePointerMove"
-      @pointercancel="handlePointerCancel"
       @pointerup="openDetailPanel"
-      @dblclick.stop="openDetailPanel"
     >
       <!-- 卡片顶部的标题栏 -->
       <header class="note-title-bar">
@@ -402,37 +342,40 @@ function deleteNote(noteId: string) {
                 placeholder="search"
               />
 
-              <div
-                v-for="note in filteredNotes"
-                :key="note.id"
-                class="note-list-card"
-                :class="{ active: note.id === activeNoteId }"
-                @click="selectNote(note.id)"
-              >
-                <div class="note-list-copy">
-                  <strong>{{ note.title }}</strong>
-                  <span>{{ formatListTime(note.createdAt) }}</span>
+              <TransitionGroup name="widget-list">
+                <div
+                  v-for="note in filteredNotes"
+                  :key="note.id"
+                  class="note-list-card"
+                  :class="{ active: note.id === activeNoteId }"
+                  @click="selectNote(note.id)"
+                >
+                  <div class="note-list-copy">
+                    <strong>{{ note.title }}</strong>
+                    <span>{{ formatListTime(note.createdAt) }}</span>
+                  </div>
+                  <div class="note-list-actions">
+                    <button
+                      class="note-list-action-btn"
+                      type="button"
+                      aria-label="删除备忘"
+                      @click.stop="deleteNote(note.id)"
+                    >
+                      <span class="material-symbols-outlined">delete</span>
+                    </button>
+                    <button
+                      class="note-list-action-btn"
+                      :class="{ active: note.pinned }"
+                      type="button"
+                      aria-label="置顶备忘"
+                      @click.stop="togglePinNote(note.id)"
+                    >
+                      <span class="material-symbols-outlined">push_pin</span>
+                    </button>
+                  </div>
                 </div>
-                <div class="note-list-actions">
-                  <button
-                    class="note-list-action-btn"
-                    type="button"
-                    aria-label="删除备忘"
-                    @click.stop="deleteNote(note.id)"
-                  >
-                    <span class="material-symbols-outlined">delete</span>
-                  </button>
-                  <button
-                    class="note-list-action-btn"
-                    :class="{ active: note.pinned }"
-                    type="button"
-                    aria-label="置顶备忘"
-                    @click.stop="togglePinNote(note.id)"
-                  >
-                    <span class="material-symbols-outlined">push_pin</span>
-                  </button>
-                </div>
-              </div>
+              </TransitionGroup>
+              <WidgetEmpty v-if="filteredNotes.length === 0" icon="search" message="未找到匹配的备忘" />
 
               <button class="note-add-btn" type="button" aria-label="新增备忘" @click="addNote">
                 <span class="material-symbols-outlined">add</span>

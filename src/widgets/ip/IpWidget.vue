@@ -2,6 +2,7 @@
 import { computed, ref, onMounted } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
+import { useWidgetClick } from '../../composables/useWidgetClick'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -133,54 +134,17 @@ async function fetchIpInfo() {
 }
 
 // Drag safety
-const dragClickThreshold = 5
-const pointerStart = ref<{ x: number; y: number } | null>(null)
-const hasDragged = ref(false)
-
-function handlePointerDown(event: PointerEvent) {
-  if (event.button !== 0) return
-  pointerStart.value = { x: event.clientX, y: event.clientY }
-  hasDragged.value = false
-}
-
-function handlePointerMove(event: PointerEvent) {
-  if (!pointerStart.value) return
-  const dx = event.clientX - pointerStart.value.x
-  const dy = event.clientY - pointerStart.value.y
-  if (Math.sqrt(dx * dx + dy * dy) > dragClickThreshold) {
-    hasDragged.value = true
-  }
-}
-
-function handlePointerCancel() {
-  pointerStart.value = null
-  hasDragged.value = false
-}
-
-function openDetailPanel(event: MouseEvent | PointerEvent) {
-  if (event.button !== 0) return
-  const dx = pointerStart.value ? event.clientX - pointerStart.value.x : 0
-  const dy = pointerStart.value ? event.clientY - pointerStart.value.y : 0
-  const isDragClick = hasDragged.value || Math.sqrt(dx * dx + dy * dy) > dragClickThreshold
-
-  pointerStart.value = null
-  hasDragged.value = false
-
-  if (isDragClick) {
-    event.preventDefault()
-    event.stopPropagation()
-    return
-  }
-
-  // Prevent trigger if clicking refresh button
+const {
+  onPointerDown: handlePointerDown,
+  onPointerMove: handlePointerMove,
+  onPointerUp: handlePointerUp,
+} = useWidgetClick((event) => {
   if ((event.target as HTMLElement).closest('.refresh-ip-btn')) {
     return
   }
-
   showDetailPanel.value = true
-  // Trigger diagnostics refresh when opening drawer
   fetchIpInfo()
-}
+})
 
 onMounted(() => {
   fetchIpInfo()
@@ -235,8 +199,7 @@ const browserInfo = computed(() => {
       :class="[`ip-widget-${layoutSize}`]"
       @pointerdown="handlePointerDown"
       @pointermove="handlePointerMove"
-      @pointercancel="handlePointerCancel"
-      @dblclick.stop="openDetailPanel"
+      @pointerup="handlePointerUp"
     >
       <!-- Layout 2x4 -->
       <div v-if="layoutSize === '2x4'" class="layout-body-2x4">
