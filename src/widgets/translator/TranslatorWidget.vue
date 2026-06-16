@@ -2,8 +2,8 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetPanel from '../../components/itab/WidgetPanel.vue'
-import { useWidgetClick } from '../../composables/useWidgetClick'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
+import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -58,41 +58,21 @@ interface GlossaryItem {
   targetLang: string
 }
 
-const historyList = ref<TranslationPair[]>([])
-const glossaryList = ref<GlossaryItem[]>([])
+const historyList = useWidgetStorage<TranslationPair[]>(
+  'itab-widget-translator-history',
+  [],
+  { debounce: 500 }
+)
 
-// Load custom glossary and history
-onMounted(() => {
-  try {
-    const savedHistory = localStorage.getItem('itab-widget-translator-history')
-    if (savedHistory) {
-      historyList.value = JSON.parse(savedHistory)
-    }
+const defaultGlossary: GlossaryItem[] = [
+  { id: '1', sourceLang: 'en', targetLang: 'zh', sourceText: 'itab', targetText: '新标签页组件库' },
+  { id: '2', sourceLang: 'zh', targetLang: 'en', sourceText: '新标签页', targetText: 'New Tab Page' }
+]
 
-    const savedGlossary = localStorage.getItem('itab-widget-translator-glossary')
-    if (savedGlossary) {
-      glossaryList.value = JSON.parse(savedGlossary)
-    } else {
-      // Default offline glossary seed
-      glossaryList.value = [
-        { id: '1', sourceLang: 'en', targetLang: 'zh', sourceText: 'itab', targetText: '新标签页组件库' },
-        { id: '2', sourceLang: 'zh', targetLang: 'en', sourceText: '新标签页', targetText: 'New Tab Page' }
-      ]
-      localStorage.setItem('itab-widget-translator-glossary', JSON.stringify(glossaryList.value))
-    }
-  } catch (e) {
-    console.error('Failed to load translator data', e)
-  }
-})
-
-// Save custom glossary and history
-function saveHistory() {
-  localStorage.setItem('itab-widget-translator-history', JSON.stringify(historyList.value))
-}
-
-function saveGlossary() {
-  localStorage.setItem('itab-widget-translator-glossary', JSON.stringify(glossaryList.value))
-}
+const glossaryList = useWidgetStorage<GlossaryItem[]>(
+  'itab-widget-translator-glossary',
+  defaultGlossary
+)
 
 // Predefined offline dictionary for multi-language mockup
 const OFFLINE_DICT: Record<string, Record<string, string>> = {
@@ -217,7 +197,6 @@ function performTranslation() {
         timestamp: Date.now()
       })
       if (historyList.value.length > 50) historyList.value.pop()
-      saveHistory()
     }
   }, 300)
 }
@@ -323,11 +302,10 @@ function addGlossaryItem() {
     sourceLang: glossaryForm.value.sourceLang,
     targetLang: glossaryForm.value.targetLang
   })
-  
-  saveGlossary()
+
   glossaryForm.value.sourceText = ''
   glossaryForm.value.targetText = ''
-  
+
   // Re-translate if current source text matches
   if (sourceText.value.toLowerCase().includes(src.toLowerCase())) {
     performTranslation()
@@ -336,7 +314,6 @@ function addGlossaryItem() {
 
 function deleteGlossaryItem(id: string) {
   glossaryList.value = glossaryList.value.filter((item) => item.id !== id)
-  saveGlossary()
   performTranslation()
 }
 
@@ -345,14 +322,6 @@ function openDetail() {
   showDetailPanel.value = true
   activeTab.value = 'translate'
 }
-
-const {
-  onPointerDown: handlePointerDown,
-  onPointerMove: handlePointerMove,
-  onPointerUp: handlePointerUp,
-} = useWidgetClick(() => {
-  openDetail()
-})
 
 function closeDetail() {
   showDetailPanel.value = false
@@ -368,13 +337,12 @@ function triggerQuickTranslate() {
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="title">
-    
+  <WidgetShell :layout-size="layoutSize" :title="title" @click="openDetail()">
+
     <!-- 1x1 Minimal Layout -->
     <article
       v-if="layoutSize === '1x1'"
       class="translator-widget translator-1x1-card"
-      @pointerdown="handlePointerDown" @pointermove="handlePointerMove" @pointerup="handlePointerUp"
     >
       <span class="material-symbols-outlined widget-main-icon">translate</span>
       <span class="widget-main-title">在线翻译</span>
@@ -384,8 +352,7 @@ function triggerQuickTranslate() {
     <article
       v-else-if="layoutSize === '1x2'"
       class="translator-widget translator-1x2-card"
-      @pointerdown="handlePointerDown" @pointermove="handlePointerMove" @pointerup="handlePointerUp"
-    >
+          >
       <div class="widget-header-row-mini">
         <span class="material-symbols-outlined header-mini-icon">translate</span>
         <span class="header-mini-title">翻译</span>
@@ -408,8 +375,7 @@ function triggerQuickTranslate() {
     <article
       v-else-if="layoutSize === '2x1'"
       class="translator-widget translator-2x1-card"
-      @pointerdown="handlePointerDown" @pointermove="handlePointerMove" @pointerup="handlePointerUp"
-    >
+          >
       <div class="widget-2x1-header">
         <span class="title-text">在线翻译</span>
         <div class="lang-tag">{{ languages.find(l => l.code === sourceLang)?.name }} ⇄ {{ languages.find(l => l.code === targetLang)?.name }}</div>
@@ -432,8 +398,7 @@ function triggerQuickTranslate() {
     <article
       v-else-if="layoutSize === '2x2'"
       class="translator-widget translator-2x2-card"
-      @pointerdown="handlePointerDown" @pointermove="handlePointerMove" @pointerup="handlePointerUp"
-    >
+          >
       <header class="widget-header">
         <div class="header-title-sec">
           <span class="material-symbols-outlined widget-header-icon">translate</span>
@@ -774,7 +739,7 @@ function triggerQuickTranslate() {
                 v-if="historyList.length > 0"
                 class="clear-history-btn"
                 type="button"
-                @click="historyList = []; saveHistory()"
+                @click="historyList = []"
               >
                 清空全部记录
               </button>

@@ -3,7 +3,8 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
-import { useWidgetClick } from '../../composables/useWidgetClick'
+import WidgetLayout from '../../components/itab/WidgetLayout.vue'
+import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -43,21 +44,7 @@ const defaultConfig: OffworkConfig = {
   showIncome: true,
 }
 
-const storageKey = 'itab-offwork-config'
-const config = ref<OffworkConfig>(
-  (() => {
-    try {
-      const raw = localStorage.getItem(storageKey)
-      return raw ? JSON.parse(raw) : defaultConfig
-    } catch {
-      return defaultConfig
-    }
-  })(),
-)
-
-function saveConfig() {
-  localStorage.setItem(storageKey, JSON.stringify(config.value))
-}
+const config = useWidgetStorage<OffworkConfig>('itab-offwork-config', defaultConfig)
 
 // 倒计时核心计算
 const now = ref(new Date())
@@ -175,15 +162,6 @@ const daysToHoliday = computed(() => {
 // 样式配置与编辑状态
 const showSettings = ref(false)
 
-// 解决拖拽冲突 of pointer 监控逻辑
-const {
-  onPointerDown: handlePointerDown,
-  onPointerMove: handlePointerMove,
-  onPointerUp: handlePointerUp,
-} = useWidgetClick((event) => {
-  showSettings.value = true
-})
-
 const colorPresets = [
   '#ffffff',
   '#fffae6',
@@ -230,7 +208,7 @@ const backgroundColorStyle = computed(() => {
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="title">
+  <WidgetShell :layout-size="layoutSize" :title="title" @click="showSettings = true">
     <article
       class="offwork-widget"
       :class="[`offwork-widget-${layoutSize}`]"
@@ -240,28 +218,28 @@ const backgroundColorStyle = computed(() => {
         backgroundColor: backgroundColorStyle,
         fontFamily: config.fontFamily,
       }"
-      @pointerdown="handlePointerDown"
-      @pointermove="handlePointerMove"
-      @pointerup="handlePointerUp"
     >
-      <!-- 1x1 极小尺寸 -->
-      <div v-if="layoutSize === '1x1'" class="offwork-tile-1x1">
+      <WidgetLayout :layout-size="layoutSize">
+        <template #1x1>
+          <div class="offwork-tile-1x1">
         <span class="mini-title">下班</span>
         <span class="mini-clock"
           >{{ countdownText.split(':')[0] }}:{{ countdownText.split(':')[1] }}</span
         >
-      </div>
+          </div>
+        </template>
 
-      <!-- 1x2 扁长尺寸 -->
-      <div v-else-if="layoutSize === '1x2'" class="offwork-tile-1x2">
+        <template #1x2>
+          <div class="offwork-tile-1x2">
         <div class="tile-row">
           <span class="clock-label">下班还有：</span>
           <span class="clock-val">{{ countdownText }}</span>
         </div>
-      </div>
+          </div>
+        </template>
 
-      <!-- 2x1 窄高尺寸 -->
-      <div v-else-if="layoutSize === '2x1'" class="offwork-tile-2x1">
+        <template #2x1>
+          <div class="offwork-tile-2x1">
         <div class="col-layout">
           <span class="lbl">下班倒计时</span>
           <span class="val-clock">{{ countdownText }}</span>
@@ -276,10 +254,11 @@ const backgroundColorStyle = computed(() => {
             </div>
           </div>
         </div>
-      </div>
+          </div>
+        </template>
 
-      <!-- 2x2 标准网格 -->
-      <div v-else-if="layoutSize === '2x2'" class="offwork-tile-2x2">
+        <template #2x2>
+          <div class="offwork-tile-2x2">
         <div class="main-countdown-area">
           <div class="countdown-left">
             <span class="countdown-title">下班还有</span>
@@ -328,10 +307,11 @@ const backgroundColorStyle = computed(() => {
             <span class="badge-val">¥{{ todayIncome }}</span>
           </div>
         </div>
-      </div>
+          </div>
+        </template>
 
-      <!-- 2x4 宽磁贴尺寸 -->
-      <div v-else-if="layoutSize === '2x4'" class="offwork-tile-2x4">
+        <template #2x4>
+          <div class="offwork-tile-2x4">
         <div class="tile-left-full">
           <div class="main-countdown-area">
             <div class="countdown-left">
@@ -389,7 +369,9 @@ const backgroundColorStyle = computed(() => {
           </div>
           <div class="moyu-tips">💡 下班不是终点，摸鱼也是一门学问！</div>
         </div>
-      </div>
+          </div>
+        </template>
+      </WidgetLayout>
     </article>
 
     
@@ -491,7 +473,7 @@ const backgroundColorStyle = computed(() => {
               <div class="form-actions">
                 <button
                   class="save-btn"
-                  @click="saveConfig(); showSettings = false"
+                  @click="showSettings = false"
                 >
                   保存配置
                 </button>
@@ -538,14 +520,6 @@ const backgroundColorStyle = computed(() => {
 
 
 /* 1x1 Style */
-.offwork-tile-1x1 {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  height: 100%;
-  padding: 4px;
-}
 .mini-title {
   font-size: 11px;
   font-weight: bold;
@@ -557,13 +531,6 @@ const backgroundColorStyle = computed(() => {
 }
 
 /* 1x2 Style */
-.offwork-tile-1x2 {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  padding: 0 16px;
-}
 .tile-row {
   display: flex;
   align-items: center;
@@ -580,10 +547,6 @@ const backgroundColorStyle = computed(() => {
 }
 
 /* 2x1 Style */
-.offwork-tile-2x1 {
-  height: 100%;
-  padding: 12px 6px;
-}
 .col-layout {
   display: flex;
   flex-direction: column;
@@ -606,13 +569,6 @@ const backgroundColorStyle = computed(() => {
 }
 
 /* 2x2 Style */
-.offwork-tile-2x2 {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 14px;
-  justify-content: space-between;
-}
 .main-countdown-area {
   display: flex;
   justify-content: space-between;
@@ -670,13 +626,6 @@ const backgroundColorStyle = computed(() => {
 }
 
 /* 2x4 Style */
-.offwork-tile-2x4 {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  height: 100%;
-  padding: 16px;
-  gap: 16px;
-}
 .tile-left-full {
   display: flex;
   flex-direction: column;

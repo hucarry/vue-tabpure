@@ -2,9 +2,9 @@
 import { ref, computed } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetPanel from '../../components/itab/WidgetPanel.vue'
+import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import WidgetCardHeader from '../../components/itab/WidgetCardHeader.vue'
 import WidgetEmpty from '../../components/itab/WidgetEmpty.vue'
-import { useWidgetClick } from '../../composables/useWidgetClick'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 
@@ -131,27 +131,40 @@ async function copyText(text: string, id?: string) {
   }
 }
 
-// Pointer Drag & Click Safety
+// Click handling
 const showDetail = ref(false)
-const {
-  onPointerDown: handlePointerDown,
-  onPointerMove: handlePointerMove,
-  onPointerUp: handlePointerUp,
-} = useWidgetClick((event) => {
-  const target = event.target as HTMLElement
-  if (target.closest('.interactive-item')) return
-  showDetail.value = true
-})
+
+// Pointer event handlers (for drag detection)
+const isDragging = ref(false)
+const startPos = { x: 0, y: 0 }
+
+function handlePointerDown(e: PointerEvent) {
+  isDragging.value = false
+  startPos.x = e.clientX
+  startPos.y = e.clientY
+}
+
+function handlePointerMove(e: PointerEvent) {
+  const dx = Math.abs(e.clientX - startPos.x)
+  const dy = Math.abs(e.clientY - startPos.y)
+  if (dx > 5 || dy > 5) {
+    isDragging.value = true
+  }
+}
+
+function handlePointerUp() {
+  if (!isDragging.value) {
+    showDetail.value = true
+  }
+  isDragging.value = false
+}
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="title">
+  <WidgetShell :layout-size="layoutSize" :title="title" @click="showDetail = true">
     <article
       class="clipboard-widget"
       :class="[`clipboard-widget-${layoutSize}`]"
-      @pointerdown="handlePointerDown"
-      @pointermove="handlePointerMove"
-      @pointerup="handlePointerUp"
     >
       <!-- Toast Alert Overlay inside Widget -->
       <Transition name="toast-fade">
@@ -160,20 +173,21 @@ const {
         </div>
       </Transition>
 
-      <!-- 1x1: 极小尺寸 -->
-      <div
-        v-if="layoutSize === '1x1'"
-        class="clip-tile-1x1 interactive-item"
-        @click.stop="
-          items.length ? copyText(items[0]?.text || '', items[0]?.id) : (showDetail = true)
-        "
-      >
+      <WidgetLayout :layout-size="layoutSize">
+        <template #1x1>
+          <div
+            class="clip-tile-1x1 interactive-item"
+            @click.stop="
+              items.length ? copyText(items[0]?.text || '', items[0]?.id) : (showDetail = true)
+            "
+          >
         <span class="material-symbols-outlined clip-icon">content_paste</span>
         <span class="clip-count">{{ items.length }} 个项目</span>
-      </div>
+          </div>
+        </template>
 
-      <!-- 1x2: 扁平尺寸 -->
-      <div v-else-if="layoutSize === '1x2'" class="clip-tile-1x2">
+        <template #1x2>
+          <div class="clip-tile-1x2">
         <div
           v-if="items.length > 0"
           class="clip-row-1x2 interactive-item"
@@ -193,10 +207,11 @@ const {
         <button class="add-btn-mini" @click.stop="showDetail = true">
           <span class="material-symbols-outlined">add</span>
         </button>
-      </div>
+          </div>
+        </template>
 
-      <!-- 2x1: 高长尺寸 -->
-      <div v-else-if="layoutSize === '2x1'" class="clip-tile-2x1">
+        <template #2x1>
+          <div class="clip-tile-2x1">
         <header class="tile-header-mini">
           <span>常用剪贴 ({{ items.length }})</span>
         </header>
@@ -217,9 +232,11 @@ const {
           </div>
           <WidgetEmpty v-if="items.length === 0">暂无记录</WidgetEmpty>
         </div>
-      </div>
+          </div>
+        </template>
 
-      <div v-else-if="layoutSize === '2x2'" class="clip-tile-2x2">
+        <template #2x2>
+          <div class="clip-tile-2x2">
         <WidgetCardHeader :title="`快捷剪贴板 (${items.length})`">
           <button @click.stop="showDetail = true">
             <span class="material-symbols-outlined">add</span>
@@ -260,10 +277,11 @@ const {
           </div>
           <WidgetEmpty v-if="items.length === 0" icon="content_paste">无常用记录，点击 + 添加</WidgetEmpty>
         </div>
-      </div>
+          </div>
+        </template>
 
-      <!-- 2x4: 宽磁贴尺寸 -->
-      <div v-else-if="layoutSize === '2x4'" class="clip-tile-2x4">
+        <template #2x4>
+          <div class="clip-tile-2x4">
         <!-- Left Column: List & Search -->
         <div class="tile-left">
           <div class="search-row">
@@ -329,10 +347,12 @@ const {
             </button>
           </div>
         </div>
-      </div>
+          </div>
+        </template>
+      </WidgetLayout>
     </article>
 
-    
+
 
     <!-- Detail Management Overlay Panel -->
     <WidgetPanel
@@ -475,14 +495,6 @@ const {
 }
 
 /* 1x1 style */
-.clip-tile-1x1 {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  height: 100%;
-  gap: 4px;
-}
 .clip-icon {
   font-size: 26px;
   color: #3b82f6;
@@ -493,14 +505,6 @@ const {
 }
 
 /* 1x2 style */
-.clip-tile-1x2 {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 100%;
-  padding: 0 14px;
-  gap: 8px;
-}
 .clip-row-1x2 {
   display: flex;
   align-items: center;
@@ -551,12 +555,6 @@ const {
 }
 
 /* 2x1 style */
-.clip-tile-2x1 {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 12px 8px;
-}
 .tile-header-mini {
   font-size: 11px;
   font-weight: bold;
@@ -599,12 +597,6 @@ const {
 }
 
 /* 2x2 style */
-.clip-tile-2x2 {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 14px;
-}
 .tile-header {
   display: flex;
   justify-content: space-between;
@@ -724,13 +716,6 @@ const {
 }
 
 /* 2x4 style */
-.clip-tile-2x4 {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  height: 100%;
-  padding: 16px;
-  gap: 16px;
-}
 .tile-left {
   display: flex;
   flex-direction: column;

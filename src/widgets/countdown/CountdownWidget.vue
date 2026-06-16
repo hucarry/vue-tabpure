@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, ref, onMounted, watch } from 'vue'
+import { computed, ref } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
+import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import { useItabStore } from '../../stores/itab'
-import { useWidgetClick } from '../../composables/useWidgetClick'
+import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -46,58 +47,24 @@ const defaultSettings: CountdownSettings = {
   themeType: 'memorial',
 }
 
-const settings = ref<CountdownSettings>({ ...defaultSettings })
-
-// Load settings for specific widgetId instance
-function loadSettings() {
-  if (!props.widgetId) {
-    settings.value = { ...defaultSettings }
-    return
+// 使用增强版 useWidgetStorage 替代手写 localStorage 逻辑
+const settings = useWidgetStorage<CountdownSettings>(
+  'itab-countdown-settings',
+  defaultSettings,
+  {
+    widgetId: props.widgetId,
+    scope: 'widget', // 按实例隔离
   }
-  const key = `itab-countdown-settings-${props.widgetId}`
-  const saved = localStorage.getItem(key)
-  if (saved) {
-    try {
-      settings.value = JSON.parse(saved)
-    } catch (e) {
-      settings.value = { ...defaultSettings }
-    }
-  } else {
-    settings.value = { ...defaultSettings }
-  }
-}
-
-function saveSettings() {
-  if (!props.widgetId) return
-  const key = `itab-countdown-settings-${props.widgetId}`
-  localStorage.setItem(key, JSON.stringify(settings.value))
-}
-
-onMounted(() => {
-  loadSettings()
-})
-
-watch(
-  () => props.widgetId,
-  () => {
-    loadSettings()
-  },
 )
 
 // Form editing temporary state
 const formState = ref<CountdownSettings>({ ...defaultSettings })
 
-const {
-  onPointerDown: handlePointerDown,
-  onPointerMove: handlePointerMove,
-  onPointerUp: handlePointerUp,
-} = useWidgetClick((event) => {
-  loadSettings()
+// 处理点击打开详情面板
+function handleWidgetClick() {
   formState.value = JSON.parse(JSON.stringify(settings.value))
   showDetailPanel.value = true
-})
-
-function handlePointerCancel() {}
+}
 
 function closeDetailPanel() {
   showDetailPanel.value = false
@@ -370,7 +337,7 @@ function getBackgroundStyle(s: CountdownSettings) {
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="settings.title">
+  <WidgetShell :layout-size="layoutSize" :title="settings.title" @click="handleWidgetClick">
     <!-- Main Widget Card -->
     <article
       class="countdown-widget"
@@ -382,13 +349,10 @@ function getBackgroundStyle(s: CountdownSettings) {
         getBackgroundStyle(settings),
         { color: settings.fontColor, fontFamily: settings.fontFamily },
       ]"
-      @pointerdown="handlePointerDown"
-      @pointermove="handlePointerMove"
-      @pointercancel="handlePointerCancel"
-      @pointerup="handlePointerUp"
     >
-      <!-- Widget Content Wrapper based on Layout Sizes -->
-      <div v-if="layoutSize === '2x4'" class="layout-body-2x4">
+      <WidgetLayout :layout-size="layoutSize">
+        <template #2x4>
+          <div class="layout-body-2x4">
         <!-- Left half: Countdown main info -->
         <div class="countdown-info-pane">
           <!-- Top bar block for Countdown theme -->
@@ -433,31 +397,35 @@ function getBackgroundStyle(s: CountdownSettings) {
             </span>
           </div>
         </div>
-      </div>
+          </div>
+        </template>
 
-      <!-- Layout 1x2 (horizontal card) -->
-      <div v-else-if="layoutSize === '1x2'" class="layout-body-1x2">
+        <template #1x2>
+          <div class="layout-body-1x2">
         <span class="countdown-1x2-title">{{ settings.eventName }}</span>
         <span class="countdown-1x2-val">{{ computedDays.value }}{{ computedDays.label }}</span>
-      </div>
+          </div>
+        </template>
 
-      <!-- Layout 2x1 (vertical card) -->
-      <div v-else-if="layoutSize === '2x1'" class="layout-body-2x1">
+        <template #2x1>
+          <div class="layout-body-2x1">
         <span class="countdown-2x1-title">{{ settings.eventName }}</span>
         <span class="countdown-2x1-val">{{ computedDays.value }}</span>
         <span class="countdown-2x1-date">{{ settings.targetDate }}</span>
-      </div>
+          </div>
+        </template>
 
-      <!-- Layout 1x1 (small tile) -->
-      <div v-else-if="layoutSize === '1x1'" class="layout-body-1x1">
+        <template #1x1>
+          <div class="layout-body-1x1">
         <span class="material-symbols-outlined icon-1x1">
           {{ settings.themeType === 'love' ? 'favorite' : 'calendar_today' }}
         </span>
         <span class="countdown-1x1-val">{{ computedDays.value }}</span>
-      </div>
+          </div>
+        </template>
 
-      <!-- 2x2 Standard layout -->
-      <div v-else class="layout-body-standard">
+        <template #2x2>
+          <div class="layout-body-standard">
         <!-- Top bar block for Countdown theme -->
         <div v-if="settings.themeType === 'countdown'" class="countdown-header-band">
           {{ settings.eventName }}
@@ -475,7 +443,9 @@ function getBackgroundStyle(s: CountdownSettings) {
 
           <span class="countdown-date-footer">{{ settings.targetDate }}</span>
         </div>
-      </div>
+          </div>
+        </template>
+      </WidgetLayout>
     </article>
 
     <!-- Label below card in Desktop view -->
@@ -888,18 +858,6 @@ function getBackgroundStyle(s: CountdownSettings) {
 
 
 /* 1x1 Layout styles */
-.layout-body-1x1 {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  width: 100%;
-  gap: 2px;
-  padding: 4px;
-  box-sizing: border-box;
-}
-
 .icon-1x1 {
   font-size: 20px !important;
   opacity: 0.8;
@@ -912,16 +870,6 @@ function getBackgroundStyle(s: CountdownSettings) {
 }
 
 /* 1x2 Layout styles */
-.layout-body-1x2 {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 100%;
-  width: 100%;
-  padding: 0 16px;
-  box-sizing: border-box;
-}
-
 .countdown-1x2-title {
   font-size: 13px;
   font-weight: 700;
@@ -938,18 +886,6 @@ function getBackgroundStyle(s: CountdownSettings) {
 }
 
 /* 2x1 Layout styles */
-.layout-body-2x1 {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  height: 100%;
-  width: 100%;
-  padding: 16px 8px;
-  box-sizing: border-box;
-  text-align: center;
-}
-
 .countdown-2x1-title {
   font-size: 12px;
   font-weight: 700;
@@ -971,22 +907,6 @@ function getBackgroundStyle(s: CountdownSettings) {
 }
 
 /* Layout rendering inside widget */
-.layout-body-standard {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  width: 100%;
-  position: relative;
-}
-
-.layout-body-2x4 {
-  display: grid;
-  grid-template-columns: 1fr 1.1fr;
-  height: 100%;
-  width: 100%;
-}
-
-/* Header band for standard Countdown theme template */
 .countdown-header-band {
   background: #3b82f6;
   color: #fff;
