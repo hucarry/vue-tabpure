@@ -3,7 +3,7 @@ import { computed, ref, onMounted, onUnmounted, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
-import { useWidgetClick } from '../../composables/useWidgetClick'
+import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 const props = defineProps<{
@@ -160,15 +160,6 @@ function removeItem(id: string) {
   watchlist.value = watchlist.value.filter((item) => item.id !== id)
 }
 
-// 解决拖拽冲突的 pointer 监控逻辑
-const {
-  onPointerDown: handlePointerDown,
-  onPointerMove: handlePointerMove,
-  onPointerUp: handlePointerUp,
-} = useWidgetClick(() => {
-  showDetail.value = true
-})
-
 // 迷你折线图 svg path 生成
 function getSvgPath(history: number[]): string {
   if (history.length < 2) return ''
@@ -188,164 +179,173 @@ function getSvgPath(history: number[]): string {
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="title">
+  <WidgetShell :layout-size="layoutSize" :title="title" @click="showDetail = true">
     <article
       class="finance-widget"
       :class="[`finance-widget-${layoutSize}`]"
-      @pointerdown="handlePointerDown"
-      @pointermove="handlePointerMove"
-      @pointerup="handlePointerUp"
     >
-      <!-- 1x1 极小尺寸 -->
-      <div
-        v-if="layoutSize === '1x1' && activeItem"
-        class="finance-tile-1x1"
-        :class="activeItem.changePercent >= 0 ? 'up' : 'down'"
-      >
-        <span class="stock-name-1x1">{{ activeItem.name }}</span>
-        <span class="stock-price-1x1">{{ activeItem.price }}</span>
-        <span class="stock-pct-1x1"
-          >{{ activeItem.changePercent >= 0 ? '+' : '' }}{{ activeItem.changePercent }}%</span
-        >
-      </div>
-
-      <!-- 1x2 扁长尺寸 -->
-      <div
-        v-else-if="layoutSize === '1x2' && activeItem"
-        class="finance-tile-1x2"
-        :class="activeItem.changePercent >= 0 ? 'up' : 'down'"
-      >
-        <div class="stock-meta">
-          <span class="stock-name">{{ activeItem.name }}</span>
-          <span class="stock-code">{{ activeItem.code }}</span>
-        </div>
-        <div class="stock-trend">
-          <svg class="mini-chart" viewBox="0 0 80 24">
-            <path
-              :d="getSvgPath(activeItem.history)"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-            />
-          </svg>
-        </div>
-        <div class="stock-values">
-          <span class="stock-price">{{ activeItem.price }}</span>
-          <span class="stock-pct"
-            >{{ activeItem.changePercent >= 0 ? '+' : '' }}{{ activeItem.changePercent }}%</span
-          >
-        </div>
-      </div>
-
-      <!-- 2x1 窄高尺寸 -->
-      <div v-else-if="layoutSize === '2x1'" class="finance-tile-2x1">
-        <div class="stocks-list">
+      <WidgetLayout :layout-size="layoutSize">
+        <!-- 1x1 极小尺寸 -->
+        <template #1x1>
           <div
-            v-for="item in watchlist.slice(0, 3)"
-            :key="item.id"
-            class="stock-row-simple"
-            :class="item.changePercent >= 0 ? 'up' : 'down'"
+            v-if="activeItem"
+            class="finance-tile-1x1"
+            :class="activeItem.changePercent >= 0 ? 'up' : 'down'"
           >
-            <span class="stock-name-simple">{{ item.name }}</span>
-            <div class="stock-val-simple">
-              <span class="price">{{ item.price }}</span>
-              <span class="pct"
-                >{{ item.changePercent >= 0 ? '+' : '' }}{{ item.changePercent }}%</span
-              >
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 2x2 标准网格尺寸 -->
-      <div v-else-if="layoutSize === '2x2'" class="finance-tile-2x2">
-        <header class="tile-header">
-          <span class="title-text">行情看板</span>
-          <button class="add-btn" @click.stop="showDetail = true">
-            <span class="material-symbols-outlined">settings</span>
-          </button>
-        </header>
-        <div class="stocks-grid">
-          <div
-            v-for="item in watchlist.slice(0, 4)"
-            :key="item.id"
-            class="stock-card-grid"
-            :class="item.changePercent >= 0 ? 'up' : 'down'"
-          >
-            <div class="grid-card-top">
-              <span class="grid-name">{{ item.name }}</span>
-              <span class="grid-pct"
-                >{{ item.changePercent >= 0 ? '+' : '' }}{{ item.changePercent }}%</span
-              >
-            </div>
-            <span class="grid-price">{{ item.price }}</span>
-          </div>
-          <div v-if="watchlist.length === 0" class="empty-list">暂无自选，请点击设置添加</div>
-        </div>
-      </div>
-
-      <!-- 2x4 宽磁贴尺寸 -->
-      <div v-else-if="layoutSize === '2x4'" class="finance-tile-2x4">
-        <!-- 左半部分：自选详情 -->
-        <div class="tile-left">
-          <header class="section-header">
-            <span>自选列表</span>
-            <button class="settings-trigger-btn" @click.stop="showDetail = true">
-              <span class="material-symbols-outlined">edit</span>
-            </button>
-          </header>
-          <div class="left-list">
-            <div
-              v-for="item in watchlist.slice(0, 4)"
-              :key="item.id"
-              class="stock-row-full"
-              :class="item.changePercent >= 0 ? 'up' : 'down'"
+            <span class="stock-name-1x1">{{ activeItem.name }}</span>
+            <span class="stock-price-1x1">{{ activeItem.price }}</span>
+            <span class="stock-pct-1x1"
+              >{{ activeItem.changePercent >= 0 ? '+' : '' }}{{ activeItem.changePercent }}%</span
             >
-              <div class="full-meta">
-                <span class="full-name">{{ item.name }}</span>
-                <span class="full-code">{{ item.code }}</span>
-              </div>
-              <svg class="full-chart" viewBox="0 0 80 24">
+          </div>
+        </template>
+
+        <!-- 1x2 扁长尺寸 -->
+        <template #1x2>
+          <div
+            v-if="activeItem"
+            class="finance-tile-1x2"
+            :class="activeItem.changePercent >= 0 ? 'up' : 'down'"
+          >
+            <div class="stock-meta">
+              <span class="stock-name">{{ activeItem.name }}</span>
+              <span class="stock-code">{{ activeItem.code }}</span>
+            </div>
+            <div class="stock-trend">
+              <svg class="mini-chart" viewBox="0 0 80 24">
                 <path
-                  :d="getSvgPath(item.history)"
+                  :d="getSvgPath(activeItem.history)"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   stroke-linecap="round"
                 />
               </svg>
-              <div class="full-values">
-                <span class="full-price">{{ item.price }}</span>
-                <span class="full-pct"
-                  >{{ item.changePercent >= 0 ? '+' : '' }}{{ item.changePercent }}%</span
-                >
+            </div>
+            <div class="stock-values">
+              <span class="stock-price">{{ activeItem.price }}</span>
+              <span class="stock-pct"
+                >{{ activeItem.changePercent >= 0 ? '+' : '' }}{{ activeItem.changePercent }}%</span
+              >
+            </div>
+          </div>
+        </template>
+
+        <!-- 2x1 窄高尺寸 -->
+        <template #2x1>
+          <div class="finance-tile-2x1">
+            <div class="stocks-list">
+              <div
+                v-for="item in watchlist.slice(0, 3)"
+                :key="item.id"
+                class="stock-row-simple"
+                :class="item.changePercent >= 0 ? 'up' : 'down'"
+              >
+                <span class="stock-name-simple">{{ item.name }}</span>
+                <div class="stock-val-simple">
+                  <span class="price">{{ item.price }}</span>
+                  <span class="pct"
+                    >{{ item.changePercent >= 0 ? '+' : '' }}{{ item.changePercent }}%</span
+                  >
+                </div>
               </div>
             </div>
           </div>
-        </div>
-        <!-- 右半部分：大盘速报 -->
-        <div class="tile-right">
-          <div class="index-summary-header">大盘指数</div>
-          <div class="index-grid">
-            <div class="index-box up">
-              <span class="idx-title">上证指数</span>
-              <span class="idx-num">3120.45</span>
-              <span class="idx-pct">+0.85%</span>
-            </div>
-            <div class="index-box down">
-              <span class="idx-title">深证成指</span>
-              <span class="idx-num">9542.80</span>
-              <span class="idx-pct">-0.34%</span>
-            </div>
-            <div class="index-box up">
-              <span class="idx-title">创业板指</span>
-              <span class="idx-num">1845.24</span>
-              <span class="idx-pct">+1.12%</span>
+        </template>
+
+        <!-- 2x2 标准网格尺寸 -->
+        <template #2x2>
+          <div class="finance-tile-2x2">
+            <header class="tile-header">
+              <span class="title-text">行情看板</span>
+              <button class="add-btn" @click.stop="showDetail = true">
+                <span class="material-symbols-outlined">settings</span>
+              </button>
+            </header>
+            <div class="stocks-grid">
+              <div
+                v-for="item in watchlist.slice(0, 4)"
+                :key="item.id"
+                class="stock-card-grid"
+                :class="item.changePercent >= 0 ? 'up' : 'down'"
+              >
+                <div class="grid-card-top">
+                  <span class="grid-name">{{ item.name }}</span>
+                  <span class="grid-pct"
+                    >{{ item.changePercent >= 0 ? '+' : '' }}{{ item.changePercent }}%</span
+                  >
+                </div>
+                <span class="grid-price">{{ item.price }}</span>
+              </div>
+              <div v-if="watchlist.length === 0" class="empty-list">暂无自选，请点击设置添加</div>
             </div>
           </div>
-        </div>
-      </div>
+        </template>
+
+        <!-- 2x4 宽磁贴尺寸 -->
+        <template #2x4>
+          <div class="finance-tile-2x4">
+            <!-- 左半部分：自选详情 -->
+            <div class="tile-left">
+              <header class="section-header">
+                <span>自选列表</span>
+                <button class="settings-trigger-btn" @click.stop="showDetail = true">
+                  <span class="material-symbols-outlined">edit</span>
+                </button>
+              </header>
+              <div class="left-list">
+                <div
+                  v-for="item in watchlist.slice(0, 4)"
+                  :key="item.id"
+                  class="stock-row-full"
+                  :class="item.changePercent >= 0 ? 'up' : 'down'"
+                >
+                  <div class="full-meta">
+                    <span class="full-name">{{ item.name }}</span>
+                    <span class="full-code">{{ item.code }}</span>
+                  </div>
+                  <svg class="full-chart" viewBox="0 0 80 24">
+                    <path
+                      :d="getSvgPath(item.history)"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                  <div class="full-values">
+                    <span class="full-price">{{ item.price }}</span>
+                    <span class="full-pct"
+                      >{{ item.changePercent >= 0 ? '+' : '' }}{{ item.changePercent }}%</span
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- 右半部分：大盘速报 -->
+            <div class="tile-right">
+              <div class="index-summary-header">大盘指数</div>
+              <div class="index-grid">
+                <div class="index-box up">
+                  <span class="idx-title">上证指数</span>
+                  <span class="idx-num">3120.45</span>
+                  <span class="idx-pct">+0.85%</span>
+                </div>
+                <div class="index-box down">
+                  <span class="idx-title">深证成指</span>
+                  <span class="idx-num">9542.80</span>
+                  <span class="idx-pct">-0.34%</span>
+                </div>
+                <div class="index-box up">
+                  <span class="idx-title">创业板指</span>
+                  <span class="idx-num">1845.24</span>
+                  <span class="idx-pct">+1.12%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </template>
+      </WidgetLayout>
     </article>
 
     <!-- 弹出式自选管理层 -->
@@ -416,20 +416,6 @@ function getSvgPath(history: number[]): string {
 </template>
 
 <style scoped>
-.finance-widget {
-  width: var(--tile-w) !important;
-  height: var(--tile-h) !important;
-  border-radius: var(--widget-radius) !important;
-  background: rgba(30, 41, 59, 0.7);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  overflow: hidden;
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
-  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-  color: #f8fafc;
-  user-select: none;
-}
 
 .up {
   color: #f43f5e !important; /* 经典中国红 */

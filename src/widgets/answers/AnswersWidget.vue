@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
+import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 const props = defineProps<{
@@ -87,73 +88,31 @@ onMounted(() => {
 // 提问并翻牌
 function askQuestion() {
   const trimmed = questionText.value.trim()
-  const q = trimmed || '默念的困惑'
-
-  // 随机取一个不与上次重复的回答
-  let randomAns = zenAnswers[Math.floor(Math.random() * zenAnswers.length)]!
-  if (randomAns === currentAnswer.value && zenAnswers.length > 1) {
-    randomAns = zenAnswers.find((a) => a !== currentAnswer.value) || randomAns
-  }
-
-  currentAnswer.value = randomAns
+  if (!trimmed) return
+  const randomIdx = Math.floor(Math.random() * zenAnswers.length)
+  currentAnswer.value = zenAnswers[randomIdx]!
   isFlipped.value = true
 
-  // 添加到历史记录
-  const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  // 写入历史记录
+  const timeStr = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
   history.value.unshift({
-    question: q,
-    answer: randomAns,
-    time: timeStr,
+    question: trimmed,
+    answer: currentAnswer.value,
+    time: timeStr
   })
+  if (history.value.length > 30) history.value.pop()
 }
 
-// 1x1 点击翻转
+// 1x1 翻转
 function flip1x1() {
+  currentOracle.value = singleOracles[Math.floor(Math.random() * singleOracles.length)]!
   isFlipped.value = !isFlipped.value
-  if (isFlipped.value) {
-    currentOracle.value = singleOracles[Math.floor(Math.random() * singleOracles.length)]!
-  }
 }
 
-// 重置
+// 重置卡片
 function resetCard() {
   isFlipped.value = false
-  // 延迟清空输入，防止翻转动画中穿帮
-  setTimeout(() => {
-    questionText.value = ''
-  }, 300)
-}
-
-// 解决拖拽冲突的 pointer 监控逻辑
-const pointerStart = ref<{ x: number; y: number } | null>(null)
-const hasDragged = ref(false)
-const dragClickThreshold = 6
-
-function handlePointerDown(event: PointerEvent) {
-  if (event.button !== 0) return
-  pointerStart.value = { x: event.clientX, y: event.clientY }
-  hasDragged.value = false
-}
-
-function handlePointerMove(event: PointerEvent) {
-  if (!pointerStart.value) return
-  const dist = Math.hypot(
-    event.clientX - pointerStart.value.x,
-    event.clientY - pointerStart.value.y,
-  )
-  if (dist > dragClickThreshold) {
-    hasDragged.value = true
-  }
-}
-
-function handlePointerUp(event: PointerEvent, callback: () => void) {
-  if (event.button !== 0) return
-  const dragged = hasDragged.value
-  pointerStart.value = null
-  hasDragged.value = false
-  if (!dragged) {
-    callback()
-  }
+  questionText.value = ''
 }
 
 // 预设点击
@@ -172,251 +131,253 @@ function clearHistory() {
     <article
       class="answers-widget"
       :class="[`answers-widget-${layoutSize}`, { 'is-card-flipped': isFlipped }]"
-      @pointerdown="handlePointerDown"
-      @pointermove="handlePointerMove"
     >
       <div class="card-inner">
         <!-- ==================== FRONT SIDE ==================== -->
         <div class="card-face card-front">
-          <!-- 1x1 极小尺寸 (正面) -->
-          <div
-            v-if="layoutSize === '1x1'"
-            class="tile-1x1"
-            @pointerup="handlePointerUp($event, flip1x1)"
-          >
-            <span class="mystic-symbol">?</span>
-            <span class="sub-label">启示</span>
-          </div>
-
-          <!-- 1x2 扁平尺寸 (正面) -->
-          <div v-else-if="layoutSize === '1x2'" class="tile-1x2">
-            <input
-              type="text"
-              v-model="questionText"
-              placeholder="写下困惑..."
-              class="mini-input"
-              @keydown.enter="askQuestion"
-            />
-            <button class="mini-ask-btn" @pointerup="handlePointerUp($event, askQuestion)">
-              <span class="material-symbols-outlined">insights</span>
-            </button>
-          </div>
-
-          <!-- 2x1 窄高尺寸 (正面) -->
-          <div v-else-if="layoutSize === '2x1'" class="tile-2x1">
-            <div class="header-icon">
-              <span class="material-symbols-outlined glowing-icon">psychology</span>
-            </div>
-            <textarea
-              v-model="questionText"
-              placeholder="默想你的困惑并在此输入..."
-              class="v-textarea"
-            ></textarea>
-            <button class="action-btn-primary" @pointerup="handlePointerUp($event, askQuestion)">
-              <span>求启示</span>
-            </button>
-          </div>
-
-          <!-- 2x2 标准网格尺寸 (正面) -->
-          <div v-else-if="layoutSize === '2x2'" class="tile-2x2">
-            <div class="tile-header">
-              <span class="material-symbols-outlined header-icon">menu_book</span>
-              <span class="header-title">解答之书</span>
-            </div>
-            <div class="input-container">
-              <input
-                type="text"
-                v-model="questionText"
-                placeholder="输入心中的困惑..."
-                class="standard-input"
-                @keydown.enter="askQuestion"
-              />
-            </div>
-            <div class="presets-row">
-              <span
-                v-for="q in presetQuestions.slice(0, 2)"
-                :key="q"
-                class="preset-chip"
-                @pointerup="handlePointerUp($event, () => selectPreset(q))"
+          <WidgetLayout :layout-size="layoutSize">
+            <!-- 1x1极小尺寸 (正面) -->
+            <template #1x1>
+              <div
+                class="tile-1x1"
+                @click.stop="flip1x1"
               >
-                {{ q }}
-              </span>
-            </div>
-            <button class="action-btn-primary" @pointerup="handlePointerUp($event, askQuestion)">
-              <span class="material-symbols-outlined">flare</span>
-              <span>翻开解答</span>
-            </button>
-          </div>
+                <span class="mystic-symbol">?</span>
+                <span class="sub-label">启示</span>
+              </div>
+            </template>
 
-          <!-- 2x4 宽屏大尺寸 (正面) -->
-          <div v-else-if="layoutSize === '2x4'" class="tile-2x4">
-            <!-- 左侧提问与历史 -->
-            <div class="panel-left">
-              <div class="panel-title">问卜困惑</div>
-              <div class="input-wrapper">
+            <!-- 1x2扁平尺寸 (正面) -->
+            <template #1x2>
+              <div class="tile-1x2">
                 <input
                   type="text"
                   v-model="questionText"
-                  placeholder="写下你的疑问，宇宙将给予你指引..."
-                  class="standard-input"
+                  placeholder="写下困惑..."
+                  class="mini-input"
                   @keydown.enter="askQuestion"
                 />
+                <button class="mini-ask-btn" @click.stop="askQuestion">
+                  <span class="material-symbols-outlined">insights</span>
+                </button>
               </div>
-              <div class="presets-row">
-                <span
-                  v-for="q in presetQuestions"
-                  :key="q"
-                  class="preset-chip"
-                  @pointerup="handlePointerUp($event, () => selectPreset(q))"
-                >
-                  {{ q }}
-                </span>
-              </div>
+            </template>
 
-              <!-- 迷你历史记录 -->
-              <div class="history-section">
-                <div class="history-header">
-                  <span>历史轨迹</span>
-                  <span class="clear-btn" @pointerup="handlePointerUp($event, clearHistory)"
-                    >清除</span
-                  >
+            <!-- 2x1窄高尺寸 (正面) -->
+            <template #2x1>
+              <div class="tile-2x1">
+                <div class="header-icon">
+                  <span class="material-symbols-outlined glowing-icon">psychology</span>
                 </div>
-                <div class="history-list">
-                  <div v-if="history.length === 0" class="history-empty">暂无问卜记录</div>
-                  <div
-                    v-else
-                    v-for="(item, idx) in history.slice(0, 3)"
-                    :key="idx"
-                    class="history-item"
+                <textarea
+                  v-model="questionText"
+                  placeholder="默想你的困惑并在此输入..."
+                  class="v-textarea"
+                ></textarea>
+                <button class="action-btn-primary" @click.stop="askQuestion">
+                  <span>求启示</span>
+                </button>
+              </div>
+            </template>
+
+            <!-- 2x2标准网格尺寸 (正面) -->
+            <template #2x2>
+              <div class="tile-2x2">
+                <div class="tile-header">
+                  <span class="material-symbols-outlined header-icon">menu_book</span>
+                  <span class="header-title">解答之书</span>
+                </div>
+                <div class="input-container">
+                  <input
+                    type="text"
+                    v-model="questionText"
+                    placeholder="输入心中的困惑..."
+                    class="standard-input"
+                    @keydown.enter="askQuestion"
+                  />
+                </div>
+                <div class="presets-row">
+                  <span
+                    v-for="q in presetQuestions.slice(0, 2)"
+                    :key="q"
+                    class="preset-chip"
+                    @click.stop="selectPreset(q)"
                   >
-                    <span class="hist-q">问: {{ item.question }}</span>
-                    <span class="hist-a">答: {{ item.answer }}</span>
+                    {{ q }}
+                  </span>
+                </div>
+                <button class="action-btn-primary" @click.stop="askQuestion">
+                  <span class="material-symbols-outlined">flare</span>
+                  <span>翻开解答</span>
+                </button>
+              </div>
+            </template>
+
+            <!-- 2x4宽屏大尺寸 (正面) -->
+            <template #2x4>
+              <div class="tile-2x4">
+                <!-- 左侧提问与历史 -->
+                <div class="panel-left">
+                  <div class="panel-title">问卜困惑</div>
+                  <div class="input-wrapper">
+                    <input
+                      type="text"
+                      v-model="questionText"
+                      placeholder="写下你的疑问，宇宙将给予你指引..."
+                      class="standard-input"
+                      @keydown.enter="askQuestion"
+                    />
+                  </div>
+                  <div class="presets-row">
+                    <span
+                      v-for="q in presetQuestions"
+                      :key="q"
+                      class="preset-chip"
+                      @click.stop="selectPreset(q)"
+                    >
+                      {{ q }}
+                    </span>
+                  </div>
+
+                  <!-- 迷你历史记录 -->
+                  <div class="history-section">
+                    <div class="history-header">
+                      <span>历史轨迹</span>
+                      <span class="clear-btn" @click.stop="clearHistory">清除</span>
+                    </div>
+                    <div class="history-list">
+                      <div v-if="history.length === 0" class="history-empty">暂无问卜记录</div>
+                      <div
+                        v-else
+                        v-for="(item, idx) in history.slice(0, 3)"
+                        :key="idx"
+                        class="history-item"
+                      >
+                        <span class="hist-q">问: {{ item.question }}</span>
+                        <span class="hist-a">答: {{ item.answer }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- 右侧3D卡片展示区 -->
+                <div class="panel-right">
+                  <div class="center-seal" @click.stop="askQuestion">
+                    <div class="seal-glow"></div>
+                    <span class="material-symbols-outlined master-seal-icon">change_history</span>
+                    <p class="seal-desc">默念问题，点击或回车翻转</p>
+                    <button class="action-btn-primary" style="margin-top: 15px">
+                      <span>开启禅意解答</span>
+                    </button>
                   </div>
                 </div>
               </div>
-            </div>
-            <!-- 右侧3D卡片展示区 -->
-            <div class="panel-right">
-              <div class="center-seal" @pointerup="handlePointerUp($event, askQuestion)">
-                <div class="seal-glow"></div>
-                <span class="material-symbols-outlined master-seal-icon">change_history</span>
-                <p class="seal-desc">默念问题，点击或回车翻转</p>
-                <button class="action-btn-primary" style="margin-top: 15px">
-                  <span>开启禅意解答</span>
-                </button>
-              </div>
-            </div>
-          </div>
+            </template>
+          </WidgetLayout>
         </div>
 
         <!-- ==================== BACK SIDE ==================== -->
         <div class="card-face card-back">
-          <!-- 1x1 (背面) -->
-          <div
-            v-if="layoutSize === '1x1'"
-            class="tile-1x1-back"
-            @pointerup="handlePointerUp($event, flip1x1)"
-          >
-            <span class="oracle-word">{{ currentOracle.word }}</span>
-            <span class="oracle-desc">{{ currentOracle.desc }}</span>
-          </div>
+          <WidgetLayout :layout-size="layoutSize">
+            <!-- 1x1 (背面) -->
+            <template #1x1>
+              <div
+                class="tile-1x1-back"
+                @click.stop="flip1x1"
+              >
+                <span class="oracle-word">{{ currentOracle.word }}</span>
+                <span class="oracle-desc">{{ currentOracle.desc }}</span>
+              </div>
+            </template>
 
-          <!-- 1x2 (背面) -->
-          <div
-            v-else-if="layoutSize === '1x2'"
-            class="tile-1x2-back"
-            @pointerup="handlePointerUp($event, resetCard)"
-          >
-            <p class="answer-text-mini">{{ currentAnswer }}</p>
-            <span class="material-symbols-outlined reset-icon-mini">refresh</span>
-          </div>
+            <!-- 1x2 (背面) -->
+            <template #1x2>
+              <div
+                class="tile-1x2-back"
+                @click.stop="resetCard"
+              >
+                <p class="answer-text-mini">{{ currentAnswer }}</p>
+                <span class="material-symbols-outlined reset-icon-mini">refresh</span>
+              </div>
+            </template>
 
-          <!-- 2x1 (背面) -->
-          <div v-else-if="layoutSize === '2x1'" class="tile-2x1-back">
-            <span class="material-symbols-outlined back-deco">spa</span>
-            <div class="answer-wrapper">
-              <p class="answer-text">{{ currentAnswer }}</p>
-            </div>
-            <button class="action-btn-secondary" @pointerup="handlePointerUp($event, resetCard)">
-              <span>再问一次</span>
-            </button>
-          </div>
-
-          <!-- 2x2 (背面) -->
-          <div v-else-if="layoutSize === '2x2'" class="tile-2x2-back">
-            <div class="question-quote">“{{ questionText.trim() || '默默的思索' }}”</div>
-            <div class="answer-container">
-              <span class="material-symbols-outlined answer-spark">auto_awesome</span>
-              <p class="answer-text">{{ currentAnswer }}</p>
-            </div>
-            <button class="action-btn-secondary" @pointerup="handlePointerUp($event, resetCard)">
-              <span class="material-symbols-outlined">restart_alt</span>
-              <span>退回</span>
-            </button>
-          </div>
-
-          <!-- 2x4 (背面) -->
-          <div v-else-if="layoutSize === '2x4'" class="tile-2x4-back">
-            <div class="panel-left">
-              <div class="panel-title">问卜记录</div>
-              <div class="history-section" style="margin-top: 0; flex: 1">
-                <div class="history-header">
-                  <span>问卜长卷</span>
-                  <span class="clear-btn" @pointerup="handlePointerUp($event, clearHistory)"
-                    >清除</span
-                  >
+            <!-- 2x1 (背面) -->
+            <template #2x1>
+              <div class="tile-2x1-back">
+                <span class="material-symbols-outlined back-deco">spa</span>
+                <div class="answer-wrapper">
+                  <p class="answer-text">{{ currentAnswer }}</p>
                 </div>
-                <div class="history-list" style="max-height: 180px">
-                  <div v-if="history.length === 0" class="history-empty">暂无问卜记录</div>
-                  <div
-                    v-else
-                    v-for="(item, idx) in history.slice(0, 4)"
-                    :key="idx"
-                    class="history-item"
-                  >
-                    <span class="hist-time">{{ item.time }}</span>
-                    <span class="hist-q">问: {{ item.question }}</span>
-                    <span class="hist-a">答: {{ item.answer }}</span>
+                <button class="action-btn-secondary" @click.stop="resetCard">
+                  <span>再问一次</span>
+                </button>
+              </div>
+            </template>
+
+            <!-- 2x2 (背面) -->
+            <template #2x2>
+              <div class="tile-2x2-back">
+                <div class="question-quote">“{{ questionText.trim() || '默默的思索' }}”</div>
+                <div class="answer-container">
+                  <span class="material-symbols-outlined answer-spark">auto_awesome</span>
+                  <p class="answer-text">{{ currentAnswer }}</p>
+                </div>
+                <button class="action-btn-secondary" @click.stop="resetCard">
+                  <span class="material-symbols-outlined">restart_alt</span>
+                  <span>退回</span>
+                </button>
+              </div>
+            </template>
+
+            <!-- 2x4 (背面) -->
+            <template #2x4>
+              <div class="tile-2x4-back">
+                <div class="panel-left">
+                  <div class="panel-title">问卜记录</div>
+                  <div class="history-section" style="margin-top: 0; flex: 1">
+                    <div class="history-header">
+                      <span>问卜长卷</span>
+                      <span class="clear-btn" @click.stop="clearHistory">清除</span>
+                    </div>
+                    <div class="history-list" style="max-height: 180px">
+                      <div v-if="history.length === 0" class="history-empty">暂无问卜记录</div>
+                      <div
+                        v-else
+                        v-for="(item, idx) in history.slice(0, 4)"
+                        :key="idx"
+                        class="history-item"
+                      >
+                        <span class="hist-time">{{ item.time }}</span>
+                        <span class="hist-q">问: {{ item.question }}</span>
+                        <span class="hist-a">答: {{ item.answer }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="panel-right-back">
+                  <div class="zen-reveal">
+                    <span class="material-symbols-outlined zen-icon">nights_stay</span>
+                    <div class="question-quote-large">问: {{ questionText.trim() || '心中困惑' }}</div>
+                    <p class="answer-text-large">{{ currentAnswer }}</p>
+                    <button
+                      class="action-btn-secondary"
+                      @click.stop="resetCard"
+                    >
+                      <span class="material-symbols-outlined">refresh</span>
+                      <span>继续探寻</span>
+                    </button>
                   </div>
                 </div>
               </div>
-            </div>
-            <div class="panel-right-back">
-              <div class="zen-reveal">
-                <span class="material-symbols-outlined zen-icon">nights_stay</span>
-                <div class="question-quote-large">问: {{ questionText.trim() || '心中困惑' }}</div>
-                <p class="answer-text-large">{{ currentAnswer }}</p>
-                <button
-                  class="action-btn-secondary"
-                  @pointerup="handlePointerUp($event, resetCard)"
-                >
-                  <span class="material-symbols-outlined">refresh</span>
-                  <span>继续探寻</span>
-                </button>
-              </div>
-            </div>
-          </div>
+            </template>
+          </WidgetLayout>
         </div>
       </div>
     </article>
-
-    
   </WidgetShell>
 </template>
-
 <style scoped>
-
-
 .answers-widget {
-  width: var(--tile-w) !important;
-  height: var(--tile-h) !important;
-  border-radius: var(--widget-radius) !important;
-  
-  
   perspective: 1000px;
-  user-select: none;
-  cursor: pointer;
-  
 }
 
 

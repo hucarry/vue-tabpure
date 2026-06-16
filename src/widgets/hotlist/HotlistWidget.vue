@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
+import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -196,35 +197,12 @@ watch(currentSource, () => {
   tickerIndex.value = 0
 })
 
-// Drag and Click safety logic
-const pointerStart = ref<{ x: number; y: number } | null>(null)
-const hasDragged = ref(false)
-const dragClickThreshold = 6
-
-function handlePointerDown(event: PointerEvent) {
-  if (event.button !== 0) return
-  pointerStart.value = { x: event.clientX, y: event.clientY }
-  hasDragged.value = false
-}
-
-function handlePointerMove(event: PointerEvent) {
-  if (!pointerStart.value) return
-  const dist = Math.hypot(
-    event.clientX - pointerStart.value.x,
-    event.clientY - pointerStart.value.y,
-  )
-  if (dist > dragClickThreshold) {
-    hasDragged.value = true
-  }
-}
-
+// Click safety logic managed by WidgetShell
 function handleSelectSource(sourceId: SourceId) {
-  if (hasDragged.value) return
   currentSource.value = sourceId
 }
 
 function handleItemClick(index: number, url?: string) {
-  if (hasDragged.value) return
   selectedIndex.value = index
   
   // For small layouts, clicking the item directly navigates or opens detail popup
@@ -238,7 +216,6 @@ const showPopupModal = ref(false)
 const popupItem = ref<HotItem | null>(null)
 
 function handleOpenPopup(item: HotItem) {
-  if (hasDragged.value) return
   popupItem.value = item
   showPopupModal.value = true
 }
@@ -266,276 +243,286 @@ onUnmounted(() => {
 
 <template>
   <WidgetShell :layout-size="layoutSize" :title="title">
-    <div
+    <article
       class="hotlist-widget"
       :class="[`hotlist-widget-${layoutSize}`]"
-      @pointerdown="handlePointerDown"
-      @pointermove="handlePointerMove"
     >
-    <!-- Layout 1x1: Mini square -->
-    <div v-if="layoutSize === '1x1'" class="tile-1x1" @click="cycleSource">
-      <div class="mini-header" :style="{ color: currentSourceConfig.color }">
-        <span class="mini-icon">{{ currentSourceConfig.icon }}</span>
-        <span class="mini-brand">{{ currentSourceConfig.name.slice(0, 2) }}</span>
-      </div>
-      <div class="mini-body">
-        <span class="mini-badge" :style="{ backgroundColor: currentSourceConfig.color }">1</span>
-        <div class="mini-title-wrap">
-          <p class="mini-title" :title="activeItems[0]?.title">
-            {{ activeItems[0]?.title }}
-          </p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Layout 1x2: Horizontal banner -->
-    <div v-else-if="layoutSize === '1x2'" class="tile-1x2">
-      <div class="source-strip">
-        <span 
-          v-for="s in sources" 
-          :key="s.id" 
-          class="strip-tab"
-          :class="{ active: currentSource === s.id }"
-          :style="{ color: currentSource === s.id ? s.color : '' }"
-          @click="handleSelectSource(s.id)"
-        >
-          {{ s.name.slice(0, 2) }}
-        </span>
-      </div>
-      <div class="ticker-content" @click="handleItemClick(tickerIndex, activeItems[tickerIndex]?.url)">
-        <span class="rank-num text-orange-500 font-bold">#{{ tickerIndex + 1 }}</span>
-        <Transition name="slide-up" mode="out-in">
-          <span :key="tickerIndex" class="ticker-text">
-            {{ activeItems[tickerIndex]?.title }}
-          </span>
-        </Transition>
-        <span class="ticker-badge" :class="activeItems[tickerIndex]?.trend">
-          {{ activeItems[tickerIndex]?.score }}
-        </span>
-      </div>
-    </div>
-
-    <!-- Layout 2x1: Vertical narrow -->
-    <div v-else-if="layoutSize === '2x1'" class="tile-2x1">
-      <div class="tile-header">
-        <span class="title-text">今日热榜</span>
-        <div class="mini-tabs">
-          <span 
-            v-for="s in sources" 
-            :key="s.id"
-            class="mini-tab-dot"
-            :class="{ active: currentSource === s.id }"
-            :style="{ backgroundColor: s.color }"
-            :title="s.name"
-            @click="handleSelectSource(s.id)"
-          ></span>
-        </div>
-      </div>
-      <div class="items-list scrollable-container">
-        <div 
-          v-for="(item, index) in activeItems.slice(0, 5)" 
-          :key="item.id"
-          class="simple-item"
-          @click="handleItemClick(index, item.url)"
-        >
-          <span class="item-rank" :class="`rank-${index + 1}`">{{ index + 1 }}</span>
-          <span class="item-title-text">{{ item.title }}</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Layout 2x2: Standard Widget -->
-    <div v-else-if="layoutSize === '2x2'" class="tile-2x2">
-      <div class="tile-header flex-header">
-        <div class="tabs-container">
-          <button 
-            v-for="s in sources" 
-            :key="s.id"
-            class="tab-btn"
-            :class="{ active: currentSource === s.id }"
-            :style="currentSource === s.id ? { borderColor: s.color, color: s.color } : {}"
-            @click="handleSelectSource(s.id)"
-          >
-            {{ s.name.slice(0, 2) }}
-          </button>
-        </div>
-        <button 
-          class="action-icon-btn" 
-          :class="{ rotating: isRefreshing }"
-          @click="handleRefresh"
-          title="刷新数据"
-        >
-          <span class="material-symbols-outlined">sync</span>
-        </button>
-      </div>
-
-      <div class="scroll-list scrollable-container">
-        <div 
-          v-for="(item, index) in activeItems" 
-          :key="item.id"
-          class="feed-item"
-          @click="handleOpenPopup(item)"
-        >
-          <div class="item-left">
-            <span class="item-rank-badge" :class="`rank-${index + 1}`">{{ index + 1 }}</span>
-            <span class="item-headline">{{ item.title }}</span>
+      <WidgetLayout :layout-size="layoutSize">
+        <!-- Layout 1x1: Mini square -->
+        <template #1x1>
+          <div class="tile-1x1" @click="cycleSource">
+            <div class="mini-header" :style="{ color: currentSourceConfig.color }">
+              <span class="mini-icon">{{ currentSourceConfig.icon }}</span>
+              <span class="mini-brand">{{ currentSourceConfig.name.slice(0, 2) }}</span>
+            </div>
+            <div class="mini-body">
+              <span class="mini-badge" :style="{ backgroundColor: currentSourceConfig.color }">1</span>
+              <div class="mini-title-wrap">
+                <p class="mini-title" :title="activeItems[0]?.title">
+                  {{ activeItems[0]?.title }}
+                </p>
+              </div>
+            </div>
           </div>
-          <div class="item-right">
-            <span class="item-score-text">{{ item.score }}</span>
-            <span class="trend-indicator-dot" :class="item.trend"></span>
-          </div>
-        </div>
-      </div>
-    </div>
+        </template>
 
-    <!-- Layout 2x4: Large interactive panel -->
-    <div v-else-if="layoutSize === '2x4'" class="tile-2x4">
-      <div class="split-left-panel">
-        <div class="left-panel-header">
-          <div class="tabs-row">
-            <button 
-              v-for="s in sources" 
-              :key="s.id"
-              class="tab-btn-pill"
-              :class="{ active: currentSource === s.id }"
-              :style="currentSource === s.id ? { backgroundColor: s.color, boxShadow: `0 4px 12px ${s.color}44` } : {}"
-              @click="handleSelectSource(s.id)"
-            >
-              {{ s.name }}
-            </button>
-          </div>
-          <div class="search-row">
-            <div class="search-input-wrapper">
-              <span class="material-symbols-outlined search-lens">search</span>
-              <input 
-                v-model="searchQuery" 
-                type="text" 
-                placeholder="搜索榜单关键字..."
-                class="search-bar-input"
-              />
+        <!-- Layout 1x2: Horizontal banner -->
+        <template #1x2>
+          <div class="tile-1x2">
+            <div class="source-strip">
               <span 
-                v-if="searchQuery" 
-                class="material-symbols-outlined clear-btn"
-                @click="searchQuery = ''"
-              >close</span>
+                v-for="s in sources" 
+                :key="s.id" 
+                class="strip-tab"
+                :class="{ active: currentSource === s.id }"
+                :style="{ color: currentSource === s.id ? s.color : '' }"
+                @click="handleSelectSource(s.id)"
+              >
+                {{ s.name.slice(0, 2) }}
+              </span>
             </div>
-            <button 
-              class="action-icon-btn outline"
-              :class="{ rotating: isRefreshing }"
-              @click="handleRefresh"
-            >
-              <span class="material-symbols-outlined">sync</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="scroll-list-2x4 scrollable-container">
-          <div 
-            v-for="(item, index) in filteredItems" 
-            :key="item.id"
-            class="feed-item-2x4"
-            :class="{ selected: selectedIndex === index }"
-            @click="handleItemClick(index)"
-          >
-            <div class="left-col">
-              <span class="item-rank-badge" :class="`rank-${item.rank}`">{{ item.rank }}</span>
-              <span class="item-headline">{{ item.title }}</span>
-            </div>
-            <div class="right-col">
-              <span v-if="item.category" class="cat-badge">{{ item.category }}</span>
-              <span class="trend-icon" :class="item.trend">
-                <template v-if="item.trend === 'up'">▲</template>
-                <template v-else-if="item.trend === 'down'">▼</template>
-                <template v-else-if="item.trend === 'new'">NEW</template>
-                <template v-else-if="item.trend === 'hot'">HOT</template>
-                <template v-else>-</template>
+            <div class="ticker-content" @click="handleItemClick(tickerIndex, activeItems[tickerIndex]?.url)">
+              <span class="rank-num text-orange-500 font-bold">#{{ tickerIndex + 1 }}</span>
+              <Transition name="slide-up" mode="out-in">
+                <span :key="tickerIndex" class="ticker-text">
+                  {{ activeItems[tickerIndex]?.title }}
+                </span>
+              </Transition>
+              <span class="ticker-badge" :class="activeItems[tickerIndex]?.trend">
+                {{ activeItems[tickerIndex]?.score }}
               </span>
             </div>
           </div>
-          <div v-if="filteredItems.length === 0" class="empty-state">
-            暂无搜索结果
-          </div>
-        </div>
-      </div>
+        </template>
 
-      <!-- Right detail side of 2x4 layout -->
-      <div class="split-right-panel" :style="{ '--brand-color': currentSourceConfig.color }">
-        <div class="detail-header-card">
-          <span class="source-tag" :style="{ backgroundColor: currentSourceConfig.bgColor, color: currentSourceConfig.color }">
-            {{ currentSourceConfig.name }}
-          </span>
-          <h3 class="detail-title">
-            {{ currentSelectedProduct.title }}
-          </h3>
-          <div class="detail-meta">
-            <span class="meta-item">
-              <span class="material-symbols-outlined">analytics</span>
-              热度指数: <strong>{{ currentSelectedProduct.score }}</strong>
-            </span>
-            <span v-if="currentSelectedProduct.category" class="meta-item">
-              <span class="material-symbols-outlined">folder</span>
-              分类: {{ currentSelectedProduct.category }}
-            </span>
-          </div>
-        </div>
-
-        <div class="detail-body-card scrollable-container">
-          <h4 class="section-title">今日速递</h4>
-          <p class="detail-desc">
-            {{ currentSelectedProduct.desc || '该热搜话题目前暂无详细说明。点击下方搜索引擎可快速浏览该话题的实时进展与全网网民评论。' }}
-          </p>
-
-          <h4 class="section-title chart-title">
-            热度指数变动趋势
-            <span class="trend-pill" :class="currentSelectedProduct.trend">
-              {{ currentSelectedProduct.trend.toUpperCase() }}
-            </span>
-          </h4>
-          <div class="trend-chart-box">
-            <svg viewBox="0 0 300 100" class="sparkline-svg">
-              <defs>
-                <linearGradient id="gradient-chart" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" :stop-color="currentSourceConfig.color" stop-opacity="0.3"/>
-                  <stop offset="100%" :stop-color="currentSourceConfig.color" stop-opacity="0"/>
-                </linearGradient>
-              </defs>
-              <!-- Sparkline path -->
-              <path 
-                :d="chartPath" 
-                fill="none" 
-                :stroke="currentSourceConfig.color" 
-                stroke-width="2.5" 
-                stroke-linecap="round"
-              />
-              <!-- Filled area -->
-              <path 
-                :d="`${chartPath} L 290 100 L 10 100 Z`" 
-                fill="url(#gradient-chart)" 
-              />
-            </svg>
-            <div class="chart-timeline">
-              <span>08:00</span>
-              <span>12:00</span>
-              <span>16:00</span>
-              <span>20:00</span>
+        <!-- Layout 2x1: Vertical narrow -->
+        <template #2x1>
+          <div class="tile-2x1">
+            <div class="tile-header">
+              <span class="title-text">今日热榜</span>
+              <div class="mini-tabs">
+                <span 
+                  v-for="s in sources" 
+                  :key="s.id"
+                  class="mini-tab-dot"
+                  :class="{ active: currentSource === s.id }"
+                  :style="{ backgroundColor: s.color }"
+                  :title="s.name"
+                  @click="handleSelectSource(s.id)"
+                ></span>
+              </div>
+            </div>
+            <div class="items-list scrollable-container">
+              <div 
+                v-for="(item, index) in activeItems.slice(0, 5)" 
+                :key="item.id"
+                class="simple-item"
+                @click="handleItemClick(index, item.url)"
+              >
+                <span class="item-rank" :class="`rank-${index + 1}`">{{ index + 1 }}</span>
+                <span class="item-title-text">{{ item.title }}</span>
+              </div>
             </div>
           </div>
-        </div>
+        </template>
 
-        <div class="detail-footer">
-          <button 
-            class="action-search-btn"
-            :style="{ backgroundColor: currentSourceConfig.color }"
-            @click="handleSearch(currentSelectedProduct)"
-            :disabled="currentSelectedProduct.id === 'empty'"
-          >
-            <span class="material-symbols-outlined">open_in_new</span>
-            <span>查看原网页</span>
-          </button>
-        </div>
-      </div>
-    </div>
-    </div>
+        <!-- Layout 2x2: Standard Widget -->
+        <template #2x2>
+          <div class="tile-2x2">
+            <div class="tile-header flex-header">
+              <div class="tabs-container">
+                <button 
+                  v-for="s in sources" 
+                  :key="s.id"
+                  class="tab-btn"
+                  :class="{ active: currentSource === s.id }"
+                  :style="currentSource === s.id ? { borderColor: s.color, color: s.color } : {}"
+                  @click="handleSelectSource(s.id)"
+                >
+                  {{ s.name.slice(0, 2) }}
+                </button>
+              </div>
+              <button 
+                class="action-icon-btn" 
+                :class="{ rotating: isRefreshing }"
+                @click="handleRefresh"
+                title="刷新数据"
+              >
+                <span class="material-symbols-outlined">sync</span>
+              </button>
+            </div>
+
+            <div class="scroll-list scrollable-container">
+              <div 
+                v-for="(item, index) in activeItems" 
+                :key="item.id"
+                class="feed-item"
+                @click="handleOpenPopup(item)"
+              >
+                <div class="item-left">
+                  <span class="item-rank-badge" :class="`rank-${index + 1}`">{{ index + 1 }}</span>
+                  <span class="item-headline">{{ item.title }}</span>
+                </div>
+                <div class="item-right">
+                  <span class="item-score-text">{{ item.score }}</span>
+                  <span class="trend-indicator-dot" :class="item.trend"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </template>
+
+        <!-- Layout 2x4: Large interactive panel -->
+        <template #2x4>
+          <div class="tile-2x4">
+            <div class="split-left-panel">
+              <div class="left-panel-header">
+                <div class="tabs-row">
+                  <button 
+                    v-for="s in sources" 
+                    :key="s.id"
+                    class="tab-btn-pill"
+                    :class="{ active: currentSource === s.id }"
+                    :style="currentSource === s.id ? { backgroundColor: s.color, boxShadow: `0 4px 12px ${s.color}44` } : {}"
+                    @click="handleSelectSource(s.id)"
+                  >
+                    {{ s.name }}
+                  </button>
+                </div>
+                <div class="search-row">
+                  <div class="search-input-wrapper">
+                    <span class="material-symbols-outlined search-lens">search</span>
+                    <input 
+                      v-model="searchQuery" 
+                      type="text" 
+                      placeholder="搜索榜单关键字..."
+                      class="search-bar-input"
+                    />
+                    <span 
+                      v-if="searchQuery" 
+                      class="material-symbols-outlined clear-btn"
+                      @click="searchQuery = ''"
+                    >close</span>
+                  </div>
+                  <button 
+                    class="action-icon-btn outline"
+                    :class="{ rotating: isRefreshing }"
+                    @click="handleRefresh"
+                  >
+                    <span class="material-symbols-outlined">sync</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="scroll-list-2x4 scrollable-container">
+                <div 
+                  v-for="(item, index) in filteredItems" 
+                  :key="item.id"
+                  class="feed-item-2x4"
+                  :class="{ selected: selectedIndex === index }"
+                  @click="handleItemClick(index)"
+                >
+                  <div class="left-col">
+                    <span class="item-rank-badge" :class="`rank-${item.rank}`">{{ item.rank }}</span>
+                    <span class="item-headline">{{ item.title }}</span>
+                  </div>
+                  <div class="right-col">
+                    <span v-if="item.category" class="cat-badge">{{ item.category }}</span>
+                    <span class="trend-icon" :class="item.trend">
+                      <template v-if="item.trend === 'up'">▲</template>
+                      <template v-else-if="item.trend === 'down'">▼</template>
+                      <template v-else-if="item.trend === 'new'">NEW</template>
+                      <template v-else-if="item.trend === 'hot'">HOT</template>
+                      <template v-else>-</template>
+                    </span>
+                  </div>
+                </div>
+                <div v-if="filteredItems.length === 0" class="empty-state">
+                  暂无搜索结果
+                </div>
+              </div>
+            </div>
+
+            <!-- Right detail side of 2x4 layout -->
+            <div class="split-right-panel" :style="{ '--brand-color': currentSourceConfig.color }">
+              <div class="detail-header-card">
+                <span class="source-tag" :style="{ backgroundColor: currentSourceConfig.bgColor, color: currentSourceConfig.color }">
+                  {{ currentSourceConfig.name }}
+                </span>
+                <h3 class="detail-title">
+                  {{ currentSelectedProduct.title }}
+                </h3>
+                <div class="detail-meta">
+                  <span class="meta-item">
+                    <span class="material-symbols-outlined">analytics</span>
+                    热度指数: <strong>{{ currentSelectedProduct.score }}</strong>
+                  </span>
+                  <span v-if="currentSelectedProduct.category" class="meta-item">
+                    <span class="material-symbols-outlined">folder</span>
+                    分类: {{ currentSelectedProduct.category }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="detail-body-card scrollable-container">
+                <h4 class="section-title">今日速递</h4>
+                <p class="detail-desc">
+                  {{ currentSelectedProduct.desc || '该热搜话题目前暂无详细说明。点击下方搜索引擎可快速浏览该话题的实时进展与全网网民评论。' }}
+                </p>
+
+                <h4 class="section-title chart-title">
+                  热度指数变动趋势
+                  <span class="trend-pill" :class="currentSelectedProduct.trend">
+                    {{ currentSelectedProduct.trend.toUpperCase() }}
+                  </span>
+                </h4>
+                <div class="trend-chart-box">
+                  <svg viewBox="0 0 300 100" class="sparkline-svg">
+                    <defs>
+                      <linearGradient id="gradient-chart" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" :stop-color="currentSourceConfig.color" stop-opacity="0.3"/>
+                        <stop offset="100%" :stop-color="currentSourceConfig.color" stop-opacity="0"/>
+                      </linearGradient>
+                    </defs>
+                    <!-- Sparkline path -->
+                    <path 
+                      :d="chartPath" 
+                      fill="none" 
+                      :stroke="currentSourceConfig.color" 
+                      stroke-width="2.5" 
+                      stroke-linecap="round"
+                    />
+                    <!-- Filled area -->
+                    <path 
+                      :d="`${chartPath} L 290 100 L 10 100 Z`" 
+                      fill="url(#gradient-chart)" 
+                    />
+                  </svg>
+                  <div class="chart-timeline">
+                    <span>08:00</span>
+                    <span>12:00</span>
+                    <span>16:00</span>
+                    <span>20:00</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="detail-footer">
+                <button 
+                  class="action-search-btn"
+                  :style="{ backgroundColor: currentSourceConfig.color }"
+                  @click="handleSearch(currentSelectedProduct)"
+                  :disabled="currentSelectedProduct.id === 'empty'"
+                >
+                  <span class="material-symbols-outlined">open_in_new</span>
+                  <span>查看原网页</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </template>
+      </WidgetLayout>
+    </article>
 
     
 
@@ -584,16 +571,11 @@ onUnmounted(() => {
 
 
 .hotlist-widget {
-  width: var(--tile-w) !important;
-  height: var(--tile-h) !important;
-  border-radius: var(--widget-radius) !important;
-  
-  
-  
+  width: 100%;
+  height: 100%;
   background: rgba(20, 24, 33, 0.45);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
   color: #ffffff;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   overflow: hidden;
@@ -601,12 +583,6 @@ onUnmounted(() => {
   user-select: none;
   display: flex;
   flex-direction: column;
-  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-}
-
-.hotlist-widget:hover {
-  border-color: rgba(255, 255, 255, 0.12);
-  transform: translateY(-1px);
 }
 
 

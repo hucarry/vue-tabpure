@@ -23,7 +23,7 @@ describe('NoteWidget', () => {
   it('renders an external label like app icons', () => {
     const wrapper = mountNote('2x2')
 
-    expect(wrapper.find('.note-widget-label').text()).toBe('\u5907\u5fd8\u5f55')
+    expect(wrapper.find('.widget-shell-label').text()).toBe('\u5907\u5fd8\u5f55')
   })
 
   it('renders a title-only card at the 1x1 layout size', () => {
@@ -65,7 +65,7 @@ describe('NoteWidget', () => {
     const widget = wrapper.find('.note-widget').element
 
     widget.dispatchEvent(
-      new MouseEvent('pointerdown', {
+      new PointerEvent('pointerdown', {
         button: 0,
         clientX: 10,
         clientY: 10,
@@ -73,7 +73,7 @@ describe('NoteWidget', () => {
       }),
     )
     widget.dispatchEvent(
-      new MouseEvent('pointerup', {
+      new PointerEvent('pointerup', {
         button: 0,
         clientX: 10,
         clientY: 10,
@@ -118,7 +118,7 @@ describe('NoteWidget', () => {
     const widget = wrapper.find('.note-widget').element
 
     widget.dispatchEvent(
-      new MouseEvent('pointerdown', {
+      new PointerEvent('pointerdown', {
         button: 0,
         clientX: 10,
         clientY: 10,
@@ -126,7 +126,7 @@ describe('NoteWidget', () => {
       }),
     )
     widget.dispatchEvent(
-      new MouseEvent('pointerup', {
+      new PointerEvent('pointerup', {
         button: 0,
         clientX: 10,
         clientY: 10,

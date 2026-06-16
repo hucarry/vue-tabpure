@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
-import { useWidgetClick } from '../../composables/useWidgetClick'
+import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -196,23 +196,6 @@ function formatTime(seconds: number): string {
   return `${mins}:${secs < 10 ? '0' : ''}${secs}`
 }
 
-// 拖拽冲突防范
-const {
-  onPointerDown: handlePointerDown,
-  onPointerMove: handlePointerMove,
-  onPointerUp: handlePointerUp,
-} = useWidgetClick((event) => {
-  const target = event.target as HTMLElement
-  if (
-    target.closest('button') ||
-    target.closest('.progress-bar') ||
-    target.closest('.volume-control')
-  ) {
-    return
-  }
-  togglePlay()
-})
-
 onMounted(() => {
   // 页面加载时默认不自动播放，等待用户点击
 })
@@ -223,234 +206,221 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="title">
+  <WidgetShell :layout-size="layoutSize" :title="title" @click="togglePlay">
     <div
       class="music-widget"
       :class="[`music-widget-${layoutSize}`, { 'is-playing': isPlaying }]"
-      @pointerdown="handlePointerDown"
-      @pointermove="handlePointerMove"
-      @pointerup="handlePointerUp"
     >
-      <!-- 1x1 极小尺寸：精细的唱片/播放状态 -->
-      <div v-if="layoutSize === '1x1'" class="music-tile-1x1">
-        <div class="vinyl-wrapper-mini">
-          <div class="vinyl-disc-mini" :style="{ background: currentTrack.coverGradient }">
-            <div class="vinyl-grooves"></div>
-            <div class="vinyl-center-hole"></div>
-          </div>
-          <button class="mini-play-btn" @click.stop="togglePlay">
-            <span class="material-symbols-outlined">{{ isPlaying ? 'pause' : 'play_arrow' }}</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 1x2 扁长尺寸：左盘右控 -->
-      <div v-else-if="layoutSize === '1x2'" class="music-tile-1x2">
-        <div class="vinyl-section">
-          <div class="vinyl-disc" :style="{ background: currentTrack.coverGradient }">
-            <div class="vinyl-grooves"></div>
-            <div class="vinyl-center-hole"></div>
-          </div>
-        </div>
-        <div class="info-and-control">
-          <div class="track-meta">
-            <span class="track-title-text">{{ currentTrack.title }}</span>
-            <span class="track-artist-text">{{ currentTrack.artist }}</span>
-          </div>
-          <div class="control-row">
-            <button class="control-btn" @click.stop="handlePrev">
-              <span class="material-symbols-outlined">skip_previous</span>
-            </button>
-            <button class="control-btn play-main" @click.stop="togglePlay">
-              <span class="material-symbols-outlined">{{
-                isPlaying ? 'pause' : 'play_arrow'
-              }}</span>
-            </button>
-            <button class="control-btn" @click.stop="handleNext">
-              <span class="material-symbols-outlined">skip_next</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 2x1 窄高尺寸：上下层叠 -->
-      <div v-else-if="layoutSize === '2x1'" class="music-tile-2x1">
-        <div class="vinyl-container-vertical">
-          <div class="vinyl-disc" :style="{ background: currentTrack.coverGradient }">
-            <div class="vinyl-grooves"></div>
-            <div class="vinyl-center-hole"></div>
-          </div>
-          <div class="needle" :class="{ active: isPlaying }"></div>
-        </div>
-        <div class="vertical-meta">
-          <div class="track-title-text text-truncate">{{ currentTrack.title }}</div>
-          <div class="track-artist-text text-truncate">{{ currentTrack.artist }}</div>
-        </div>
-        <div class="control-row">
-          <button class="control-btn play-main" @click.stop="togglePlay">
-            <span class="material-symbols-outlined">{{ isPlaying ? 'pause' : 'play_arrow' }}</span>
-          </button>
-          <button class="control-btn" @click.stop="handleNext">
-            <span class="material-symbols-outlined">skip_next</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 2x2 标准网格：黑胶、信息、歌词与控制 -->
-      <div v-else-if="layoutSize === '2x2'" class="music-tile-2x2">
-        <div class="top-row">
-          <div class="vinyl-container">
-            <div class="vinyl-disc" :style="{ background: currentTrack.coverGradient }">
-              <div class="vinyl-grooves"></div>
-              <div class="vinyl-center-hole"></div>
-            </div>
-            <div class="needle" :class="{ active: isPlaying }"></div>
-          </div>
-          <div class="track-info">
-            <div class="track-title-text">{{ currentTrack.title }}</div>
-            <div class="track-artist-text">{{ currentTrack.artist }}</div>
-            <div class="lyric-preview-small text-truncate">
-              {{ activeLyricText }}
+      <WidgetLayout :layout-size="layoutSize">
+        <!-- 1x1 极小尺寸：精细的唱片/播放状态 -->
+        <template #1x1>
+          <div class="music-tile-1x1">
+            <div class="vinyl-wrapper-mini">
+              <div class="vinyl-disc-mini" :style="{ background: currentTrack.coverGradient }">
+                <div class="vinyl-grooves"></div>
+                <div class="vinyl-center-hole"></div>
+              </div>
+              <button class="mini-play-btn" @click.stop="togglePlay">
+                <span class="material-symbols-outlined">{{ isPlaying ? 'pause' : 'play_arrow' }}</span>
+              </button>
             </div>
           </div>
-        </div>
+        </template>
 
-        <div class="middle-progress">
-          <div class="progress-bar" @click="handleProgressBarClick">
-            <div
-              class="progress-fill"
-              :style="{ width: `${(currentTime / currentTrack.duration) * 100}%` }"
-            ></div>
-          </div>
-          <div class="time-labels">
-            <span>{{ formatTime(currentTime) }}</span>
-            <span>{{ formatTime(currentTrack.duration) }}</span>
-          </div>
-        </div>
-
-        <div class="bottom-controls">
-          <button class="control-btn" @click.stop="handlePrev">
-            <span class="material-symbols-outlined">skip_previous</span>
-          </button>
-          <button class="control-btn play-main" @click.stop="togglePlay">
-            <span class="material-symbols-outlined">{{ isPlaying ? 'pause' : 'play_arrow' }}</span>
-          </button>
-          <button class="control-btn" @click.stop="handleNext">
-            <span class="material-symbols-outlined">skip_next</span>
-          </button>
-          <button class="control-btn volume-btn" @click.stop="toggleMute">
-            <span class="material-symbols-outlined">
-              {{ isMuted ? 'volume_off' : volume > 0.5 ? 'volume_up' : 'volume_down' }}
-            </span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 2x4 宽磁贴尺寸：沉浸式黑胶 + 滚动歌词面板 -->
-      <div v-else-if="layoutSize === '2x4'" class="music-tile-2x4">
-        <!-- 左侧：播放器黑胶及基础交互 -->
-        <div class="player-left">
-          <div class="vinyl-container-large">
-            <div class="vinyl-disc-large" :style="{ background: currentTrack.coverGradient }">
-              <div class="vinyl-grooves"></div>
-              <div class="vinyl-center-hole"></div>
+        <!-- 1x2 扁长尺寸：左盘右控 -->
+        <template #1x2>
+          <div class="music-tile-1x2">
+            <div class="vinyl-section">
+              <div class="vinyl-disc" :style="{ background: currentTrack.coverGradient }">
+                <div class="vinyl-grooves"></div>
+                <div class="vinyl-center-hole"></div>
+              </div>
             </div>
-            <div class="needle-large" :class="{ active: isPlaying }"></div>
-          </div>
-
-          <div class="player-left-meta">
-            <h3 class="track-title-large text-truncate">{{ currentTrack.title }}</h3>
-            <p class="track-artist-large text-truncate">
-              {{ currentTrack.artist }} • 《{{ currentTrack.album }}》
-            </p>
-          </div>
-
-          <div class="progress-section">
-            <div class="progress-bar" @click="handleProgressBarClick">
-              <div
-                class="progress-fill"
-                :style="{ width: `${(currentTime / currentTrack.duration) * 100}%` }"
-              ></div>
-            </div>
-            <div class="time-labels">
-              <span>{{ formatTime(currentTime) }}</span>
-              <span>{{ formatTime(currentTrack.duration) }}</span>
-            </div>
-          </div>
-
-          <div class="controls-section">
-            <button class="control-btn" @click.stop="handlePrev">
-              <span class="material-symbols-outlined">skip_previous</span>
-            </button>
-            <button class="control-btn play-large" @click.stop="togglePlay">
-              <span class="material-symbols-outlined">{{
-                isPlaying ? 'pause' : 'play_arrow'
-              }}</span>
-            </button>
-            <button class="control-btn" @click.stop="handleNext">
-              <span class="material-symbols-outlined">skip_next</span>
-            </button>
-            <button class="control-btn volume-btn" @click.stop="toggleMute">
-              <span class="material-symbols-outlined">
-                {{ isMuted ? 'volume_off' : volume > 0.5 ? 'volume_up' : 'volume_down' }}
-              </span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 右侧：完整滚动歌词面板 -->
-        <div class="player-right-lyrics">
-          <div class="lyrics-header">
-            <span>歌词同步</span>
-            <span class="badge-live">LIVE</span>
-          </div>
-          <div class="lyrics-list-container">
-            <div
-              class="lyrics-list-scroller"
-              :style="{ transform: `translateY(-${Math.max(0, activeLyricIndex - 2) * 32}px)` }"
-            >
-              <div
-                v-for="(line, index) in currentTrack.lyrics"
-                :key="index"
-                class="lyric-line"
-                :class="{ active: index === activeLyricIndex }"
-                @click="currentTime = line.time"
-              >
-                {{ line.text }}
+            <div class="info-and-control">
+              <div class="track-meta">
+                <span class="track-title-text">{{ currentTrack.title }}</span>
+                <span class="track-artist-text">{{ currentTrack.artist }}</span>
+              </div>
+              <div class="control-row">
+                <button class="control-btn" @click.stop="handlePrev">
+                  <span class="material-symbols-outlined">skip_previous</span>
+                </button>
+                <button class="control-btn play-main" @click.stop="togglePlay">
+                  <span class="material-symbols-outlined">{{
+                    isPlaying ? 'pause' : 'play_arrow'
+                  }}</span>
+                </button>
+                <button class="control-btn" @click.stop="handleNext">
+                  <span class="material-symbols-outlined">skip_next</span>
+                </button>
               </div>
             </div>
           </div>
-        </div>
-      </div>
+        </template>
+
+        <!-- 2x1 窄高尺寸：上下层叠 -->
+        <template #2x1>
+          <div class="music-tile-2x1">
+            <div class="vinyl-container-vertical">
+              <div class="vinyl-disc" :style="{ background: currentTrack.coverGradient }">
+                <div class="vinyl-grooves"></div>
+                <div class="vinyl-center-hole"></div>
+              </div>
+              <div class="needle" :class="{ active: isPlaying }"></div>
+            </div>
+            <div class="vertical-meta">
+              <div class="track-title-text text-truncate">{{ currentTrack.title }}</div>
+              <div class="track-artist-text text-truncate">{{ currentTrack.artist }}</div>
+            </div>
+            <div class="control-row">
+              <button class="control-btn play-main" @click.stop="togglePlay">
+                <span class="material-symbols-outlined">{{ isPlaying ? 'pause' : 'play_arrow' }}</span>
+              </button>
+              <button class="control-btn" @click.stop="handleNext">
+                <span class="material-symbols-outlined">skip_next</span>
+              </button>
+            </div>
+          </div>
+        </template>
+
+        <!-- 2x2 标准网格：黑胶、信息、歌词与控制 -->
+        <template #2x2>
+          <div class="music-tile-2x2">
+            <div class="top-row">
+              <div class="vinyl-container">
+                <div class="vinyl-disc" :style="{ background: currentTrack.coverGradient }">
+                  <div class="vinyl-grooves"></div>
+                  <div class="vinyl-center-hole"></div>
+                </div>
+                <div class="needle" :class="{ active: isPlaying }"></div>
+              </div>
+              <div class="track-info">
+                <div class="track-title-text">{{ currentTrack.title }}</div>
+                <div class="track-artist-text">{{ currentTrack.artist }}</div>
+                <div class="lyric-preview-small text-truncate">
+                  {{ activeLyricText }}
+                </div>
+              </div>
+            </div>
+
+            <div class="middle-progress">
+              <div class="progress-bar no-widget-click" @click="handleProgressBarClick">
+                <div
+                  class="progress-fill"
+                  :style="{ width: `${(currentTime / currentTrack.duration) * 100}%` }"
+                ></div>
+              </div>
+              <div class="time-labels">
+                <span>{{ formatTime(currentTime) }}</span>
+                <span>{{ formatTime(currentTrack.duration) }}</span>
+              </div>
+            </div>
+
+            <div class="bottom-controls">
+              <button class="control-btn" @click.stop="handlePrev">
+                <span class="material-symbols-outlined">skip_previous</span>
+              </button>
+              <button class="control-btn play-main" @click.stop="togglePlay">
+                <span class="material-symbols-outlined">{{ isPlaying ? 'pause' : 'play_arrow' }}</span>
+              </button>
+              <button class="control-btn" @click.stop="handleNext">
+                <span class="material-symbols-outlined">skip_next</span>
+              </button>
+              <button class="control-btn volume-btn" @click.stop="toggleMute">
+                <span class="material-symbols-outlined">
+                  {{ isMuted ? 'volume_off' : volume > 0.5 ? 'volume_up' : 'volume_down' }}
+                </span>
+              </button>
+            </div>
+          </div>
+        </template>
+
+        <!-- 2x4 宽磁贴尺寸：沉浸式黑胶 + 滚动歌词面板 -->
+        <template #2x4>
+          <div class="music-tile-2x4">
+            <!-- 左侧：播放器黑胶及基础交互 -->
+            <div class="player-left">
+              <div class="vinyl-container-large">
+                <div class="vinyl-disc-large" :style="{ background: currentTrack.coverGradient }">
+                  <div class="vinyl-grooves"></div>
+                  <div class="vinyl-center-hole"></div>
+                </div>
+                <div class="needle-large" :class="{ active: isPlaying }"></div>
+              </div>
+
+              <div class="player-left-meta">
+                <h3 class="track-title-large text-truncate">{{ currentTrack.title }}</h3>
+                <p class="track-artist-large text-truncate">
+                  {{ currentTrack.artist }} • 《{{ currentTrack.album }}》
+                </p>
+              </div>
+
+              <div class="progress-section">
+                <div class="progress-bar no-widget-click" @click="handleProgressBarClick">
+                  <div
+                    class="progress-fill"
+                    :style="{ width: `${(currentTime / currentTrack.duration) * 100}%` }"
+                  ></div>
+                </div>
+                <div class="time-labels">
+                  <span>{{ formatTime(currentTime) }}</span>
+                  <span>{{ formatTime(currentTrack.duration) }}</span>
+                </div>
+              </div>
+
+              <div class="controls-section">
+                <button class="control-btn" @click.stop="handlePrev">
+                  <span class="material-symbols-outlined">skip_previous</span>
+                </button>
+                <button class="control-btn play-large" @click.stop="togglePlay">
+                  <span class="material-symbols-outlined">{{
+                    isPlaying ? 'pause' : 'play_arrow'
+                  }}</span>
+                </button>
+                <button class="control-btn" @click.stop="handleNext">
+                  <span class="material-symbols-outlined">skip_next</span>
+                </button>
+                <button class="control-btn volume-btn" @click.stop="toggleMute">
+                  <span class="material-symbols-outlined">
+                    {{ isMuted ? 'volume_off' : volume > 0.5 ? 'volume_up' : 'volume_down' }}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 右侧：完整滚动歌词面板 -->
+            <div class="player-right-lyrics">
+              <div class="lyrics-header">
+                <span>歌词同步</span>
+                <span class="badge-live">LIVE</span>
+              </div>
+              <div class="lyrics-list-container">
+                <div
+                  class="lyrics-list-scroller"
+                  :style="{ transform: `translateY(-${Math.max(0, activeLyricIndex - 2) * 32}px)` }"
+                >
+                  <div
+                    v-for="(line, index) in currentTrack.lyrics"
+                    :key="index"
+                    class="lyric-line no-widget-click"
+                    :class="{ active: index === activeLyricIndex }"
+                    @click.stop="currentTime = line.time"
+                  >
+                    {{ line.text }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </template>
+      </WidgetLayout>
     </div>
-    
   </WidgetShell>
 </template>
 
 <style scoped>
-
-
 .music-widget {
-  width: var(--tile-w) !important;
-  height: var(--tile-h) !important;
-  border-radius: var(--widget-radius) !important;
-  
-  
   background: linear-gradient(135deg, #1e1e24, #121215);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  
-  overflow: hidden;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3);
-  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-  color: #ffffff;
-  user-select: none;
-  cursor: pointer;
-}
-
-.music-widget:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.4);
-  border-color: rgba(255, 255, 255, 0.15);
 }
 
 

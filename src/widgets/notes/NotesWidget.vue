@@ -4,7 +4,7 @@ import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 import WidgetCardHeader from '../../components/itab/WidgetCardHeader.vue'
 import WidgetEmpty from '../../components/itab/WidgetEmpty.vue'
-import { useWidgetClick } from '../../composables/useWidgetClick'
+import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 // 接收外部传入的小组件尺寸参数（例如：1x1, 1x2, 2x1, 2x2, 2x4 等）
@@ -98,7 +98,9 @@ const notes = useWidgetStorage<NoteEntry[]>(notesStorageKey, [], {
       updatedAt: '2026-6-4 10:44:57',
       pinned: false
     }]
-  }
+  },
+  driver: 'indexedDB',
+  debounce: 300
 })
 const activeNoteId = ref(localStorage.getItem(activeNoteStorageKey) || notes.value[0]?.id || '')
 if (!notes.value.some((note) => note.id === activeNoteId.value) && notes.value[0]) {
@@ -200,14 +202,6 @@ function handleKeydown(event: KeyboardEvent) {
   }
 }
 
-const {
-  onPointerDown: handlePointerDown,
-  onPointerMove: handlePointerMove,
-  onPointerUp: openDetailPanel,
-} = useWidgetClick((event) => {
-  if (isEditing.value) return
-  showDetailPanel.value = true
-})
 function closeDetailPanel() {
   saveNote()
   showDetailPanel.value = false
@@ -275,58 +269,131 @@ function deleteNote(noteId: string) {
 </script>
 
 <template>
-  <!-- 最外层包裹容器，绑定当前尺寸的 class，以便做特异性布局 -->
-  <WidgetShell :layout-size="layoutSize" :title="title">
-    <!-- 备忘录卡片主体，绑定尺寸 class，支持双击进入编辑模式，以及单击唤出详情面板 -->
+  <WidgetShell :layout-size="layoutSize" :title="title" @click="showDetailPanel = true">
     <article
       class="note-widget"
       :class="`note-widget-${layoutSize}`"
       :aria-label="title"
-      @pointerdown="handlePointerDown"
-      @pointermove="handlePointerMove"
-      @pointerup="openDetailPanel"
     >
-      <!-- 卡片顶部的标题栏 -->
-      <header class="note-title-bar">
-        <h2>{{ title }}</h2>
-      </header>
-
-      <!-- 卡片内容区域，双击触发编辑状态 -->
-      <div class="note-body">
-        <!-- 信纸背景的虚线装饰 -->
-        <span class="note-rule"></span>
-        <span class="note-rule"></span>
-
-        <!-- 如果不是 1x1/1x2 极小尺寸，则渲染正文内容 -->
-        <template v-if="!isTitleOnly">
-          <!-- 编辑模式：显示日期输入框 -->
-          <input
-            v-if="isEditing"
-            v-model="dateText"
-            class="note-input note-row-date"
-            placeholder="日期"
-            @blur="saveNote"
-            @keydown="handleKeydown"
-          />
-          <!-- 预览模式：显示日期列表 -->
-          <div v-else class="note-date-list">
-            <p v-for="noteDate in tileNoteDates" :key="noteDate" class="note-row note-row-date">
-              {{ noteDate }}
-            </p>
+      <WidgetLayout :layout-size="layoutSize">
+        <!-- 1x1极小尺寸 -->
+        <template #1x1>
+          <header class="note-title-bar">
+            <h2>{{ title }}</h2>
+          </header>
+          <div class="note-body">
+            <span class="note-rule"></span>
+            <span class="note-rule"></span>
           </div>
-
-          <!-- 编辑模式：显示内容多行输入框 -->
-          <textarea
-            v-if="isEditing"
-            v-model="contentText"
-            class="note-textarea note-row-content"
-            placeholder="备忘内容"
-            @blur="saveNote"
-            @keydown="handleKeydown"
-          />
-          <!-- 非编辑状态下日期列表已经承载磁贴预览 -->
         </template>
-      </div>
+
+        <!-- 1x2扁长尺寸 -->
+        <template #1x2>
+          <header class="note-title-bar">
+            <h2>{{ title }}</h2>
+          </header>
+          <div class="note-body">
+            <span class="note-rule"></span>
+            <span class="note-rule"></span>
+          </div>
+        </template>
+
+        <!-- 2x1窄高尺寸 -->
+        <template #2x1>
+          <header class="note-title-bar">
+            <h2>{{ title }}</h2>
+          </header>
+          <div class="note-body">
+            <span class="note-rule"></span>
+            <span class="note-rule"></span>
+            <input
+              v-if="isEditing"
+              v-model="dateText"
+              class="note-input note-row-date"
+              placeholder="日期"
+              @blur="saveNote"
+              @keydown="handleKeydown"
+            />
+            <div v-else class="note-date-list">
+              <p v-for="noteDate in tileNoteDates" :key="noteDate" class="note-row note-row-date">
+                {{ noteDate }}
+              </p>
+            </div>
+            <textarea
+              v-if="isEditing"
+              v-model="contentText"
+              class="note-textarea note-row-content"
+              placeholder="备忘内容"
+              @blur="saveNote"
+              @keydown="handleKeydown"
+            />
+          </div>
+        </template>
+
+        <!-- 2x2标准网格尺寸 -->
+        <template #2x2>
+          <header class="note-title-bar">
+            <h2>{{ title }}</h2>
+          </header>
+          <div class="note-body">
+            <span class="note-rule"></span>
+            <span class="note-rule"></span>
+            <input
+              v-if="isEditing"
+              v-model="dateText"
+              class="note-input note-row-date"
+              placeholder="日期"
+              @blur="saveNote"
+              @keydown="handleKeydown"
+            />
+            <div v-else class="note-date-list">
+              <p v-for="noteDate in tileNoteDates" :key="noteDate" class="note-row note-row-date">
+                {{ noteDate }}
+              </p>
+            </div>
+            <textarea
+              v-if="isEditing"
+              v-model="contentText"
+              class="note-textarea note-row-content"
+              placeholder="备忘内容"
+              @blur="saveNote"
+              @keydown="handleKeydown"
+            />
+          </div>
+        </template>
+
+        <!-- 2x4宽屏大尺寸 -->
+        <template #2x4>
+          <header class="note-title-bar">
+            <h2>{{ title }}</h2>
+          </header>
+          <div class="note-body">
+            <span class="note-rule"></span>
+            <span class="note-rule"></span>
+            <input
+              v-if="isEditing"
+              v-model="dateText"
+              class="note-input note-row-date"
+              placeholder="日期"
+              @blur="saveNote"
+              @keydown="handleKeydown"
+            />
+            <div v-else class="note-date-list">
+              <p v-for="noteDate in tileNoteDates" :key="noteDate" class="note-row note-row-date">
+                {{ noteDate }}
+              </p>
+            </div>
+            <textarea
+              v-if="isEditing"
+              v-model="contentText"
+              class="note-textarea note-row-content"
+              placeholder="备忘内容"
+              @blur="saveNote"
+              @keydown="handleKeydown"
+            />
+          </div>
+        </template>
+      </WidgetLayout>
     </article>
 
     <!-- 磁贴下方在桌面上显示的组件名称标签 -->
@@ -448,33 +515,8 @@ function deleteNote(noteId: string) {
 
 
 .note-widget {
-  width: var(--tile-w) !important;
-  height: var(--tile-h) !important;
-  border-radius: var(--widget-radius) !important;
-  display: flex;
-  min-width: 0;
-  min-height: 0;
-  flex-direction: column;
-  overflow: hidden;
-  box-sizing: border-box;
-  border: 0;
-  
   background: rgba(203, 220, 210, 0.82); /* 磨砂绿背景 */
   color: #51675f;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 20px 48px rgba(0, 0, 0, 0.12);
-  transition:
-    filter 220ms ease,
-    transform 220ms ease;
-  cursor: pointer;
-  touch-action: none;
-}
-
-/* 悬停时的微交互动画 */
-.note-widget:hover {
-  filter: saturate(1.05);
-  transform: scale(1.02);
 }
 
 /* 桌面小标签样式 */

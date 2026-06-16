@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
-import { useWidgetClick } from '../../composables/useWidgetClick'
+import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 const props = defineProps<{
@@ -322,20 +322,15 @@ async function startSpeedTest() {
   }, 2000)
 }
 
-// Drag & Click Safety logic
-const {
-  onPointerDown: handlePointerDown,
-  onPointerMove: handlePointerMove,
-  onPointerUp: handlePointerUp,
-} = useWidgetClick((event) => {
+function onWidgetClick(event: MouseEvent) {
   const target = event.target as HTMLElement
-  if (target.closest('.action-btn') || target.closest('.no-trigger')) {
+  if (target.closest('.action-btn') || target.closest('.no-trigger') || target.closest('button') || target.closest('input') || target.closest('select')) {
     return
   }
   showDetailDrawer.value = true
   runDiagnostics()
   testAllNodes()
-})
+}
 
 // Keep updating simulator in background
 function startSimTimer() {
@@ -407,224 +402,233 @@ const currentThemeClass = computed(() => `theme-${settings.value.theme}`)
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" title="网速诊断" :class="[currentThemeClass]">
+  <WidgetShell :layout-size="layoutSize" title="网速诊断" :class="[currentThemeClass]" @click="onWidgetClick">
     <article
       class="netspeed-widget"
       :class="[`netspeed-widget-${layoutSize}`]"
-      @pointerdown="handlePointerDown"
-      @pointermove="handlePointerMove"
-      @pointerup="handlePointerUp"
     >
-      <!-- ================= 1x1 Layout ================= -->
-      <div v-if="layoutSize === '1x1'" class="layout-body-1x1">
-        <span class="material-symbols-outlined metric-main-icon">speed</span>
-        <div class="minimal-speed-wrap">
-          <span class="val">{{ speedDisplay }}</span>
-          <span class="unit">{{ settings.unit }}</span>
-        </div>
-        <span class="indicator-dot" :class="speedQuality"></span>
-      </div>
-
-      <!-- ================= 1x2 Layout ================= -->
-      <div v-else-if="layoutSize === '1x2'" class="layout-body-1x2">
-        <div class="left-spec">
-          <span class="material-symbols-outlined down-arrow no-trigger">arrow_downward</span>
-          <div class="val-block">
-            <span class="val">{{ speedDisplay }}</span>
-            <span class="unit">{{ settings.unit }}</span>
-          </div>
-        </div>
-        <div class="divider"></div>
-        <div class="right-spec">
-          <div class="mini-spec-row">
-            <span class="material-symbols-outlined mini-icon no-trigger">arrow_upward</span>
-            <span class="mono">{{ uploadDisplay }}</span>
-            <span class="unit-text">{{ settings.unit }}</span>
-          </div>
-          <div class="mini-spec-row">
-            <span class="material-symbols-outlined mini-icon no-trigger">network_ping</span>
-            <span class="mono">{{ latency }}ms</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- ================= 2x1 Layout ================= -->
-      <div v-else-if="layoutSize === '2x1'" class="layout-body-2x1">
-        <div class="section down-section">
-          <span class="material-symbols-outlined spec-icon no-trigger">arrow_downward</span>
-          <div class="stack">
-            <span class="stack-label">下载</span>
-            <div class="digits">
+      <WidgetLayout :layout-size="layoutSize">
+        <!-- ================= 1x1 Layout ================= -->
+        <template #1x1>
+          <div class="layout-body-1x1">
+            <span class="material-symbols-outlined metric-main-icon">speed</span>
+            <div class="minimal-speed-wrap">
               <span class="val">{{ speedDisplay }}</span>
               <span class="unit">{{ settings.unit }}</span>
             </div>
+            <span class="indicator-dot" :class="speedQuality"></span>
           </div>
-        </div>
-        <div class="horiz-divider"></div>
-        <div class="section up-section">
-          <span class="material-symbols-outlined spec-icon no-trigger">arrow_upward</span>
-          <div class="stack">
-            <span class="stack-label">上传</span>
-            <div class="digits">
-              <span class="val">{{ uploadDisplay }}</span>
-              <span class="unit">{{ settings.unit }}</span>
-            </div>
-          </div>
-        </div>
-        <div class="bottom-ping">
-          <span class="pulse-light" :class="getLatencyClass(latency)"></span>
-          <span>延迟: {{ latency }}ms</span>
-        </div>
-      </div>
+        </template>
 
-      <!-- ================= 2x2 Layout ================= -->
-      <div v-else-if="layoutSize === '2x2'" class="layout-body-2x2">
-        <header class="widget-header no-trigger">
-          <span class="title">网络测速</span>
-          <button
-            class="action-btn test-trigger"
-            @click.stop="startSpeedTest"
-            :disabled="isTesting"
-          >
-            <span class="material-symbols-outlined" :class="{ spinning: isTesting }">
-              {{ isTesting ? 'sync' : 'play_arrow' }}
-            </span>
-            <span>{{ isTesting ? '测速中...' : '开始测速' }}</span>
-          </button>
-        </header>
-
-        <!-- Gauge Dial Component -->
-        <div class="gauge-container">
-          <svg viewBox="0 0 100 100" class="gauge-svg">
-            <!-- Background Arc -->
-            <path
-              d="M 15 80 A 45 45 0 1 1 85 80"
-              fill="none"
-              stroke="rgba(255,255,255,0.06)"
-              stroke-width="7"
-              stroke-linecap="round"
-            />
-            <!-- Fill Arc -->
-            <path
-              d="M 15 80 A 45 45 0 1 1 85 80"
-              fill="none"
-              stroke="var(--primary-glow)"
-              stroke-width="7"
-              stroke-linecap="round"
-              stroke-dasharray="212"
-              :stroke-dashoffset="
-                212 - 212 * Math.min(1, downloadSpeed / (settings.bandwidthLevel / 8))
-              "
-              class="gauge-fill"
-            />
-          </svg>
-          <div class="gauge-readout">
-            <span class="readout-val">{{ speedDisplay }}</span>
-            <span class="readout-unit">{{ settings.unit }}</span>
-          </div>
-        </div>
-
-        <footer class="widget-footer-grid no-trigger">
-          <div class="footer-stat">
-            <span class="label">上传 speed</span>
-            <span class="val-mono"
-              >{{ uploadDisplay }} <span class="unit-small">{{ settings.unit }}</span></span
-            >
-          </div>
-          <div class="footer-stat">
-            <span class="label">Ping 延迟</span>
-            <span class="val-mono text-glow">{{ latency }}<span class="unit-small">ms</span></span>
-          </div>
-        </footer>
-      </div>
-
-      <!-- ================= 2x4 Layout ================= -->
-      <div v-else-if="layoutSize === '2x4'" class="layout-body-2x4">
-        <!-- Left half: Gauge + mini stats -->
-        <div class="pane-left">
-          <header class="widget-header no-trigger">
-            <span class="title">网络核心诊断</span>
-            <button
-              class="action-btn test-trigger"
-              @click.stop="startSpeedTest"
-              :disabled="isTesting"
-            >
-              <span class="material-symbols-outlined" :class="{ spinning: isTesting }">
-                {{ isTesting ? 'sync' : 'play_arrow' }}
-              </span>
-              <span>{{ isTesting ? '测速中...' : '开始' }}</span>
-            </button>
-          </header>
-
-          <div class="dashboard-gauge-box">
-            <div class="speed-dial-mini">
-              <span class="dial-val">{{ speedDisplay }}</span>
-              <span class="dial-unit">{{ settings.unit }}</span>
-            </div>
-            <div class="speed-stats-block">
-              <div class="stat-line">
-                <span class="dot-desc"><span class="bullet down"></span>下载:</span>
-                <span class="stat-num">{{ speedDisplay }} {{ settings.unit }}</span>
+        <!-- ================= 1x2 Layout ================= -->
+        <template #1x2>
+          <div class="layout-body-1x2">
+            <div class="left-spec">
+              <span class="material-symbols-outlined down-arrow no-trigger">arrow_downward</span>
+              <div class="val-block">
+                <span class="val">{{ speedDisplay }}</span>
+                <span class="unit">{{ settings.unit }}</span>
               </div>
-              <div class="stat-line">
-                <span class="dot-desc"><span class="bullet up"></span>上传:</span>
-                <span class="stat-num">{{ uploadDisplay }} {{ settings.unit }}</span>
+            </div>
+            <div class="divider"></div>
+            <div class="right-spec">
+              <div class="mini-spec-row">
+                <span class="material-symbols-outlined mini-icon no-trigger">arrow_upward</span>
+                <span class="mono">{{ uploadDisplay }}</span>
+                <span class="unit-text">{{ settings.unit }}</span>
               </div>
-              <div class="stat-line">
-                <span class="dot-desc"><span class="bullet ping"></span>延迟:</span>
-                <span class="stat-num">{{ latency }} ms</span>
+              <div class="mini-spec-row">
+                <span class="material-symbols-outlined mini-icon no-trigger">network_ping</span>
+                <span class="mono">{{ latency }}ms</span>
               </div>
             </div>
           </div>
+        </template>
 
-          <!-- Sparkline representation of speed fluctuations -->
-          <div class="sparkline-wrapper no-trigger">
-            <div
-              v-for="(pt, idx) in history"
-              :key="idx"
-              class="spark-bar"
-              :style="{
-                height: `${Math.min(100, (pt.down / (settings.bandwidthLevel / 8)) * 100)}%`,
-                opacity: 0.3 + (idx / 20) * 0.7,
-              }"
-            ></div>
-          </div>
-        </div>
-
-        <!-- Right half: Quick Nodes + Status Checklist -->
-        <div class="pane-right no-trigger">
-          <div class="quick-header">
-            <span>核心网站时延</span>
-            <button class="icon-action-btn" @click.stop="testAllNodes" title="重新测试延迟">
-              <span class="material-symbols-outlined" style="font-size: 13px">refresh</span>
-            </button>
-          </div>
-
-          <div class="mini-node-grid">
-            <div v-for="node in nodes.slice(0, 4)" :key="node.id" class="node-badge">
-              <span class="node-dot" :class="getLatencyClass(node.latency)"></span>
-              <span class="node-name">{{ node.label }}</span>
-              <span class="node-ms">{{ node.latency !== null ? `${node.latency}ms` : '--' }}</span>
+        <!-- ================= 2x1 Layout ================= -->
+        <template #2x1>
+          <div class="layout-body-2x1">
+            <div class="section down-section">
+              <span class="material-symbols-outlined spec-icon no-trigger">arrow_downward</span>
+              <div class="stack">
+                <span class="stack-label">下载</span>
+                <div class="digits">
+                  <span class="val">{{ speedDisplay }}</span>
+                  <span class="unit">{{ settings.unit }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="horiz-divider"></div>
+            <div class="section up-section">
+              <span class="material-symbols-outlined spec-icon no-trigger">arrow_upward</span>
+              <div class="stack">
+                <span class="stack-label">上传</span>
+                <div class="digits">
+                  <span class="val">{{ uploadDisplay }}</span>
+                  <span class="unit">{{ settings.unit }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="bottom-ping">
+              <span class="pulse-light" :class="getLatencyClass(latency)"></span>
+              <span>延迟: {{ latency }}ms</span>
             </div>
           </div>
+        </template>
 
-          <div class="quick-diagnostics-checklist">
-            <div v-for="item in diagnostics.slice(0, 3)" :key="item.key" class="check-item">
-              <span class="material-symbols-outlined check-icon" :class="item.status">
-                {{
-                  item.status === 'success'
-                    ? 'check_circle'
-                    : item.status === 'checking'
-                      ? 'sync'
-                      : 'warning'
-                }}
-              </span>
-              <span class="check-label">{{ item.name }}</span>
-              <span class="check-status-text" :class="item.status">{{ item.result }}</span>
+        <!-- ================= 2x2 Layout ================= -->
+        <template #2x2>
+          <div class="layout-body-2x2">
+            <header class="widget-header no-trigger">
+              <span class="title">网络测速</span>
+              <button
+                class="action-btn test-trigger"
+                @click.stop="startSpeedTest"
+                :disabled="isTesting"
+              >
+                <span class="material-symbols-outlined" :class="{ spinning: isTesting }">
+                  {{ isTesting ? 'sync' : 'play_arrow' }}
+                </span>
+                <span>{{ isTesting ? '测速中...' : '开始测速' }}</span>
+              </button>
+            </header>
+
+            <!-- Gauge Dial Component -->
+            <div class="gauge-container">
+              <svg viewBox="0 0 100 100" class="gauge-svg">
+                <!-- Background Arc -->
+                <path
+                  d="M 15 80 A 45 45 0 1 1 85 80"
+                  fill="none"
+                  stroke="rgba(255,255,255,0.06)"
+                  stroke-width="7"
+                  stroke-linecap="round"
+                />
+                <!-- Fill Arc -->
+                <path
+                  d="M 15 80 A 45 45 0 1 1 85 80"
+                  fill="none"
+                  stroke="var(--primary-glow)"
+                  stroke-width="7"
+                  stroke-linecap="round"
+                  stroke-dasharray="212"
+                  :stroke-dashoffset="
+                    212 - 212 * Math.min(1, downloadSpeed / (settings.bandwidthLevel / 8))
+                  "
+                  class="gauge-fill"
+                />
+              </svg>
+              <div class="gauge-readout">
+                <span class="readout-val">{{ speedDisplay }}</span>
+                <span class="readout-unit">{{ settings.unit }}</span>
+              </div>
+            </div>
+
+            <footer class="widget-footer-grid no-trigger">
+              <div class="footer-stat">
+                <span class="label">上传 speed</span>
+                <span class="val-mono"
+                  >{{ uploadDisplay }} <span class="unit-small">{{ settings.unit }}</span></span
+                >
+              </div>
+              <div class="footer-stat">
+                <span class="label">Ping 延迟</span>
+                <span class="val-mono text-glow">{{ latency }}<span class="unit-small">ms</span></span>
+              </div>
+            </footer>
+          </div>
+        </template>
+
+        <!-- ================= 2x4 Layout ================= -->
+        <template #2x4>
+          <div class="layout-body-2x4">
+            <!-- Left half: Gauge + mini stats -->
+            <div class="pane-left">
+              <header class="widget-header no-trigger">
+                <span class="title">网络核心诊断</span>
+                <button
+                  class="action-btn test-trigger"
+                  @click.stop="startSpeedTest"
+                  :disabled="isTesting"
+                >
+                  <span class="material-symbols-outlined" :class="{ spinning: isTesting }">
+                    {{ isTesting ? 'sync' : 'play_arrow' }}
+                  </span>
+                  <span>{{ isTesting ? '测速中...' : '开始' }}</span>
+                </button>
+              </header>
+
+              <div class="dashboard-gauge-box">
+                <div class="speed-dial-mini">
+                  <span class="dial-val">{{ speedDisplay }}</span>
+                  <span class="dial-unit">{{ settings.unit }}</span>
+                </div>
+                <div class="speed-stats-block">
+                  <div class="stat-line">
+                    <span class="dot-desc"><span class="bullet down"></span>下载:</span>
+                    <span class="stat-num">{{ speedDisplay }} {{ settings.unit }}</span>
+                  </div>
+                  <div class="stat-line">
+                    <span class="dot-desc"><span class="bullet up"></span>上传:</span>
+                    <span class="stat-num">{{ uploadDisplay }} {{ settings.unit }}</span>
+                  </div>
+                  <div class="stat-line">
+                    <span class="dot-desc"><span class="bullet ping"></span>延迟:</span>
+                    <span class="stat-num">{{ latency }} ms</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sparkline representation of speed fluctuations -->
+              <div class="sparkline-wrapper no-trigger">
+                <div
+                  v-for="(pt, idx) in history"
+                  :key="idx"
+                  class="spark-bar"
+                  :style="{
+                    height: `${Math.min(100, (pt.down / (settings.bandwidthLevel / 8)) * 100)}%`,
+                    opacity: 0.3 + (idx / 20) * 0.7,
+                  }"
+                ></div>
+              </div>
+            </div>
+
+            <!-- Right half: Quick Nodes + Status Checklist -->
+            <div class="pane-right no-trigger">
+              <div class="quick-header">
+                <span>核心网站时延</span>
+                <button class="icon-action-btn" @click.stop="testAllNodes" title="重新测试延迟">
+                  <span class="material-symbols-outlined" style="font-size: 13px">refresh</span>
+                </button>
+              </div>
+
+              <div class="mini-node-grid">
+                <div v-for="node in nodes.slice(0, 4)" :key="node.id" class="node-badge">
+                  <span class="node-dot" :class="getLatencyClass(node.latency)"></span>
+                  <span class="node-name">{{ node.label }}</span>
+                  <span class="node-ms">{{ node.latency !== null ? `${node.latency}ms` : '--' }}</span>
+                </div>
+              </div>
+
+              <div class="quick-diagnostics-checklist">
+                <div v-for="item in diagnostics.slice(0, 3)" :key="item.key" class="check-item">
+                  <span class="material-symbols-outlined check-icon" :class="item.status">
+                    {{
+                      item.status === 'success'
+                        ? 'check_circle'
+                        : item.status === 'checking'
+                          ? 'sync'
+                          : 'warning'
+                    }}
+                  </span>
+                  <span class="check-label">{{ item.name }}</span>
+                  <span class="check-status-text" :class="item.status">{{ item.result }}</span>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
+        </template>
+      </WidgetLayout>
     </article>
 
     <!-- Desktop card label -->
@@ -938,37 +942,17 @@ const currentThemeClass = computed(() => `theme-${settings.value.theme}`)
 
 
 .netspeed-widget {
-  width: var(--tile-w) !important;
-  height: var(--tile-h) !important;
-  border-radius: var(--widget-radius) !important;
+  width: 100%;
+  height: 100%;
   display: flex;
   min-width: 0;
   min-height: 0;
   flex-direction: column;
-  overflow: hidden;
   box-sizing: border-box;
-  border: 0;
-  
   background: var(--bg-gradient);
   color: #ffffff;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 16px 36px rgba(0, 0, 0, 0.25);
-  transition:
-    filter 220ms ease,
-    transform 220ms ease;
-  transform-origin: left top;
-  cursor: pointer;
-  touch-action: none;
-  
-  
   padding: 16px;
   justify-content: space-between;
-}
-
-.netspeed-widget:hover {
-  filter: brightness(1.04) saturate(1.02);
-  transform: scale(1.02);
 }
 
 

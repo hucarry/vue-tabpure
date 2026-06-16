@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
-import { useWidgetClick } from '../../composables/useWidgetClick'
+import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 const props = defineProps<{
@@ -223,15 +223,6 @@ watch(
   },
 )
 
-// --- Drag & Click Safety ---
-const {
-  onPointerDown: handlePointerDown,
-  onPointerMove: handlePointerMove,
-  onPointerUp: handlePointerUp,
-} = useWidgetClick((event) => {
-  thump(event)
-})
-
 // --- Statistics Helpers ---
 const last7DaysData = computed(() => {
   const list = []
@@ -278,16 +269,17 @@ onMounted(() => {
     stopAutoplay()
   })
 })
+
+function saveConfig() {
+  // config 是 useWidgetStorage 响应式 ref，此处无需手动操作，仅供模板声明使用
+}
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" title="电子木鱼" :class="[`theme-${config.theme}`]">
+  <WidgetShell :layout-size="layoutSize" title="电子木鱼" :class="[`theme-${config.theme}`]" @click="thump($event)">
     <article
       class="woodenfish-widget"
       :class="[`woodenfish-widget-${layoutSize}`]"
-      @pointerdown="handlePointerDown"
-      @pointermove="handlePointerMove"
-      @pointerup="handlePointerUp"
     >
       <!-- Click Ripple Floating Texts -->
       <div class="floating-texts-container">
@@ -326,159 +318,12 @@ onMounted(() => {
         </button>
       </div>
 
-      <!-- 1x1 Minimal Layout -->
-      <div v-if="layoutSize === '1x1'" class="fish-tile-1x1">
-        <div class="fish-container-wrapper" :class="{ thumping: isThumping }">
-          <!-- Small Wooden Fish SVG -->
-          <svg viewBox="0 0 100 100" class="fish-svg">
-            <path
-              d="M 50,15 C 78,15 88,40 88,58 C 88,76 78,82 50,82 C 22,82 12,76 12,58 C 12,40 22,15 50,15 Z"
-              fill="currentColor"
-            />
-            <path
-              d="M 28,62 Q 50,56 72,62"
-              stroke="rgba(255,255,255,0.2)"
-              stroke-width="4"
-              fill="none"
-              stroke-linecap="round"
-            />
-            <circle cx="34" cy="38" r="4.5" fill="rgba(255,255,255,0.3)" />
-            <path
-              d="M 72,36 C 77,32 82,34 81,42 C 80,50 75,48 72,36 Z"
-              fill="rgba(255,255,255,0.2)"
-            />
-          </svg>
-        </div>
-        <div class="tile-count">{{ totalCount }}</div>
-      </div>
-
-      <!-- 1x2 Horizontal Layout -->
-      <div v-else-if="layoutSize === '1x2'" class="fish-tile-1x2">
-        <div class="fish-left">
-          <div class="fish-container-wrapper" :class="{ thumping: isThumping }">
-            <svg viewBox="0 0 100 100" class="fish-svg">
-              <path
-                d="M 50,15 C 78,15 88,40 88,58 C 88,76 78,82 50,82 C 22,82 12,76 12,58 C 12,40 22,15 50,15 Z"
-                fill="currentColor"
-              />
-              <path
-                d="M 28,62 Q 50,56 72,62"
-                stroke="rgba(255,255,255,0.2)"
-                stroke-width="4"
-                fill="none"
-                stroke-linecap="round"
-              />
-              <circle cx="34" cy="38" r="4.5" fill="rgba(255,255,255,0.3)" />
-            </svg>
-          </div>
-        </div>
-        <div class="stats-right">
-          <div class="stat-item">
-            <span class="label">今日功德</span>
-            <span class="value">{{ todayCount }}</span>
-          </div>
-          <div class="stat-item">
-            <span class="label">总功德</span>
-            <span class="value highlight">{{ totalCount }}</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- 2x1 Vertical Layout -->
-      <div v-else-if="layoutSize === '2x1'" class="fish-tile-2x1">
-        <div class="stats-top">
-          <div class="stat-col">
-            <span class="label">今日</span>
-            <span class="value">{{ todayCount }}</span>
-          </div>
-          <div class="stat-col">
-            <span class="label">累计</span>
-            <span class="value highlight">{{ totalCount }}</span>
-          </div>
-        </div>
-        <div class="fish-bottom">
-          <div class="fish-container-wrapper" :class="{ thumping: isThumping }">
-            <svg viewBox="0 0 100 100" class="fish-svg">
-              <path
-                d="M 50,15 C 78,15 88,40 88,58 C 88,76 78,82 50,82 C 22,82 12,76 12,58 C 12,40 22,15 50,15 Z"
-                fill="currentColor"
-              />
-              <path
-                d="M 28,62 Q 50,56 72,62"
-                stroke="rgba(255,255,255,0.2)"
-                stroke-width="4"
-                fill="none"
-                stroke-linecap="round"
-              />
-              <circle cx="34" cy="38" r="4.5" fill="rgba(255,255,255,0.3)" />
-            </svg>
-          </div>
-        </div>
-      </div>
-
-      <!-- 2x2 Standard Layout -->
-      <div v-else-if="layoutSize === '2x2'" class="fish-tile-2x2">
-        <div class="zen-header">
-          <span class="zen-title">{{ zenTitle }}</span>
-          <div class="zen-badge">功德：{{ totalCount }}</div>
-        </div>
-        <div class="fish-center-area">
-          <div class="mallet-wrapper" :class="{ hitting: stickHit }">
-            <!-- Mallet SVG -->
-            <svg viewBox="0 0 100 100" class="mallet-svg">
-              <path
-                d="M 30,85 L 65,45 C 68,42 72,44 74,48 L 78,54 C 80,58 78,63 74,65 L 38,92 Z"
-                fill="#b45309"
-              />
-              <circle cx="72" cy="52" r="12" fill="#d97706" />
-            </svg>
-          </div>
-          <div class="fish-container-wrapper" :class="{ thumping: isThumping }">
-            <svg viewBox="0 0 100 100" class="fish-svg">
-              <path
-                d="M 50,15 C 78,15 88,40 88,58 C 88,76 78,82 50,82 C 22,82 12,76 12,58 C 12,40 22,15 50,15 Z"
-                fill="currentColor"
-              />
-              <path
-                d="M 28,62 Q 50,56 72,62"
-                stroke="rgba(255,255,255,0.2)"
-                stroke-width="4"
-                fill="none"
-                stroke-linecap="round"
-              />
-              <circle cx="34" cy="38" r="4.5" fill="rgba(255,255,255,0.3)" />
-              <path
-                d="M 72,36 C 77,32 82,34 81,42 C 80,50 75,48 72,36 Z"
-                fill="rgba(255,255,255,0.2)"
-              />
-            </svg>
-          </div>
-        </div>
-        <div class="stats-footer">
-          <span
-            >今日已积攒 <b>{{ todayCount }}</b> 功德</span
-          >
-        </div>
-      </div>
-
-      <!-- 2x4 Large Layout -->
-      <div v-else class="fish-tile-2x4">
-        <div class="interactive-left">
-          <div class="zen-header">
-            <span class="zen-title">{{ zenTitle }}</span>
-            <div class="zen-badge">赛博修行中</div>
-          </div>
-          <div class="fish-center-area">
-            <div class="mallet-wrapper" :class="{ hitting: stickHit }">
-              <svg viewBox="0 0 100 100" class="mallet-svg">
-                <path
-                  d="M 30,85 L 65,45 C 68,42 72,44 74,48 L 78,54 C 80,58 78,63 74,65 L 38,92 Z"
-                  fill="#b45309"
-                />
-                <circle cx="72" cy="52" r="12" fill="#d97706" />
-              </svg>
-            </div>
+      <WidgetLayout :layout-size="layoutSize">
+        <!-- 1x1 Minimal Layout -->
+        <template #1x1>
+          <div class="fish-tile-1x1">
             <div class="fish-container-wrapper" :class="{ thumping: isThumping }">
+              <!-- Small Wooden Fish SVG -->
               <svg viewBox="0 0 100 100" class="fish-svg">
                 <path
                   d="M 50,15 C 78,15 88,40 88,58 C 88,76 78,82 50,82 C 22,82 12,76 12,58 C 12,40 22,15 50,15 Z"
@@ -498,58 +343,214 @@ onMounted(() => {
                 />
               </svg>
             </div>
+            <div class="tile-count">{{ totalCount }}</div>
           </div>
-          <div class="total-bar">
-            <span
-              >今日：<b>{{ todayCount }}</b></span
-            >
-            <span
-              >累计：<b>{{ totalCount }}</b></span
-            >
-          </div>
-        </div>
+        </template>
 
-        <div class="dashboard-right">
-          <div class="dash-title">
-            <span class="material-symbols-outlined">analytics</span>
-            <span>修行统计</span>
-          </div>
-
-          <!-- Weekly Bar Chart -->
-          <div class="chart-container">
-            <div v-for="day in last7DaysData" :key="day.label" class="chart-bar-col">
-              <div class="bar-value" :title="`${day.val}次`">
-                {{ day.val > 0 ? day.val : '' }}
+        <!-- 1x2 Horizontal Layout -->
+        <template #1x2>
+          <div class="fish-tile-1x2">
+            <div class="fish-left">
+              <div class="fish-container-wrapper" :class="{ thumping: isThumping }">
+                <svg viewBox="0 0 100 100" class="fish-svg">
+                  <path
+                    d="M 50,15 C 78,15 88,40 88,58 C 88,76 78,82 50,82 C 22,82 12,76 12,58 C 12,40 22,15 50,15 Z"
+                    fill="currentColor"
+                  />
+                  <path
+                    d="M 28,62 Q 50,56 72,62"
+                    stroke="rgba(255,255,255,0.2)"
+                    stroke-width="4"
+                    fill="none"
+                    stroke-linecap="round"
+                  />
+                  <circle cx="34" cy="38" r="4.5" fill="rgba(255,255,255,0.3)" />
+                </svg>
               </div>
-              <div class="bar-wrapper">
-                <div
-                  class="bar-fill"
-                  :style="{ height: `${Math.max(5, (day.val / maxValInHistory) * 100)}%` }"
-                ></div>
+            </div>
+            <div class="stats-right">
+              <div class="stat-item">
+                <span class="label">今日功德</span>
+                <span class="value">{{ todayCount }}</span>
               </div>
-              <div class="bar-label">{{ day.label }}</div>
+              <div class="stat-item">
+                <span class="label">总功德</span>
+                <span class="value highlight">{{ totalCount }}</span>
+              </div>
             </div>
           </div>
+        </template>
 
-          <!-- Zen Quote / Tips -->
-          <div class="zen-wisdom">
-            <span class="wisdom-tag">每日禅语</span>
-            <p class="wisdom-text">
-              {{
-                totalCount < 50
-                  ? '心随万境转，转处实能幽。宜静心敲击，累积功德。'
-                  : totalCount < 500
-                    ? '凡事看淡，赛博也是修行。静能生慧，笃定前行。'
-                    : '菩提本无树，明镜亦非台。电子木鱼响，烦恼尽消散。'
-              }}
-            </p>
+        <!-- 2x1 Vertical Layout -->
+        <template #2x1>
+          <div class="fish-tile-2x1">
+            <div class="stats-top">
+              <div class="stat-col">
+                <span class="label">今日</span>
+                <span class="value">{{ todayCount }}</span>
+              </div>
+              <div class="stat-col">
+                <span class="label">累计</span>
+                <span class="value highlight">{{ totalCount }}</span>
+              </div>
+            </div>
+            <div class="fish-bottom">
+              <div class="fish-container-wrapper" :class="{ thumping: isThumping }">
+                <svg viewBox="0 0 100 100" class="fish-svg">
+                  <path
+                    d="M 50,15 C 78,15 88,40 88,58 C 88,76 78,82 50,82 C 22,82 12,76 12,58 C 12,40 22,15 50,15 Z"
+                    fill="currentColor"
+                  />
+                  <path
+                    d="M 28,62 Q 50,56 72,62"
+                    stroke="rgba(255,255,255,0.2)"
+                    stroke-width="4"
+                    fill="none"
+                    stroke-linecap="round"
+                  />
+                  <circle cx="34" cy="38" r="4.5" fill="rgba(255,255,255,0.3)" />
+                </svg>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
-    </article>
+        </template>
 
-    <!-- Label below widget for desktop layouts -->
-    
+        <!-- 2x2 Standard Layout -->
+        <template #2x2>
+          <div class="fish-tile-2x2">
+            <div class="zen-header">
+              <span class="zen-title">{{ zenTitle }}</span>
+              <div class="zen-badge">功德：{{ totalCount }}</div>
+            </div>
+            <div class="fish-center-area">
+              <div class="mallet-wrapper" :class="{ hitting: stickHit }">
+                <!-- Mallet SVG -->
+                <svg viewBox="0 0 100 100" class="mallet-svg">
+                  <path
+                    d="M 30,85 L 65,45 C 68,42 72,44 74,48 L 78,54 C 80,58 78,63 74,65 L 38,92 Z"
+                    fill="#b45309"
+                  />
+                  <circle cx="72" cy="52" r="12" fill="#d97706" />
+                </svg>
+              </div>
+              <div class="fish-container-wrapper" :class="{ thumping: isThumping }">
+                <svg viewBox="0 0 100 100" class="fish-svg">
+                  <path
+                    d="M 50,15 C 78,15 88,40 88,58 C 88,76 78,82 50,82 C 22,82 12,76 12,58 C 12,40 22,15 50,15 Z"
+                    fill="currentColor"
+                  />
+                  <path
+                    d="M 28,62 Q 50,56 72,62"
+                    stroke="rgba(255,255,255,0.2)"
+                    stroke-width="4"
+                    fill="none"
+                    stroke-linecap="round"
+                  />
+                  <circle cx="34" cy="38" r="4.5" fill="rgba(255,255,255,0.3)" />
+                  <path
+                    d="M 72,36 C 77,32 82,34 81,42 C 80,50 75,48 72,36 Z"
+                    fill="rgba(255,255,255,0.2)"
+                  />
+                </svg>
+              </div>
+            </div>
+            <div class="stats-footer">
+              <span
+                >今日已积攒 <b>{{ todayCount }}</b> 功德</span
+              >
+            </div>
+          </div>
+        </template>
+
+        <!-- 2x4 Large Layout -->
+        <template #2x4>
+          <div class="fish-tile-2x4">
+            <div class="interactive-left">
+              <div class="zen-header">
+                <span class="zen-title">{{ zenTitle }}</span>
+                <div class="zen-badge">赛博修行中</div>
+              </div>
+              <div class="fish-center-area">
+                <div class="mallet-wrapper" :class="{ hitting: stickHit }">
+                  <svg viewBox="0 0 100 100" class="mallet-svg">
+                    <path
+                      d="M 30,85 L 65,45 C 68,42 72,44 74,48 L 78,54 C 80,58 78,63 74,65 L 38,92 Z"
+                      fill="#b45309"
+                    />
+                    <circle cx="72" cy="52" r="12" fill="#d97706" />
+                  </svg>
+                </div>
+                <div class="fish-container-wrapper" :class="{ thumping: isThumping }">
+                  <svg viewBox="0 0 100 100" class="fish-svg">
+                    <path
+                      d="M 50,15 C 78,15 88,40 88,58 C 88,76 78,82 50,82 C 22,82 12,76 12,58 C 12,40 22,15 50,15 Z"
+                      fill="currentColor"
+                    />
+                    <path
+                      d="M 28,62 Q 50,56 72,62"
+                      stroke="rgba(255,255,255,0.2)"
+                      stroke-width="4"
+                      fill="none"
+                      stroke-linecap="round"
+                    />
+                    <circle cx="34" cy="38" r="4.5" fill="rgba(255,255,255,0.3)" />
+                    <path
+                      d="M 72,36 C 77,32 82,34 81,42 C 80,50 75,48 72,36 Z"
+                      fill="rgba(255,255,255,0.2)"
+                    />
+                  </svg>
+                </div>
+              </div>
+              <div class="total-bar">
+                <span
+                  >今日：<b>{{ todayCount }}</b></span
+                >
+                <span
+                  >累计：<b>{{ totalCount }}</b></span
+                >
+              </div>
+            </div>
+
+            <div class="dashboard-right">
+              <div class="dash-title">
+                <span class="material-symbols-outlined">analytics</span>
+                <span>修行统计</span>
+              </div>
+
+              <!-- Weekly Bar Chart -->
+              <div class="chart-container">
+                <div v-for="day in last7DaysData" :key="day.label" class="chart-bar-col">
+                  <div class="bar-value" :title="`${day.val}次`">
+                    {{ day.val > 0 ? day.val : '' }}
+                  </div>
+                  <div class="bar-wrapper">
+                    <div
+                      class="bar-fill"
+                      :style="{ height: `${Math.max(5, (day.val / maxValInHistory) * 100)}%` }"
+                    ></div>
+                  </div>
+                  <div class="bar-label">{{ day.label }}</div>
+                </div>
+              </div>
+
+              <!-- Zen Quote / Tips -->
+              <div class="zen-wisdom">
+                <span class="wisdom-tag">每日禅语</span>
+                <p class="wisdom-text">
+                  {{
+                    totalCount < 50
+                      ? '心随万境转，转处实能幽。宜静心敲击，累积功德。'
+                      : totalCount < 500
+                        ? '凡事看淡，赛博也是修行。静能生慧，笃定前行。'
+                        : '菩提本无树，明镜亦非台。电子木鱼响，烦恼尽消散。'
+                  }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </template>
+      </WidgetLayout>
+    </article>
 
     <!-- Teleport Settings Modal -->
     <Teleport to="body">

@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import solarLunar from 'solarlunar'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
-import { useWidgetClick } from '../../composables/useWidgetClick'
+import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 const props = defineProps<{
@@ -345,135 +345,143 @@ function removeEvent(itemId: string) {
   }
 }
 
-// 解决拖拽冲突的 pointer 监控逻辑
-const {
-  onPointerDown: handlePointerDown,
-  onPointerMove: handlePointerMove,
-  onPointerUp: handlePointerUp,
-} = useWidgetClick((event) => {
+function onWidgetClick(event: MouseEvent) {
+  const target = event.target as HTMLElement
+  if (target.closest('button') || target.closest('input') || target.closest('select') || target.closest('textarea') || target.closest('.no-widget-click')) {
+    return
+  }
   showDetailPanel.value = true
-})
+}
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="title">
+  <WidgetShell :layout-size="layoutSize" :title="title" @click="onWidgetClick">
     <article
       class="calendar-widget"
       :class="`calendar-widget-${layoutSize}`"
-      @pointerdown="handlePointerDown"
-      @pointermove="handlePointerMove"
-      @pointerup="handlePointerUp"
     >
-      <!-- 1x1 极小尺寸 -->
-      <div v-if="layoutSize === '1x1'" class="calendar-tile-1x1">
-        <span class="day-num">{{ todayInfo.day }}</span>
-        <span class="week-text">{{ todayInfo.weekDay }}</span>
-      </div>
-
-      <!-- 1x2 扁长尺寸 -->
-      <div v-else-if="layoutSize === '1x2'" class="calendar-tile-1x2">
-        <div class="tile-date-block">
-          <span class="day-num">{{ todayInfo.day }}</span>
-          <div class="tile-date-meta">
-            <span class="month-week"
-              >{{ todayInfo.year }}年{{ todayInfo.month }}月 {{ todayInfo.weekDay }}</span
-            >
-            <span class="lunar-text">农历 {{ todayInfo.lunarMonth }}{{ todayInfo.lunarDay }}</span>
+      <WidgetLayout :layout-size="layoutSize">
+        <!-- 1x1 极小尺寸 -->
+        <template #1x1>
+          <div class="calendar-tile-1x1">
+            <span class="day-num">{{ todayInfo.day }}</span>
+            <span class="week-text">{{ todayInfo.weekDay }}</span>
           </div>
-        </div>
-        <div class="tile-event-block">
-          <span class="event-title">下个日程</span>
-          <span class="event-desc">{{ nextSchedule }}</span>
-        </div>
-      </div>
+        </template>
 
-      <!-- 2x1 窄高尺寸 -->
-      <div v-else-if="layoutSize === '2x1'" class="calendar-tile-2x1">
-        <header class="tile-header">
-          <span class="month-label">{{ todayInfo.month }}月</span>
-          <span class="week-label">{{ todayInfo.weekDay }}</span>
-        </header>
-        <div class="tile-body">
-          <span class="day-num">{{ todayInfo.day }}</span>
-          <span class="lunar-text">{{ todayInfo.lunarMonth }}{{ todayInfo.lunarDay }}</span>
-        </div>
-        <footer class="tile-footer">
-          <span class="event-desc">{{ nextSchedule }}</span>
-        </footer>
-      </div>
-
-      <!-- 2x2 标准网格尺寸 -->
-      <div v-else-if="layoutSize === '2x2'" class="calendar-tile-2x2">
-        <div class="tile-header-bar">
-          <span class="date-label">{{ todayInfo.year }}年{{ todayInfo.month }}月</span>
-          <span class="lunar-tag">{{ todayInfo.lunarMonth }}{{ todayInfo.lunarDay }}</span>
-        </div>
-        <div class="mini-grid-weeks">
-          <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span
-          ><span>六</span>
-        </div>
-        <div class="mini-grid-days">
-          <div
-            v-for="d in calendarDays.slice(0, 35)"
-            :key="d.dateStr"
-            class="mini-day-cell"
-            :class="{
-              'not-current': !d.isCurrentMonth,
-              'is-today': d.isToday,
-              'has-events': d.hasEvents,
-            }"
-          >
-            <span class="solar-num">{{ d.day }}</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- 2x4 宽磁贴尺寸 -->
-      <div v-else-if="layoutSize === '2x4'" class="calendar-tile-2x4">
-        <!-- 左侧日历网格 -->
-        <div class="grid-left-side">
-          <div class="tile-header-bar">
-            <span class="date-label">{{ todayInfo.year }}年{{ todayInfo.month }}月</span>
-            <span class="lunar-tag">{{ todayInfo.lunarMonth }}{{ todayInfo.lunarDay }}</span>
-          </div>
-          <div class="mini-grid-weeks">
-            <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span
-            ><span>五</span><span>六</span>
-          </div>
-          <div class="mini-grid-days">
-            <div
-              v-for="d in calendarDays.slice(0, 35)"
-              :key="d.dateStr"
-              class="mini-day-cell"
-              :class="{
-                'not-current': !d.isCurrentMonth,
-                'is-today': d.isToday,
-                'has-events': d.hasEvents,
-              }"
-            >
-              <span class="solar-num">{{ d.day }}</span>
+        <!-- 1x2 扁长尺寸 -->
+        <template #1x2>
+          <div class="calendar-tile-1x2">
+            <div class="tile-date-block">
+              <span class="day-num">{{ todayInfo.day }}</span>
+              <div class="tile-date-meta">
+                <span class="month-week"
+                  >{{ todayInfo.year }}年{{ todayInfo.month }}月 {{ todayInfo.weekDay }}</span
+                >
+                <span class="lunar-text">农历 {{ todayInfo.lunarMonth }}{{ todayInfo.lunarDay }}</span>
+              </div>
+            </div>
+            <div class="tile-event-block">
+              <span class="event-title">下个日程</span>
+              <span class="event-desc">{{ nextSchedule }}</span>
             </div>
           </div>
-        </div>
-        <!-- 右侧今日日程 -->
-        <div class="grid-right-side">
-          <h3 class="side-title">今日日程 ({{ todaySchedules.length }})</h3>
-          <div class="side-event-list">
-            <div v-if="todaySchedules.length === 0" class="empty-tip">
-              今日暂无行程，双击管理日程
+        </template>
+
+        <!-- 2x1 窄高尺寸 -->
+        <template #2x1>
+          <div class="calendar-tile-2x1">
+            <header class="tile-header">
+              <span class="month-label">{{ todayInfo.month }}月</span>
+              <span class="week-label">{{ todayInfo.weekDay }}</span>
+            </header>
+            <div class="tile-body">
+              <span class="day-num">{{ todayInfo.day }}</span>
+              <span class="lunar-text">{{ todayInfo.lunarMonth }}{{ todayInfo.lunarDay }}</span>
             </div>
-            <div
-              v-for="item in todaySchedules.slice(0, 3)"
-              :key="item.id"
-              class="side-event-item"
-              :class="{ completed: item.completed }"
-            >
-              <span class="time-badge">{{ item.time }}</span>
-              <span class="item-text">{{ item.text }}</span>
+            <footer class="tile-footer">
+              <span class="event-desc">{{ nextSchedule }}</span>
+            </footer>
+          </div>
+        </template>
+
+        <!-- 2x2 标准网格尺寸 -->
+        <template #2x2>
+          <div class="calendar-tile-2x2">
+            <div class="tile-header-bar">
+              <span class="date-label">{{ todayInfo.year }}年{{ todayInfo.month }}月</span>
+              <span class="lunar-tag">{{ todayInfo.lunarMonth }}{{ todayInfo.lunarDay }}</span>
+            </div>
+            <div class="mini-grid-weeks">
+              <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span
+              ><span>六</span>
+            </div>
+            <div class="mini-grid-days">
+              <div
+                v-for="d in calendarDays.slice(0, 35)"
+                :key="d.dateStr"
+                class="mini-day-cell"
+                :class="{
+                  'not-current': !d.isCurrentMonth,
+                  'is-today': d.isToday,
+                  'has-events': d.hasEvents,
+                }"
+              >
+                <span class="solar-num">{{ d.day }}</span>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
+        </template>
+
+        <!-- 2x4 宽磁贴尺寸 -->
+        <template #2x4>
+          <div class="calendar-tile-2x4">
+            <!-- 左侧日历网格 -->
+            <div class="grid-left-side">
+              <div class="tile-header-bar">
+                <span class="date-label">{{ todayInfo.year }}年{{ todayInfo.month }}月</span>
+                <span class="lunar-tag">{{ todayInfo.lunarMonth }}{{ todayInfo.lunarDay }}</span>
+              </div>
+              <div class="mini-grid-weeks">
+                <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span
+                ><span>五</span><span>六</span>
+              </div>
+              <div class="mini-grid-days">
+                <div
+                  v-for="d in calendarDays.slice(0, 35)"
+                  :key="d.dateStr"
+                  class="mini-day-cell"
+                  :class="{
+                    'not-current': !d.isCurrentMonth,
+                    'is-today': d.isToday,
+                    'has-events': d.hasEvents,
+                  }"
+                >
+                  <span class="solar-num">{{ d.day }}</span>
+                </div>
+              </div>
+            </div>
+            <!-- 右侧今日日程 -->
+            <div class="grid-right-side">
+              <h3 class="side-title">今日日程 ({{ todaySchedules.length }})</h3>
+              <div class="side-event-list">
+                <div v-if="todaySchedules.length === 0" class="empty-tip">
+                  今日暂无行程，双击管理日程
+                </div>
+                <div
+                  v-for="item in todaySchedules.slice(0, 3)"
+                  :key="item.id"
+                  class="side-event-item"
+                  :class="{ completed: item.completed }"
+                >
+                  <span class="time-badge">{{ item.time }}</span>
+                  <span class="item-text">{{ item.text }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </template>
+      </WidgetLayout>
     </article>
 
     
@@ -625,39 +633,15 @@ const {
 
 
 .calendar-widget {
-  width: var(--tile-w) !important;
-  height: var(--tile-h) !important;
-  border-radius: var(--widget-radius) !important;
-  
-  
+  width: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   box-sizing: border-box;
-  
   background: rgba(253, 246, 240, 0.82); /* 精美古风象牙白 */
   color: #4a3728;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    0 12px 36px rgba(0, 0, 0, 0.1);
-  transition:
-    transform 220ms ease,
-    box-shadow 220ms ease;
-  cursor: pointer;
   padding: 12px;
-}
-
-
-
-
-
-
-
-.calendar-widget:hover {
-  transform: scale(1.02);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    0 18px 48px rgba(0, 0, 0, 0.15);
 }
 
 

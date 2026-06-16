@@ -2,7 +2,7 @@
 import { ref, computed, onUnmounted, watch, onMounted } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
-import { useWidgetClick } from '../../composables/useWidgetClick'
+import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 const props = defineProps<{
@@ -298,12 +298,7 @@ function selectTimer(seconds: number) {
   }
 }
 
-// --- Drag & Click Safety ---
-const {
-  onPointerDown: handlePointerDown,
-  onPointerMove: handlePointerMove,
-  onPointerUp: handlePointerUp,
-} = useWidgetClick(() => {})
+// --- Drag & Click Safety Removed ---
 
 onUnmounted(() => {
   stopAudio()
@@ -314,219 +309,228 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="title">
-    <div
+  <WidgetShell :layout-size="layoutSize" :title="title" @click="layoutSize === '1x1' ? togglePlay() : null">
+    <article
       class="soundscape-widget"
       :class="[`soundscape-widget-${layoutSize}`, { 'is-active': isPlaying }]"
-      @pointerdown="handlePointerDown"
-      @pointermove="handlePointerMove"
-      @pointerup="handlePointerUp"
     >
-      <!-- 1. 1x1 Mini size -->
-      <div v-if="layoutSize === '1x1'" class="tile-1x1" @click.stop="togglePlay">
-        <div class="mini-pulsar" :class="{ 'pulsing': isPlaying }">
-          <span class="material-symbols-outlined font-icon">
-            {{ isPlaying ? 'waves' : 'play_arrow' }}
-          </span>
-        </div>
-        <div class="mini-label">{{ isPlaying ? '播放中' : '已暂停' }}</div>
-      </div>
+      <WidgetLayout :layout-size="layoutSize">
+        <!-- 1. 1x1 Mini size -->
+        <template #1x1>
+          <div class="tile-1x1" @click.stop="togglePlay">
+            <div class="mini-pulsar" :class="{ 'pulsing': isPlaying }">
+              <span class="material-symbols-outlined font-icon">
+                {{ isPlaying ? 'waves' : 'play_arrow' }}
+              </span>
+            </div>
+            <div class="mini-label">{{ isPlaying ? '播放中' : '已暂停' }}</div>
+          </div>
+        </template>
 
-      <!-- 2. 1x2 Horizontal Flat Size -->
-      <div v-else-if="layoutSize === '1x2'" class="tile-1x2">
-        <button class="play-btn" @click.stop="togglePlay">
-          <span class="material-symbols-outlined">
-            {{ isPlaying ? 'pause_circle' : 'play_circle' }}
-          </span>
-        </button>
-        <div class="mixers-compact">
-          <div class="compact-channel" :class="{ active: rainVolume > 0 }">
-            <span class="material-symbols-outlined channel-icon">grain</span>
-            <input type="range" v-model.number="rainVolume" min="0" max="100" class="compact-slider" />
-          </div>
-          <div class="compact-channel" :class="{ active: waveVolume > 0 }">
-            <span class="material-symbols-outlined channel-icon">water</span>
-            <input type="range" v-model.number="waveVolume" min="0" max="100" class="compact-slider" />
-          </div>
-          <div class="compact-channel" :class="{ active: fireVolume > 0 }">
-            <span class="material-symbols-outlined channel-icon">local_fire_department</span>
-            <input type="range" v-model.number="fireVolume" min="0" max="100" class="compact-slider" />
-          </div>
-        </div>
-      </div>
-
-      <!-- 3. 2x1 Narrow Vertical Size -->
-      <div v-else-if="layoutSize === '2x1'" class="tile-2x1">
-        <button class="main-toggle" @click.stop="togglePlay">
-          <span class="material-symbols-outlined">
-            {{ isPlaying ? 'pause' : 'play_arrow' }}
-          </span>
-        </button>
-        <div class="timer-section-compact">
-          <span class="material-symbols-outlined">schedule</span>
-          <span class="time-display">{{ timerText }}</span>
-        </div>
-        <div class="quick-timer-buttons">
-          <button 
-            v-for="opt in timerOptions.slice(1, 4)" 
-            :key="opt.value" 
-            class="mini-timer-btn" 
-            :class="{ active: timerDuration === opt.value }"
-            @click.stop="selectTimer(opt.value)"
-          >
-            {{ opt.label.replace('分', 'm') }}
-          </button>
-        </div>
-      </div>
-
-      <!-- 4. 2x2 Standard Size -->
-      <div v-else-if="layoutSize === '2x2'" class="tile-2x2">
-        <div class="header-row">
-          <div class="title-area">
-            <span class="material-symbols-outlined widget-logo">waves</span>
-            <span class="widget-name">声境空间</span>
-          </div>
-          <button class="master-play-btn" @click.stop="togglePlay" :class="{ playing: isPlaying }">
-            <span class="material-symbols-outlined">
-              {{ isPlaying ? 'pause' : 'play_arrow' }}
-            </span>
-          </button>
-        </div>
-
-        <div class="sliders-list">
-          <div class="slider-row">
-            <span class="material-symbols-outlined row-icon" :class="{ active: rainVolume > 0 }">grain</span>
-            <input type="range" v-model.number="rainVolume" min="0" max="100" class="volume-slider" />
-            <span class="slider-val">{{ rainVolume }}%</span>
-          </div>
-          <div class="slider-row">
-            <span class="material-symbols-outlined row-icon" :class="{ active: waveVolume > 0 }">water</span>
-            <input type="range" v-model.number="waveVolume" min="0" max="100" class="volume-slider" />
-            <span class="slider-val">{{ waveVolume }}%</span>
-          </div>
-          <div class="slider-row">
-            <span class="material-symbols-outlined row-icon" :class="{ active: fireVolume > 0 }">local_fire_department</span>
-            <input type="range" v-model.number="fireVolume" min="0" max="100" class="volume-slider" />
-            <span class="slider-val">{{ fireVolume }}%</span>
-          </div>
-        </div>
-
-        <div class="footer-timer-row">
-          <span class="timer-countdown" :class="{ ticking: timeLeft > 0 }">
-            <span class="material-symbols-outlined">schedule</span>
-            <span>{{ timerText }}</span>
-          </span>
-          <div class="timer-pills">
-            <button 
-              v-for="opt in timerOptions" 
-              :key="opt.value" 
-              class="timer-pill"
-              :class="{ active: timerDuration === opt.value }"
-              @click.stop="selectTimer(opt.value)"
-            >
-              {{ opt.label }}
+        <!-- 2. 1x2 Horizontal Flat Size -->
+        <template #1x2>
+          <div class="tile-1x2">
+            <button class="play-btn" @click.stop="togglePlay">
+              <span class="material-symbols-outlined">
+                {{ isPlaying ? 'pause_circle' : 'play_circle' }}
+              </span>
             </button>
-          </div>
-        </div>
-      </div>
-
-      <div v-else-if="layoutSize === '2x4'" class="tile-2x4">
-        <div class="cinematic-left">
-          <!-- Live Audio Visualizer Bars -->
-          <div class="visualizer-container">
-            <div 
-              v-for="(height, idx) in audioFrequencies" 
-              :key="idx" 
-              class="viz-bar"
-              :style="{ height: `${Math.max(4, (height / 255) * 80)}px`, opacity: isPlaying ? 0.3 + (height / 255) * 0.7 : 0.2 }"
-            ></div>
-          </div>
-
-          <div class="presets-grid">
-            <div class="preset-label">氛围预设</div>
-            <div class="presets-list">
-              <button
-                v-for="preset in presets"
-                :key="preset.name"
-                class="preset-card"
-                @click.stop="applyPreset(preset)"
-              >
-                <span class="material-symbols-outlined preset-icon">{{ preset.icon }}</span>
-                <span class="preset-name">{{ preset.name }}</span>
-              </button>
+            <div class="mixers-compact">
+              <div class="compact-channel" :class="{ active: rainVolume > 0 }">
+                <span class="material-symbols-outlined channel-icon">grain</span>
+                <input type="range" v-model.number="rainVolume" min="0" max="100" class="compact-slider" />
+              </div>
+              <div class="compact-channel" :class="{ active: waveVolume > 0 }">
+                <span class="material-symbols-outlined channel-icon">water</span>
+                <input type="range" v-model.number="waveVolume" min="0" max="100" class="compact-slider" />
+              </div>
+              <div class="compact-channel" :class="{ active: fireVolume > 0 }">
+                <span class="material-symbols-outlined channel-icon">local_fire_department</span>
+                <input type="range" v-model.number="fireVolume" min="0" max="100" class="compact-slider" />
+              </div>
             </div>
           </div>
-        </div>
+        </template>
 
-        <div class="cinematic-right">
-          <div class="dashboard-top">
-            <div class="meta">
-              <div class="app-title">白噪音空间</div>
-              <div class="app-status">{{ isPlaying ? '立体声合成运行中' : '静音待机' }}</div>
-            </div>
-            <button class="cinematic-play-btn" @click.stop="togglePlay" :class="{ playing: isPlaying }">
+        <!-- 3. 2x1 Narrow Vertical Size -->
+        <template #2x1>
+          <div class="tile-2x1">
+            <button class="main-toggle" @click.stop="togglePlay">
               <span class="material-symbols-outlined">
                 {{ isPlaying ? 'pause' : 'play_arrow' }}
               </span>
             </button>
-          </div>
-
-          <div class="cinematic-mixers">
-            <div class="mixer-vertical">
-              <div class="mixer-icon-wrap" :class="{ active: rainVolume > 0 }">
-                <span class="material-symbols-outlined">grain</span>
-              </div>
-              <input type="range" v-model.number="rainVolume" min="0" max="100" orient="vertical" class="vertical-slider" />
-              <div class="val-txt">{{ rainVolume }}%</div>
-              <div class="label-txt">雨声</div>
-            </div>
-            <div class="mixer-vertical">
-              <div class="mixer-icon-wrap" :class="{ active: waveVolume > 0 }">
-                <span class="material-symbols-outlined">water</span>
-              </div>
-              <input type="range" v-model.number="waveVolume" min="0" max="100" orient="vertical" class="vertical-slider" />
-              <div class="val-txt">{{ waveVolume }}%</div>
-              <div class="label-txt">海浪</div>
-            </div>
-            <div class="mixer-vertical">
-              <div class="mixer-icon-wrap" :class="{ active: fireVolume > 0 }">
-                <span class="material-symbols-outlined">local_fire_department</span>
-              </div>
-              <input type="range" v-model.number="fireVolume" min="0" max="100" orient="vertical" class="vertical-slider" />
-              <div class="val-txt">{{ fireVolume }}%</div>
-              <div class="label-txt">篝火</div>
-            </div>
-            <div class="mixer-vertical master-vertical">
-              <div class="mixer-icon-wrap active master-wrap">
-                <span class="material-symbols-outlined">volume_up</span>
-              </div>
-              <input type="range" v-model.number="masterVolume" min="0" max="100" orient="vertical" class="vertical-slider master-slider" />
-              <div class="val-txt">{{ masterVolume }}%</div>
-              <div class="label-txt">总音量</div>
-            </div>
-          </div>
-
-          <div class="cinematic-timer">
-            <div class="timer-countdown" :class="{ ticking: timeLeft > 0 }">
+            <div class="timer-section-compact">
               <span class="material-symbols-outlined">schedule</span>
-              <span class="time-nums">{{ timerText }}</span>
+              <span class="time-display">{{ timerText }}</span>
             </div>
-            <div class="timer-options-list">
+            <div class="quick-timer-buttons">
               <button 
-                v-for="opt in timerOptions" 
+                v-for="opt in timerOptions.slice(1, 4)" 
                 :key="opt.value" 
-                class="timer-opt-btn"
+                class="mini-timer-btn" 
                 :class="{ active: timerDuration === opt.value }"
                 @click.stop="selectTimer(opt.value)"
               >
-                {{ opt.label }}
+                {{ opt.label.replace('分', 'm') }}
               </button>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
-    
+        </template>
+
+        <!-- 4. 2x2 Standard Size -->
+        <template #2x2>
+          <div class="tile-2x2">
+            <div class="header-row">
+              <div class="title-area">
+                <span class="material-symbols-outlined widget-logo">waves</span>
+                <span class="widget-name">声境空间</span>
+              </div>
+              <button class="master-play-btn" @click.stop="togglePlay" :class="{ playing: isPlaying }">
+                <span class="material-symbols-outlined">
+                  {{ isPlaying ? 'pause' : 'play_arrow' }}
+                </span>
+              </button>
+            </div>
+
+            <div class="sliders-list">
+              <div class="slider-row">
+                <span class="material-symbols-outlined row-icon" :class="{ active: rainVolume > 0 }">grain</span>
+                <input type="range" v-model.number="rainVolume" min="0" max="100" class="volume-slider" />
+                <span class="slider-val">{{ rainVolume }}%</span>
+              </div>
+              <div class="slider-row">
+                <span class="material-symbols-outlined row-icon" :class="{ active: waveVolume > 0 }">water</span>
+                <input type="range" v-model.number="waveVolume" min="0" max="100" class="volume-slider" />
+                <span class="slider-val">{{ waveVolume }}%</span>
+              </div>
+              <div class="slider-row">
+                <span class="material-symbols-outlined row-icon" :class="{ active: fireVolume > 0 }">local_fire_department</span>
+                <input type="range" v-model.number="fireVolume" min="0" max="100" class="volume-slider" />
+                <span class="slider-val">{{ fireVolume }}%</span>
+              </div>
+            </div>
+
+            <div class="footer-timer-row">
+              <span class="timer-countdown" :class="{ ticking: timeLeft > 0 }">
+                <span class="material-symbols-outlined">schedule</span>
+                <span>{{ timerText }}</span>
+              </span>
+              <div class="timer-pills">
+                <button 
+                  v-for="opt in timerOptions" 
+                  :key="opt.value" 
+                  class="timer-pill"
+                  :class="{ active: timerDuration === opt.value }"
+                  @click.stop="selectTimer(opt.value)"
+                >
+                  {{ opt.label }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </template>
+
+        <!-- 5. 2x4 Cinematic Size -->
+        <template #2x4>
+          <div class="tile-2x4">
+            <div class="cinematic-left">
+              <!-- Live Audio Visualizer Bars -->
+              <div class="visualizer-container">
+                <div 
+                  v-for="(height, idx) in audioFrequencies" 
+                  :key="idx" 
+                  class="viz-bar"
+                  :style="{ height: `${Math.max(4, (height / 255) * 80)}px`, opacity: isPlaying ? 0.3 + (height / 255) * 0.7 : 0.2 }"
+                ></div>
+              </div>
+
+              <div class="presets-grid">
+                <div class="preset-label">氛围预设</div>
+                <div class="presets-list">
+                  <button
+                    v-for="preset in presets"
+                    :key="preset.name"
+                    class="preset-card"
+                    @click.stop="applyPreset(preset)"
+                  >
+                    <span class="material-symbols-outlined preset-icon">{{ preset.icon }}</span>
+                    <span class="preset-name">{{ preset.name }}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="cinematic-right">
+              <div class="dashboard-top">
+                <div class="meta">
+                  <div class="app-title">白噪音空间</div>
+                  <div class="app-status">{{ isPlaying ? '立体声合成运行中' : '静音待机' }}</div>
+                </div>
+                <button class="cinematic-play-btn" @click.stop="togglePlay" :class="{ playing: isPlaying }">
+                  <span class="material-symbols-outlined">
+                    {{ isPlaying ? 'pause' : 'play_arrow' }}
+                  </span>
+                </button>
+              </div>
+
+              <div class="cinematic-mixers">
+                <div class="mixer-vertical">
+                  <div class="mixer-icon-wrap" :class="{ active: rainVolume > 0 }">
+                    <span class="material-symbols-outlined">grain</span>
+                  </div>
+                  <input type="range" v-model.number="rainVolume" min="0" max="100" orient="vertical" class="vertical-slider" />
+                  <div class="val-txt">{{ rainVolume }}%</div>
+                  <div class="label-txt">雨声</div>
+                </div>
+                <div class="mixer-vertical">
+                  <div class="mixer-icon-wrap" :class="{ active: waveVolume > 0 }">
+                    <span class="material-symbols-outlined">water</span>
+                  </div>
+                  <input type="range" v-model.number="waveVolume" min="0" max="100" orient="vertical" class="vertical-slider" />
+                  <div class="val-txt">{{ waveVolume }}%</div>
+                  <div class="label-txt">海浪</div>
+                </div>
+                <div class="mixer-vertical">
+                  <div class="mixer-icon-wrap" :class="{ active: fireVolume > 0 }">
+                    <span class="material-symbols-outlined">local_fire_department</span>
+                  </div>
+                  <input type="range" v-model.number="fireVolume" min="0" max="100" orient="vertical" class="vertical-slider" />
+                  <div class="val-txt">{{ fireVolume }}%</div>
+                  <div class="label-txt">篝火</div>
+                </div>
+                <div class="mixer-vertical master-vertical">
+                  <div class="mixer-icon-wrap active master-wrap">
+                    <span class="material-symbols-outlined">volume_up</span>
+                  </div>
+                  <input type="range" v-model.number="masterVolume" min="0" max="100" orient="vertical" class="vertical-slider master-slider" />
+                  <div class="val-txt">{{ masterVolume }}%</div>
+                  <div class="label-txt">总音量</div>
+                </div>
+              </div>
+
+              <div class="cinematic-timer">
+                <div class="timer-countdown" :class="{ ticking: timeLeft > 0 }">
+                  <span class="material-symbols-outlined">schedule</span>
+                  <span class="time-nums">{{ timerText }}</span>
+                </div>
+                <div class="timer-options-list">
+                  <button 
+                    v-for="opt in timerOptions" 
+                    :key="opt.value" 
+                    class="timer-opt-btn"
+                    :class="{ active: timerDuration === opt.value }"
+                    @click.stop="selectTimer(opt.value)"
+                  >
+                    {{ opt.label }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </template>
+      </WidgetLayout>
+    </article>
   </WidgetShell>
 </template>
 
@@ -535,39 +539,13 @@ onUnmounted(() => {
 
 
 
-
-
-
-
 .soundscape-widget {
-  width: var(--tile-w) !important;
-  height: var(--tile-h) !important;
-  border-radius: var(--widget-radius) !important;
-  
-  
+  width: 100%;
+  height: 100%;
   background: linear-gradient(135deg, #101827 0%, #050b14 100%);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  
-  overflow: hidden;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
   color: #e2e8f0;
   user-select: none;
 }
-
-
-
-
-
-
-
-.soundscape-widget:hover {
-  border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
-  transform: translateY(-1px);
-}
-
-
 
 /* 1x1 Mini Layout */
 .tile-1x1 {

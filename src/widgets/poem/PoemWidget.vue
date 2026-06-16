@@ -3,7 +3,7 @@ import { ref, computed, onMounted } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
-import { useWidgetClick } from '../../composables/useWidgetClick'
+import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -72,7 +72,6 @@ const isLoading = ref(false)
 async function fetchPoem() {
   isLoading.value = true
   try {
-    // 采用公开免登录 API
     const res = await fetch('https://v1.jinrishici.com/all.json')
     if (!res.ok) throw new Error('API Error')
     const data = await res.json()
@@ -87,7 +86,6 @@ async function fetchPoem() {
       appreciation: data.appreciation || '暂无赏析信息。',
     }
   } catch (e) {
-    // 降级使用本地精选库
     const randomIdx = Math.floor(Math.random() * defaultPoems.length)
     currentPoem.value = defaultPoems[randomIdx]!
   } finally {
@@ -95,87 +93,87 @@ async function fetchPoem() {
   }
 }
 
-// 拖拽冲突防范
-const {
-  onPointerDown: handlePointerDown,
-  onPointerMove: handlePointerMove,
-  onPointerUp: handlePointerUp,
-} = useWidgetClick((event) => {
-  showDetail.value = true
-})
-
 onMounted(() => {
   fetchPoem()
 })
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="title">
+  <WidgetShell :layout-size="layoutSize" :title="title" @click="showDetail = true">
     <article
       class="poem-widget"
       :class="[`poem-widget-${layoutSize}`]"
-      @pointerdown="handlePointerDown"
-      @pointermove="handlePointerMove"
-      @pointerup="handlePointerUp"
     >
-      <!-- 1x1 极小尺寸 -->
-      <div v-if="layoutSize === '1x1'" class="poem-tile-1x1">
-        <span class="poem-symbol">詩</span>
-        <span class="poem-author-mini">{{ currentPoem.author }}</span>
-      </div>
-
-      <!-- 1x2 扁长尺寸 -->
-      <div v-else-if="layoutSize === '1x2'" class="poem-tile-1x2">
-        <p class="poem-line-short" :title="currentPoem.content">{{ currentPoem.content }}</p>
-      </div>
-
-      <!-- 2x1 窄高尺寸 -->
-      <div v-else-if="layoutSize === '2x1'" class="poem-tile-2x1">
-        <div class="vertical-text-container">
-          <p class="vertical-poem">{{ currentPoem.content }}</p>
-        </div>
-      </div>
-
-      <!-- 2x2 标准网格 -->
-      <div v-else-if="layoutSize === '2x2'" class="poem-tile-2x2">
-        <div class="poem-content-main">
-          <p class="poem-body">{{ currentPoem.content }}</p>
-          <div class="poem-author-row">
-            <span class="dynasty-tag">[{{ currentPoem.dynasty }}]</span>
-            <span class="author-name">{{ currentPoem.author }}</span>
-            <span class="origin-title">《{{ currentPoem.origin }}》</span>
+      <WidgetLayout :layout-size="layoutSize">
+        <!-- 1x1 极小尺寸 -->
+        <template #1x1>
+          <div class="poem-tile-1x1">
+            <span class="poem-symbol">詩</span>
+            <span class="poem-author-mini">{{ currentPoem.author }}</span>
           </div>
-        </div>
-        <div class="poem-footer-actions">
-          <button class="action-btn" @click.stop="fetchPoem" :class="{ rotating: isLoading }">
-            <span class="material-symbols-outlined">refresh</span>
-          </button>
-        </div>
-      </div>
+        </template>
 
-      <!-- 2x4 宽磁贴尺寸 -->
-      <div v-else-if="layoutSize === '2x4'" class="poem-tile-2x4">
-        <div class="tile-left">
-          <p class="poem-body-large">{{ currentPoem.content }}</p>
-          <div class="poem-author-row-large">
-            <span class="author-desc"
-              >—— {{ currentPoem.dynasty }} · {{ currentPoem.author }} 《{{
-                currentPoem.origin
-              }}》</span
-            >
+        <!-- 1x2 扁长尺寸 -->
+        <template #1x2>
+          <div class="poem-tile-1x2">
+            <p class="poem-line-short" :title="currentPoem.content">{{ currentPoem.content }}</p>
           </div>
-          <button class="refresh-pill-btn" @click.stop="fetchPoem" :disabled="isLoading">
-            <span class="material-symbols-outlined" :class="{ rotating: isLoading }">sync</span>
-            <span>换一首</span>
-          </button>
-        </div>
-        <div class="tile-right">
-          <div class="poetry-decoration">
-            <span class="deco-title">诗词赏析</span>
-            <p class="appreciation-text">{{ currentPoem.appreciation }}</p>
+        </template>
+
+        <!-- 2x1 窄高尺寸 -->
+        <template #2x1>
+          <div class="poem-tile-2x1">
+            <div class="vertical-text-container">
+              <p class="vertical-poem">{{ currentPoem.content }}</p>
+            </div>
           </div>
-        </div>
-      </div>
+        </template>
+
+        <!-- 2x2 标准网格 -->
+        <template #2x2>
+          <div class="poem-tile-2x2">
+            <div class="poem-content-main">
+              <p class="poem-body">{{ currentPoem.content }}</p>
+              <div class="poem-author-row">
+                <span class="dynasty-tag">[{{ currentPoem.dynasty }}]</span>
+                <span class="author-name">{{ currentPoem.author }}</span>
+                <span class="origin-title">《{{ currentPoem.origin }}》</span>
+              </div>
+            </div>
+            <div class="poem-footer-actions">
+              <button class="action-btn" @click.stop="fetchPoem" :class="{ rotating: isLoading }">
+                <span class="material-symbols-outlined">refresh</span>
+              </button>
+            </div>
+          </div>
+        </template>
+
+        <!-- 2x4 宽磁贴尺寸 -->
+        <template #2x4>
+          <div class="poem-tile-2x4">
+            <div class="tile-left">
+              <p class="poem-body-large">{{ currentPoem.content }}</p>
+              <div class="poem-author-row-large">
+                <span class="author-desc"
+                  >—— {{ currentPoem.dynasty }} · {{ currentPoem.author }} 《{{
+                    currentPoem.origin
+                  }}》</span
+                >
+              </div>
+              <button class="refresh-pill-btn" @click.stop="fetchPoem" :disabled="isLoading">
+                <span class="material-symbols-outlined" :class="{ rotating: isLoading }">sync</span>
+                <span>换一首</span>
+              </button>
+            </div>
+            <div class="tile-right">
+              <div class="poetry-decoration">
+                <span class="deco-title">诗词赏析</span>
+                <p class="appreciation-text">{{ currentPoem.appreciation }}</p>
+              </div>
+            </div>
+          </div>
+        </template>
+      </WidgetLayout>
     </article>
 
     
@@ -218,27 +216,10 @@ onMounted(() => {
 </template>
 
 <style scoped>
-
-
 .poem-widget {
-  width: var(--tile-w) !important;
-  height: var(--tile-h) !important;
-  border-radius: var(--widget-radius) !important;
-  
-  
   background: linear-gradient(145deg, #f5f2e9, #e9e4d4); /* 仿古宣纸色 */
   border: 1px solid rgba(139, 119, 101, 0.2);
-  
-  overflow: hidden;
-  box-shadow: 0 10px 30px rgba(44, 34, 24, 0.12);
-  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
   color: #3b2e2a; /* 墨黑色 */
-  user-select: none;
-  cursor: pointer;
-}
-.poem-widget:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 15px 35px rgba(44, 34, 24, 0.18);
 }
 
 

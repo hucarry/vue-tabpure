@@ -2,7 +2,7 @@
 import { computed, ref, onMounted } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
-import { useWidgetClick } from '../../composables/useWidgetClick'
+import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -133,19 +133,6 @@ async function fetchIpInfo() {
   isRefreshing.value = false
 }
 
-// Drag safety
-const {
-  onPointerDown: handlePointerDown,
-  onPointerMove: handlePointerMove,
-  onPointerUp: handlePointerUp,
-} = useWidgetClick((event) => {
-  if ((event.target as HTMLElement).closest('.refresh-ip-btn')) {
-    return
-  }
-  showDetailPanel.value = true
-  fetchIpInfo()
-})
-
 onMounted(() => {
   fetchIpInfo()
   detectLocalIp()
@@ -192,112 +179,121 @@ const browserInfo = computed(() => {
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" title="IP地址">
+  <WidgetShell :layout-size="layoutSize" title="IP地址" @click="showDetailPanel = true; fetchIpInfo()">
     <!-- Main IP Card -->
     <article
       class="ip-widget"
       :class="[`ip-widget-${layoutSize}`]"
-      @pointerdown="handlePointerDown"
-      @pointermove="handlePointerMove"
-      @pointerup="handlePointerUp"
     >
-      <!-- Layout 2x4 -->
-      <div v-if="layoutSize === '2x4'" class="layout-body-2x4">
-        <!-- Left: Public IP & Location -->
-        <div class="ip-left-info">
-          <header class="ip-card-header">
-            <span class="pulse-dot" :class="latencyClass"></span>
-            <span>公网 IP 地址</span>
-          </header>
-          <main class="ip-main-val">
-            <span class="ip-address-text">{{ details.ip }}</span>
-          </main>
-          <footer class="ip-card-footer">
-            <span class="isp-label">{{ details.isp || '载入中...' }}</span>
-            <span class="geo-label">{{ locationText }}</span>
-          </footer>
-        </div>
+      <WidgetLayout :layout-size="layoutSize">
+        <!-- Layout 1x1 (small tile) -->
+        <template #1x1>
+          <div class="layout-body-1x1">
+            <span class="material-symbols-outlined ip-icon-large">dns</span>
+            <span class="ip-1x1-label">{{ overallLatencyText }}</span>
+          </div>
+        </template>
 
-        <!-- Right: Diagnostic stats -->
-        <div class="ip-right-diagnostic">
-          <h4 class="diagnostic-title">网络连接诊断</h4>
-          <div class="diagnostic-grid">
-            <div class="diag-item">
-              <span class="diag-label">百度延迟</span>
-              <span class="diag-val" :class="latencyClass">{{ overallLatencyText }}</span>
+        <!-- Layout 1x2 (horizontal card) -->
+        <template #1x2>
+          <div class="layout-body-1x2">
+            <div class="ip-1x2-left">
+              <span class="pulse-dot" :class="latencyClass"></span>
+              <span class="ip-1x2-title">我的 IP</span>
             </div>
-            <div class="diag-item">
-              <span class="diag-label">内网 IP</span>
-              <span class="diag-val mono">{{ localIp }}</span>
-            </div>
-            <div class="diag-item">
-              <span class="diag-label">Cloudflare</span>
-              <span class="diag-val">{{
-                details.cfLatency ? `${details.cfLatency}ms` : '--'
-              }}</span>
-            </div>
-            <div class="diag-item">
-              <span class="diag-label">系统环境</span>
-              <span class="diag-val truncate" :title="browserInfo">{{ browserInfo }}</span>
+            <span class="ip-1x2-val mono">{{ details.ip }}</span>
+          </div>
+        </template>
+
+        <!-- Layout 2x1 (vertical card) -->
+        <template #2x1>
+          <div class="layout-body-2x1">
+            <span class="pulse-dot" :class="latencyClass"></span>
+            <span class="ip-2x1-title">公网 IP</span>
+            <span class="ip-2x1-val mono">{{
+              details.ip.split('.').slice(0, 2).join('.') + '.*.*'
+            }}</span>
+            <span class="ip-2x1-geo">{{ details.city || '探测中' }}</span>
+          </div>
+        </template>
+
+        <!-- Layout 2x2 -->
+        <template #2x2>
+          <div class="layout-body-standard">
+            <header class="ip-card-header">
+              <span class="pulse-dot" :class="latencyClass"></span>
+              <span>公网 IP 地址</span>
+            </header>
+            <main class="ip-main-val">
+              <span class="ip-address-text">{{ details.ip }}</span>
+            </main>
+            <footer class="ip-card-footer">
+              <span class="isp-label">{{ details.isp || '载入中...' }}</span>
+              <span class="geo-label">{{ locationText }}</span>
+            </footer>
+            <div class="bottom-latency-bar">
+              <span class="latency-label"
+                >延迟: <b :class="latencyClass">{{ overallLatencyText }}</b></span
+              >
+              <button
+                class="refresh-ip-btn"
+                type="button"
+                @click.stop="fetchIpInfo"
+                :disabled="isRefreshing"
+              >
+                <span class="material-symbols-outlined refresh-icon" :class="{ rotating: isRefreshing }"
+                  >refresh</span
+                >
+              </button>
             </div>
           </div>
-        </div>
-      </div>
+        </template>
 
-      <!-- Layout 2x2 -->
-      <div v-else-if="layoutSize === '2x2'" class="layout-body-standard">
-        <header class="ip-card-header">
-          <span class="pulse-dot" :class="latencyClass"></span>
-          <span>公网 IP 地址</span>
-        </header>
-        <main class="ip-main-val">
-          <span class="ip-address-text">{{ details.ip }}</span>
-        </main>
-        <footer class="ip-card-footer">
-          <span class="isp-label">{{ details.isp || '载入中...' }}</span>
-          <span class="geo-label">{{ locationText }}</span>
-        </footer>
-        <div class="bottom-latency-bar">
-          <span class="latency-label"
-            >延迟: <b :class="latencyClass">{{ overallLatencyText }}</b></span
-          >
-          <button
-            class="refresh-ip-btn"
-            type="button"
-            @click.stop="fetchIpInfo"
-            :disabled="isRefreshing"
-          >
-            <span class="material-symbols-outlined refresh-icon" :class="{ rotating: isRefreshing }"
-              >refresh</span
-            >
-          </button>
-        </div>
-      </div>
+        <!-- Layout 2x4 -->
+        <template #2x4>
+          <div class="layout-body-2x4">
+            <!-- Left: Public IP & Location -->
+            <div class="ip-left-info">
+              <header class="ip-card-header">
+                <span class="pulse-dot" :class="latencyClass"></span>
+                <span>公网 IP 地址</span>
+              </header>
+              <main class="ip-main-val">
+                <span class="ip-address-text">{{ details.ip }}</span>
+              </main>
+              <footer class="ip-card-footer">
+                <span class="isp-label">{{ details.isp || '载入中...' }}</span>
+                <span class="geo-label">{{ locationText }}</span>
+              </footer>
+            </div>
 
-      <!-- Layout 1x2 (horizontal card) -->
-      <div v-else-if="layoutSize === '1x2'" class="layout-body-1x2">
-        <div class="ip-1x2-left">
-          <span class="pulse-dot" :class="latencyClass"></span>
-          <span class="ip-1x2-title">我的 IP</span>
-        </div>
-        <span class="ip-1x2-val mono">{{ details.ip }}</span>
-      </div>
-
-      <!-- Layout 2x1 (vertical card) -->
-      <div v-else-if="layoutSize === '2x1'" class="layout-body-2x1">
-        <span class="pulse-dot" :class="latencyClass"></span>
-        <span class="ip-2x1-title">公网 IP</span>
-        <span class="ip-2x1-val mono">{{
-          details.ip.split('.').slice(0, 2).join('.') + '.*.*'
-        }}</span>
-        <span class="ip-2x1-geo">{{ details.city || '探测中' }}</span>
-      </div>
-
-      <!-- Layout 1x1 (small tile) -->
-      <div v-else class="layout-body-1x1">
-        <span class="material-symbols-outlined ip-icon-large">dns</span>
-        <span class="ip-1x1-label">{{ overallLatencyText }}</span>
-      </div>
+            <!-- Right: Diagnostic stats -->
+            <div class="ip-right-diagnostic">
+              <h4 class="diagnostic-title">网络连接诊断</h4>
+              <div class="diagnostic-grid">
+                <div class="diag-item">
+                  <span class="diag-label">百度延迟</span>
+                  <span class="diag-val" :class="latencyClass">{{ overallLatencyText }}</span>
+                </div>
+                <div class="diag-item">
+                  <span class="diag-label">内网 IP</span>
+                  <span class="diag-val mono">{{ localIp }}</span>
+                </div>
+                <div class="diag-item">
+                  <span class="diag-label">Cloudflare</span>
+                  <span class="diag-val">{{
+                    details.cfLatency ? `${details.cfLatency}ms` : '--'
+                  }}</span>
+                </div>
+                <div class="diag-item">
+                  <span class="diag-label">系统环境</span>
+                  <span class="diag-val truncate" :title="browserInfo">{{ browserInfo }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </template>
+      </WidgetLayout>
     </article>
 
     <!-- Desktop card label -->
@@ -440,37 +436,10 @@ const browserInfo = computed(() => {
 
 
 .ip-widget {
-  width: var(--tile-w) !important;
-  height: var(--tile-h) !important;
-  border-radius: var(--widget-radius) !important;
-  display: flex;
-  min-width: 0;
-  min-height: 0;
-  flex-direction: column;
-  overflow: hidden;
-  box-sizing: border-box;
-  border: 0;
-  
   background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
   color: #ffffff;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.15),
-    0 20px 48px rgba(0, 0, 0, 0.2);
-  transition:
-    filter 220ms ease,
-    transform 220ms ease;
-  transform-origin: left top;
-  cursor: pointer;
-  touch-action: none;
-  
-  
   padding: 16px;
   justify-content: space-between;
-}
-
-.ip-widget:hover {
-  filter: saturate(1.05) brightness(1.05);
-  transform: scale(1.02);
 }
 
 

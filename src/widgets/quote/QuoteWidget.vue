@@ -3,7 +3,7 @@ import { ref, computed, onMounted } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
-import { useWidgetClick } from '../../composables/useWidgetClick'
+import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -70,92 +70,92 @@ async function fetchQuote() {
   }
 }
 
-// 解决拖拽冲突的 pointer 监控逻辑
-const {
-  onPointerDown: handlePointerDown,
-  onPointerMove: handlePointerMove,
-  onPointerUp: handlePointerUp,
-} = useWidgetClick((event) => {
-  showDetail.value = true
-})
-
 onMounted(() => {
   fetchQuote()
 })
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="title">
+  <WidgetShell :layout-size="layoutSize" :title="title" @click="showDetail = true">
     <article
       class="quote-widget"
       :class="[`quote-widget-${layoutSize}`]"
-      @pointerdown="handlePointerDown"
-      @pointermove="handlePointerMove"
-      @pointerup="handlePointerUp"
     >
-      <!-- 1x1 极小尺寸 -->
-      <div v-if="layoutSize === '1x1'" class="quote-tile-1x1">
-        <span class="quote-symbol">“</span>
-        <span class="quote-short-text">一言</span>
-      </div>
-
-      <!-- 1x2 扁长尺寸 -->
-      <div v-else-if="layoutSize === '1x2'" class="quote-tile-1x2">
-        <p class="quote-line" :title="currentQuote.hitokoto">“{{ currentQuote.hitokoto }}”</p>
-      </div>
-
-      <!-- 2x1 窄高尺寸 -->
-      <div v-else-if="layoutSize === '2x1'" class="quote-tile-2x1">
-        <div class="quote-col-layout">
-          <span class="quote-deco-quote">“</span>
-          <p class="quote-col-text">{{ currentQuote.hitokoto }}</p>
-          <span class="quote-col-author">—— {{ currentQuote.from }}</span>
-        </div>
-      </div>
-
-      <!-- 2x2 标准网格尺寸 -->
-      <div v-else-if="layoutSize === '2x2'" class="quote-tile-2x2">
-        <div class="quote-content-wrapper">
-          <span class="quote-mark-top">“</span>
-          <p class="quote-body-text">{{ currentQuote.hitokoto }}</p>
-          <div class="quote-source-row">
-            <span class="source-author" v-if="currentQuote.from_who">
-              {{ currentQuote.from_who }}
-            </span>
-            <span class="source-book">《{{ currentQuote.from }}》</span>
+      <WidgetLayout :layout-size="layoutSize">
+        <!-- 1x1 极小尺寸 -->
+        <template #1x1>
+          <div class="quote-tile-1x1">
+            <span class="quote-symbol">“</span>
+            <span class="quote-short-text">一言</span>
           </div>
-        </div>
-        <div class="quote-footer">
-          <button class="refresh-btn" @click.stop="fetchQuote" :class="{ rotating: isLoading }">
-            <span class="material-symbols-outlined">refresh</span>
-          </button>
-        </div>
-      </div>
+        </template>
 
-      <!-- 2x4 宽屏大尺寸 -->
-      <div v-else-if="layoutSize === '2x4'" class="quote-tile-2x4">
-        <div class="left-hero">
-          <span class="quote-mark-big">“</span>
-          <p class="quote-body-large">{{ currentQuote.hitokoto }}</p>
-          <div class="quote-source-row-large">
-            <span class="source-author" v-if="currentQuote.from_who">{{
-              currentQuote.from_who
-            }}</span>
-            <span class="source-book">《{{ currentQuote.from }}》</span>
+        <!-- 1x2 扁长尺寸 -->
+        <template #1x2>
+          <div class="quote-tile-1x2">
+            <p class="quote-line" :title="currentQuote.hitokoto">“{{ currentQuote.hitokoto }}”</p>
           </div>
-        </div>
-        <div class="right-actions-panel">
-          <div class="sharing-card">
-            <span class="card-deco">DAILY INSPIRATION</span>
-            <button class="pill-action-btn" @click.stop="fetchQuote" :disabled="isLoading">
-              <span class="material-symbols-outlined" :class="{ rotating: isLoading }"
-                >autorenew</span
-              >
-              <span>换一句</span>
-            </button>
+        </template>
+
+        <!-- 2x1 窄高尺寸 -->
+        <template #2x1>
+          <div class="quote-tile-2x1">
+            <div class="quote-col-layout">
+              <span class="quote-deco-quote">“</span>
+              <p class="quote-col-text">{{ currentQuote.hitokoto }}</p>
+              <span class="quote-col-author">—— {{ currentQuote.from }}</span>
+            </div>
           </div>
-        </div>
-      </div>
+        </template>
+
+        <!-- 2x2 标准网格尺寸 -->
+        <template #2x2>
+          <div class="quote-tile-2x2">
+            <div class="quote-content-wrapper">
+              <span class="quote-mark-top">“</span>
+              <p class="quote-body-text">{{ currentQuote.hitokoto }}</p>
+              <div class="quote-source-row">
+                <span class="source-author" v-if="currentQuote.from_who">
+                  {{ currentQuote.from_who }}
+                </span>
+                <span class="source-book">《{{ currentQuote.from }}》</span>
+              </div>
+            </div>
+            <div class="quote-footer">
+              <button class="refresh-btn" @click.stop="fetchQuote" :class="{ rotating: isLoading }">
+                <span class="material-symbols-outlined">refresh</span>
+              </button>
+            </div>
+          </div>
+        </template>
+
+        <!-- 2x4 宽屏大尺寸 -->
+        <template #2x4>
+          <div class="quote-tile-2x4">
+            <div class="left-hero">
+              <span class="quote-mark-big">“</span>
+              <p class="quote-body-large">{{ currentQuote.hitokoto }}</p>
+              <div class="quote-source-row-large">
+                <span class="source-author" v-if="currentQuote.from_who">{{
+                  currentQuote.from_who
+                }}</span>
+                <span class="source-book">《{{ currentQuote.from }}》</span>
+              </div>
+            </div>
+            <div class="right-actions-panel">
+              <div class="sharing-card">
+                <span class="card-deco">DAILY INSPIRATION</span>
+                <button class="pill-action-btn" @click.stop="fetchQuote" :disabled="isLoading">
+                  <span class="material-symbols-outlined" :class="{ rotating: isLoading }"
+                    >autorenew</span
+                  >
+                  <span>换一句</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </template>
+      </WidgetLayout>
     </article>
 
     
@@ -187,29 +187,9 @@ onMounted(() => {
     </WidgetPanel>
   </WidgetShell>
 </template>
-
 <style scoped>
-
-
 .quote-widget {
-  width: var(--tile-w) !important;
-  height: var(--tile-h) !important;
-  border-radius: var(--widget-radius) !important;
-  
-  
   background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  
-  overflow: hidden;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-  color: #f8fafc;
-  user-select: none;
-  cursor: pointer;
-}
-.quote-widget:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.55);
 }
 
 

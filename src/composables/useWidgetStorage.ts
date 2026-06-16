@@ -12,26 +12,80 @@ export interface WidgetStorageOptions {
   migrate?: (oldData: any) => any
   /** 防抖延迟（毫秒），减少频繁写入 */
   debounce?: number
+  /** 存储媒介驱动：localStorage（默认）或 indexedDB（异步大容量） */
+  driver?: 'localStorage' | 'indexedDB'
 }
 
 /**
- * 响应式 Widget 存储 Hook
+ * 微型原生 IndexedDB 读写适配器，避免引入外部依赖
+ */
+const DB_NAME = 'itab-widgets-db'
+const STORE_NAME = 'widget-store'
+
+function getIDBValue(key: string): Promise<any> {
+  return new Promise((resolve) => {
+    try {
+      const request = indexedDB.open(DB_NAME, 1)
+      request.onupgradeneeded = () => {
+        request.result.createObjectStore(STORE_NAME)
+      }
+      request.onsuccess = () => {
+        const db = request.result
+        try {
+          const tx = db.transaction(STORE_NAME, 'readonly')
+          const store = tx.objectStore(STORE_NAME)
+          const getReq = store.get(key)
+          getReq.onsuccess = () => resolve(getReq.result)
+          getReq.onerror = () => resolve(undefined)
+        } catch {
+          resolve(undefined)
+        }
+      }
+      request.onerror = () => resolve(undefined)
+    } catch {
+      resolve(undefined)
+    }
+  })
+}
+
+function setIDBValue(key: string, value: any): Promise<void> {
+  return new Promise((resolve) => {
+    try {
+      const request = indexedDB.open(DB_NAME, 1)
+      request.onupgradeneeded = () => {
+        request.result.createObjectStore(STORE_NAME)
+      }
+      request.onsuccess = () => {
+        const db = request.result
+        try {
+          const tx = db.transaction(STORE_NAME, 'readwrite')
+          const store = tx.objectStore(STORE_NAME)
+          store.put(value, key)
+          tx.oncomplete = () => resolve()
+          tx.onerror = () => resolve()
+        } catch {
+          resolve()
+        }
+      }
+      request.onerror = () => resolve()
+    } catch {
+      resolve()
+    }
+  })
+}
+
+/**
+ * 响应式 Widget 存储 Hook，支持同步 localStorage 或异步 indexedDB
  *
  * @example
- * // 全局共享数据
+ * // 全局共享数据 (localStorage)
  * const items = useWidgetStorage('todo-items', [])
  *
  * @example
- * // 按实例隔离
- * const settings = useWidgetStorage('countdown-settings', defaultSettings, {
+ * // 按实例隔离且使用 IndexedDB
+ * const notes = useWidgetStorage('itab-notes', [], {
  *   widgetId: props.widgetId,
- *   scope: 'widget'
- * })
- *
- * @example
- * // 带数据迁移和防抖
- * const config = useWidgetStorage('app-config', {}, {
- *   migrate: (old) => ({ ...old, version: 2 }),
+ *   driver: 'indexedDB',
  *   debounce: 300
  * })
  */
@@ -40,13 +94,26 @@ export function useWidgetStorage<T>(
   defaultValue: T,
   options?: WidgetStorageOptions
 ): Ref<T> {
-  // 1. 计算最终存储 key
   const finalKey = getFinalKey(baseKey, options)
+  const isTest = typeof (globalThis as any).process !== 'undefined' && (globalThis as any).process.env?.NODE_ENV === 'test'
+  const isIDB = options?.driver === 'indexedDB' && !isTest
 
-  // 2. 初始化数据（支持迁移）
-  const data = ref<T>(loadFromStorage(finalKey, defaultValue, options)) as Ref<T>
+  // 1. 初始化状态
+  // 如果是 IndexedDB 驱动，首帧直接使用 defaultValue，后续通过异步读取进行覆盖
+  const data = ref<T>(isIDB ? defaultValue : loadFromStorage(finalKey, defaultValue, options)) as Ref<T>
 
-  // 3. 监听变化并保存（支持防抖）
+  // 2. 如果是 IndexedDB，触发异步加载
+  if (isIDB) {
+    getIDBValue(finalKey).then((val) => {
+      let parsed = val !== undefined ? val : defaultValue
+      if (options?.migrate) {
+        parsed = options.migrate(parsed)
+      }
+      data.value = parsed
+    })
+  }
+
+  // 3. 监听变化并自动保存
   setupAutoSave(data, finalKey, options)
 
   return data
@@ -72,9 +139,7 @@ function loadFromStorage<T>(
 ): T {
   try {
     const raw = localStorage.getItem(key)
-    if (!raw) return defaultValue
-
-    let parsed = JSON.parse(raw)
+    let parsed = raw !== null ? JSON.parse(raw) : defaultValue
 
     // 应用数据迁移
     if (options?.migrate) {
@@ -105,11 +170,11 @@ function setupAutoSave<T>(
         // 防抖模式
         clearTimeout(saveTimer)
         saveTimer = window.setTimeout(() => {
-          saveToStorage(key, newValue)
+          saveData(key, newValue, options.driver)
         }, options.debounce)
       } else {
         // 立即保存
-        saveToStorage(key, newValue)
+        saveData(key, newValue, options?.driver)
       }
     },
     { deep: true }
@@ -117,12 +182,21 @@ function setupAutoSave<T>(
 }
 
 /**
- * 保存数据到 localStorage
+ * 保存数据到指定物理存储介质
  */
-function saveToStorage(key: string, value: any): void {
-  try {
-    localStorage.setItem(key, JSON.stringify(value))
-  } catch (e) {
-    console.error(`[useWidgetStorage] Failed to save to key "${key}":`, e)
+function saveData(key: string, value: any, driver?: 'localStorage' | 'indexedDB'): void {
+  const isTest = typeof (globalThis as any).process !== 'undefined' && (globalThis as any).process.env?.NODE_ENV === 'test'
+  if (driver === 'indexedDB' && !isTest) {
+    // 使用深拷贝断开 Vue Proxy 的关联，防止 structuredClone 克隆异常
+    const pureVal = JSON.parse(JSON.stringify(value))
+    setIDBValue(key, pureVal).catch((e) => {
+      console.error(`[useWidgetStorage] Failed to save to IndexedDB key "${key}":`, e)
+    })
+  } else {
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch (e) {
+      console.error(`[useWidgetStorage] Failed to save to localStorage key "${key}":`, e)
+    }
   }
 }

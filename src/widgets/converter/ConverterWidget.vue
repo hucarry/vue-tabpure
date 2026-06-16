@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
+import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -604,161 +605,170 @@ const baseResultList = computed(() => {
     { name: '十六进制 (Hex)', value: dec.toString(16).toUpperCase() },
   ]
 })
+
+function onWidgetClick(event: MouseEvent) {
+  const target = event.target as HTMLElement
+  if (
+    target.closest('button') ||
+    target.closest('input') ||
+    target.closest('select') ||
+    target.closest('textarea')
+  ) {
+    return
+  }
+  showDetailPanel.value = true
+}
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" title="换算器">
-    <!-- 1x1 Minimal Layout -->
-    <article
-      v-if="layoutSize === '1x1'"
-      class="converter-widget converter-widget-1x1"
-      @dblclick.stop="handleDblClick"
-    >
-      <span class="material-symbols-outlined widget-icon-large">calculate</span>
-      <span class="widget-name-1x1">换算器</span>
-    </article>
-
-    <!-- 1x2 Horizontal Layout -->
-    <article
-      v-else-if="layoutSize === '1x2'"
-      class="converter-widget converter-widget-1x2"
-      @dblclick.stop="handleDblClick"
-    >
-      <header class="widget-1x2-header">
-        <span class="material-symbols-outlined small-head-icon">calculate</span>
-        <span>换算器</span>
-      </header>
-      <div class="grid-body-1x2">
-        <button class="converter-shortcut-btn" type="button" @click.stop="openTool('calculator')">
-          <span class="material-symbols-outlined text-sky-400">calculate</span>
-          <span>计算器</span>
-        </button>
-        <button class="converter-shortcut-btn" type="button" @click.stop="openTool('length')">
-          <span class="material-symbols-outlined text-emerald-400">straighten</span>
-          <span>长度</span>
-        </button>
-      </div>
-    </article>
-
-    <!-- 2x1 Vertical Layout -->
-    <article
-      v-else-if="layoutSize === '2x1'"
-      class="converter-widget converter-widget-2x1"
-      @dblclick.stop="handleDblClick"
-    >
-      <header class="widget-2x1-header">换算器</header>
-      <div class="grid-body-2x1">
-        <button class="converter-shortcut-btn" type="button" @click.stop="openTool('calculator')">
-          <span class="material-symbols-outlined text-sky-400">calculate</span>
-          <span>计算器</span>
-        </button>
-        <button class="converter-shortcut-btn" type="button" @click.stop="openTool('length')">
-          <span class="material-symbols-outlined text-emerald-400">straighten</span>
-          <span>长度单位</span>
-        </button>
-      </div>
-    </article>
-
-    <!-- 2x2 Standard Grid Layout (Default) -->
-    <article
-      v-else-if="layoutSize === '2x2'"
-      class="converter-widget converter-widget-2x2"
-      @dblclick.stop="handleDblClick"
-    >
-      <header class="widget-header-row">
-        <button
-          class="nav-arrow"
-          type="button"
-          aria-label="上一页"
-          @click.stop="pageIndex = pageIndex === 0 ? 1 : 0"
-        >
-          <span class="material-symbols-outlined">chevron_left</span>
-        </button>
-        <h3>换算器</h3>
-        <button
-          class="nav-arrow"
-          type="button"
-          aria-label="下一页"
-          @click.stop="pageIndex = pageIndex === 0 ? 1 : 0"
-        >
-          <span class="material-symbols-outlined">chevron_right</span>
-        </button>
-      </header>
-
-      <!-- Page 1 Grid -->
-      <div v-if="pageIndex === 0" class="shortcut-grid">
-        <button
-          v-for="tool in quickToolsPage0"
-          :key="tool.id"
-          class="converter-shortcut-btn"
-          type="button"
-          @click.stop="openTool(tool.id)"
-        >
-          <span class="material-symbols-outlined icon-color-sky">{{ tool.icon }}</span>
-          <span>{{ tool.name }}</span>
-        </button>
-      </div>
-
-      <!-- Page 2 Grid -->
-      <div v-else class="shortcut-grid">
-        <button
-          v-for="tool in quickToolsPage1"
-          :key="tool.id"
-          class="converter-shortcut-btn"
-          type="button"
-          @click.stop="openTool(tool.id)"
-        >
-          <span class="material-symbols-outlined icon-color-rose">{{ tool.icon }}</span>
-          <span>{{ tool.name }}</span>
-        </button>
-      </div>
-    </article>
-
-    <!-- 2x4 Wide Grid Layout -->
-    <article v-else class="converter-widget converter-widget-2x4" @dblclick.stop="handleDblClick">
-      <div class="layout-2x4-split">
-        <!-- Left: Quick tools grid -->
-        <div class="left-tools-grid">
-          <button
-            v-for="tool in [...quickToolsPage0, ...quickToolsPage1]"
-            :key="tool.id"
-            class="converter-shortcut-btn"
-            type="button"
-            @click.stop="openTool(tool.id)"
-          >
-            <span class="material-symbols-outlined icon-color-sky">{{ tool.icon }}</span>
-            <span>{{ tool.name }}</span>
-          </button>
-        </div>
-        <!-- Right: Mini Quick Calculator panel -->
-        <div class="right-quick-calc">
-          <div class="quick-calc-screen">
-            <div class="quick-calc-expr">{{ calcExpression || '0' }}</div>
-            <div class="quick-calc-val">{{ calcResult }}</div>
+  <WidgetShell :layout-size="layoutSize" title="换算器" @click="onWidgetClick">
+    <article class="converter-widget" :class="[`converter-widget-${layoutSize}`]">
+      <WidgetLayout :layout-size="layoutSize">
+        <!-- 1x1 Minimal Layout -->
+        <template #1x1>
+          <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%;">
+            <span class="material-symbols-outlined widget-icon-large">calculate</span>
+            <span class="widget-name-1x1">换算器</span>
           </div>
-          <div class="quick-calc-keypad">
-            <button type="button" class="btn-ctrl" @click.stop="handleCalcInput('AC')">AC</button>
-            <button type="button" class="btn-ctrl" @click.stop="handleCalcInput('DEL')">DEL</button>
-            <button type="button" class="btn-op" @click.stop="handleCalcInput('÷')">÷</button>
-            <button type="button" class="btn-op" @click.stop="handleCalcInput('×')">×</button>
+        </template>
 
-            <button type="button" class="btn-num" @click.stop="handleCalcInput('7')">7</button>
-            <button type="button" class="btn-num" @click.stop="handleCalcInput('8')">8</button>
-            <button type="button" class="btn-num" @click.stop="handleCalcInput('9')">9</button>
-            <button type="button" class="btn-op" @click.stop="handleCalcInput('-')">-</button>
-
-            <button type="button" class="btn-num" @click.stop="handleCalcInput('4')">4</button>
-            <button type="button" class="btn-num" @click.stop="handleCalcInput('5')">5</button>
-            <button type="button" class="btn-num" @click.stop="handleCalcInput('6')">6</button>
-            <button type="button" class="btn-op" @click.stop="handleCalcInput('+')">+</button>
-
-            <button type="button" class="btn-num" @click.stop="handleCalcInput('1')">1</button>
-            <button type="button" class="btn-num" @click.stop="handleCalcInput('2')">2</button>
-            <button type="button" class="btn-num" @click.stop="handleCalcInput('3')">3</button>
-            <button type="button" class="btn-eq" @click.stop="handleCalcInput('=')">=</button>
+        <!-- 1x2 Horizontal Layout -->
+        <template #1x2>
+          <div style="display: flex; flex-direction: column; justify-content: space-between; height: 100%;">
+            <header class="widget-1x2-header">
+              <span class="material-symbols-outlined small-head-icon">calculate</span>
+              <span>换算器</span>
+            </header>
+            <div class="grid-body-1x2">
+              <button class="converter-shortcut-btn" type="button" @click.stop="openTool('calculator')">
+                <span class="material-symbols-outlined text-sky-400">calculate</span>
+                <span>计算器</span>
+              </button>
+              <button class="converter-shortcut-btn" type="button" @click.stop="openTool('length')">
+                <span class="material-symbols-outlined text-emerald-400">straighten</span>
+                <span>长度</span>
+              </button>
+            </div>
           </div>
-        </div>
-      </div>
+        </template>
+
+        <!-- 2x1 Vertical Layout -->
+        <template #2x1>
+          <div style="display: flex; flex-direction: column; justify-content: space-between; height: 100%;">
+            <header class="widget-2x1-header">换算器</header>
+            <div class="grid-body-2x1">
+              <button class="converter-shortcut-btn" type="button" @click.stop="openTool('calculator')">
+                <span class="material-symbols-outlined text-sky-400">calculate</span>
+                <span>计算器</span>
+              </button>
+              <button class="converter-shortcut-btn" type="button" @click.stop="openTool('length')">
+                <span class="material-symbols-outlined text-emerald-400">straighten</span>
+                <span>长度单位</span>
+              </button>
+            </div>
+          </div>
+        </template>
+
+        <!-- 2x2 Standard Grid Layout (Default) -->
+        <template #2x2>
+          <div style="display: flex; flex-direction: column; height: 100%;">
+            <header class="widget-header-row">
+              <button
+                class="nav-arrow"
+                type="button"
+                aria-label="上一页"
+                @click.stop="pageIndex = pageIndex === 0 ? 1 : 0"
+              >
+                <span class="material-symbols-outlined">chevron_left</span>
+              </button>
+              <h3>换算器</h3>
+              <button
+                class="nav-arrow"
+                type="button"
+                aria-label="下一页"
+                @click.stop="pageIndex = pageIndex === 0 ? 1 : 0"
+              >
+                <span class="material-symbols-outlined">chevron_right</span>
+              </button>
+            </header>
+
+            <!-- Page 1 Grid -->
+            <div v-if="pageIndex === 0" class="shortcut-grid">
+              <button
+                v-for="tool in quickToolsPage0"
+                :key="tool.id"
+                class="converter-shortcut-btn"
+                type="button"
+                @click.stop="openTool(tool.id)"
+              >
+                <span class="material-symbols-outlined icon-color-sky">{{ tool.icon }}</span>
+                <span>{{ tool.name }}</span>
+              </button>
+            </div>
+
+            <!-- Page 2 Grid -->
+            <div v-else class="shortcut-grid">
+              <button
+                v-for="tool in quickToolsPage1"
+                :key="tool.id"
+                class="converter-shortcut-btn"
+                type="button"
+                @click.stop="openTool(tool.id)"
+              >
+                <span class="material-symbols-outlined icon-color-rose">{{ tool.icon }}</span>
+                <span>{{ tool.name }}</span>
+              </button>
+            </div>
+          </div>
+        </template>
+
+        <!-- 2x4 Wide Grid Layout -->
+        <template #2x4>
+          <div class="layout-2x4-split">
+            <!-- Left: Quick tools grid -->
+            <div class="left-tools-grid">
+              <button
+                v-for="tool in [...quickToolsPage0, ...quickToolsPage1]"
+                :key="tool.id"
+                class="converter-shortcut-btn"
+                type="button"
+                @click.stop="openTool(tool.id)"
+              >
+                <span class="material-symbols-outlined icon-color-sky">{{ tool.icon }}</span>
+                <span>{{ tool.name }}</span>
+              </button>
+            </div>
+            <!-- Right: Mini Quick Calculator panel -->
+            <div class="right-quick-calc">
+              <div class="quick-calc-screen">
+                <div class="quick-calc-expr">{{ calcExpression || '0' }}</div>
+                <div class="quick-calc-val">{{ calcResult }}</div>
+              </div>
+              <div class="quick-calc-keypad">
+                <button type="button" class="btn-ctrl" @click.stop="handleCalcInput('AC')">AC</button>
+                <button type="button" class="btn-ctrl" @click.stop="handleCalcInput('DEL')">DEL</button>
+                <button type="button" class="btn-op" @click.stop="handleCalcInput('÷')">÷</button>
+                <button type="button" class="btn-op" @click.stop="handleCalcInput('×')">×</button>
+
+                <button type="button" class="btn-num" @click.stop="handleCalcInput('7')">7</button>
+                <button type="button" class="btn-num" @click.stop="handleCalcInput('8')">8</button>
+                <button type="button" class="btn-num" @click.stop="handleCalcInput('9')">9</button>
+                <button type="button" class="btn-op" @click.stop="handleCalcInput('-')">-</button>
+
+                <button type="button" class="btn-num" @click.stop="handleCalcInput('4')">4</button>
+                <button type="button" class="btn-num" @click.stop="handleCalcInput('5')">5</button>
+                <button type="button" class="btn-num" @click.stop="handleCalcInput('6')">6</button>
+                <button type="button" class="btn-op" @click.stop="handleCalcInput('+')">+</button>
+
+                <button type="button" class="btn-num" @click.stop="handleCalcInput('1')">1</button>
+                <button type="button" class="btn-num" @click.stop="handleCalcInput('2')">2</button>
+                <button type="button" class="btn-num" @click.stop="handleCalcInput('3')">3</button>
+                <button type="button" class="btn-eq" @click.stop="handleCalcInput('=')">=</button>
+              </div>
+            </div>
+          </div>
+        </template>
+      </WidgetLayout>
     </article>
 
     <!-- Desktop card label -->
@@ -1455,37 +1465,18 @@ const baseResultList = computed(() => {
 
 
 .converter-widget {
-  width: var(--tile-w) !important;
-  height: var(--tile-h) !important;
-  border-radius: var(--widget-radius) !important;
+  width: 100%;
+  height: 100%;
   display: flex;
   min-width: 0;
   min-height: 0;
   flex-direction: column;
   overflow: hidden;
   box-sizing: border-box;
-  border: 0;
-  
   background: rgba(30, 41, 59, 0.75);
   backdrop-filter: blur(20px);
   color: #ffffff;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 20px 48px rgba(0, 0, 0, 0.3);
-  transition:
-    filter 220ms ease,
-    transform 220ms ease;
-  transform-origin: left top;
-  cursor: pointer;
-  touch-action: none;
-  
-  
   padding: 12px;
-}
-
-.converter-widget:hover {
-  filter: saturate(1.05) brightness(1.05);
-  transform: scale(1.02);
 }
 
 

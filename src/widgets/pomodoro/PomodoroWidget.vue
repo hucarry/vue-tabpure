@@ -3,6 +3,7 @@ import { computed, ref, onUnmounted, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
+import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 const props = defineProps<{
@@ -258,179 +259,190 @@ onUnmounted(() => {
       class="pomodoro-widget"
       :class="[`pomodoro-widget-${layoutSize}`, `mode-${mode}`]"
     >
-      <!-- 1x1 极小尺寸 -->
-      <div
-        v-if="layoutSize === '1x1'"
-        class="pomodoro-tile-1x1"
-        :title="`点击管理番茄钟\n当前: ${mode === 'focus' ? '专注' : '休息'}`"
-      >
-        <span class="mini-time">{{ timeDisplay }}</span>
-        <button
-          class="mini-play-btn"
-          @click.stop="status === 'running' ? pauseTimer() : startTimer()"
-        >
-          <span class="material-symbols-outlined">{{
-            status === 'running' ? 'pause' : 'play_arrow'
-          }}</span>
-        </button>
-      </div>
-
-      <!-- 1x2 扁长尺寸 -->
-      <div v-else-if="layoutSize === '1x2'" class="pomodoro-tile-1x2">
-        <div class="time-block">
-          <span class="time-text">{{ timeDisplay }}</span>
-          <span class="mode-tag">{{ mode === 'focus' ? '专注时间' : '休息时间' }}</span>
-        </div>
-        <div class="controls-block">
-          <button
-            class="control-btn play"
-            @click.stop="status === 'running' ? pauseTimer() : startTimer()"
+      <WidgetLayout :layout-size="layoutSize">
+        <!-- 1x1 极小尺寸 -->
+        <template #1x1>
+          <div
+            class="pomodoro-tile-1x1"
+            :title="`点击管理番茄钟\n当前: ${mode === 'focus' ? '专注' : '休息'}`"
           >
-            <span class="material-symbols-outlined">{{
-              status === 'running' ? 'pause' : 'play_arrow'
-            }}</span>
-          </button>
-          <button class="control-btn reset" @click.stop="resetTimer">
-            <span class="material-symbols-outlined">replay</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 2x1 窄高尺寸 -->
-      <div v-else-if="layoutSize === '2x1'" class="pomodoro-tile-2x1">
-        <div class="time-display-row">
-          <span class="mode-tag">{{ mode === 'focus' ? '专注' : '休息' }}</span>
-          <span class="time-text">{{ timeDisplay }}</span>
-        </div>
-        <div class="controls-col">
-          <button
-            class="control-btn play"
-            @click.stop="status === 'running' ? pauseTimer() : startTimer()"
-          >
-            <span class="material-symbols-outlined">{{
-              status === 'running' ? '暂停' : '开始'
-            }}</span>
-          </button>
-          <button class="control-btn reset" @click.stop="resetTimer">
-            <span class="material-symbols-outlined">replay</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 2x2 标准网格尺寸 -->
-      <div v-else-if="layoutSize === '2x2'" class="pomodoro-tile-2x2">
-        <div class="circle-progress-container">
-          <svg viewBox="0 0 100 100" class="progress-svg">
-            <circle cx="50" cy="50" r="45" class="bg-circle" />
-            <circle
-              cx="50"
-              cy="50"
-              r="45"
-              class="active-circle"
-              :style="{ strokeDashoffset: strokeDashoffset }"
-            />
-          </svg>
-          <div class="inner-time-info">
-            <span class="time-large">{{ timeDisplay }}</span>
-            <span class="status-lbl">{{ mode === 'focus' ? '专注中' : '休息中' }}</span>
-          </div>
-        </div>
-        <div class="panel-controls">
-          <button class="panel-btn" @click.stop="switchMode(mode === 'focus' ? 'rest' : 'focus')">
-            <span class="material-symbols-outlined">swap_horiz</span>
-          </button>
-          <button
-            class="panel-btn play-main"
-            @click.stop="status === 'running' ? pauseTimer() : startTimer()"
-          >
-            <span class="material-symbols-outlined">{{
-              status === 'running' ? 'pause' : 'play_arrow'
-            }}</span>
-          </button>
-          <button class="panel-btn" @click.stop="resetTimer">
-            <span class="material-symbols-outlined">replay</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 2x4 宽磁贴尺寸 -->
-      <div v-else-if="layoutSize === '2x4'" class="pomodoro-tile-2x4">
-        <!-- 左侧计时面板 -->
-        <div class="tile-left">
-          <div class="circle-progress-container">
-            <svg viewBox="0 0 100 100" class="progress-svg">
-              <circle cx="50" cy="50" r="45" class="bg-circle" />
-              <circle
-                cx="50"
-                cy="50"
-                r="45"
-                class="active-circle"
-                :style="{ strokeDashoffset: strokeDashoffset }"
-              />
-            </svg>
-            <div class="inner-time-info">
-              <span class="time-large">{{ timeDisplay }}</span>
-              <span class="status-lbl">{{ mode === 'focus' ? '专注中' : '休息中' }}</span>
-            </div>
-          </div>
-          <div class="panel-controls">
-            <button class="panel-btn" @click.stop="switchMode(mode === 'focus' ? 'rest' : 'focus')">
-              <span class="material-symbols-outlined">swap_horiz</span>
-            </button>
+            <span class="mini-time">{{ timeDisplay }}</span>
             <button
-              class="panel-btn play-main"
+              class="mini-play-btn"
               @click.stop="status === 'running' ? pauseTimer() : startTimer()"
             >
               <span class="material-symbols-outlined">{{
                 status === 'running' ? 'pause' : 'play_arrow'
               }}</span>
             </button>
-            <button class="panel-btn" @click.stop="resetTimer">
-              <span class="material-symbols-outlined">replay</span>
-            </button>
           </div>
-        </div>
+        </template>
 
-        <!-- 右侧白噪音及统计面板 -->
-        <div class="tile-right">
-          <!-- 统计 -->
-          <div class="stats-card">
-            <span class="stats-label">今日已专注</span>
-            <span class="stats-number"
-              >{{ todayCompletedCount }} <span class="unit">个番茄</span></span
-            >
-          </div>
-
-          <!-- 白噪音 -->
-          <div class="noise-card">
-            <div class="noise-header">
-              <span class="noise-title">
-                <span class="material-symbols-outlined noise-icon">water_drop</span>
-                <span>环境雨声</span>
-              </span>
+        <!-- 1x2 扁长尺寸 -->
+        <template #1x2>
+          <div class="pomodoro-tile-1x2">
+            <div class="time-block">
+              <span class="time-text">{{ timeDisplay }}</span>
+              <span class="mode-tag">{{ mode === 'focus' ? '专注时间' : '休息时间' }}</span>
+            </div>
+            <div class="controls-block">
               <button
-                class="noise-toggle-btn"
-                :class="{ active: isWhiteNoisePlaying }"
-                @click.stop="toggleWhiteNoise"
+                class="control-btn play"
+                @click.stop="status === 'running' ? pauseTimer() : startTimer()"
               >
-                {{ isWhiteNoisePlaying ? '开启中' : '已关闭' }}
+                <span class="material-symbols-outlined">{{
+                  status === 'running' ? 'pause' : 'play_arrow'
+                }}</span>
+              </button>
+              <button class="control-btn reset" @click.stop="resetTimer">
+                <span class="material-symbols-outlined">replay</span>
               </button>
             </div>
-            <div class="noise-slider-row" v-if="isWhiteNoisePlaying">
-              <span class="material-symbols-outlined vol-icon">volume_down</span>
-              <input
-                v-model.number="whiteNoiseVolume"
-                type="range"
-                min="0"
-                max="1"
-                step="0.05"
-                class="volume-slider"
-                @click.stop
-              />
+          </div>
+        </template>
+
+        <!-- 2x1 窄高尺寸 -->
+        <template #2x1>
+          <div class="pomodoro-tile-2x1">
+            <div class="time-display-row">
+              <span class="mode-tag">{{ mode === 'focus' ? '专注' : '休息' }}</span>
+              <span class="time-text">{{ timeDisplay }}</span>
+            </div>
+            <div class="controls-col">
+              <button
+                class="control-btn play"
+                @click.stop="status === 'running' ? pauseTimer() : startTimer()"
+              >
+                <span class="material-symbols-outlined">{{
+                  status === 'running' ? 'pause' : 'play_arrow'
+                }}</span>
+              </button>
+              <button class="control-btn reset" @click.stop="resetTimer">
+                <span class="material-symbols-outlined">replay</span>
+              </button>
             </div>
           </div>
-        </div>
-      </div>
+        </template>
+
+        <!-- 2x2 标准网格尺寸 -->
+        <template #2x2>
+          <div class="pomodoro-tile-2x2">
+            <div class="circle-progress-container">
+              <svg viewBox="0 0 100 100" class="progress-svg">
+                <circle cx="50" cy="50" r="45" class="bg-circle" />
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="45"
+                  class="active-circle"
+                  :style="{ strokeDashoffset: strokeDashoffset }"
+                />
+              </svg>
+              <div class="inner-time-info">
+                <span class="time-large">{{ timeDisplay }}</span>
+                <span class="status-lbl">{{ mode === 'focus' ? '专注中' : '休息中' }}</span>
+              </div>
+            </div>
+            <div class="panel-controls">
+              <button class="panel-btn" @click.stop="switchMode(mode === 'focus' ? 'rest' : 'focus')">
+                <span class="material-symbols-outlined">swap_horiz</span>
+              </button>
+              <button
+                class="panel-btn play-main"
+                @click.stop="status === 'running' ? pauseTimer() : startTimer()"
+              >
+                <span class="material-symbols-outlined">{{
+                  status === 'running' ? 'pause' : 'play_arrow'
+                }}</span>
+              </button>
+              <button class="panel-btn" @click.stop="resetTimer">
+                <span class="material-symbols-outlined">replay</span>
+              </button>
+            </div>
+          </div>
+        </template>
+
+        <!-- 2x4 宽磁贴尺寸 -->
+        <template #2x4>
+          <div class="pomodoro-tile-2x4">
+            <!-- 左侧计时面板 -->
+            <div class="tile-left">
+              <div class="circle-progress-container">
+                <svg viewBox="0 0 100 100" class="progress-svg">
+                  <circle cx="50" cy="50" r="45" class="bg-circle" />
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="45"
+                    class="active-circle"
+                    :style="{ strokeDashoffset: strokeDashoffset }"
+                  />
+                </svg>
+                <div class="inner-time-info">
+                  <span class="time-large">{{ timeDisplay }}</span>
+                  <span class="status-lbl">{{ mode === 'focus' ? '专注中' : '休息中' }}</span>
+                </div>
+              </div>
+              <div class="panel-controls">
+                <button class="panel-btn" @click.stop="switchMode(mode === 'focus' ? 'rest' : 'focus')">
+                  <span class="material-symbols-outlined">swap_horiz</span>
+                </button>
+                <button
+                  class="panel-btn play-main"
+                  @click.stop="status === 'running' ? pauseTimer() : startTimer()"
+                >
+                  <span class="material-symbols-outlined">{{
+                    status === 'running' ? 'pause' : 'play_arrow'
+                  }}</span>
+                </button>
+                <button class="panel-btn" @click.stop="resetTimer">
+                  <span class="material-symbols-outlined">replay</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 右侧白噪音及统计面板 -->
+            <div class="tile-right">
+              <!-- 统计 -->
+              <div class="stats-card">
+                <span class="stats-label">今日已专注</span>
+                <span class="stats-number"
+                  >{{ todayCompletedCount }} <span class="unit">个番茄</span></span
+                >
+              </div>
+
+              <!-- 白噪音 -->
+              <div class="noise-card">
+                <div class="noise-header">
+                  <span class="noise-title">
+                    <span class="material-symbols-outlined noise-icon">water_drop</span>
+                    <span>环境雨声</span>
+                  </span>
+                  <button
+                    class="noise-toggle-btn"
+                    :class="{ active: isWhiteNoisePlaying }"
+                    @click.stop="toggleWhiteNoise"
+                  >
+                    {{ isWhiteNoisePlaying ? '开启中' : '已关闭' }}
+                  </button>
+                </div>
+                <div class="noise-slider-row" v-if="isWhiteNoisePlaying">
+                  <span class="material-symbols-outlined vol-icon">volume_down</span>
+                  <input
+                    v-model.number="whiteNoiseVolume"
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.05"
+                    class="volume-slider"
+                    @click.stop
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </template>
+      </WidgetLayout>
     </article>
 
     

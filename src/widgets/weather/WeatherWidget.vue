@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
+import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 const props = defineProps<{
@@ -272,92 +273,11 @@ function handleWidgetClick(event: PointerEvent) {
       :class="[`weather-widget-${layoutSize}`, weatherThemeClass]"
       :aria-label="title"
     >
-      <!-- 1x1 极小布局：展示大温度和天气图标 -->
-      <div v-if="layoutSize === '1x1'" class="layout-body-1x1">
-        <span class="material-symbols-outlined weather-icon-main">
-          {{
-            defaultWeatherData.condition === 'sunny'
-              ? 'wb_sunny'
-              : defaultWeatherData.condition === 'cloudy'
-                ? 'cloud'
-                : defaultWeatherData.condition === 'rainy'
-                  ? 'water_drop'
-                  : 'ac_unit'
-          }}
-        </span>
-        <div class="temp-display-1x1">{{ defaultWeatherData.temp }}°</div>
-      </div>
-
-      <!-- 1x2 扁长布局：水平陈列城市、天气和温度 -->
-      <div v-else-if="layoutSize === '1x2'" class="layout-body-1x2">
-        <div class="layout-left">
-          <span class="material-symbols-outlined weather-icon-large">
-            {{
-              defaultWeatherData.condition === 'sunny'
-                ? 'wb_sunny'
-                : defaultWeatherData.condition === 'cloudy'
-                  ? 'cloud'
-                  : defaultWeatherData.condition === 'rainy'
-                    ? 'water_drop'
-                    : 'ac_unit'
-            }}
-          </span>
-        </div>
-        <div class="layout-right">
-          <div class="city-name">{{ activeCity }}</div>
-          <div class="status-desc">
-            {{ defaultWeatherData.conditionCn }} · {{ defaultWeatherData.temp }}°C
-          </div>
-        </div>
-      </div>
-
-      <!-- 2x1 窄高布局：竖向排列，带有极简信息 -->
-      <div v-else-if="layoutSize === '2x1'" class="layout-body-2x1">
-        <div class="city-name">{{ activeCity }}</div>
-        <span class="material-symbols-outlined weather-icon-large jiggle-hover">
-          {{
-            defaultWeatherData.condition === 'sunny'
-              ? 'wb_sunny'
-              : defaultWeatherData.condition === 'cloudy'
-                ? 'cloud'
-                : defaultWeatherData.condition === 'rainy'
-                  ? 'water_drop'
-                  : 'ac_unit'
-          }}
-        </span>
-        <div class="temp-big">{{ defaultWeatherData.temp }}°C</div>
-        <div class="status-desc">{{ defaultWeatherData.conditionCn }}</div>
-      </div>
-
-      <!-- 2x2 标准布局：城市、温度、天气描述、湿度和风力，带设置按钮 -->
-      <div v-else-if="layoutSize === '2x2'" class="layout-body-2x2">
-        <header class="widget-header">
-          <div class="city-info">
-            <span class="material-symbols-outlined location-pin">location_on</span>
-            <span class="city-name">{{ activeCity }}</span>
-          </div>
-          <!-- 快捷设置按钮，允许直接在磁贴上调出搜索 -->
-          <button class="city-config-btn" type="button" @click.stop="isSearching = !isSearching">
-            <span class="material-symbols-outlined">settings</span>
-          </button>
-        </header>
-
-        <!-- 极简内嵌搜索框 -->
-        <div v-if="isSearching" class="inline-search-bar" @click.stop>
-          <input
-            v-model="searchCityInput"
-            type="text"
-            placeholder="输入城市名 (如 上海)"
-            @keydown.enter="searchCity"
-          />
-          <button type="button" @click="searchCity">确定</button>
-        </div>
-
-        <div v-else class="weather-main-section">
-          <div class="temp-row">
-            <span class="temp-num">{{ defaultWeatherData.temp }}</span>
-            <span class="temp-unit">°C</span>
-            <span class="material-symbols-outlined weather-main-icon">
+      <WidgetLayout :layout-size="layoutSize">
+        <!-- 1x1 极小布局：展示大温度和天气图标 -->
+        <template #1x1>
+          <div class="layout-body-1x1">
+            <span class="material-symbols-outlined weather-icon-main">
               {{
                 defaultWeatherData.condition === 'sunny'
                   ? 'wb_sunny'
@@ -368,86 +288,179 @@ function handleWidgetClick(event: PointerEvent) {
                       : 'ac_unit'
               }}
             </span>
+            <div class="temp-display-1x1">{{ defaultWeatherData.temp }}°</div>
           </div>
-          <div class="condition-row">
-            {{ defaultWeatherData.conditionCn }}
-            <span class="aqi-badge" :class="`aqi-${defaultWeatherData.aqiText}`"
-              >空气{{ defaultWeatherData.aqiText }}</span
-            >
-          </div>
-        </div>
+        </template>
 
-        <footer class="weather-metrics">
-          <div class="metric-item">
-            <span class="material-symbols-outlined metric-icon">humidity_mid</span>
-            <span>{{ defaultWeatherData.humidity }}</span>
-          </div>
-          <div class="metric-item">
-            <span class="material-symbols-outlined metric-icon">air</span>
-            <span>{{ defaultWeatherData.wind }}</span>
-          </div>
-        </footer>
-      </div>
-
-      <!-- 2x4 宽大布局：左边今日实时天气，右边未来 4 天天气趋势 -->
-      <div v-else-if="layoutSize === '2x4'" class="layout-body-2x4">
-        <!-- 左侧面板 -->
-        <div class="body-2x4-left">
-          <div class="city-row-2x4">
-            <span class="material-symbols-outlined">location_on</span>
-            <span>{{ activeCity }}</span>
-            <button class="city-config-btn" type="button" @click.stop="isSearching = !isSearching">
-              <span class="material-symbols-outlined">settings</span>
-            </button>
-          </div>
-
-          <div v-if="isSearching" class="inline-search-bar inline-search-2x4" @click.stop>
-            <input
-              v-model="searchCityInput"
-              type="text"
-              placeholder="输入城市"
-              @keydown.enter="searchCity"
-            />
-            <button type="button" @click="searchCity">确定</button>
-          </div>
-
-          <div v-else class="left-main-weather">
-            <div class="temp-huge">{{ defaultWeatherData.temp }}°</div>
-            <div class="weather-meta">
-              <div class="condition-text">{{ defaultWeatherData.conditionCn }}</div>
-              <div class="details-row">
-                湿度 {{ defaultWeatherData.humidity }} | {{ defaultWeatherData.wind }}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 右侧面板：未来天气预报 -->
-        <div class="body-2x4-right">
-          <div class="forecast-title">下周预报</div>
-          <div class="forecast-list">
-            <div
-              v-for="(item, idx) in defaultWeatherData.forecast.slice(1, 5)"
-              :key="idx"
-              class="forecast-item"
-            >
-              <span class="forecast-day">{{ item.day }}</span>
-              <span class="material-symbols-outlined forecast-icon">
+        <!-- 1x2 扁长布局：水平陈列城市、天气和温度 -->
+        <template #1x2>
+          <div class="layout-body-1x2">
+            <div class="layout-left">
+              <span class="material-symbols-outlined weather-icon-large">
                 {{
-                  item.condition === 'sunny'
+                  defaultWeatherData.condition === 'sunny'
                     ? 'wb_sunny'
-                    : item.condition === 'cloudy'
+                    : defaultWeatherData.condition === 'cloudy'
                       ? 'cloud'
-                      : item.condition === 'rainy'
+                      : defaultWeatherData.condition === 'rainy'
                         ? 'water_drop'
                         : 'ac_unit'
                 }}
               </span>
-              <span class="forecast-temp">{{ item.temp }}</span>
+            </div>
+            <div class="layout-right">
+              <div class="city-name">{{ activeCity }}</div>
+              <div class="status-desc">
+                {{ defaultWeatherData.conditionCn }} · {{ defaultWeatherData.temp }}°C
+              </div>
             </div>
           </div>
-        </div>
-      </div>
+        </template>
+
+        <!-- 2x1 窄高布局：竖向排列，带有极简信息 -->
+        <template #2x1>
+          <div class="layout-body-2x1">
+            <div class="city-name">{{ activeCity }}</div>
+            <span class="material-symbols-outlined weather-icon-large jiggle-hover">
+              {{
+                defaultWeatherData.condition === 'sunny'
+                  ? 'wb_sunny'
+                  : defaultWeatherData.condition === 'cloudy'
+                    ? 'cloud'
+                    : defaultWeatherData.condition === 'rainy'
+                      ? 'water_drop'
+                      : 'ac_unit'
+              }}
+            </span>
+            <div class="temp-big">{{ defaultWeatherData.temp }}°C</div>
+            <div class="status-desc">{{ defaultWeatherData.conditionCn }}</div>
+          </div>
+        </template>
+
+        <!-- 2x2 标准布局：城市、温度、天气描述、湿度和风力，带设置按钮 -->
+        <template #2x2>
+          <div class="layout-body-2x2">
+            <header class="widget-header">
+              <div class="city-info">
+                <span class="material-symbols-outlined location-pin">location_on</span>
+                <span class="city-name">{{ activeCity }}</span>
+              </div>
+              <!-- 快捷设置按钮，允许直接在磁贴上调出搜索 -->
+              <button class="city-config-btn" type="button" @click.stop="isSearching = !isSearching">
+                <span class="material-symbols-outlined">settings</span>
+              </button>
+            </header>
+
+            <!-- 极简内嵌搜索框 -->
+            <div v-if="isSearching" class="inline-search-bar" @click.stop>
+              <input
+                v-model="searchCityInput"
+                type="text"
+                placeholder="输入城市名 (如 上海)"
+                @keydown.enter="searchCity"
+              />
+              <button type="button" @click="searchCity">确定</button>
+            </div>
+
+            <div v-else class="weather-main-section">
+              <div class="temp-row">
+                <span class="temp-num">{{ defaultWeatherData.temp }}</span>
+                <span class="temp-unit">°C</span>
+                <span class="material-symbols-outlined weather-main-icon">
+                  {{
+                    defaultWeatherData.condition === 'sunny'
+                      ? 'wb_sunny'
+                      : defaultWeatherData.condition === 'cloudy'
+                        ? 'cloud'
+                        : defaultWeatherData.condition === 'rainy'
+                          ? 'water_drop'
+                          : 'ac_unit'
+                  }}
+                </span>
+              </div>
+              <div class="condition-row">
+                {{ defaultWeatherData.conditionCn }}
+                <span class="aqi-badge" :class="`aqi-${defaultWeatherData.aqiText}`"
+                  >空气{{ defaultWeatherData.aqiText }}</span
+                >
+              </div>
+            </div>
+
+            <footer class="weather-metrics">
+              <div class="metric-item">
+                <span class="material-symbols-outlined metric-icon">humidity_mid</span>
+                <span>{{ defaultWeatherData.humidity }}</span>
+              </div>
+              <div class="metric-item">
+                <span class="material-symbols-outlined metric-icon">air</span>
+                <span>{{ defaultWeatherData.wind }}</span>
+              </div>
+            </footer>
+          </div>
+        </template>
+
+        <!-- 2x4 宽大布局：左边今日实时天气，右边未来 4 天天气趋势 -->
+        <template #2x4>
+          <div class="layout-body-2x4">
+            <!-- Left half -->
+            <div class="body-2x4-left">
+              <div class="city-row-2x4">
+                <span class="material-symbols-outlined">location_on</span>
+                <span>{{ activeCity }}</span>
+                <button class="city-config-btn" type="button" @click.stop="isSearching = !isSearching">
+                  <span class="material-symbols-outlined">settings</span>
+                </button>
+              </div>
+
+              <div v-if="isSearching" class="inline-search-bar inline-search-2x4" @click.stop>
+                <input
+                  v-model="searchCityInput"
+                  type="text"
+                  placeholder="输入城市"
+                  @keydown.enter="searchCity"
+                />
+                <button type="button" @click="searchCity">确定</button>
+              </div>
+
+              <div v-else class="left-main-weather">
+                <div class="temp-huge">{{ defaultWeatherData.temp }}°</div>
+                <div class="weather-meta">
+                  <div class="condition-text">{{ defaultWeatherData.conditionCn }}</div>
+                  <div class="details-row">
+                    湿度 {{ defaultWeatherData.humidity }} | {{ defaultWeatherData.wind }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right half: 4-day forecast -->
+            <div class="body-2x4-right">
+              <div class="forecast-title">下周预报</div>
+              <div class="forecast-list">
+                <div
+                  v-for="(item, idx) in defaultWeatherData.forecast.slice(1, 5)"
+                  :key="idx"
+                  class="forecast-item"
+                >
+                  <span class="forecast-day">{{ item.day }}</span>
+                  <span class="material-symbols-outlined forecast-icon">
+                    {{
+                      item.condition === 'sunny'
+                        ? 'wb_sunny'
+                        : item.condition === 'cloudy'
+                          ? 'cloud'
+                          : item.condition === 'rainy'
+                            ? 'water_drop'
+                            : 'ac_unit'
+                    }}
+                  </span>
+                  <span class="forecast-temp">{{ item.temp }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </template>
+      </WidgetLayout>
     </article>
 
     <!-- 磁贴下方在桌面上显示的组件名称标签 -->

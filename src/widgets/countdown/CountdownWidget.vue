@@ -201,7 +201,6 @@ function selectCommonEvent(eventStr: string) {
 // Save & Add functions
 function handleSave() {
   settings.value = JSON.parse(JSON.stringify(formState.value))
-  saveSettings()
   closeDetailPanel()
 }
 

@@ -30,7 +30,10 @@ const defaultItems: ClipboardItem[] = [
 ]
 
 const storageKey = 'itab-clipboard-items'
-const items = useWidgetStorage<ClipboardItem[]>(storageKey, defaultItems)
+const items = useWidgetStorage<ClipboardItem[]>(storageKey, defaultItems, {
+  driver: 'indexedDB',
+  debounce: 300
+})
 
 // Search and Filter (for 2x4 and modal)
 const searchQuery = ref('')
@@ -133,31 +136,6 @@ async function copyText(text: string, id?: string) {
 
 // Click handling
 const showDetail = ref(false)
-
-// Pointer event handlers (for drag detection)
-const isDragging = ref(false)
-const startPos = { x: 0, y: 0 }
-
-function handlePointerDown(e: PointerEvent) {
-  isDragging.value = false
-  startPos.x = e.clientX
-  startPos.y = e.clientY
-}
-
-function handlePointerMove(e: PointerEvent) {
-  const dx = Math.abs(e.clientX - startPos.x)
-  const dy = Math.abs(e.clientY - startPos.y)
-  if (dx > 5 || dy > 5) {
-    isDragging.value = true
-  }
-}
-
-function handlePointerUp() {
-  if (!isDragging.value) {
-    showDetail.value = true
-  }
-  isDragging.value = false
-}
 </script>
 
 <template>
@@ -427,31 +405,6 @@ function handlePointerUp() {
 </template>
 
 <style scoped>
-
-
-.clipboard-widget {
-  width: var(--tile-w) !important;
-  height: var(--tile-h) !important;
-  border-radius: var(--widget-radius) !important;
-  
-  
-  background: rgba(30, 41, 59, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  
-  overflow: hidden;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-  color: #f8fafc;
-  user-select: none;
-  cursor: pointer;
-  position: relative;
-}
-.clipboard-widget:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.55);
-}
 
 
 

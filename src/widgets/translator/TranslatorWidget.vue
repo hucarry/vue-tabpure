@@ -3,6 +3,7 @@ import { ref, computed, onMounted, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
+import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 const props = defineProps<{
@@ -39,6 +40,17 @@ const targetLang = ref('en')
 const isTranslating = ref(false)
 const isSpeaking = ref(false)
 const isRecording = ref(false)
+
+const quickInputText = ref('')
+
+function triggerQuickTranslate() {
+  const text = quickInputText.value.trim()
+  if (!text) return
+  sourceText.value = text
+  quickInputText.value = ''
+  showDetailPanel.value = true
+  activeTab.value = 'translate'
+}
 
 // History and Custom Glossary
 interface TranslationPair {
@@ -327,221 +339,225 @@ function closeDetail() {
   showDetailPanel.value = false
 }
 
-// Quick translation input from 1x2 or 2x1 Layout
-const quickInputText = ref('')
-function triggerQuickTranslate() {
-  sourceText.value = quickInputText.value
-  quickInputText.value = ''
+function onWidgetClick(event: MouseEvent) {
+  const target = event.target as HTMLElement
+  if (target.closest('button') || target.closest('input') || target.closest('select') || target.closest('textarea')) {
+    return
+  }
   openDetail()
 }
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="title" @click="openDetail()">
-
-    <!-- 1x1 Minimal Layout -->
+  <WidgetShell :layout-size="layoutSize" :title="title" @click="onWidgetClick">
     <article
-      v-if="layoutSize === '1x1'"
-      class="translator-widget translator-1x1-card"
+      class="translator-widget"
+      :class="[`translator-widget-${layoutSize}`]"
     >
-      <span class="material-symbols-outlined widget-main-icon">translate</span>
-      <span class="widget-main-title">在线翻译</span>
-    </article>
-
-    <!-- 1x2 Horizontal Layout -->
-    <article
-      v-else-if="layoutSize === '1x2'"
-      class="translator-widget translator-1x2-card"
-          >
-      <div class="widget-header-row-mini">
-        <span class="material-symbols-outlined header-mini-icon">translate</span>
-        <span class="header-mini-title">翻译</span>
-      </div>
-      <div class="widget-1x2-body">
-        <input
-          v-model="quickInputText"
-          type="text"
-          placeholder="输入内容回车翻译..."
-          class="mini-search-input"
-          @keydown.enter="triggerQuickTranslate"
-        />
-        <button class="mini-send-btn" type="button" @click="triggerQuickTranslate">
-          <span class="material-symbols-outlined">arrow_forward</span>
-        </button>
-      </div>
-    </article>
-
-    <!-- 2x1 Vertical Layout -->
-    <article
-      v-else-if="layoutSize === '2x1'"
-      class="translator-widget translator-2x1-card"
-          >
-      <div class="widget-2x1-header">
-        <span class="title-text">在线翻译</span>
-        <div class="lang-tag">{{ languages.find(l => l.code === sourceLang)?.name }} ⇄ {{ languages.find(l => l.code === targetLang)?.name }}</div>
-      </div>
-      <div class="widget-2x1-body">
-        <input
-          v-model="quickInputText"
-          type="text"
-          placeholder="输入句子或单词..."
-          class="mid-search-input"
-          @keydown.enter="triggerQuickTranslate"
-        />
-        <button class="mid-translate-btn" type="button" @click="triggerQuickTranslate">
-          立即翻译
-        </button>
-      </div>
-    </article>
-
-    <!-- 2x2 Standard Card Layout -->
-    <article
-      v-else-if="layoutSize === '2x2'"
-      class="translator-widget translator-2x2-card"
-          >
-      <header class="widget-header">
-        <div class="header-title-sec">
-          <span class="material-symbols-outlined widget-header-icon">translate</span>
-          <span class="widget-header-title">在线翻译</span>
-        </div>
-      </header>
-
-      <div class="widget-body-2x2">
-        <div class="lang-bar">
-          <select v-model="sourceLang" class="lang-select">
-            <option v-for="lang in languages" :key="lang.code" :value="lang.code">
-              {{ lang.name }}
-            </option>
-          </select>
-          <button class="swap-btn" type="button" @click.stop="swapLanguages">
-            <span class="material-symbols-outlined">sync_alt</span>
-          </button>
-          <select v-model="targetLang" class="lang-select">
-            <option v-for="lang in languages" :key="lang.code" :value="lang.code">
-              {{ lang.name }}
-            </option>
-          </select>
-        </div>
-
-        <div class="textarea-container">
-          <textarea
-            v-model="sourceText"
-            placeholder="输入翻译文本..."
-            class="translator-textarea"
-            maxlength="200"
-          ></textarea>
-          <button v-if="sourceText" class="btn-clear-abs" type="button" @click.stop="handleClear">
-            <span class="material-symbols-outlined">close</span>
-          </button>
-        </div>
-
-        <div class="result-container" :class="{ 'has-content': targetText }">
-          <div v-if="isTranslating" class="loader-dots">
-            <span></span><span></span><span></span>
+      <WidgetLayout :layout-size="layoutSize">
+        <!-- 1x1 Minimal Layout -->
+        <template #1x1>
+          <div class="translator-1x1-card" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%;">
+            <span class="material-symbols-outlined widget-main-icon">translate</span>
+            <span class="widget-main-title">在线翻译</span>
           </div>
-          <div v-else class="result-scroll">
-            {{ targetText || '翻译结果将在此处显示...' }}
-          </div>
-          <div v-if="targetText && !isTranslating" class="result-actions">
-            <button class="action-btn-mini" type="button" @click.stop="handleSpeak(targetText, targetLang)">
-              <span class="material-symbols-outlined">volume_up</span>
-            </button>
-            <button class="action-btn-mini" type="button" @click.stop="handleCopy(targetText)">
-              <span class="material-symbols-outlined">content_copy</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </article>
+        </template>
 
-    <!-- 2x4 Wide Layout -->
-    <article v-else class="translator-widget translator-2x4-card" @pointerdown="handlePointerDown" @pointermove="handlePointerMove" @pointerup="handlePointerUp">
-      <div class="layout-2x4-wrapper">
-        <div class="split-side left-side">
-          <div class="side-header">
-            <select v-model="sourceLang" class="lang-select">
-              <option v-for="lang in languages" :key="lang.code" :value="lang.code">
-                {{ lang.name }}
-              </option>
-            </select>
-            <button class="swap-btn" type="button" @click.stop="swapLanguages">
-              <span class="material-symbols-outlined">sync_alt</span>
-            </button>
-            <div class="header-left-tag">
-              <span class="material-symbols-outlined tag-icon">g_translate</span>
-              <span>离线翻译</span>
+        <!-- 1x2 Horizontal Layout -->
+        <template #1x2>
+          <div class="translator-1x2-card" style="display: flex; flex-direction: column; justify-content: space-between; height: 100%;">
+            <div class="widget-header-row-mini">
+              <span class="material-symbols-outlined header-mini-icon">translate</span>
+              <span class="header-mini-title">翻译</span>
             </div>
-          </div>
-          <div class="side-content">
-            <textarea
-              v-model="sourceText"
-              placeholder="请输入你想翻译的任何词句..."
-              class="side-textarea"
-            ></textarea>
-            <div class="side-footer">
-              <span class="char-count">{{ sourceText.length }}/500 字</span>
-              <div class="footer-btns">
-                <button
-                  class="footer-action-btn"
-                  :class="{ active: isRecording }"
-                  type="button"
-                  title="语音输入"
-                  @click.stop="handleVoiceInput"
-                >
-                  <span class="material-symbols-outlined">{{ isRecording ? 'graphic_eq' : 'mic' }}</span>
-                </button>
-                <button v-if="sourceText" class="footer-action-btn" type="button" title="清空" @click.stop="handleClear">
-                  <span class="material-symbols-outlined">delete_sweep</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="split-side right-side">
-          <div class="side-header">
-            <select v-model="targetLang" class="lang-select">
-              <option v-for="lang in languages" :key="lang.code" :value="lang.code">
-                {{ lang.name }}
-              </option>
-            </select>
-            <div class="extra-actions-right">
-              <button class="widget-text-link" type="button" @click.stop="openDetail">
-                <span class="material-symbols-outlined font-sym">settings</span>
-                <span>自定义字典 / 历史</span>
+            <div class="widget-1x2-body">
+              <input
+                v-model="quickInputText"
+                type="text"
+                placeholder="输入内容回车翻译..."
+                class="mini-search-input"
+                @keydown.enter="triggerQuickTranslate"
+              />
+              <button class="mini-send-btn" type="button" @click="triggerQuickTranslate">
+                <span class="material-symbols-outlined">arrow_forward</span>
               </button>
             </div>
           </div>
-          <div class="side-content bg-result">
-            <div v-if="isTranslating" class="loader-dots centered-loader">
-              <span></span><span></span><span></span>
+        </template>
+
+        <!-- 2x1 Vertical Layout -->
+        <template #2x1>
+          <div class="translator-2x1-card" style="display: flex; flex-direction: column; justify-content: space-between; height: 100%;">
+            <div class="widget-2x1-header">
+              <span class="title-text">在线翻译</span>
+              <div class="lang-tag">{{ languages.find(l => l.code === sourceLang)?.name }} ⇄ {{ languages.find(l => l.code === targetLang)?.name }}</div>
             </div>
-            <div v-else class="side-result-text">
-              {{ targetText || '等待翻译...' }}
+            <div class="widget-2x1-body">
+              <input
+                v-model="quickInputText"
+                type="text"
+                placeholder="输入句子或单词..."
+                class="mid-search-input"
+                @keydown.enter="triggerQuickTranslate"
+              />
+              <button class="mid-translate-btn" type="button" @click="triggerQuickTranslate">
+                立即翻译
+              </button>
             </div>
-            <div v-if="targetText && !isTranslating" class="side-footer justify-end">
-              <div class="footer-btns">
-                <button
-                  class="footer-action-btn"
-                  type="button"
-                  title="朗读"
-                  @click.stop="handleSpeak(targetText, targetLang)"
-                >
-                  <span class="material-symbols-outlined">volume_up</span>
+          </div>
+        </template>
+
+        <!-- 2x2 Standard Card Layout -->
+        <template #2x2>
+          <div class="translator-2x2-card" style="display: flex; flex-direction: column; height: 100%;">
+            <header class="widget-header">
+              <div class="header-title-sec">
+                <span class="material-symbols-outlined widget-header-icon">translate</span>
+                <span class="widget-header-title">在线翻译</span>
+              </div>
+            </header>
+
+            <div class="widget-body-2x2">
+              <div class="lang-bar">
+                <select v-model="sourceLang" class="lang-select">
+                  <option v-for="lang in languages" :key="lang.code" :value="lang.code">
+                    {{ lang.name }}
+                  </option>
+                </select>
+                <button class="swap-btn" type="button" @click.stop="swapLanguages">
+                  <span class="material-symbols-outlined">sync_alt</span>
                 </button>
-                <button
-                  class="footer-action-btn"
-                  type="button"
-                  title="复制结果"
-                  @click.stop="handleCopy(targetText)"
-                >
-                  <span class="material-symbols-outlined">content_copy</span>
+                <select v-model="targetLang" class="lang-select">
+                  <option v-for="lang in languages" :key="lang.code" :value="lang.code">
+                    {{ lang.name }}
+                  </option>
+                </select>
+              </div>
+
+              <div class="textarea-container">
+                <textarea
+                  v-model="sourceText"
+                  placeholder="输入翻译文本..."
+                  class="translator-textarea"
+                  maxlength="200"
+                ></textarea>
+                <button v-if="sourceText" class="btn-clear-abs" type="button" @click.stop="handleClear">
+                  <span class="material-symbols-outlined">close</span>
                 </button>
+              </div>
+
+              <div class="result-container" :class="{ 'has-content': targetText }">
+                <div v-if="isTranslating" class="loader-dots">
+                  <span></span><span></span><span></span>
+                </div>
+                <div v-else class="result-scroll">
+                  {{ targetText || '翻译结果将在此处显示...' }}
+                </div>
+                <div v-if="targetText && !isTranslating" class="result-actions">
+                  <button class="action-btn-mini" type="button" @click.stop="handleSpeak(targetText, targetLang)">
+                    <span class="material-symbols-outlined">volume_up</span>
+                  </button>
+                  <button class="action-btn-mini" type="button" @click.stop="handleCopy(targetText)">
+                    <span class="material-symbols-outlined">content_copy</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </div>
+        </template>
+
+        <!-- 2x4 Wide Layout -->
+        <template #2x4>
+          <div class="translator-2x4-card" style="display: flex; flex-direction: column; height: 100%;">
+            <div class="layout-2x4-wrapper">
+              <div class="split-side left-side">
+                <div class="side-header">
+                  <select v-model="sourceLang" class="lang-select">
+                    <option v-for="lang in languages" :key="lang.code" :value="lang.code">
+                      {{ lang.name }}
+                    </option>
+                  </select>
+                  <button class="swap-btn" type="button" @click.stop="swapLanguages">
+                    <span class="material-symbols-outlined">sync_alt</span>
+                  </button>
+                  <div class="header-left-tag">
+                    <span class="material-symbols-outlined tag-icon">g_translate</span>
+                    <span>离线翻译</span>
+                  </div>
+                </div>
+                <div class="side-content">
+                  <textarea
+                    v-model="sourceText"
+                    placeholder="请输入你想翻译的任何词句..."
+                    class="side-textarea"
+                  ></textarea>
+                  <div class="side-footer">
+                    <span class="char-count">{{ sourceText.length }}/500 字</span>
+                    <div class="footer-btns">
+                      <button
+                        class="footer-action-btn"
+                        :class="{ active: isRecording }"
+                        type="button"
+                        title="语音输入"
+                        @click.stop="handleVoiceInput"
+                      >
+                        <span class="material-symbols-outlined">{{ isRecording ? 'graphic_eq' : 'mic' }}</span>
+                      </button>
+                      <button v-if="sourceText" class="footer-action-btn" type="button" title="清空" @click.stop="handleClear">
+                        <span class="material-symbols-outlined">delete_sweep</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="split-side right-side">
+                <div class="side-header">
+                  <select v-model="targetLang" class="lang-select">
+                    <option v-for="lang in languages" :key="lang.code" :value="lang.code">
+                      {{ lang.name }}
+                    </option>
+                  </select>
+                  <div class="extra-actions-right">
+                    <button class="widget-text-link" type="button" @click.stop="openDetail">
+                      <span class="material-symbols-outlined font-sym">settings</span>
+                      <span>自定义字典 / 历史</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="side-content bg-result">
+                  <div v-if="isTranslating" class="loader-dots centered-loader">
+                    <span></span><span></span><span></span>
+                  </div>
+                  <div v-else class="side-result-text">
+                    {{ targetText || '等待翻译...' }}
+                  </div>
+                  <div v-if="targetText && !isTranslating" class="side-footer justify-end">
+                    <div class="footer-btns">
+                      <button
+                        class="footer-action-btn"
+                        type="button"
+                        title="朗读"
+                        @click.stop="handleSpeak(targetText, targetLang)"
+                      >
+                        <span class="material-symbols-outlined">volume_up</span>
+                      </button>
+                      <button
+                        class="footer-action-btn"
+                        type="button"
+                        title="复制结果"
+                        @click.stop="handleCopy(targetText)"
+                      >
+                        <span class="material-symbols-outlined">content_copy</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </template>
+      </WidgetLayout>
     </article>
 
     <!-- Premium Full Details Modal Overlay -->
@@ -794,50 +810,26 @@ function triggerQuickTranslate() {
   user-select: none;
 }
 
-/* Base widget box */
 .translator-widget {
-  width: var(--tile-w) !important;
-  height: var(--tile-h) !important;
-  border-radius: var(--widget-radius) !important;
+  width: 100%;
+  height: 100%;
   background: var(--translator-bg);
   color: var(--translator-text);
-  
-  
-  
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   position: relative;
-  transition: all 0.3s ease;
   overflow: hidden;
 }
 
-.translator-1x1-card {
-  border-radius: var(--widget-radius-1x1, 18.4px) !important;
-}
-.translator-1x2-card {
-  border-radius: var(--widget-radius-1x2, 28px) !important;
-}
-.translator-2x1-card {
-  border-radius: var(--widget-radius-2x1, 30px) !important;
-}
-.translator-2x2-card {
-  border-radius: var(--widget-radius-2x2, 32px) !important;
-}
-.translator-2x4-card {
-  border-radius: var(--widget-radius-2x4, 32px) !important;
-}
-
-/* --- 1x1 Mini Layout --- */
 .translator-1x1-card {
   align-items: center;
   justify-content: center;
   cursor: pointer;
   padding: 12px;
 }
-.translator-1x1-card:hover {
+.translator-1x1-card {
   background: var(--translator-bg-hover);
-  transform: translateY(-2px);
 }
 .widget-main-icon {
   font-size: 36px;
