@@ -64,7 +64,13 @@ export const useItabStore = defineStore('itab', () => {
     updateLayoutCols: layoutStore.updateLayoutCols,
     setItemSize: layoutStore.setItemSize,
     updateLayout: layoutStore.updateLayout,
-    removeItem: layoutStore.removeItem,
+    removeItem(tabId: TabId, itemId: string) {
+      if (itemId.startsWith('app:')) {
+        const appId = itemId.replace('app:', '')
+        linkStore.removeLinkFromTab(tabId, appId)
+      }
+      layoutStore.removeItem(tabId, itemId)
+    },
     addWidgetToTab: layoutStore.addWidgetToTab,
   }
 })

@@ -1,10 +1,19 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import type { TabId } from '../types/itab'
 import { loadLinksByTab, saveLinksByTab } from '../utils/linkStorage'
 
 export const useLinkStore = defineStore('itab-links', () => {
   const linksByTab = ref(loadLinksByTab())
+
+  // 声明式深度监听：统一状态变动自动保存，消除 Actions 手动调用
+  watch(
+    linksByTab,
+    (newVal) => {
+      saveLinksByTab(newVal)
+    },
+    { deep: true },
+  )
 
   function updateLinkInTab(
     tabId: TabId,
@@ -33,7 +42,6 @@ export const useLinkStore = defineStore('itab-links', () => {
         }
         return l
       })
-      saveLinksByTab(linksByTab.value)
     }
   }
 
@@ -70,20 +78,25 @@ export const useLinkStore = defineStore('itab-links', () => {
     } else {
       linksByTab.value[tabId].push(newLink)
     }
-    saveLinksByTab(linksByTab.value)
+  }
+
+  function removeLinkFromTab(tabId: TabId, linkId: string) {
+    if (linksByTab.value[tabId]) {
+      linksByTab.value[tabId] = linksByTab.value[tabId].filter((l) => l.id !== linkId)
+    }
   }
 
   function initializeCustomTab(tabId: TabId) {
     linksByTab.value[tabId] = [
       { id: 'add', label: '添加图标', symbol: 'add', className: 'icon-add', isAdd: true },
     ]
-    saveLinksByTab(linksByTab.value)
   }
 
   return {
     linksByTab,
     updateLinkInTab,
     addLinkToTab,
+    removeLinkFromTab,
     initializeCustomTab,
   }
 })

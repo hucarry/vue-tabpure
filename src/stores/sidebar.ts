@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import type { NavItem, TabId } from '../types/itab'
 import { navItems } from '../data/itab'
 
@@ -48,6 +48,15 @@ export const useSidebarStore = defineStore('itab-sidebar', () => {
     localStorage.setItem(sidebarNavStorageKey, JSON.stringify(sidebarNavItems.value))
   }
 
+  // 声明式自动持久化
+  watch(
+    sidebarNavItems,
+    () => {
+      saveSidebarNavItems()
+    },
+    { deep: true },
+  )
+
   function updateSidebarNavItem(tabId: TabId, fields: { icon: string; label: string }) {
     sidebarNavItems.value = sidebarNavItems.value.map((item) =>
       item.id === tabId
@@ -58,7 +67,6 @@ export const useSidebarStore = defineStore('itab-sidebar', () => {
           }
         : item,
     )
-    saveSidebarNavItems()
   }
 
   function deleteSidebarNavItem(tabId: TabId) {
@@ -66,7 +74,6 @@ export const useSidebarStore = defineStore('itab-sidebar', () => {
       return
     }
     sidebarNavItems.value = sidebarNavItems.value.filter((item) => item.id !== tabId)
-    saveSidebarNavItems()
   }
 
   function addSidebarNavItem(tabId: TabId) {

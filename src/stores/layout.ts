@@ -8,7 +8,6 @@ import { loadLayoutsByTab, saveLayoutsByTab } from '../utils/layoutStorage'
 import { loadWidgetsByTab, saveWidgetsByTab } from '../utils/widgetStorage'
 import { getWidgetLayoutDefinition } from '../widgets/registry'
 import { useLinkStore } from './links'
-import { saveLinksByTab } from '../utils/linkStorage'
 
 export const useLayoutStore = defineStore('itab-layout', () => {
   const linkStore = useLinkStore()
@@ -32,6 +31,7 @@ export const useLayoutStore = defineStore('itab-layout', () => {
 
   const currentCols = ref(12)
 
+  // 声明式深度监听：统一布局变化自动持久化，消除 Actions 内部手动 save 调用
   watch(
     layouts,
     (newLayouts) => {
@@ -57,7 +57,6 @@ export const useLayoutStore = defineStore('itab-layout', () => {
         ]
       }),
     ) as Record<TabId, Layout>
-    saveLayoutsByTab(layouts.value)
   }
 
   function setItemSize(tabId: TabId, itemId: string, size: LayoutSize) {
@@ -66,39 +65,40 @@ export const useLayoutStore = defineStore('itab-layout', () => {
       layouts.value[tabId] = layouts.value[tabId].map((item) =>
         item.i === itemId ? { ...item, ...targetSize } : item,
       )
-      saveLayoutsByTab(layouts.value)
     }
   }
 
   function updateLayout(tabId: TabId, newLayout: Layout) {
     layouts.value[tabId] = newLayout
-    saveLayoutsByTab(layouts.value)
+  }
+
+  function repackLayout(tabId: TabId) {
+    const currentLayout = layouts.value[tabId] ?? []
+    layouts.value[tabId] = generateLayout(
+      linksByTab.value[tabId] || [],
+      currentCols.value,
+      getWidgetLayouts(tabId),
+      currentLayout,
+    )
   }
 
   function removeItem(tabId: TabId, itemId: string) {
-    const preservedLayout = (layouts.value[tabId] ?? []).filter((item) => item.i !== itemId)
-
+    // 1. 如果是 Widget 实例，从 widgetsByTab 状态中清理并保存
     if (itemId.startsWith('component:')) {
       widgetsByTab.value[tabId] = (widgetsByTab.value[tabId] ?? []).filter(
         (widgetId) => widgetId !== itemId,
       )
       saveWidgetsByTab(widgetsByTab.value)
     }
-    if (itemId.startsWith('app:')) {
-      const appId = itemId.replace('app:', '')
-      if (linksByTab.value[tabId]) {
-        linksByTab.value[tabId] = linksByTab.value[tabId].filter((link) => link.id !== appId)
-        saveLinksByTab(linksByTab.value)
-      }
-    }
-    // Regenerate layout to repack all remaining items and place 'add' button at the end
+
+    // 2. 从已有布局中剔除该磁贴并重新进行排版
+    const preservedLayout = (layouts.value[tabId] ?? []).filter((item) => item.i !== itemId)
     layouts.value[tabId] = generateLayout(
       linksByTab.value[tabId] || [],
       currentCols.value,
       getWidgetLayouts(tabId),
       preservedLayout,
     )
-    saveLayoutsByTab(layouts.value)
   }
 
   function addWidgetToTab(tabId: TabId, widgetId: WidgetId) {
@@ -112,7 +112,6 @@ export const useLayoutStore = defineStore('itab-layout', () => {
       getWidgetLayouts(tabId),
       layouts.value[tabId],
     )
-    saveLayoutsByTab(layouts.value)
   }
 
   function initializeCustomTab(tabId: TabId, initialLinks: any[]) {
@@ -120,7 +119,6 @@ export const useLayoutStore = defineStore('itab-layout', () => {
     saveWidgetsByTab(widgetsByTab.value)
 
     layouts.value[tabId] = generateLayout(initialLinks, currentCols.value)
-    saveLayoutsByTab(layouts.value)
   }
 
   return {
@@ -133,6 +131,7 @@ export const useLayoutStore = defineStore('itab-layout', () => {
     updateLayoutCols,
     setItemSize,
     updateLayout,
+    repackLayout,
     removeItem,
     addWidgetToTab,
     initializeCustomTab,

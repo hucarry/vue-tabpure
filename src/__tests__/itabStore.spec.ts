@@ -41,7 +41,7 @@ describe('useItabStore', () => {
     expect(store.settings.sidebarWidth).toBe(42)
   })
 
-  it('adds custom links before the add tile and persists them', () => {
+  it('adds custom links before the add tile and persists them', async () => {
     vi.spyOn(Date, 'now').mockReturnValue(12345)
     const store = useItabStore()
 
@@ -53,6 +53,9 @@ describe('useItabStore', () => {
 
     const ids = store.linksByTab.search.map((link) => link.id)
     expect(ids.indexOf('custom_12345')).toBe(ids.indexOf('add') - 1)
+    
+    await nextTick()
+    
     expect(JSON.parse(localStorage.getItem(linksStorageKey) ?? '{}').search).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -64,7 +67,7 @@ describe('useItabStore', () => {
     )
   })
 
-  it('updates an existing link and persists the result', () => {
+  it('updates an existing link and persists the result', async () => {
     const store = useItabStore()
 
     store.updateLinkInTab('search', 'google', {
@@ -77,6 +80,9 @@ describe('useItabStore', () => {
       label: 'Google Search',
       url: 'https://google.com',
     })
+    
+    await nextTick()
+    
     expect(JSON.parse(localStorage.getItem(linksStorageKey) ?? '{}').search).toEqual(
       expect.arrayContaining([expect.objectContaining({ id: 'google', label: 'Google Search' })]),
     )
@@ -142,11 +148,13 @@ describe('useItabStore', () => {
     expect(restoredStore.layouts.office.some((item) => item.i === 'component:notes')).toBe(false)
   })
 
-  it('persists layout item size changes', () => {
+  it('persists layout item size changes', async () => {
     const store = useItabStore()
     store.updateLayoutCols(4)
 
     store.setItemSize('search', 'app:google', '1x1')
+
+    await nextTick()
 
     expect(JSON.parse(localStorage.getItem(layoutsStorageKey) ?? '{}').search).toEqual(
       expect.arrayContaining([expect.objectContaining({ i: 'app:google', w: 1, h: 1 })]),
