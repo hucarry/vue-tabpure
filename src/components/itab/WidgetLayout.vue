@@ -62,6 +62,6 @@ const currentSlot = computed(() => props.layoutSize)
   flex-direction: column;
   gap: 16px;
   padding: 20px;
-  overflow-y: auto;
+  overflow: hidden;
 }
 </style>

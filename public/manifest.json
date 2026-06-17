@@ -13,6 +13,8 @@
     "https://api.pexels.com/*",
     "https://*.supabase.co/*",
     "https://www.google.com/*",
-    "https://icons.duckduckgo.com/*"
+    "https://icons.duckduckgo.com/*",
+    "*://*.gtimg.cn/*",
+    "*://*.sinajs.cn/*"
   ]
 }

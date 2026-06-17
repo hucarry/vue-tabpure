@@ -266,7 +266,7 @@ function handleWidgetClick(event: PointerEvent) {
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="title" @click="handleWidgetClick">
+  <WidgetShell :layout-size="layoutSize" :title="title" @dblclick="handleWidgetClick">
     <!-- 主卡片视图 -->
     <article
       class="weather-widget"

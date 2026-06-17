@@ -179,7 +179,7 @@ const browserInfo = computed(() => {
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" title="IP地址" @click="showDetailPanel = true; fetchIpInfo()">
+  <WidgetShell :layout-size="layoutSize" title="IP地址" @dblclick="showDetailPanel = true; fetchIpInfo()">
     <!-- Main IP Card -->
     <article
       class="ip-widget"

@@ -43,7 +43,7 @@ const defaultSettings: CountdownSettings = {
   backgroundType: 'color',
   backgroundColor: '#f2ebd9',
   backgroundImage: '',
-  fontFamily: 'system-ui',
+  fontFamily: "'HarmonyOS Sans SC', 'HarmonyOS Sans', system-ui, sans-serif",
   themeType: 'memorial',
 }
 
@@ -90,7 +90,7 @@ const templates: PresetTemplate[] = [
       backgroundType: 'color',
       backgroundColor: '#f2ebd9',
       backgroundImage: '',
-      fontFamily: 'system-ui',
+      fontFamily: "'HarmonyOS Sans SC', 'HarmonyOS Sans', system-ui, sans-serif",
       themeType: 'memorial',
     },
   },
@@ -106,7 +106,7 @@ const templates: PresetTemplate[] = [
       backgroundType: 'color',
       backgroundColor: '#ffffff',
       backgroundImage: '',
-      fontFamily: 'system-ui',
+      fontFamily: "'HarmonyOS Sans SC', 'HarmonyOS Sans', system-ui, sans-serif",
       themeType: 'countdown',
     },
   },
@@ -122,8 +122,56 @@ const templates: PresetTemplate[] = [
       backgroundType: 'color',
       backgroundColor: '#fff5f5',
       backgroundImage: '',
-      fontFamily: 'system-ui',
+      fontFamily: "'HarmonyOS Sans SC', 'HarmonyOS Sans', system-ui, sans-serif",
       themeType: 'love',
+    },
+  },
+  {
+    name: '考试备考',
+    label: '考试备考',
+    settings: {
+      title: '考试备考',
+      eventName: '距离研究生考试还有',
+      targetDate: `${new Date().getFullYear()}-12-21`,
+      repeat: 'none',
+      fontColor: '#ffffff',
+      backgroundType: 'image',
+      backgroundColor: '#ffffff',
+      backgroundImage: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+      fontFamily: "'HarmonyOS Sans SC', 'HarmonyOS Sans', system-ui, sans-serif",
+      themeType: 'countdown',
+    },
+  },
+  {
+    name: '下一个假期',
+    label: '下一个假期',
+    settings: {
+      title: '下一个假期',
+      eventName: '距离国庆节放假还有',
+      targetDate: `${new Date().getFullYear()}-10-01`,
+      repeat: 'none',
+      fontColor: '#065f46',
+      backgroundType: 'color',
+      backgroundColor: '#e6f4ea',
+      backgroundImage: '',
+      fontFamily: "'HarmonyOS Sans SC', 'HarmonyOS Sans', system-ui, sans-serif",
+      themeType: 'countdown',
+    },
+  },
+  {
+    name: '新年倒计时',
+    label: '新年倒计时',
+    settings: {
+      title: '新年倒计时',
+      eventName: '距离元旦跨年还有',
+      targetDate: `${new Date().getFullYear() + 1}-01-01`,
+      repeat: 'none',
+      fontColor: '#fef08a',
+      backgroundType: 'image',
+      backgroundColor: '#ffffff',
+      backgroundImage: 'linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%)',
+      fontFamily: "'HarmonyOS Sans SC', 'HarmonyOS Sans', system-ui, sans-serif",
+      themeType: 'countdown',
     },
   },
 ]
@@ -172,6 +220,7 @@ const bgImages = [
 ]
 
 const fontFamilies = [
+  { name: '鸿蒙字体', value: "'HarmonyOS Sans SC', 'HarmonyOS Sans', system-ui, sans-serif" },
   { name: '系统默认', value: 'system-ui, sans-serif' },
   { name: '优雅仿宋', value: 'FangSong, STFangsong, serif' },
   { name: '硬朗黑体', value: '"SimHei", "STHeiti", sans-serif' },
@@ -333,10 +382,33 @@ function getBackgroundStyle(s: CountdownSettings) {
     backgroundColor: s.backgroundColor || '#ffffff',
   }
 }
+
+function getThemeIcon(s: CountdownSettings) {
+  const name = s.eventName || ''
+  if (s.themeType === 'love' || name.includes('爱') || name.includes('婚') || name.includes('相识')) {
+    return 'favorite'
+  }
+  if (name.includes('工资') || name.includes('钱') || name.includes('税') || name.includes('薪')) {
+    return 'payments'
+  }
+  if (name.includes('考') || name.includes('学') || name.includes('课') || name.includes('读')) {
+    return 'school'
+  }
+  if (name.includes('假') || name.includes('玩') || name.includes('旅') || name.includes('休')) {
+    return 'beach_access'
+  }
+  if (name.includes('年') || name.includes('节') || name.includes('诞') || name.includes('春')) {
+    return 'celebration'
+  }
+  if (name.includes('生') || name.includes('日')) {
+    return 'cake'
+  }
+  return 'calendar_today'
+}
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="settings.title" @click="handleWidgetClick">
+  <WidgetShell :layout-size="layoutSize" :title="settings.title" @dblclick="handleWidgetClick">
     <!-- Main Widget Card -->
     <article
       class="countdown-widget"
@@ -352,96 +424,110 @@ function getBackgroundStyle(s: CountdownSettings) {
       <WidgetLayout :layout-size="layoutSize">
         <template #2x4>
           <div class="layout-body-2x4">
-        <!-- Left half: Countdown main info -->
-        <div class="countdown-info-pane">
-          <!-- Top bar block for Countdown theme -->
-          <div v-if="settings.themeType === 'countdown'" class="countdown-header-band">
-            {{ settings.eventName }}
-          </div>
+            <!-- Left half: Countdown main info -->
+            <div class="countdown-info-pane">
+              <!-- Top bar block for Countdown theme -->
+              <div v-if="settings.themeType === 'countdown'" class="countdown-header-band">
+                {{ settings.eventName }}
+              </div>
 
-          <div class="countdown-main-content">
-            <h3 v-if="settings.themeType !== 'countdown'" class="countdown-event-name">
-              {{ settings.eventName }}
-            </h3>
+              <div class="countdown-main-content">
+                <!-- Watermark background icon -->
+                <span class="material-symbols-outlined theme-bg-icon">{{ getThemeIcon(settings) }}</span>
+                
+                <h3 v-if="settings.themeType !== 'countdown'" class="countdown-event-name">
+                  {{ settings.eventName }}
+                </h3>
 
-            <div class="countdown-number-row">
-              <span class="countdown-number">{{ computedDays.value }}</span>
-              <span class="countdown-unit">{{ computedDays.label }}</span>
+                <div class="countdown-number-row">
+                  <span class="countdown-number">{{ computedDays.value }}</span>
+                  <span class="countdown-unit">{{ computedDays.label }}</span>
+                </div>
+
+                <span class="countdown-date-footer">{{ settings.targetDate }}</span>
+              </div>
             </div>
 
-            <span class="countdown-date-footer">{{ settings.targetDate }}</span>
-          </div>
-        </div>
-
-        <!-- Right half: Mini Calendar -->
-        <div class="calendar-pane">
-          <header class="calendar-header">
-            <span>{{ calendarData.year }}年{{ calendarData.month }}月</span>
-          </header>
-          <div class="calendar-week-labels">
-            <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span
-            ><span>五</span><span>六</span>
-          </div>
-          <div class="calendar-days-grid">
-            <span
-              v-for="(dayItem, idx) in calendarData.days"
-              :key="idx"
-              class="calendar-day"
-              :class="{
-                'is-other-month': !dayItem.isCurrentMonth,
-                'is-today': dayItem.isToday,
-              }"
-            >
-              {{ dayItem.day }}
-            </span>
-          </div>
-        </div>
+            <!-- Right half: Mini Calendar -->
+            <div class="calendar-pane">
+              <header class="calendar-header">
+                <span>{{ calendarData.year }}年{{ calendarData.month }}月</span>
+              </header>
+              <div class="calendar-week-labels">
+                <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+              </div>
+              <div class="calendar-days-grid">
+                <span
+                  v-for="(dayItem, idx) in calendarData.days"
+                  :key="idx"
+                  class="calendar-day"
+                  :class="{
+                    'is-other-month': !dayItem.isCurrentMonth,
+                    'is-today': dayItem.isToday,
+                  }"
+                >
+                  {{ dayItem.day }}
+                </span>
+              </div>
+            </div>
           </div>
         </template>
 
         <template #1x2>
           <div class="layout-body-1x2">
-        <span class="countdown-1x2-title">{{ settings.eventName }}</span>
-        <span class="countdown-1x2-val">{{ computedDays.value }}{{ computedDays.label }}</span>
+            <div class="countdown-1x2-left">
+              <span class="material-symbols-outlined icon-1x2">{{ getThemeIcon(settings) }}</span>
+              <span class="countdown-1x2-title">{{ settings.eventName }}</span>
+            </div>
+            <div class="countdown-1x2-right">
+              <span class="countdown-1x2-val">{{ computedDays.value }}</span>
+              <span class="countdown-1x2-unit">{{ computedDays.label }}</span>
+            </div>
           </div>
         </template>
 
         <template #2x1>
           <div class="layout-body-2x1">
-        <span class="countdown-2x1-title">{{ settings.eventName }}</span>
-        <span class="countdown-2x1-val">{{ computedDays.value }}</span>
-        <span class="countdown-2x1-date">{{ settings.targetDate }}</span>
+            <span class="material-symbols-outlined icon-2x1">{{ getThemeIcon(settings) }}</span>
+            <div class="countdown-2x1-main">
+              <span class="countdown-2x1-val">{{ computedDays.value }}</span>
+              <span class="countdown-2x1-unit">{{ computedDays.label }}</span>
+            </div>
+            <span class="countdown-2x1-title">{{ settings.eventName }}</span>
           </div>
         </template>
 
         <template #1x1>
           <div class="layout-body-1x1">
-        <span class="material-symbols-outlined icon-1x1">
-          {{ settings.themeType === 'love' ? 'favorite' : 'calendar_today' }}
-        </span>
-        <span class="countdown-1x1-val">{{ computedDays.value }}</span>
+            <span class="material-symbols-outlined icon-1x1">
+              {{ getThemeIcon(settings) }}
+            </span>
+            <span class="countdown-1x1-val">{{ computedDays.value }}</span>
           </div>
         </template>
 
         <template #2x2>
           <div class="layout-body-standard">
-        <!-- Top bar block for Countdown theme -->
-        <div v-if="settings.themeType === 'countdown'" class="countdown-header-band">
-          {{ settings.eventName }}
-        </div>
+            <!-- Top bar block for Countdown theme -->
+            <div v-if="settings.themeType === 'countdown'" class="countdown-header-band">
+              {{ settings.eventName }}
+            </div>
 
-        <div class="countdown-main-content">
-          <h3 v-if="settings.themeType !== 'countdown'" class="countdown-event-name">
-            {{ settings.eventName }}
-          </h3>
+            <div class="countdown-main-content">
+              <!-- Watermark background icon -->
+              <span class="material-symbols-outlined theme-bg-icon">{{ getThemeIcon(settings) }}</span>
+              
+              <h3 v-if="settings.themeType !== 'countdown'" class="countdown-event-name">
+                {{ settings.eventName }}
+              </h3>
 
-          <div class="countdown-number-row">
-            <span class="countdown-number">{{ computedDays.value }}</span>
-            <span class="countdown-unit">{{ computedDays.label }}</span>
-          </div>
+              <div class="countdown-number-row">
+                <span class="countdown-number">{{ computedDays.value }}</span>
+                <span class="countdown-unit">{{ computedDays.label }}</span>
+              </div>
 
-          <span class="countdown-date-footer">{{ settings.targetDate }}</span>
-        </div>
+              <span class="countdown-date-footer">{{ settings.targetDate }}</span>
+            </div>
           </div>
         </template>
       </WidgetLayout>
@@ -456,12 +542,92 @@ function getBackgroundStyle(s: CountdownSettings) {
       title="编辑倒数日"
       type="horizontal"
     >
-      <div style="padding: 24px">
-        <main class="modal-layout">
-              <!-- Left pane: Template lists -->
-              <section class="modal-left-pane">
-                <h3 class="pane-title">组件模板列表</h3>
+      <main class="modal-layout">
+            <!-- Left pane: Preview & Templates -->
+            <section class="modal-left-pane">
+              <!-- Live Preview area -->
+              <h3 class="pane-title">实时预览</h3>
+              <div class="live-preview-box">
+                <div
+                  class="preview-widget"
+                  :class="[
+                    `countdown-widget-${templateSize}`,
+                    { 'is-countdown-theme': formState.themeType === 'countdown' },
+                  ]"
+                  :style="[
+                    getBackgroundStyle(formState),
+                    { color: formState.fontColor, fontFamily: formState.fontFamily },
+                  ]"
+                >
+                  <div v-if="templateSize === '2x4'" class="layout-body-2x4">
+                    <div class="countdown-info-pane">
+                      <div
+                        v-if="formState.themeType === 'countdown'"
+                        class="countdown-header-band"
+                      >
+                        {{ formState.eventName }}
+                      </div>
+                      <div class="countdown-main-content">
+                        <!-- Watermark background icon -->
+                        <span class="material-symbols-outlined theme-bg-icon">{{ getThemeIcon(formState) }}</span>
+                        <h3
+                          v-if="formState.themeType !== 'countdown'"
+                          class="countdown-event-name"
+                        >
+                          {{ formState.eventName }}
+                        </h3>
+                        <div class="countdown-number-row">
+                          <span class="countdown-number">{{ previewDays.value }}</span>
+                          <span class="countdown-unit">{{ previewDays.label }}</span>
+                        </div>
+                        <span class="countdown-date-footer">{{ formState.targetDate }}</span>
+                      </div>
+                    </div>
+                    <div class="calendar-pane">
+                      <header class="calendar-header">
+                        <span>{{ calendarData.year }}年{{ calendarData.month }}月</span>
+                      </header>
+                      <div class="calendar-week-labels">
+                        <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+                      </div>
+                      <div class="calendar-days-grid">
+                        <span
+                          v-for="(dayItem, idx) in calendarData.days"
+                          :key="idx"
+                          class="calendar-day"
+                          :class="{
+                            'is-other-month': !dayItem.isCurrentMonth,
+                            'is-today': dayItem.isToday,
+                          }"
+                        >
+                          {{ dayItem.day }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
 
+                  <div v-else class="layout-body-standard">
+                    <div v-if="formState.themeType === 'countdown'" class="countdown-header-band">
+                      {{ formState.eventName }}
+                    </div>
+                    <div class="countdown-main-content">
+                      <!-- Watermark background icon -->
+                      <span class="material-symbols-outlined theme-bg-icon">{{ getThemeIcon(formState) }}</span>
+                      <h3 v-if="formState.themeType !== 'countdown'" class="countdown-event-name">
+                        {{ formState.eventName }}
+                      </h3>
+                      <div class="countdown-number-row">
+                        <span class="countdown-number">{{ previewDays.value }}</span>
+                        <span class="countdown-unit">{{ previewDays.label }}</span>
+                      </div>
+                      <span class="countdown-date-footer">{{ formState.targetDate }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="templates-header-row">
+                <h3 class="pane-title">选择预设模板</h3>
                 <!-- Layout size tabs -->
                 <div class="size-tabs">
                   <button
@@ -481,325 +647,198 @@ function getBackgroundStyle(s: CountdownSettings) {
                     2x4
                   </button>
                 </div>
+              </div>
 
-                <!-- Template Items Grid -->
-                <div class="templates-grid">
+              <!-- Template Items Row (horizontal side-by-side) -->
+              <div class="templates-row">
+                <div
+                  v-for="tpl in templates"
+                  :key="tpl.name"
+                  class="template-item-card-mini"
+                  :class="{ active: formState.themeType === tpl.settings.themeType }"
+                  @click="applyTemplate(tpl)"
+                >
+                  <!-- Template Card Preview -->
                   <div
-                    v-for="tpl in templates"
-                    :key="tpl.name"
-                    class="template-item-card"
-                    :class="{ active: formState.themeType === tpl.settings.themeType }"
-                    @click="applyTemplate(tpl)"
-                  >
-                    <!-- Template Card Preview -->
-                    <div
-                      class="template-card-preview"
-                      :class="[
-                        `preview-${templateSize}`,
-                        { 'is-countdown-theme': tpl.settings.themeType === 'countdown' },
-                      ]"
-                      :style="[
-                        getBackgroundStyle(tpl.settings),
-                        { color: tpl.settings.fontColor, fontFamily: tpl.settings.fontFamily },
-                      ]"
-                    >
-                      <div v-if="templateSize === '2x4'" class="layout-body-2x4">
-                        <div class="countdown-info-pane">
-                          <div
-                            v-if="tpl.settings.themeType === 'countdown'"
-                            class="countdown-header-band"
-                          >
-                            {{ tpl.settings.eventName }}
-                          </div>
-                          <div class="countdown-main-content">
-                            <span
-                              v-if="tpl.settings.themeType !== 'countdown'"
-                              class="countdown-event-name"
-                              >{{ tpl.settings.eventName }}</span
-                            >
-                            <div class="countdown-number-row">
-                              <span class="countdown-number">1024</span>
-                              <span class="countdown-unit">天</span>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="calendar-pane">
-                          <div class="calendar-week-labels">
-                            <span>日</span><span>一</span><span>二</span><span>三</span
-                            ><span>四</span><span>五</span><span>六</span>
-                          </div>
-                          <div class="calendar-days-grid">
-                            <span class="calendar-day">1</span><span class="calendar-day">2</span
-                            ><span class="calendar-day">3</span><span class="calendar-day">4</span
-                            ><span class="calendar-day">5</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div v-else class="layout-body-standard">
-                        <div
-                          v-if="tpl.settings.themeType === 'countdown'"
-                          class="countdown-header-band"
-                        >
-                          {{ tpl.settings.eventName }}
-                        </div>
-                        <div class="countdown-main-content">
-                          <span
-                            v-if="tpl.settings.themeType !== 'countdown'"
-                            class="countdown-event-name"
-                            >{{ tpl.settings.eventName }}</span
-                          >
-                          <div class="countdown-number-row">
-                            <span class="countdown-number">1024</span>
-                            <span class="countdown-unit">天</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <span class="template-label">{{ tpl.label }}</span>
-                  </div>
-                </div>
-              </section>
-
-              <!-- Right pane: Live Preview & Editor Form -->
-              <section class="modal-right-pane">
-                <!-- Live Preview area -->
-                <div class="live-preview-box">
-                  <div
-                    class="preview-widget"
-                    :class="[
-                      `countdown-widget-${templateSize}`,
-                      { 'is-countdown-theme': formState.themeType === 'countdown' },
-                    ]"
+                    class="template-card-preview-mini"
+                    :class="{ 'is-countdown-theme': tpl.settings.themeType === 'countdown' }"
                     :style="[
-                      getBackgroundStyle(formState),
-                      { color: formState.fontColor, fontFamily: formState.fontFamily },
+                      getBackgroundStyle(tpl.settings),
+                      { color: tpl.settings.fontColor, fontFamily: tpl.settings.fontFamily },
                     ]"
                   >
-                    <div v-if="templateSize === '2x4'" class="layout-body-2x4">
-                      <div class="countdown-info-pane">
-                        <div
-                          v-if="formState.themeType === 'countdown'"
-                          class="countdown-header-band"
-                        >
-                          {{ formState.eventName }}
-                        </div>
-                        <div class="countdown-main-content">
-                          <h3
-                            v-if="formState.themeType !== 'countdown'"
-                            class="countdown-event-name"
-                          >
-                            {{ formState.eventName }}
-                          </h3>
-                          <div class="countdown-number-row">
-                            <span class="countdown-number">{{ previewDays.value }}</span>
-                            <span class="countdown-unit">{{ previewDays.label }}</span>
-                          </div>
-                          <span class="countdown-date-footer">{{ formState.targetDate }}</span>
-                        </div>
-                      </div>
-                      <div class="calendar-pane">
-                        <header class="calendar-header">
-                          <span>{{ calendarData.year }}年{{ calendarData.month }}月</span>
-                        </header>
-                        <div class="calendar-week-labels">
-                          <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span
-                          ><span>五</span><span>六</span>
-                        </div>
-                        <div class="calendar-days-grid">
-                          <span
-                            v-for="(dayItem, idx) in calendarData.days"
-                            :key="idx"
-                            class="calendar-day"
-                            :class="{
-                              'is-other-month': !dayItem.isCurrentMonth,
-                              'is-today': dayItem.isToday,
-                            }"
-                          >
-                            {{ dayItem.day }}
-                          </span>
-                        </div>
+                    <div class="mini-preview-content">
+                      <span class="mini-event-name">{{ tpl.settings.eventName }}</span>
+                      <div class="mini-number-row">
+                        <span class="mini-number">10</span>
+                        <span class="mini-unit">天</span>
                       </div>
                     </div>
+                  </div>
+                  <span class="template-label">{{ tpl.label }}</span>
+                </div>
+              </div>
+            </section>
 
-                    <div v-else class="layout-body-standard">
-                      <div v-if="formState.themeType === 'countdown'" class="countdown-header-band">
-                        {{ formState.eventName }}
-                      </div>
-                      <div class="countdown-main-content">
-                        <h3 v-if="formState.themeType !== 'countdown'" class="countdown-event-name">
-                          {{ formState.eventName }}
-                        </h3>
-                        <div class="countdown-number-row">
-                          <span class="countdown-number">{{ previewDays.value }}</span>
-                          <span class="countdown-unit">{{ previewDays.label }}</span>
-                        </div>
-                        <span class="countdown-date-footer">{{ formState.targetDate }}</span>
-                      </div>
+            <!-- Right pane: Editor Form only -->
+            <section class="modal-right-pane">
+              <!-- Form Controls -->
+              <div class="editor-form">
+                <!-- Event Name -->
+                <div class="form-row">
+                  <label class="form-label">事件名称</label>
+                  <div class="input-with-dropdown">
+                    <input
+                      v-model="formState.eventName"
+                      class="form-input"
+                      placeholder="输入事件名称"
+                    />
+                    <button
+                      class="common-events-btn"
+                      type="button"
+                      @click="showCommonEvents = !showCommonEvents"
+                    >
+                      常用事件
+                    </button>
+
+                    <!-- Common Events Dropdown -->
+                    <div v-if="showCommonEvents" class="common-events-dropdown">
+                      <span
+                        v-for="ev in commonEvents"
+                        :key="ev"
+                        class="common-event-option"
+                        @click="selectCommonEvent(ev)"
+                      >
+                        {{ ev }}
+                      </span>
                     </div>
                   </div>
                 </div>
 
-                <!-- Form Controls -->
-                <div class="editor-form">
-                  <!-- Event Name -->
-                  <div class="form-row">
-                    <label class="form-label">事件名称</label>
-                    <div class="input-with-dropdown">
-                      <input
-                        v-model="formState.eventName"
-                        class="form-input"
-                        placeholder="输入事件名称"
-                      />
-                      <button
-                        class="common-events-btn"
-                        type="button"
-                        @click="showCommonEvents = !showCommonEvents"
-                      >
-                        常用事件
-                      </button>
-
-                      <!-- Common Events Dropdown -->
-                      <div v-if="showCommonEvents" class="common-events-dropdown">
-                        <span
-                          v-for="ev in commonEvents"
-                          :key="ev"
-                          class="common-event-option"
-                          @click="selectCommonEvent(ev)"
-                        >
-                          {{ ev }}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- Date selection -->
-                  <div class="form-row">
-                    <label class="form-label">日期</label>
-                    <div class="date-picker-row">
-                      <input
-                        v-model="formState.targetDate"
-                        type="date"
-                        class="form-input date-input"
-                      />
-                      <select v-model="formState.repeat" class="form-select">
-                        <option value="none">不重复</option>
-                        <option value="yearly">每年</option>
-                        <option value="monthly">每月</option>
-                        <option value="weekly">每周</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <!-- Font Color Picker -->
-                  <div class="form-row">
-                    <label class="form-label">字体颜色</label>
-                    <div class="color-picker-row">
-                      <button
-                        v-for="color in fontColors"
-                        :key="color"
-                        class="color-dot"
-                        :style="{ backgroundColor: color }"
-                        :class="{ active: formState.fontColor === color }"
-                        type="button"
-                        @click="formState.fontColor = color"
-                      ></button>
-                      <!-- Custom color input -->
-                      <label class="color-dot custom-color-picker">
-                        <input
-                          v-model="formState.fontColor"
-                          type="color"
-                          class="hidden-color-input"
-                        />
-                        <span class="material-symbols-outlined picker-icon">palette</span>
-                      </label>
-                    </div>
-                  </div>
-
-                  <!-- Background selection -->
-                  <div class="form-row">
-                    <label class="form-label">背景</label>
-                    <div class="bg-type-tabs">
-                      <button
-                        class="bg-type-btn"
-                        :class="{ active: formState.backgroundType === 'color' }"
-                        type="button"
-                        @click="formState.backgroundType = 'color'"
-                      >
-                        颜色
-                      </button>
-                      <button
-                        class="bg-type-btn"
-                        :class="{ active: formState.backgroundType === 'image' }"
-                        type="button"
-                        @click="formState.backgroundType = 'image'"
-                      >
-                        渐变/图片
-                      </button>
-                    </div>
-
-                    <!-- Background Colors -->
-                    <div
-                      v-if="formState.backgroundType === 'color'"
-                      class="color-picker-row bg-picker-row"
-                    >
-                      <button
-                        v-for="color in bgColors"
-                        :key="color"
-                        class="color-dot"
-                        :style="{ backgroundColor: color }"
-                        :class="{ active: formState.backgroundColor === color }"
-                        type="button"
-                        @click="formState.backgroundColor = color"
-                      ></button>
-                      <label class="color-dot custom-color-picker">
-                        <input
-                          v-model="formState.backgroundColor"
-                          type="color"
-                          class="hidden-color-input"
-                        />
-                        <span class="material-symbols-outlined picker-icon">palette</span>
-                      </label>
-                    </div>
-
-                    <!-- Background Gradients -->
-                    <div v-else class="gradient-picker-row">
-                      <button
-                        v-for="img in bgImages"
-                        :key="img.name"
-                        class="gradient-option-btn"
-                        :style="{ background: img.value }"
-                        :class="{ active: formState.backgroundImage === img.value }"
-                        type="button"
-                        @click="formState.backgroundImage = img.value"
-                        :title="img.name"
-                      ></button>
-                    </div>
-                  </div>
-
-                  <!-- Font family selection -->
-                  <div class="form-row">
-                    <label class="form-label">字体</label>
-                    <select v-model="formState.fontFamily" class="form-select font-family-select">
-                      <option v-for="font in fontFamilies" :key="font.value" :value="font.value">
-                        {{ font.name }}
-                      </option>
+                <!-- Date selection -->
+                <div class="form-row">
+                  <label class="form-label">日期</label>
+                  <div class="date-picker-row">
+                    <input
+                      v-model="formState.targetDate"
+                      type="date"
+                      class="form-input date-input"
+                    />
+                    <select v-model="formState.repeat" class="form-select">
+                      <option value="none">不重复</option>
+                      <option value="yearly">每年</option>
+                      <option value="monthly">每月</option>
+                      <option value="weekly">每周</option>
                     </select>
                   </div>
                 </div>
-              </section>
-            </main>
 
-            <!-- Bottom action buttons -->
-            <footer class="modal-footer">
-              <button class="footer-btn primary-btn" type="button" @click="handleSave">
-                修改完成
-              </button>
-              <button class="footer-btn secondary-btn" type="button" @click="handleAdd">
-                添加为新组件
-              </button>
-            </footer>
-      </div>
+                <!-- Font Color Picker -->
+                <div class="form-row">
+                  <label class="form-label">字体颜色</label>
+                  <div class="color-picker-row">
+                    <button
+                      v-for="color in fontColors"
+                      :key="color"
+                      class="color-dot"
+                      :style="{ backgroundColor: color }"
+                      :class="{ active: formState.fontColor === color }"
+                      type="button"
+                      @click="formState.fontColor = color"
+                    ></button>
+                    <!-- Custom color input -->
+                    <label class="color-dot custom-color-picker">
+                      <input
+                        v-model="formState.fontColor"
+                        type="color"
+                        class="hidden-color-input"
+                      />
+                      <span class="material-symbols-outlined picker-icon">palette</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Background selection -->
+                <div class="form-row">
+                  <label class="form-label">背景</label>
+                  <div class="bg-type-tabs">
+                    <button
+                      class="bg-type-btn"
+                      :class="{ active: formState.backgroundType === 'color' }"
+                      type="button"
+                      @click="formState.backgroundType = 'color'"
+                    >
+                      颜色
+                    </button>
+                    <button
+                      class="bg-type-btn"
+                      :class="{ active: formState.backgroundType === 'image' }"
+                      type="button"
+                      @click="formState.backgroundType = 'image'"
+                    >
+                      渐变/图片
+                    </button>
+                  </div>
+
+                  <!-- Background Colors -->
+                  <div
+                    v-if="formState.backgroundType === 'color'"
+                    class="color-picker-row bg-picker-row"
+                  >
+                    <button
+                      v-for="color in bgColors"
+                      :key="color"
+                      class="color-dot"
+                      :style="{ backgroundColor: color }"
+                      :class="{ active: formState.backgroundColor === color }"
+                      type="button"
+                      @click="formState.backgroundColor = color"
+                    ></button>
+                    <label class="color-dot custom-color-picker">
+                      <input
+                        v-model="formState.backgroundColor"
+                        type="color"
+                        class="hidden-color-input"
+                      />
+                      <span class="material-symbols-outlined picker-icon">palette</span>
+                    </label>
+                  </div>
+
+                  <!-- Background Gradients -->
+                  <div v-else class="gradient-picker-row">
+                    <button
+                      v-for="img in bgImages"
+                      :key="img.name"
+                      class="gradient-option-btn"
+                      :style="{ background: img.value }"
+                      :class="{ active: formState.backgroundImage === img.value }"
+                      type="button"
+                      @click="formState.backgroundImage = img.value"
+                      :title="img.name"
+                    ></button>
+                  </div>
+                </div>
+
+                <!-- Font family selection -->
+                <div class="form-row">
+                  <label class="form-label">字体</label>
+                  <select v-model="formState.fontFamily" class="form-select font-family-select">
+                    <option v-for="font in fontFamilies" :key="font.value" :value="font.value">
+                      {{ font.name }}
+                    </option>
+                  </select>
+                </div>
+              </div>
+            </section>
+          </main>
+      <template #footer>
+        <button class="footer-btn primary-btn" type="button" @click="handleSave">
+          修改完成
+        </button>
+        <button class="footer-btn secondary-btn" type="button" @click="handleAdd">
+          添加为新组件
+        </button>
+      </template>
     </WidgetPanel>
   </WidgetShell>
 </template>
@@ -857,47 +896,133 @@ function getBackgroundStyle(s: CountdownSettings) {
 
 
 /* 1x1 Layout styles */
+.layout-body-1x1 {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  gap: 6px;
+  padding: 6px;
+  box-sizing: border-box;
+}
+
 .icon-1x1 {
-  font-size: 20px !important;
-  opacity: 0.8;
+  font-size: 18px !important;
+  opacity: 0.75;
+  flex-shrink: 0;
 }
 
 .countdown-1x1-val {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 800;
   line-height: 1.1;
 }
 
 /* 1x2 Layout styles */
+.layout-body-1x2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+
+.countdown-1x2-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.icon-1x2 {
+  font-size: 20px !important;
+  opacity: 0.8;
+  flex-shrink: 0;
+}
+
 .countdown-1x2-title {
   font-size: 13px;
   font-weight: 700;
-  opacity: 0.8;
-  max-width: 60%;
+  opacity: 0.85;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.countdown-1x2-right {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  flex-shrink: 0;
 }
 
 .countdown-1x2-val {
-  font-size: 15px;
-  font-weight: 800;
+  font-size: 24px;
+  font-weight: 900;
 }
 
-/* 2x1 Layout styles */
-.countdown-2x1-title {
+.countdown-1x2-unit {
   font-size: 12px;
   font-weight: 700;
   opacity: 0.8;
+}
+
+/* 2x1 Layout styles */
+.layout-body-2x1 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   width: 100%;
+  height: 100%;
+  padding: 12px 6px;
+  box-sizing: border-box;
+  text-align: center;
+  gap: 6px;
+}
+
+.icon-2x1 {
+  font-size: 20px !important;
+  opacity: 0.75;
+}
+
+.countdown-2x1-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+  max-width: 100%;
+}
+
+.countdown-2x1-title {
+  font-size: 10px;
+  font-weight: 500;
+  opacity: 0.8;
+  width: 100%;
+  max-height: 2.4em;
+  line-height: 1.2;
   overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  word-break: break-all;
 }
 
 .countdown-2x1-val {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 900;
+}
+
+.countdown-2x1-unit {
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0.8;
 }
 
 .countdown-2x1-date {
@@ -905,17 +1030,35 @@ function getBackgroundStyle(s: CountdownSettings) {
   opacity: 0.5;
 }
 
+/* 2x4 Layout styles */
+.layout-body-2x4 {
+  display: grid;
+  grid-template-columns: 1.1fr 1.3fr;
+  height: 100%;
+  width: 100%;
+}
+
+/* 2x2 / Standard Layout styles */
+.layout-body-standard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  box-sizing: border-box;
+}
+
 /* Layout rendering inside widget */
 .countdown-header-band {
-  background: #3b82f6;
-  color: #fff;
-  height: 40px;
+  background: rgba(0, 0, 0, 0.06);
+  color: inherit;
+  height: 38px;
   display: flex;
   align-items: center;
   padding: 0 16px;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 700;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  backdrop-filter: blur(5px);
 }
 
 .countdown-main-content {
@@ -925,6 +1068,9 @@ function getBackgroundStyle(s: CountdownSettings) {
   justify-content: center;
   padding: 16px;
   gap: 8px;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
 }
 
 .is-countdown-theme .countdown-main-content {
@@ -937,12 +1083,14 @@ function getBackgroundStyle(s: CountdownSettings) {
   font-size: 16px;
   font-weight: 700;
   opacity: 0.85;
+  z-index: 2;
 }
 
 .countdown-number-row {
   display: flex;
   align-items: flex-baseline;
   gap: 4px;
+  z-index: 2;
 }
 
 .countdown-number {
@@ -961,6 +1109,18 @@ function getBackgroundStyle(s: CountdownSettings) {
   font-size: 11px;
   opacity: 0.5;
   margin-top: auto;
+  z-index: 2;
+}
+
+.theme-bg-icon {
+  position: absolute;
+  bottom: -10px;
+  right: -10px;
+  font-size: 84px !important;
+  opacity: 0.08;
+  pointer-events: none;
+  z-index: 0;
+  user-select: none;
 }
 
 /* 2x4 Calendar styling */
@@ -968,23 +1128,23 @@ function getBackgroundStyle(s: CountdownSettings) {
   display: flex;
   flex-direction: column;
   height: 100%;
-  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  border-right: 1px solid rgba(120, 120, 120, 0.15);
 }
 
 .calendar-pane {
   display: flex;
   flex-direction: column;
-  padding: 14px 16px;
+  padding: 12px 14px;
   justify-content: space-between;
   height: 100%;
   box-sizing: border-box;
 }
 
 .calendar-header {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   text-align: right;
-  opacity: 0.7;
+  opacity: 0.8;
 }
 
 .calendar-week-labels {
@@ -993,14 +1153,14 @@ function getBackgroundStyle(s: CountdownSettings) {
   text-align: center;
   font-size: 10px;
   font-weight: 700;
-  opacity: 0.5;
-  margin: 6px 0;
+  opacity: 0.6;
+  margin: 4px 0;
 }
 
 .calendar-days-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  grid-auto-rows: 20px;
+  grid-auto-rows: 18px;
   gap: 2px;
   text-align: center;
   font-size: 10px;
@@ -1012,10 +1172,13 @@ function getBackgroundStyle(s: CountdownSettings) {
   justify-content: center;
   font-weight: 600;
   border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  margin: auto;
 }
 
 .calendar-day.is-other-month {
-  opacity: 0.25;
+  opacity: 0.3;
 }
 
 .calendar-day.is-today {
@@ -1080,7 +1243,7 @@ function getBackgroundStyle(s: CountdownSettings) {
 
 .pane-title {
   margin: 0;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   color: #475569;
 }
@@ -1111,63 +1274,93 @@ function getBackgroundStyle(s: CountdownSettings) {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
-.templates-grid {
+.templates-header-row {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding-top: 8px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
 }
 
-.template-item-card {
+.templates-header-row .pane-title {
+  margin: 0;
+}
+
+.templates-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.template-item-card-mini {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
   cursor: pointer;
 }
 
-.template-card-preview {
-  border-radius: 16px;
+.template-card-preview-mini {
+  border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
   border: 2px solid transparent;
   transition: all 0.2s;
   pointer-events: none;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  box-sizing: border-box;
 }
 
-.template-item-card.active .template-card-preview {
+.template-item-card-mini.active .template-card-preview-mini {
   border-color: #3b82f6;
-  box-shadow: 0 4px 15px rgba(59, 130, 246, 0.2);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
 }
 
-.preview-2x2 {
-  width: 140px;
-  height: 140px;
-  margin: 0 auto;
+.mini-preview-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: scale(0.8);
+  width: 100%;
 }
 
-.preview-2x4 {
-  width: 280px;
-  height: 140px;
-  margin: 0 auto;
+.mini-event-name {
+  font-size: 10px;
+  font-weight: bold;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  margin-bottom: 2px;
 }
 
-/* Adjust sizes for smaller preview boxes inside templates */
-.template-card-preview .countdown-number {
-  font-size: 28px;
+.mini-number-row {
+  display: flex;
+  align-items: baseline;
+  gap: 1px;
 }
-.template-card-preview .countdown-event-name {
-  font-size: 13px;
+
+.mini-number {
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1;
 }
-.template-card-preview .countdown-main-content {
-  padding: 8px;
-}
-.template-card-preview .calendar-pane {
-  padding: 8px;
+
+.mini-unit {
+  font-size: 8px;
+  font-weight: 600;
+  opacity: 0.8;
 }
 
 .template-label {
   text-align: center;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 600;
   color: #334155;
 }
@@ -1175,33 +1368,29 @@ function getBackgroundStyle(s: CountdownSettings) {
 /* Right pane styling */
 .modal-right-pane {
   padding: 24px;
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 20px;
-  background: #fff;
+  background: transparent;
 }
 
 .live-preview-box {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 16px;
+  padding: 10px;
   background: #f8fafc;
-  border-radius: 20px;
-  min-height: 180px;
+  border-radius: 16px;
+  min-height: 140px;
   border: 1px solid #e2e8f0;
+  margin-top: 4px;
 }
 
 .preview-widget {
-  border-radius: 24px;
+  border-radius: 20px;
   overflow: hidden;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
 }
-
-
-
-
 
 .editor-form {
   display: flex;
@@ -1228,14 +1417,15 @@ function getBackgroundStyle(s: CountdownSettings) {
   padding: 0 12px;
   font-size: 13px;
   outline: none;
-  background: #f8fafc;
+  background: #ffffff;
+  color: #0f172a;
   transition: all 0.2s;
   box-sizing: border-box;
 }
 
 .form-input:focus {
   border-color: #3b82f6;
-  background: #fff;
+  background: #ffffff;
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
 }
 
@@ -1253,6 +1443,7 @@ function getBackgroundStyle(s: CountdownSettings) {
   height: 38px;
   border: 0;
   background: #e2e8f0;
+  color: #334155;
   border-radius: 10px;
   font-size: 12px;
   font-weight: 600;
@@ -1270,7 +1461,7 @@ function getBackgroundStyle(s: CountdownSettings) {
   top: 42px;
   right: 0;
   width: 220px;
-  background: #fff;
+  background: #ffffff;
   border: 1px solid #cbd5e1;
   border-radius: 12px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
@@ -1288,10 +1479,10 @@ function getBackgroundStyle(s: CountdownSettings) {
   height: 28px;
   font-size: 11px;
   background: #f1f5f9;
+  color: #334155;
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.2s;
-  color: #334155;
   font-weight: 600;
 }
 
@@ -1314,11 +1505,17 @@ function getBackgroundStyle(s: CountdownSettings) {
   height: 38px;
   border: 1px solid #cbd5e1;
   border-radius: 10px;
-  background: #f8fafc;
+  background: #ffffff;
+  color: #0f172a;
   padding: 0 8px;
   font-size: 13px;
   outline: none;
   font-weight: 600;
+}
+
+.form-select option {
+  background: #ffffff;
+  color: #0f172a;
 }
 
 .color-picker-row {
@@ -1386,7 +1583,7 @@ function getBackgroundStyle(s: CountdownSettings) {
 }
 
 .bg-type-btn.active {
-  background: #fff;
+  background: #ffffff;
   color: #0f172a;
 }
 
@@ -1445,7 +1642,7 @@ function getBackgroundStyle(s: CountdownSettings) {
 }
 
 .secondary-btn {
-  background: #fff;
+  background: #ffffff;
   border: 1px solid #cbd5e1;
   color: #475569;
 }

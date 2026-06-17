@@ -216,7 +216,7 @@ function deleteNote(noteId: string) {
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="title" @click="showDetailPanel = true">
+  <WidgetShell :layout-size="layoutSize" :title="title" @dblclick="showDetailPanel = true">
     <article
       class="note-widget"
       :class="`note-widget-${layoutSize}`"

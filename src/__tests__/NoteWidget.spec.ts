@@ -13,9 +13,35 @@ function mountNote(layoutSize: LayoutSize) {
   })
 }
 
+async function openDetailPanel(wrapper: ReturnType<typeof mountNote>) {
+  const widget = wrapper.find('.note-widget').element
+
+  for (let clickCount = 0; clickCount < 2; clickCount += 1) {
+    widget.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        button: 0,
+        clientX: 10,
+        clientY: 10,
+        bubbles: true,
+      }),
+    )
+    widget.dispatchEvent(
+      new PointerEvent('pointerup', {
+        button: 0,
+        clientX: 10,
+        clientY: 10,
+        bubbles: true,
+      }),
+    )
+  }
+
+  await nextTick()
+}
+
 describe('NoteWidget', () => {
   beforeEach(() => {
     document.body.innerHTML = ''
+    localStorage.clear()
     localStorage.setItem('itab-note-date', '2026-01-14')
     localStorage.setItem('itab-note-content', 'iTab操作小技巧')
   })
@@ -62,25 +88,8 @@ describe('NoteWidget', () => {
 
   it('adds and selects a new note from the detail panel add button', async () => {
     const wrapper = mountNote('2x2')
-    const widget = wrapper.find('.note-widget').element
 
-    widget.dispatchEvent(
-      new PointerEvent('pointerdown', {
-        button: 0,
-        clientX: 10,
-        clientY: 10,
-        bubbles: true,
-      }),
-    )
-    widget.dispatchEvent(
-      new PointerEvent('pointerup', {
-        button: 0,
-        clientX: 10,
-        clientY: 10,
-        bubbles: true,
-      }),
-    )
-    await nextTick()
+    await openDetailPanel(wrapper)
     document.body.querySelector<HTMLButtonElement>('.note-add-btn')?.click()
     await nextTick()
 
@@ -115,25 +124,8 @@ describe('NoteWidget', () => {
     )
     localStorage.setItem('itab-active-note-id', 'note_a')
     const wrapper = mountNote('2x2')
-    const widget = wrapper.find('.note-widget').element
 
-    widget.dispatchEvent(
-      new PointerEvent('pointerdown', {
-        button: 0,
-        clientX: 10,
-        clientY: 10,
-        bubbles: true,
-      }),
-    )
-    widget.dispatchEvent(
-      new PointerEvent('pointerup', {
-        button: 0,
-        clientX: 10,
-        clientY: 10,
-        bubbles: true,
-      }),
-    )
-    await nextTick()
+    await openDetailPanel(wrapper)
 
     const pinButtons = document.body.querySelectorAll<HTMLButtonElement>(
       '.note-list-action-btn[aria-label="置顶备忘"]',

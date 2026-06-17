@@ -2,6 +2,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 
+vi.mock('grid-layout-plus', () => ({
+  GridLayout: {
+    name: 'GridLayout',
+    template: '<div class="office-layout"><slot /></div>',
+  },
+  GridItem: {
+    name: 'GridItem',
+    template: '<div class="office-grid-item"><slot /></div>',
+  },
+}))
+
 import App from '../App.vue'
 
 describe('App', () => {

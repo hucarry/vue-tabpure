@@ -90,7 +90,7 @@ const showDetail = ref(false)
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="title" @click="showDetail = true">
+  <WidgetShell :layout-size="layoutSize" :title="title" @dblclick="showDetail = true">
     <article class="todo-widget">
       <WidgetLayout :layout-size="layoutSize">
         <!-- 1x1 极小尺寸 -->

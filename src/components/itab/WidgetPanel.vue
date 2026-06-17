@@ -92,18 +92,18 @@ function handleClose() {
   z-index: 9999;
 }
 
-/* 统一面板容器样式（磨砂玻璃质感） */
+/* 统一面板容器样式（磨砂玻璃质感 - 明亮色调） */
 .widget-panel-container {
   position: relative;
-  background: rgba(30, 41, 59, 0.82);
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(35px);
   -webkit-backdrop-filter: blur(35px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 24px;
   box-shadow: 
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 25px 50px -12px rgba(0, 0, 0, 0.6);
-  color: #f1f5f9;
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 25px 50px -12px rgba(0, 0, 0, 0.15);
+  color: #1e293b;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -134,20 +134,20 @@ function handleClose() {
   align-items: center;
   justify-content: space-between;
   padding: 0 24px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
 }
 
 .widget-panel-title-text {
   font-size: 16px;
   font-weight: 700;
-  color: #ffffff;
+  color: #0f172a;
 }
 
 /* 统一关闭按钮 */
 .widget-panel-close-btn {
   background: none;
   border: none;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(0, 0, 0, 0.45);
   cursor: pointer;
   padding: 4px;
   border-radius: 50%;
@@ -158,8 +158,8 @@ function handleClose() {
 }
 
 .widget-panel-close-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
+  background: rgba(0, 0, 0, 0.05);
+  color: #000000;
 }
 
 /* 统一内容区域 */
@@ -168,12 +168,33 @@ function handleClose() {
   min-height: 0;
   overflow-y: auto;
   position: relative;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
+}
+
+/* 自定义优雅的滚动条样式 */
+.widget-panel-body::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.widget-panel-body::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 99px;
+}
+
+.widget-panel-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.widget-panel-body::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 /* 统一底部区域 */
 .widget-panel-footer {
   padding: 14px 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
   display: flex;
   align-items: center;
   justify-content: flex-end;

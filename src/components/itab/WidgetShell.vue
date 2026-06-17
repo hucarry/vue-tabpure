@@ -9,15 +9,21 @@ defineProps<{
 
 const emit = defineEmits<{
   click: [event: PointerEvent]
+  dblclick: [event: PointerEvent]
 }>()
 
 const {
   onPointerDown: handlePointerDown,
   onPointerMove: handlePointerMove,
   onPointerUp: handlePointerUp,
-} = useWidgetClick((event) => {
-  emit('click', event)
-})
+} = useWidgetClick(
+  (event) => {
+    emit('click', event)
+  },
+  (event) => {
+    emit('dblclick', event)
+  }
+)
 </script>
 
 <template>

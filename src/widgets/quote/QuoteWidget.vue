@@ -76,7 +76,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="title" @click="showDetail = true">
+  <WidgetShell :layout-size="layoutSize" :title="title" @dblclick="showDetail = true">
     <article
       class="quote-widget"
       :class="[`quote-widget-${layoutSize}`]"

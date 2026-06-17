@@ -3,6 +3,7 @@ import { ref, computed, onMounted } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 import WidgetLayout from '../../components/itab/WidgetLayout.vue'
+import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 const props = defineProps<{
@@ -63,6 +64,7 @@ const singleOracles = [
 ]
 
 // 状态管理
+const showDetailPanel = ref(false)
 const questionText = ref('')
 const currentAnswer = ref('')
 const currentOracle = ref(singleOracles[0]!)
@@ -127,61 +129,55 @@ function clearHistory() {
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="title">
+  <WidgetShell :layout-size="layoutSize" :title="title" @dblclick="showDetailPanel = true">
     <article
       class="answers-widget"
-      :class="[`answers-widget-${layoutSize}`, { 'is-card-flipped': isFlipped }]"
+      :class="`answers-widget-${layoutSize}`"
     >
-      <div class="card-inner">
-        <!-- ==================== FRONT SIDE ==================== -->
-        <div class="card-face card-front">
-          <WidgetLayout :layout-size="layoutSize">
-            <!-- 1x1极小尺寸 (正面) -->
-            <template #1x1>
-              <div
-                class="tile-1x1"
-                @click.stop="flip1x1"
-              >
-                <span class="mystic-symbol">?</span>
-                <span class="sub-label">启示</span>
-              </div>
-            </template>
+      <WidgetLayout :layout-size="layoutSize">
+        <template #1x1>
+          <div class="answers-icon-tile" aria-label="答案之书">
+            <span class="material-symbols-outlined answers-icon">menu_book</span>
+          </div>
+        </template>
 
-            <!-- 1x2扁平尺寸 (正面) -->
-            <template #1x2>
-              <div class="tile-1x2">
-                <input
-                  type="text"
-                  v-model="questionText"
-                  placeholder="写下困惑..."
-                  class="mini-input"
-                  @keydown.enter="askQuestion"
-                />
-                <button class="mini-ask-btn" @click.stop="askQuestion">
-                  <span class="material-symbols-outlined">insights</span>
-                </button>
-              </div>
-            </template>
+        <template #1x2>
+          <div class="answers-icon-tile answers-icon-tile-horizontal" aria-label="答案之书">
+            <span class="material-symbols-outlined answers-icon">menu_book</span>
+          </div>
+        </template>
 
-            <!-- 2x1窄高尺寸 (正面) -->
-            <template #2x1>
-              <div class="tile-2x1">
-                <div class="header-icon">
-                  <span class="material-symbols-outlined glowing-icon">psychology</span>
-                </div>
-                <textarea
-                  v-model="questionText"
-                  placeholder="默想你的困惑并在此输入..."
-                  class="v-textarea"
-                ></textarea>
-                <button class="action-btn-primary" @click.stop="askQuestion">
-                  <span>求启示</span>
-                </button>
-              </div>
-            </template>
+        <template #2x1>
+          <div class="answers-icon-tile answers-icon-tile-vertical" aria-label="答案之书">
+            <span class="material-symbols-outlined answers-icon">menu_book</span>
+          </div>
+        </template>
 
-            <!-- 2x2标准网格尺寸 (正面) -->
-            <template #2x2>
+        <template #2x2>
+          <div class="answers-icon-tile answers-icon-tile-large" aria-label="答案之书">
+            <span class="material-symbols-outlined answers-icon">menu_book</span>
+          </div>
+        </template>
+
+        <template #2x4>
+          <div class="answers-icon-tile answers-icon-tile-wide" aria-label="答案之书">
+            <span class="material-symbols-outlined answers-icon">menu_book</span>
+          </div>
+        </template>
+      </WidgetLayout>
+    </article>
+
+    <!-- Interactive Answers Modal Panel -->
+    <WidgetPanel
+      v-model:show="showDetailPanel"
+      title="答案之书"
+      type="vertical"
+    >
+      <div class="answers-modal-content">
+        <div class="answers-widget answers-widget-2x2" :class="{ 'is-card-flipped': isFlipped }">
+          <div class="card-inner">
+            <!-- ==================== FRONT SIDE ==================== -->
+            <div class="card-face card-front">
               <div class="tile-2x2">
                 <div class="tile-header">
                   <span class="material-symbols-outlined header-icon">menu_book</span>
@@ -198,7 +194,7 @@ function clearHistory() {
                 </div>
                 <div class="presets-row">
                   <span
-                    v-for="q in presetQuestions.slice(0, 2)"
+                    v-for="q in presetQuestions"
                     :key="q"
                     class="preset-chip"
                     @click.stop="selectPreset(q)"
@@ -211,110 +207,10 @@ function clearHistory() {
                   <span>翻开解答</span>
                 </button>
               </div>
-            </template>
+            </div>
 
-            <!-- 2x4宽屏大尺寸 (正面) -->
-            <template #2x4>
-              <div class="tile-2x4">
-                <!-- 左侧提问与历史 -->
-                <div class="panel-left">
-                  <div class="panel-title">问卜困惑</div>
-                  <div class="input-wrapper">
-                    <input
-                      type="text"
-                      v-model="questionText"
-                      placeholder="写下你的疑问，宇宙将给予你指引..."
-                      class="standard-input"
-                      @keydown.enter="askQuestion"
-                    />
-                  </div>
-                  <div class="presets-row">
-                    <span
-                      v-for="q in presetQuestions"
-                      :key="q"
-                      class="preset-chip"
-                      @click.stop="selectPreset(q)"
-                    >
-                      {{ q }}
-                    </span>
-                  </div>
-
-                  <!-- 迷你历史记录 -->
-                  <div class="history-section">
-                    <div class="history-header">
-                      <span>历史轨迹</span>
-                      <span class="clear-btn" @click.stop="clearHistory">清除</span>
-                    </div>
-                    <div class="history-list">
-                      <div v-if="history.length === 0" class="history-empty">暂无问卜记录</div>
-                      <div
-                        v-else
-                        v-for="(item, idx) in history.slice(0, 3)"
-                        :key="idx"
-                        class="history-item"
-                      >
-                        <span class="hist-q">问: {{ item.question }}</span>
-                        <span class="hist-a">答: {{ item.answer }}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <!-- 右侧3D卡片展示区 -->
-                <div class="panel-right">
-                  <div class="center-seal" @click.stop="askQuestion">
-                    <div class="seal-glow"></div>
-                    <span class="material-symbols-outlined master-seal-icon">change_history</span>
-                    <p class="seal-desc">默念问题，点击或回车翻转</p>
-                    <button class="action-btn-primary" style="margin-top: 15px">
-                      <span>开启禅意解答</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </template>
-          </WidgetLayout>
-        </div>
-
-        <!-- ==================== BACK SIDE ==================== -->
-        <div class="card-face card-back">
-          <WidgetLayout :layout-size="layoutSize">
-            <!-- 1x1 (背面) -->
-            <template #1x1>
-              <div
-                class="tile-1x1-back"
-                @click.stop="flip1x1"
-              >
-                <span class="oracle-word">{{ currentOracle.word }}</span>
-                <span class="oracle-desc">{{ currentOracle.desc }}</span>
-              </div>
-            </template>
-
-            <!-- 1x2 (背面) -->
-            <template #1x2>
-              <div
-                class="tile-1x2-back"
-                @click.stop="resetCard"
-              >
-                <p class="answer-text-mini">{{ currentAnswer }}</p>
-                <span class="material-symbols-outlined reset-icon-mini">refresh</span>
-              </div>
-            </template>
-
-            <!-- 2x1 (背面) -->
-            <template #2x1>
-              <div class="tile-2x1-back">
-                <span class="material-symbols-outlined back-deco">spa</span>
-                <div class="answer-wrapper">
-                  <p class="answer-text">{{ currentAnswer }}</p>
-                </div>
-                <button class="action-btn-secondary" @click.stop="resetCard">
-                  <span>再问一次</span>
-                </button>
-              </div>
-            </template>
-
-            <!-- 2x2 (背面) -->
-            <template #2x2>
+            <!-- ==================== BACK SIDE ==================== -->
+            <div class="card-face card-back">
               <div class="tile-2x2-back">
                 <div class="question-quote">“{{ questionText.trim() || '默默的思索' }}”</div>
                 <div class="answer-container">
@@ -326,58 +222,50 @@ function clearHistory() {
                   <span>退回</span>
                 </button>
               </div>
-            </template>
-
-            <!-- 2x4 (背面) -->
-            <template #2x4>
-              <div class="tile-2x4-back">
-                <div class="panel-left">
-                  <div class="panel-title">问卜记录</div>
-                  <div class="history-section" style="margin-top: 0; flex: 1">
-                    <div class="history-header">
-                      <span>问卜长卷</span>
-                      <span class="clear-btn" @click.stop="clearHistory">清除</span>
-                    </div>
-                    <div class="history-list" style="max-height: 180px">
-                      <div v-if="history.length === 0" class="history-empty">暂无问卜记录</div>
-                      <div
-                        v-else
-                        v-for="(item, idx) in history.slice(0, 4)"
-                        :key="idx"
-                        class="history-item"
-                      >
-                        <span class="hist-time">{{ item.time }}</span>
-                        <span class="hist-q">问: {{ item.question }}</span>
-                        <span class="hist-a">答: {{ item.answer }}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="panel-right-back">
-                  <div class="zen-reveal">
-                    <span class="material-symbols-outlined zen-icon">nights_stay</span>
-                    <div class="question-quote-large">问: {{ questionText.trim() || '心中困惑' }}</div>
-                    <p class="answer-text-large">{{ currentAnswer }}</p>
-                    <button
-                      class="action-btn-secondary"
-                      @click.stop="resetCard"
-                    >
-                      <span class="material-symbols-outlined">refresh</span>
-                      <span>继续探寻</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </template>
-          </WidgetLayout>
+            </div>
+          </div>
         </div>
       </div>
-    </article>
+    </WidgetPanel>
   </WidgetShell>
 </template>
 <style scoped>
 .answers-widget {
   perspective: 1000px;
+}
+
+.answers-icon-tile {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  position: relative;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+.answers-icon {
+  font-size: 34px !important;
+}
+
+.answers-icon-tile-large .answers-icon,
+.answers-icon-tile-wide .answers-icon {
+  font-size: 42px !important;
+}
+
+.answers-modal-content {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 20px;
+  height: 100%;
+}
+
+.answers-modal-content .answers-widget {
+  width: 300px;
+  height: 300px;
+  position: relative;
 }
 
 

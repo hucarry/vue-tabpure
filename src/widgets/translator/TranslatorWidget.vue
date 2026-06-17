@@ -349,7 +349,7 @@ function onWidgetClick(event: MouseEvent) {
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="title" @click="onWidgetClick">
+  <WidgetShell :layout-size="layoutSize" :title="title" @dblclick="onWidgetClick">
     <article
       class="translator-widget"
       :class="[`translator-widget-${layoutSize}`]"

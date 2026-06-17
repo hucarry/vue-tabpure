@@ -355,7 +355,7 @@ function onWidgetClick(event: MouseEvent) {
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="title" @click="onWidgetClick">
+  <WidgetShell :layout-size="layoutSize" :title="title" @dblclick="onWidgetClick">
     <article
       class="calendar-widget"
       :class="`calendar-widget-${layoutSize}`"
@@ -644,6 +644,10 @@ function onWidgetClick(event: MouseEvent) {
   padding: 12px;
 }
 
+.calendar-widget-1x2 {
+  padding: 6px 8px !important;
+}
+
 
 
 /* 1x1 极小尺寸 */
@@ -667,51 +671,64 @@ function onWidgetClick(event: MouseEvent) {
 
 /* 1x2 扁长尺寸 */
 .calendar-tile-1x2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  height: 100%;
+  display: flex;
   align-items: center;
+  width: 100%;
+  height: 100%;
+  gap: 8px;
 }
 .tile-date-block {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   border-right: 1px solid rgba(74, 55, 40, 0.15);
+  padding-right: 8px;
+  flex-shrink: 0;
 }
 .tile-date-block .day-num {
-  font-size: 36px;
+  font-size: 30px;
   font-weight: 800;
   color: #c0392b;
+  line-height: 1;
 }
 .tile-date-meta {
   display: flex;
   flex-direction: column;
 }
 .tile-date-meta .month-week {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: bold;
+  white-space: nowrap;
+  line-height: 1.2;
 }
 .tile-date-meta .lunar-text {
-  font-size: 10px;
+  font-size: 9px;
   color: #7f8c8d;
+  white-space: nowrap;
+  line-height: 1.2;
 }
 .tile-event-block {
   display: flex;
   flex-direction: column;
-  padding-left: 12px;
   overflow: hidden;
+  min-width: 0;
+  flex: 1;
 }
 .tile-event-block .event-title {
-  font-size: 10px;
+  font-size: 9px;
   color: #95a5a6;
   font-weight: bold;
+  white-space: nowrap;
+  line-height: 1.2;
 }
 .tile-event-block .event-desc {
-  font-size: 12px;
+  font-size: 11px;
   color: #2c3e50;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  margin-top: 2px;
+  line-height: 1.2;
 }
 
 /* 2x1 窄高尺寸 */

@@ -139,7 +139,7 @@ const showDetail = ref(false)
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="title" @click="showDetail = true">
+  <WidgetShell :layout-size="layoutSize" :title="title" @dblclick="showDetail = true">
     <article
       class="clipboard-widget"
       :class="[`clipboard-widget-${layoutSize}`]"
@@ -448,6 +448,15 @@ const showDetail = ref(false)
 }
 
 /* 1x1 style */
+.clip-tile-1x1 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+  gap: 4px;
+}
 .clip-icon {
   font-size: 26px;
   color: #3b82f6;
@@ -455,9 +464,28 @@ const showDetail = ref(false)
 .clip-count {
   font-size: 10px;
   color: #94a3b8;
+  white-space: nowrap;
 }
 
 /* 1x2 style */
+.clip-tile-1x2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  gap: 8px;
+  padding: 0 12px;
+}
+.clip-tile-1x2 :deep(.widget-empty) {
+  padding: 0;
+  background: transparent;
+  border: none;
+  font-size: 11px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+}
 .clip-row-1x2 {
   display: flex;
   align-items: center;
@@ -508,11 +536,25 @@ const showDetail = ref(false)
 }
 
 /* 2x1 style */
+.clip-tile-2x1 {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 12px 6px;
+  box-sizing: border-box;
+}
+.clip-tile-2x1 :deep(.widget-empty) {
+  padding: 10px 0;
+  font-size: 10px;
+}
 .tile-header-mini {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: bold;
-  color: #64748b;
+  color: #94a3b8;
   margin-bottom: 8px;
+  text-align: center;
+  white-space: nowrap;
 }
 .clip-list-mini {
   display: flex;
@@ -536,11 +578,12 @@ const showDetail = ref(false)
   color: #64748b;
 }
 .text-mini {
-  font-size: 11px;
+  font-size: 10px;
   color: #cbd5e1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  flex: 1;
 }
 .clip-empty-mini {
   font-size: 11px;
@@ -550,6 +593,15 @@ const showDetail = ref(false)
 }
 
 /* 2x2 style */
+.clip-tile-2x2 {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
 .tile-header {
   display: flex;
   justify-content: space-between;
@@ -589,6 +641,7 @@ const showDetail = ref(false)
   border-radius: 6px;
   font-size: 11px;
   flex: 1;
+  min-width: 0;
 }
 .inline-add-btn {
   background: #2563eb;
@@ -669,12 +722,23 @@ const showDetail = ref(false)
 }
 
 /* 2x4 style */
+.clip-tile-2x4 {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  box-sizing: border-box;
+  gap: 16px;
+  overflow: hidden;
+}
 .tile-left {
   display: flex;
   flex-direction: column;
   border-right: 1px solid rgba(255, 255, 255, 0.08);
   padding-right: 16px;
   overflow: hidden;
+  height: 100%;
 }
 .search-row {
   position: relative;
@@ -774,6 +838,8 @@ const showDetail = ref(false)
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  height: 100%;
+  overflow: hidden;
 }
 .right-header {
   font-size: 12px;

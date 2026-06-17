@@ -9,6 +9,24 @@
     format('woff2');
 }
 
+/* 引入本地鸿蒙西文/数字字体 */
+@font-face {
+  font-family: 'HarmonyOS Sans';
+  src: url('../assets/fonts/HarmonyOS_Sans.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* 引入本地鸿蒙简体中文/数字字体包 */
+@font-face {
+  font-family: 'HarmonyOS Sans SC';
+  src: url('../assets/fonts/HarmonyOS_Sans_SC.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --app-sidebar-width: 56px;
   --app-main-padding-x: 56px;
@@ -45,7 +63,7 @@ body,
 
 body {
   overflow: hidden;
-  font-family: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', Arial, sans-serif;
+  font-family: 'HarmonyOS Sans SC', 'HarmonyOS Sans', 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', Arial, sans-serif;
 }
 
 button,

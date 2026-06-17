@@ -402,7 +402,7 @@ const currentThemeClass = computed(() => `theme-${settings.value.theme}`)
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" title="网速诊断" :class="[currentThemeClass]" @click="onWidgetClick">
+  <WidgetShell :layout-size="layoutSize" title="网速诊断" :class="[currentThemeClass]" @dblclick="onWidgetClick">
     <article
       class="netspeed-widget"
       :class="[`netspeed-widget-${layoutSize}`]"

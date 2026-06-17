@@ -1,8 +1,13 @@
 import { ref } from 'vue'
 
-export function useWidgetClick(onClick: (event: PointerEvent) => void, threshold = 6) {
+export function useWidgetClick(
+  onClick: (event: PointerEvent) => void,
+  onDblClick?: (event: PointerEvent) => void,
+  threshold = 6
+) {
   const pointerStart = ref<{ x: number; y: number } | null>(null)
   const hasDragged = ref(false)
+  let lastClickTime = 0
 
   function onPointerDown(event: PointerEvent) {
     if (event.button !== 0) return
@@ -43,7 +48,14 @@ export function useWidgetClick(onClick: (event: PointerEvent) => void, threshold
       return
     }
 
-    onClick(event)
+    const now = Date.now()
+    if (onDblClick && now - lastClickTime < 300) {
+      onDblClick(event)
+      lastClickTime = 0
+    } else {
+      lastClickTime = now
+      onClick(event)
+    }
   }
 
   return {

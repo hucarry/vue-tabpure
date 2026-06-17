@@ -208,7 +208,7 @@ const backgroundColorStyle = computed(() => {
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="title" @click="showSettings = true">
+  <WidgetShell :layout-size="layoutSize" :title="title" @dblclick="showSettings = true">
     <article
       class="offwork-widget"
       :class="[`offwork-widget-${layoutSize}`]"
