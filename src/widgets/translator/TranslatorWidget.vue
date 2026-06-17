@@ -73,7 +73,10 @@ interface GlossaryItem {
 const historyList = useWidgetStorage<TranslationPair[]>(
   'itab-widget-translator-history',
   [],
-  { debounce: 500 }
+  {
+    debounce: 500,
+    widgetId: props.widgetId,
+  }
 )
 
 const defaultGlossary: GlossaryItem[] = [
@@ -83,7 +86,11 @@ const defaultGlossary: GlossaryItem[] = [
 
 const glossaryList = useWidgetStorage<GlossaryItem[]>(
   'itab-widget-translator-glossary',
-  defaultGlossary
+  defaultGlossary,
+  {
+    widgetId: props.widgetId,
+    debounce: 300,
+  }
 )
 
 // Predefined offline dictionary for multi-language mockup

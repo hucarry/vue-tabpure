@@ -14,10 +14,10 @@ const title = '白噪音空间'
 
 // --- Audio State & Volumes ---
 const isPlaying = ref(false)
-const masterVolume = useWidgetStorage('itab-soundscape-master-vol', 80)
-const rainVolume = useWidgetStorage('itab-soundscape-rain-vol', 50)
-const waveVolume = useWidgetStorage('itab-soundscape-wave-vol', 0)
-const fireVolume = useWidgetStorage('itab-soundscape-fire-vol', 30)
+const masterVolume = useWidgetStorage('itab-soundscape-master-vol', 80, { widgetId: props.widgetId })
+const rainVolume = useWidgetStorage('itab-soundscape-rain-vol', 50, { widgetId: props.widgetId })
+const waveVolume = useWidgetStorage('itab-soundscape-wave-vol', 0, { widgetId: props.widgetId })
+const fireVolume = useWidgetStorage('itab-soundscape-fire-vol', 30, { widgetId: props.widgetId })
 
 // --- Timer State ---
 const timerOptions = [

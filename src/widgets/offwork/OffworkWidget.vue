@@ -44,7 +44,10 @@ const defaultConfig: OffworkConfig = {
   showIncome: true,
 }
 
-const config = useWidgetStorage<OffworkConfig>('itab-offwork-config', defaultConfig)
+const config = useWidgetStorage<OffworkConfig>('itab-offwork-config', defaultConfig, {
+  widgetId: props.widgetId,
+  debounce: 300,
+})
 
 // 倒计时核心计算
 const now = ref(new Date())

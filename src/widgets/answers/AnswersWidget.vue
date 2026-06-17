@@ -71,7 +71,11 @@ const currentOracle = ref(singleOracles[0]!)
 const isFlipped = ref(false)
 const history = useWidgetStorage<{ question: string; answer: string; time: string }[]>(
   'itab:answers-history',
-  []
+  [],
+  {
+    widgetId: props.widgetId,
+    debounce: 300,
+  }
 )
 
 // 预设问题启发

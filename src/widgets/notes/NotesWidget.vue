@@ -10,6 +10,7 @@ import { useWidgetStorage } from '../../composables/useWidgetStorage'
 // 接收外部传入的小组件尺寸参数（例如：1x1, 1x2, 2x1, 2x2, 2x4 等）
 const props = defineProps<{
   layoutSize: LayoutSize
+  widgetId?: string
 }>()
 
 // 小组件的标题名称
@@ -47,7 +48,8 @@ function formatTimestamp(date: Date) {
 // 响应式数据：备忘列表和当前选中项，兼容旧的单条 localStorage 数据
 const notes = useWidgetStorage<NoteEntry[]>(notesStorageKey, [], {
   driver: 'indexedDB',
-  debounce: 300
+  debounce: 300,
+  widgetId: props.widgetId,
 })
 const activeNoteId = ref(localStorage.getItem(activeNoteStorageKey) || notes.value[0]?.id || '')
 if (!notes.value.some((note) => note.id === activeNoteId.value) && notes.value[0]) {

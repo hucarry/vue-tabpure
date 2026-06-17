@@ -32,7 +32,8 @@ const defaultItems: ClipboardItem[] = [
 const storageKey = 'itab-clipboard-items'
 const items = useWidgetStorage<ClipboardItem[]>(storageKey, defaultItems, {
   driver: 'indexedDB',
-  debounce: 300
+  debounce: 300,
+  widgetId: props.widgetId,
 })
 
 // Search and Filter (for 2x4 and modal)

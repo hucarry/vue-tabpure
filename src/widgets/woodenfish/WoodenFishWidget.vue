@@ -38,10 +38,17 @@ const defaultConfig: WoodenFishConfig = {
 }
 
 // 使用 useWidgetStorage 替代手写 localStorage
-const config = useWidgetStorage<WoodenFishConfig>('itab-woodenfish-config', defaultConfig)
+const config = useWidgetStorage<WoodenFishConfig>('itab-woodenfish-config', defaultConfig, {
+  widgetId: props.widgetId,
+  debounce: 300,
+})
 const stats = useWidgetStorage<{ total: number; history: Record<string, number> }>(
   'itab-woodenfish-stats',
-  { total: 0, history: {} }
+  { total: 0, history: {} },
+  {
+    widgetId: props.widgetId,
+    debounce: 300,
+  }
 )
 
 // 从 stats 中提取响应式数据

@@ -49,7 +49,10 @@ const defaultTodos: TodoItem[] = [
 ]
 
 const storageKey = 'itab-todo-list'
-const todos = useWidgetStorage<TodoItem[]>(storageKey, defaultTodos)
+const todos = useWidgetStorage<TodoItem[]>(storageKey, defaultTodos, {
+  widgetId: props.widgetId,
+  debounce: 300,
+})
 
 const pendingTodos = computed(() => todos.value.filter((t) => !t.completed))
 const completedTodos = computed(() => todos.value.filter((t) => t.completed))

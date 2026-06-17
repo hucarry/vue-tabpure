@@ -29,7 +29,10 @@ const defaultSettings: UserSettings = {
   customNodeUrl: 'https://www.baidu.com/favicon.ico',
 }
 
-const settings = useWidgetStorage<UserSettings>('itab:netspeed:settings', defaultSettings)
+const settings = useWidgetStorage<UserSettings>('itab:netspeed:settings', defaultSettings, {
+  widgetId: props.widgetId,
+  debounce: 300,
+})
 
 // --- Network State & Simulation ---
 const downloadSpeed = ref(0) // MB/s

@@ -64,10 +64,16 @@ const defaultList: FinanceItem[] = [
 ]
 
 const storageKey = 'itab-finance-watchlist'
-const watchlist = useWidgetStorage<FinanceItem[]>(storageKey, defaultList)
+const watchlist = useWidgetStorage<FinanceItem[]>(storageKey, defaultList, {
+  widgetId: props.widgetId,
+  debounce: 300,
+})
 
 const apiSourceKey = 'itab-finance-api-source'
-const apiSource = useWidgetStorage<'simulated' | 'tencent' | 'sina'>(apiSourceKey, 'simulated')
+const apiSource = useWidgetStorage<'simulated' | 'tencent' | 'sina'>(apiSourceKey, 'simulated', {
+  widgetId: props.widgetId,
+  debounce: 300,
+})
 
 // 模拟实时行情变动
 let updateInterval: number | undefined

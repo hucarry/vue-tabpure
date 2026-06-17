@@ -6,8 +6,9 @@ import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
 import BookmarksManager from './components/BookmarksManager.vue'
 
-defineProps<{
+const props = defineProps<{
   layoutSize: LayoutSize
+  widgetId?: string
 }>()
 
 const showDetailPanel = ref(false)
@@ -61,8 +62,14 @@ const defaultItems: BookmarkItem[] = [
   { id: 'b20', folderId: 'f6', name: 'GitHub Trending', url: 'https://github.com/trending' },
 ]
 
-const folders = useWidgetStorage<BookmarkFolder[]>(foldersStorageKey, defaultFolders)
-const items = useWidgetStorage<BookmarkItem[]>(itemsStorageKey, defaultItems)
+const folders = useWidgetStorage<BookmarkFolder[]>(foldersStorageKey, defaultFolders, {
+  widgetId: props.widgetId,
+  debounce: 300,
+})
+const items = useWidgetStorage<BookmarkItem[]>(itemsStorageKey, defaultItems, {
+  widgetId: props.widgetId,
+  debounce: 300,
+})
 
 const bookmarkCount = computed(() => items.value.length)
 

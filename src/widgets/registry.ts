@@ -1,4 +1,4 @@
-import { defineAsyncComponent } from 'vue'
+import { defineAsyncComponent, type Component } from 'vue'
 import { layoutSizeMap } from '../constants/itab'
 import type { TabId, WidgetDefinition, WidgetId } from '../types/itab'
 
@@ -57,6 +57,14 @@ export const widgetDefinitions: WidgetDefinition[] = [
     title: '股市基金',
     description: '自选股票与基金的实时看板，包含大盘指数走势与自选组管理',
     icon: 'trending_up',
+    defaultSize: '2x2',
+    defaultTabs: ['office', 'search'],
+  },
+  {
+    id: 'component:gold',
+    title: '今日金价',
+    description: '实时追踪国内现货黄金与国际金价行情，自带资产价值计算器',
+    icon: 'payments',
     defaultSize: '2x2',
     defaultTabs: ['office', 'search'],
   },
@@ -175,7 +183,7 @@ export const widgetDefinitions: WidgetDefinition[] = [
 ]
 
 // 2. 异步组件注册表映射：彻底解除主包与组件渲染代码的强编译耦合
-export const widgetComponentRegistry: Record<WidgetId, any> = {
+export const widgetComponentRegistry: Record<WidgetId, Component> = {
   'component:answers': defineAsyncComponent(() => import('./answers/AnswersWidget.vue')),
   'component:bookmarks': defineAsyncComponent(() => import('./bookmarks/BookmarksWidget.vue')),
   'component:calendar': defineAsyncComponent(() => import('./calendar/CalendarWidget.vue')),
@@ -197,6 +205,7 @@ export const widgetComponentRegistry: Record<WidgetId, any> = {
   'component:translator': defineAsyncComponent(() => import('./translator/TranslatorWidget.vue')),
   'component:weather': defineAsyncComponent(() => import('./weather/WeatherWidget.vue')),
   'component:woodenfish': defineAsyncComponent(() => import('./woodenfish/WoodenFishWidget.vue')),
+  'component:gold': defineAsyncComponent(() => import('./gold/GoldWidget.vue')),
 }
 
 export const widgetDefinitionsById = Object.fromEntries(

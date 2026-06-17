@@ -8,6 +8,7 @@ import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 const props = defineProps<{
   layoutSize: LayoutSize
+  widgetId?: string
 }>()
 
 const title = '番茄时钟'
@@ -20,8 +21,14 @@ const mode = ref<TimerMode>('focus')
 const status = ref<TimerStatus>('idle')
 
 // 基础时长配置 (秒)
-const focusDuration = useWidgetStorage('pomodoro-focus-time', 1500) // 默认 25 分钟
-const restDuration = useWidgetStorage('pomodoro-rest-time', 300) // 默认 5 分钟
+const focusDuration = useWidgetStorage('pomodoro-focus-time', 1500, {
+  widgetId: props.widgetId,
+  debounce: 300,
+}) // 默认 25 分钟
+const restDuration = useWidgetStorage('pomodoro-rest-time', 300, {
+  widgetId: props.widgetId,
+  debounce: 300,
+}) // 默认 5 分钟
 
 // 当前剩余秒数
 const timeLeft = ref(focusDuration.value)
@@ -36,7 +43,10 @@ interface FocusRecord {
   duration: number // 分钟
 }
 
-const history = useWidgetStorage<FocusRecord[]>('itab-pomodoro-history', [])
+const history = useWidgetStorage<FocusRecord[]>('itab-pomodoro-history', [], {
+  widgetId: props.widgetId,
+  debounce: 300,
+})
 
 // 今日已完成番茄个数
 const todayCompletedCount = computed(() => {

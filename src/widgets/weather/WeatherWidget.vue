@@ -7,10 +7,13 @@ import { useWidgetStorage } from '../../composables/useWidgetStorage'
 
 const props = defineProps<{
   layoutSize: LayoutSize
+  widgetId?: string
 }>()
 
 const title = '天气预报'
-const activeCity = useWidgetStorage('itab-weather-city', '北京')
+const activeCity = useWidgetStorage('itab-weather-city', '北京', {
+  widgetId: props.widgetId
+})
 
 // 模拟的天气数据库，保障无 key 情况下完美流畅展示
 const weatherDatabase: Record<
