@@ -16,7 +16,7 @@ export default defineConfig(({ mode }) => ({
     port: 5800,
   },
   build: {
-    outDir: 'E:/Desktop/itab/vue-itablink/dist',
+    outDir: 'dist',
     emptyOutDir: true,
     // 开发模式保留源码映射以便调试
     sourcemap: mode === 'development' ? 'inline' : false,

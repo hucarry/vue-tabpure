@@ -5,6 +5,19 @@ import WidgetShell from '../../components/itab/WidgetShell.vue'
 import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
+import {
+  applyGoldPriceUpdates,
+  cloneGoldData,
+  defaultGoldData,
+  getGoldPricePerGram,
+  parseSinaGoldPrices,
+  sanitizeApiSource,
+  sanitizeGoldData,
+  sanitizePositiveNumber,
+  simulateGoldFluctuations,
+  type GoldApiSource,
+  type GoldItem,
+} from './goldData'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -14,65 +27,30 @@ const props = defineProps<{
 const title = '今日金价'
 const showDetail = ref(false)
 
-// 数据结构定义
-interface GoldItem {
-  id: string
-  name: string
-  code: string
-  price: number
-  changePercent: number
-  history: number[]
-  unit: string
-}
-
-// 默认项
-const defaultGoldData: GoldItem[] = [
-  {
-    id: 'AU9999',
-    name: '国内现货(Au9999)',
-    code: 'gds_AU9999',
-    price: 550.80,
-    changePercent: 0.35,
-    history: [548.5, 549.2, 549.8, 549.0, 550.8],
-    unit: '元/克'
-  },
-  {
-    id: 'AUTD',
-    name: '黄金延期(Au T+D)',
-    code: 'gds_AUTD',
-    price: 549.50,
-    changePercent: 0.28,
-    history: [547.8, 548.4, 548.9, 548.1, 549.5],
-    unit: '元/克'
-  },
-  {
-    id: 'XAU',
-    name: '国际伦敦金(XAU)',
-    code: 'hf_XAU',
-    price: 2328.45,
-    changePercent: -0.15,
-    history: [2335.0, 2332.2, 2331.0, 2329.5, 2328.45],
-    unit: '美元/盎司'
-  }
-]
-
 // 存储持仓和配置数据
-const goldData = useWidgetStorage<GoldItem[]>('itab-gold-market-data', defaultGoldData, {
+const goldData = useWidgetStorage<GoldItem[]>('itab-gold-market-data', cloneGoldData(), {
   widgetId: props.widgetId,
   debounce: 300,
+  migrate: sanitizeGoldData,
 })
-const apiSource = useWidgetStorage<'simulated' | 'sina'>('itab-gold-api-source', 'sina', {
+const apiSource = useWidgetStorage<GoldApiSource>('itab-gold-api-source', 'sina', {
   widgetId: props.widgetId,
   debounce: 300,
+  migrate: sanitizeApiSource,
 })
 const holdingsWeight = useWidgetStorage<number>('itab-gold-holdings-weight', 10, {
   widgetId: props.widgetId,
   debounce: 300,
+  migrate: (value) => sanitizePositiveNumber(value, 10),
 }) // 克
 const holdingsBuyPrice = useWidgetStorage<number>('itab-gold-holdings-buyprice', 480, {
   widgetId: props.widgetId,
   debounce: 300,
+  migrate: (value) => sanitizePositiveNumber(value, 480),
 }) // 元/克
+
+const safeHoldingsWeight = computed(() => sanitizePositiveNumber(holdingsWeight.value, 0))
+const safeHoldingsBuyPrice = computed(() => sanitizePositiveNumber(holdingsBuyPrice.value, 0))
 
 // 当前选中的主打展示项，默认是Au9999
 const activeItem = computed((): GoldItem => {
@@ -85,37 +63,40 @@ const activeItem = computed((): GoldItem => {
 
 // 计算估值
 const currentValuation = computed(() => {
-  const price = activeItem.value.price
-  // 如果是国际金，则换算成人民币（粗略按 7.2 汇率，31.1035 克/盎司）
-  const pricePerGram = activeItem.value.id === 'XAU' 
-    ? (price * 7.2) / 31.1035 
-    : price
-  return Number((holdingsWeight.value * pricePerGram).toFixed(2))
+  return Number((safeHoldingsWeight.value * getGoldPricePerGram(activeItem.value)).toFixed(2))
 })
 
 // 计算收益
 const totalProfit = computed(() => {
-  const price = activeItem.value.price
-  const pricePerGram = activeItem.value.id === 'XAU' 
-    ? (price * 7.2) / 31.1035 
-    : price
-  const cost = holdingsWeight.value * holdingsBuyPrice.value
+  const cost = safeHoldingsWeight.value * safeHoldingsBuyPrice.value
   return Number((currentValuation.value - cost).toFixed(2))
 })
 
 // 收益率
 const profitRate = computed(() => {
-  const cost = holdingsWeight.value * holdingsBuyPrice.value
+  const cost = safeHoldingsWeight.value * safeHoldingsBuyPrice.value
   if (cost === 0) return 0
   return Number(((totalProfit.value / cost) * 100).toFixed(2))
 })
 
 // 注入 chrome declarativeNetRequest 规则修改请求头以允许新浪API
 function registerSinaHeaderRule() {
-  const win = window as any
-  if (typeof win.chrome !== 'undefined' && win.chrome.declarativeNetRequest) {
+  type ChromeWithDeclarativeNetRequest = Window & {
+    chrome?: {
+      declarativeNetRequest?: {
+        updateDynamicRules?: (rules: {
+          removeRuleIds: number[]
+          addRules: Array<Record<string, unknown>>
+        }) => Promise<void>
+      }
+    }
+  }
+
+  const chromeApi = (window as ChromeWithDeclarativeNetRequest).chrome
+  const updateDynamicRules = chromeApi?.declarativeNetRequest?.updateDynamicRules
+  if (typeof updateDynamicRules === 'function') {
     const RULE_ID = 1002
-    win.chrome.declarativeNetRequest.updateDynamicRules({
+    updateDynamicRules({
       removeRuleIds: [RULE_ID],
       addRules: [
         {
@@ -145,19 +126,7 @@ function registerSinaHeaderRule() {
 
 // 模拟数据波动
 function simulateFluctuations() {
-  goldData.value = goldData.value.map(item => {
-    const changePercent = (Math.random() - 0.49) * 0.2 // 随机波动
-    const newPrice = Number((item.price * (1 + changePercent / 100)).toFixed(item.id === 'XAU' ? 2 : 2))
-    const prevPrice = item.history[item.history.length - 1] || item.price
-    const pct = Number((((newPrice - prevPrice) / prevPrice) * 100).toFixed(2))
-    const newHistory = [...item.history.slice(1), newPrice]
-    return {
-      ...item,
-      price: newPrice,
-      changePercent: pct,
-      history: newHistory
-    }
-  })
+  goldData.value = simulateGoldFluctuations(goldData.value)
 }
 
 // 抓取新浪真实金价
@@ -165,61 +134,17 @@ async function fetchSinaGoldPrices() {
   try {
     const response = await fetch('https://hq.sinajs.cn/list=gds_AU9999,gds_AUTD,hf_XAU')
     if (!response.ok) throw new Error('Network error')
-    
+
     const text = await response.text()
-    
-    // 解析 gds_AU9999
-    const au9999Match = text.match(/hq_str_gds_AU9999="([^"]+)"/)
-    if (au9999Match && au9999Match[1]) {
-      const parts = au9999Match[1].split(',')
-      if (parts.length > 2 && parts[0] && parts[2]) {
-        const price = parseFloat(parts[0])
-        const changePct = parseFloat(parts[2].replace('%', ''))
-        updateItem('AU9999', price, changePct)
-      }
+    const updates = parseSinaGoldPrices(text)
+    if (Object.keys(updates).length === 0) {
+      throw new Error('No valid gold prices in response')
     }
-
-    // 解析 gds_AUTD
-    const autdMatch = text.match(/hq_str_gds_AUTD="([^"]+)"/)
-    if (autdMatch && autdMatch[1]) {
-      const parts = autdMatch[1].split(',')
-      if (parts.length > 2 && parts[0] && parts[2]) {
-        const price = parseFloat(parts[0])
-        const changePct = parseFloat(parts[2].replace('%', ''))
-        updateItem('AUTD', price, changePct)
-      }
-    }
-
-    // 解析 hf_XAU
-    const xauMatch = text.match(/hq_str_hf_XAU="([^"]+)"/)
-    if (xauMatch && xauMatch[1]) {
-      const parts = xauMatch[1].split(',')
-      if (parts.length > 6 && parts[0] && parts[6]) {
-        const price = parseFloat(parts[0])
-        const yesterdayClose = parseFloat(parts[6])
-        const changePct = yesterdayClose ? Number((((price - yesterdayClose) / yesterdayClose) * 100).toFixed(2)) : 0
-        updateItem('XAU', price, changePct)
-      }
-    }
+    goldData.value = applyGoldPriceUpdates(goldData.value, updates)
   } catch (err: any) {
     console.warn('无法获取新浪实时金价，切换到模拟/缓存数据:', err)
     simulateFluctuations()
   }
-}
-
-function updateItem(id: string, price: number, changePercent: number) {
-  goldData.value = goldData.value.map(item => {
-    if (item.id === id) {
-      const newHistory = [...item.history.slice(1), price]
-      return {
-        ...item,
-        price,
-        changePercent,
-        history: newHistory
-      }
-    }
-    return item
-  })
 }
 
 // 定时更新
@@ -250,8 +175,14 @@ function updateMarketData() {
 
 // 监听 API 源配置切换，立即刷新
 watch(apiSource, () => {
+  apiSource.value = sanitizeApiSource(apiSource.value)
   updateMarketData()
 })
+
+function normalizeHoldings() {
+  holdingsWeight.value = sanitizePositiveNumber(holdingsWeight.value, 0)
+  holdingsBuyPrice.value = sanitizePositiveNumber(holdingsBuyPrice.value, 0)
+}
 
 onMounted(() => {
   registerSinaHeaderRule()
@@ -264,15 +195,16 @@ onUnmounted(() => {
 
 // 迷你折线图 SVG 生成
 function getSvgPath(history: number[]): string {
-  if (history.length < 2) return ''
-  const min = Math.min(...history)
-  const max = Math.max(...history)
+  const safeHistory = history.filter((value) => Number.isFinite(value))
+  if (safeHistory.length < 2) return ''
+  const min = Math.min(...safeHistory)
+  const max = Math.max(...safeHistory)
   const range = max - min || 1
 
   const width = 70
   const height = 18
-  const points = history.map((val, idx) => {
-    const x = (idx / (history.length - 1)) * width
+  const points = safeHistory.map((val, idx) => {
+    const x = (idx / (safeHistory.length - 1)) * width
     const y = height - ((val - min) / range) * height
     return `${x},${y}`
   })
@@ -419,11 +351,11 @@ function getSvgPath(history: number[]): string {
                 <div class="calc-row-inputs">
                   <div class="calc-field">
                     <label>持有重量 (克)</label>
-                    <input v-model.number="holdingsWeight" type="number" class="calc-input" placeholder="持仓克数" />
+                    <input v-model.number="holdingsWeight" type="number" min="0" step="0.01" class="calc-input" placeholder="持仓克数" @change="normalizeHoldings" />
                   </div>
                   <div class="calc-field">
                     <label>买入均价 (元/克)</label>
-                    <input v-model.number="holdingsBuyPrice" type="number" class="calc-input" placeholder="持仓均价" />
+                    <input v-model.number="holdingsBuyPrice" type="number" min="0" step="0.01" class="calc-input" placeholder="持仓均价" @change="normalizeHoldings" />
                   </div>
                 </div>
                 <div class="calc-results">
@@ -465,11 +397,11 @@ function getSvgPath(history: number[]): string {
             <h3 class="section-title">我的黄金持仓</h3>
             <div class="form-group">
               <label class="form-label">持仓重量 (克)</label>
-              <input v-model.number="holdingsWeight" type="number" class="form-input" placeholder="输入持有克数" />
+              <input v-model.number="holdingsWeight" type="number" min="0" step="0.01" class="form-input" placeholder="输入持有克数" @change="normalizeHoldings" />
             </div>
             <div class="form-group">
               <label class="form-label">买入均价 (元/克)</label>
-              <input v-model.number="holdingsBuyPrice" type="number" class="form-input" placeholder="输入买入平均单价" />
+              <input v-model.number="holdingsBuyPrice" type="number" min="0" step="0.01" class="form-input" placeholder="输入买入平均单价" @change="normalizeHoldings" />
             </div>
           </div>
         </section>
@@ -482,11 +414,11 @@ function getSvgPath(history: number[]): string {
               <div class="val-body">
                 <div class="val-row">
                   <span>持有总重</span>
-                  <strong>{{ holdingsWeight }} 克</strong>
+                  <strong>{{ safeHoldingsWeight }} 克</strong>
                 </div>
                 <div class="val-row">
                   <span>买入总成本</span>
-                  <strong>¥{{ (holdingsWeight * holdingsBuyPrice).toFixed(2) }}</strong>
+                  <strong>¥{{ (safeHoldingsWeight * safeHoldingsBuyPrice).toFixed(2) }}</strong>
                 </div>
                 <div class="val-row">
                   <span>当前金价(Au9999)</span>
