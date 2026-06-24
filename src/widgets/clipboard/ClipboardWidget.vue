@@ -153,6 +153,7 @@ const showDetail = ref(false)
       </Transition>
 
       <WidgetLayout :layout-size="layoutSize">
+        <!-- 1x1 size -->
         <template #1x1>
           <div
             class="clip-tile-1x1 interactive-item"
@@ -160,178 +161,202 @@ const showDetail = ref(false)
               items.length ? copyText(items[0]?.text || '', items[0]?.id) : (showDetail = true)
             "
           >
-        <span class="material-symbols-outlined clip-icon">content_paste</span>
-        <span class="clip-count">{{ items.length }} 个项目</span>
+            <div class="clip-icon-wrapper">
+              <span class="material-symbols-outlined clip-icon">content_paste</span>
+              <span v-if="items.length > 0" class="clip-badge-count">{{ items.length }}</span>
+            </div>
+            <span class="clip-label-1x1">{{ items.length ? '复制最新' : '暂无数据' }}</span>
           </div>
         </template>
 
+        <!-- 1x2 size -->
         <template #1x2>
           <div class="clip-tile-1x2">
-        <div
-          v-if="items.length > 0"
-          class="clip-row-1x2 interactive-item"
-          @click.stop="copyText(items[0]?.text || '', items[0]?.id)"
-        >
-          <span
-            class="material-symbols-outlined row-icon"
-            :class="{ 'copied-success': copiedItemId === items[0]?.id }"
-          >
-            {{ copiedItemId === items[0]?.id ? 'check_circle' : 'content_paste' }}
-          </span>
-          <span class="clip-text-1x2" :title="items[0]?.text">
-            {{ items[0]?.label || items[0]?.text }}
-          </span>
-        </div>
-        <WidgetEmpty v-else>暂无数据</WidgetEmpty>
-        <button class="add-btn-mini" @click.stop="showDetail = true">
-          <span class="material-symbols-outlined">add</span>
-        </button>
-          </div>
-        </template>
-
-        <template #2x1>
-          <div class="clip-tile-2x1">
-        <header class="tile-header-mini">
-          <span>常用剪贴 ({{ items.length }})</span>
-        </header>
-        <div class="clip-list-mini">
-          <div
-            v-for="item in items.slice(0, 3)"
-            :key="item.id"
-            class="clip-item-mini interactive-item"
-            @click.stop="copyText(item.text, item.id)"
-          >
-            <span
-              class="material-symbols-outlined mini-icon"
-              :class="{ 'copied-success': copiedItemId === item.id }"
-            >
-              {{ copiedItemId === item.id ? 'check' : 'content_paste' }}
-            </span>
-            <span class="text-mini">{{ item.label || item.text }}</span>
-          </div>
-          <WidgetEmpty v-if="items.length === 0">暂无记录</WidgetEmpty>
-        </div>
-          </div>
-        </template>
-
-        <template #2x2>
-          <div class="clip-tile-2x2">
-        <WidgetCardHeader :title="`快捷剪贴板 (${items.length})`">
-          <button @click.stop="showDetail = true">
-            <span class="material-symbols-outlined">add</span>
-          </button>
-        </WidgetCardHeader>
-
-        <!-- Inline Add Form -->
-        <div class="inline-add-row">
-          <input
-            v-model="newItemText"
-            type="text"
-            placeholder="输入并回车保存快捷短语..."
-            class="inline-input"
-            @keydown.enter.stop="addItem"
-          />
-          <button class="inline-add-btn" @click.stop="addItem">
-            <span class="material-symbols-outlined">send</span>
-          </button>
-        </div>
-
-        <div class="clip-list-std">
-          <div
-            v-for="item in items.slice(0, 4)"
-            :key="item.id"
-            class="clip-row-std interactive-item"
-            @click.stop="copyText(item.text, item.id)"
-          >
-            <span
-              class="material-symbols-outlined list-icon"
-              :class="{ 'copied-success': copiedItemId === item.id }"
-            >
-              {{ copiedItemId === item.id ? 'check_circle' : 'content_paste' }}
-            </span>
-            <div class="std-content">
-              <span class="std-label" v-if="item.label">{{ item.label }}</span>
-              <span class="std-text" :class="{ 'no-label': !item.label }">{{ item.text }}</span>
-            </div>
-          </div>
-          <WidgetEmpty v-if="items.length === 0" icon="content_paste">无常用记录，点击 + 添加</WidgetEmpty>
-        </div>
-          </div>
-        </template>
-
-        <template #2x4>
-          <div class="clip-tile-2x4">
-        <!-- Left Column: List & Search -->
-        <div class="tile-left">
-          <div class="search-row">
-            <input
-              v-model="searchQuery"
-              type="text"
-              placeholder="搜索快捷短语..."
-              class="search-input"
-              @click.stop
-            />
-            <span class="material-symbols-outlined search-icon">search</span>
-          </div>
-          <div class="clip-list-large">
-            <div
-              v-for="item in filteredItems.slice(0, 5)"
-              :key="item.id"
-              class="clip-row-large interactive-item"
-              @click.stop="copyText(item.text, item.id)"
-            >
-              <span
-                class="material-symbols-outlined list-icon"
-                :class="{ 'copied-success': copiedItemId === item.id }"
+            <div class="clip-list-1x2" v-if="items.length > 0">
+              <div
+                v-for="item in items.slice(0, 2)"
+                :key="item.id"
+                class="clip-card-1x2 interactive-item"
+                :title="item.text"
+                @click.stop="copyText(item.text, item.id)"
               >
-                {{ copiedItemId === item.id ? 'check_circle' : 'content_paste' }}
-              </span>
-              <div class="large-content">
-                <span class="large-label" v-if="item.label">{{ item.label }}</span>
-                <span class="large-text" :class="{ 'no-label': !item.label }">{{ item.text }}</span>
+                <div class="card-left">
+                  <span
+                    class="material-symbols-outlined row-icon"
+                    :class="{ 'copied-success': copiedItemId === item.id }"
+                  >
+                    {{ copiedItemId === item.id ? 'check_circle' : 'content_paste' }}
+                  </span>
+                  <div class="card-content-text">
+                    <span class="card-label" v-if="item.label">{{ item.label }}</span>
+                    <span class="card-text" :class="{ 'no-label': !item.label }">{{ item.text }}</span>
+                  </div>
+                </div>
               </div>
-              <button class="del-row-btn" @click.stop="deleteItem(item.id)">
-                <span class="material-symbols-outlined">delete</span>
-              </button>
             </div>
-            <WidgetEmpty v-if="filteredItems.length === 0" icon="search">未找到相关短语</WidgetEmpty>
-          </div>
-        </div>
-        <!-- Right Column: Add Panel & Stats -->
-        <div class="tile-right">
-          <span class="right-header">快捷添加</span>
-          <div class="add-form-inline">
-            <input
-              v-model="newItemLabel"
-              type="text"
-              placeholder="别名/标签 (可选)..."
-              class="right-input"
-              @click.stop
-            />
-            <input
-              v-model="newItemText"
-              type="text"
-              placeholder="复制的内容..."
-              class="right-input"
-              @click.stop
-              @keydown.enter.stop="addItem"
-            />
-            <button class="add-btn-inline" @click.stop="addItem">保存到剪贴板</button>
-          </div>
-          <div class="stats-footer">
-            <span class="stats-count">共 {{ items.length }} 条记录</span>
-            <button v-if="items.length > 0" class="clear-btn-inline" @click.stop="clearAll">
-              <span class="material-symbols-outlined">delete_sweep</span>
-              <span>清空</span>
+            <WidgetEmpty v-else>无记录</WidgetEmpty>
+            
+            <button class="add-btn-floating-1x2" @click.stop="showDetail = true" title="快捷添加">
+              <span class="material-symbols-outlined">add</span>
             </button>
           </div>
-        </div>
+        </template>
+
+        <!-- 2x1 size -->
+        <template #2x1>
+          <div class="clip-tile-2x1">
+            <div class="clip-capsule-list" v-if="items.length > 0">
+              <div
+                v-for="item in items.slice(0, 3)"
+                :key="item.id"
+                class="clip-capsule interactive-item"
+                :title="item.text"
+                @click.stop="copyText(item.text, item.id)"
+              >
+                <span
+                  class="material-symbols-outlined capsule-icon"
+                  :class="{ 'copied-success': copiedItemId === item.id }"
+                >
+                  {{ copiedItemId === item.id ? 'check' : 'content_paste' }}
+                </span>
+                <span class="capsule-text">{{ item.label || item.text }}</span>
+              </div>
+            </div>
+            <WidgetEmpty v-else icon="content_paste_off">暂无记录</WidgetEmpty>
+          </div>
+        </template>
+
+        <!-- 2x2 size -->
+        <template #2x2>
+          <div class="clip-tile-2x2">
+            <WidgetCardHeader :title="`快捷剪贴板 (${items.length})`">
+              <button class="action-header-btn" @click.stop="showDetail = true" title="展开面板">
+                <span class="material-symbols-outlined">open_in_new</span>
+              </button>
+            </WidgetCardHeader>
+
+            <!-- Elegant Inline Add Box -->
+            <div class="inline-add-row-modern">
+              <input
+                v-model="newItemText"
+                type="text"
+                placeholder="输入快捷短语，回车快速保存..."
+                class="inline-input-modern"
+                @keydown.enter.stop="addItem"
+              />
+              <button class="inline-add-btn-modern" @click.stop="addItem" title="添加">
+                <span class="material-symbols-outlined">send</span>
+              </button>
+            </div>
+
+            <!-- List container -->
+            <div class="clip-list-std-modern">
+              <TransitionGroup name="widget-list">
+                <div
+                  v-for="item in items.slice(0, 4)"
+                  :key="item.id"
+                  class="clip-row-std-modern interactive-item"
+                  :class="{ 'item-copied': copiedItemId === item.id }"
+                  @click.stop="copyText(item.text, item.id)"
+                >
+                  <span
+                    class="material-symbols-outlined list-icon-modern"
+                    :class="{ 'copied-success': copiedItemId === item.id }"
+                  >
+                    {{ copiedItemId === item.id ? 'check_circle' : 'content_paste' }}
+                  </span>
+                  <div class="std-content-modern">
+                    <span class="std-label-modern" v-if="item.label">{{ item.label }}</span>
+                    <span class="std-text-modern" :class="{ 'no-label': !item.label }">{{ item.text }}</span>
+                  </div>
+                </div>
+              </TransitionGroup>
+              <WidgetEmpty v-if="items.length === 0" icon="content_paste">暂无常用短语</WidgetEmpty>
+            </div>
+          </div>
+        </template>
+
+        <!-- 2x4 size -->
+        <template #2x4>
+          <div class="clip-tile-2x4">
+            <!-- Header Controls -->
+            <div class="header-controls-2x4">
+              <div class="search-box-2x4">
+                <span class="material-symbols-outlined search-icon-2x4">search</span>
+                <input
+                  v-model="searchQuery"
+                  type="text"
+                  placeholder="搜索剪切板短语..."
+                  class="search-input-2x4"
+                  @click.stop
+                />
+              </div>
+              <div class="actions-group-2x4">
+                <button class="icon-action-btn" @click.stop="showDetail = true" title="管理/添加">
+                  <span class="material-symbols-outlined">edit_note</span>
+                </button>
+                <button v-if="items.length > 0" class="icon-action-btn danger" @click.stop="clearAll" title="清空全部">
+                  <span class="material-symbols-outlined">delete_sweep</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick Add Area inside 2x4 -->
+            <div class="quick-add-form-2x4">
+              <input
+                v-model="newItemLabel"
+                type="text"
+                placeholder="标签(可选)"
+                class="quick-input label-in"
+                @click.stop
+              />
+              <input
+                v-model="newItemText"
+                type="text"
+                placeholder="在此输入文本内容并按回车..."
+                class="quick-input text-in"
+                @click.stop
+                @keydown.enter.stop="addItem"
+              />
+              <button class="quick-submit-btn" @click.stop="addItem">
+                <span class="material-symbols-outlined">add</span>
+              </button>
+            </div>
+
+            <!-- Scrollable list of items -->
+            <div class="clip-list-large-modern">
+              <TransitionGroup name="widget-list">
+                <div
+                  v-for="item in filteredItems.slice(0, 7)"
+                  :key="item.id"
+                  class="clip-row-large-modern interactive-item"
+                  :class="{ 'item-copied': copiedItemId === item.id }"
+                  @click.stop="copyText(item.text, item.id)"
+                >
+                  <span
+                    class="material-symbols-outlined list-icon-large"
+                    :class="{ 'copied-success': copiedItemId === item.id }"
+                  >
+                    {{ copiedItemId === item.id ? 'check_circle' : 'content_paste' }}
+                  </span>
+                  <div class="large-content-modern">
+                    <span class="large-label-modern" v-if="item.label">{{ item.label }}</span>
+                    <span class="large-text-modern" :class="{ 'no-label': !item.label }">{{ item.text }}</span>
+                  </div>
+                  <button class="del-row-btn-modern" @click.stop="deleteItem(item.id)" title="删除">
+                    <span class="material-symbols-outlined">delete</span>
+                  </button>
+                </div>
+              </TransitionGroup>
+              <WidgetEmpty v-if="filteredItems.length === 0" icon="search">未搜索到相关记录</WidgetEmpty>
+            </div>
+            <div class="footer-stats-2x4">
+              <span>共 {{ items.length }} 条记录</span>
+            </div>
           </div>
         </template>
       </WidgetLayout>
     </article>
-
-
 
     <!-- Detail Management Overlay Panel -->
     <WidgetPanel
@@ -341,83 +366,89 @@ const showDetail = ref(false)
     >
       <div style="padding: 24px">
         <!-- Add Panel -->
-            <div class="modal-add-form">
-              <input
-                v-model="newItemLabel"
-                type="text"
-                placeholder="快捷标签 (例: 个人邮箱)"
-                class="text-input"
-              />
-              <input
-                v-model="newItemText"
-                type="text"
-                placeholder="剪切板文本内容"
-                class="text-input text-content"
-                @keydown.enter="addItem"
-              />
-              <button class="modal-add-submit" @click="addItem">添加</button>
-            </div>
+        <div class="modal-add-form">
+          <input
+            v-model="newItemLabel"
+            type="text"
+            placeholder="快捷标签 (例: 个人邮箱)"
+            class="text-input"
+          />
+          <input
+            v-model="newItemText"
+            type="text"
+            placeholder="剪切板文本内容"
+            class="text-input text-content"
+            @keydown.enter="addItem"
+          />
+          <button class="modal-add-submit" @click="addItem">添加</button>
+        </div>
 
-            <!-- List Wrapper -->
-            <div class="modal-list-wrapper">
-              <div class="modal-search-row">
-                <input
-                  v-model="searchQuery"
-                  type="text"
-                  placeholder="在列表中搜索..."
-                  class="search-input"
-                />
-                <span class="material-symbols-outlined search-icon">search</span>
-              </div>
+        <!-- List Wrapper -->
+        <div class="modal-list-wrapper">
+          <div class="modal-search-row">
+            <input
+              v-model="searchQuery"
+              type="text"
+              placeholder="在列表中搜索..."
+              class="search-input"
+            />
+            <span class="material-symbols-outlined search-icon">search</span>
+          </div>
 
-              <div class="list-section">
-                <h3>已保存短语 ({{ filteredItems.length }})</h3>
-                <div class="list-items">
-                  <TransitionGroup name="widget-list">
-                    <div v-for="item in filteredItems" :key="item.id" class="modal-clip-row">
-                      <div class="left-parts interactive-item" @click="copyText(item.text, item.id)">
-                        <span
-                          class="material-symbols-outlined row-icon"
-                          :class="{ 'copied-success': copiedItemId === item.id }"
-                        >
-                          {{ copiedItemId === item.id ? 'check_circle' : 'content_paste' }}
-                        </span>
-                        <div class="label-info">
-                          <span class="row-label" v-if="item.label">{{ item.label }}</span>
-                          <span class="row-text" :class="{ 'no-label': !item.label }">{{
-                            item.text
-                          }}</span>
-                        </div>
-                      </div>
-                      <button class="del-btn" @click="deleteItem(item.id)">
-                        <span class="material-symbols-outlined">delete</span>
-                      </button>
+          <div class="list-section">
+            <h3>已保存短语 ({{ filteredItems.length }})</h3>
+            <div class="list-items">
+              <TransitionGroup name="widget-list">
+                <div v-for="item in filteredItems" :key="item.id" class="modal-clip-row">
+                  <div class="left-parts interactive-item" @click="copyText(item.text, item.id)">
+                    <span
+                      class="material-symbols-outlined row-icon"
+                      :class="{ 'copied-success': copiedItemId === item.id }"
+                    >
+                      {{ copiedItemId === item.id ? 'check_circle' : 'content_paste' }}
+                    </span>
+                    <div class="label-info">
+                      <span class="row-label" v-if="item.label">{{ item.label }}</span>
+                      <span class="row-text" :class="{ 'no-label': !item.label }">{{
+                        item.text
+                      }}</span>
                     </div>
-                  </TransitionGroup>
-                  <WidgetEmpty v-if="filteredItems.length === 0" icon="content_paste_off">
-                    暂无已保存的剪切板短语。
-                  </WidgetEmpty>
+                  </div>
+                  <button class="del-btn" @click="deleteItem(item.id)">
+                    <span class="material-symbols-outlined">delete</span>
+                  </button>
                 </div>
-              </div>
+              </TransitionGroup>
+              <WidgetEmpty v-if="filteredItems.length === 0" icon="content_paste_off">
+                暂无已保存的剪切板短语。
+              </WidgetEmpty>
             </div>
+          </div>
+        </div>
       </div>
     </WidgetPanel>
   </WidgetShell>
 </template>
 
 <style scoped>
+.clipboard-widget {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
 
-
-
-
-
-
-
-
-
-
-
-
+/* Glassmorphism details */
+.interactive-item {
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.interactive-item:hover {
+  transform: translateY(-1px);
+}
+.interactive-item:active {
+  transform: translateY(0);
+}
 
 /* Toast alert styling inside widget */
 .widget-toast {
@@ -425,30 +456,30 @@ const showDetail = ref(false)
   top: 8px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(16, 185, 129, 0.95);
+  background: rgba(16, 185, 129, 0.9);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   color: white;
-  padding: 4px 10px;
+  padding: 4px 12px;
   border-radius: 20px;
   font-size: 11px;
-  z-index: 10;
+  z-index: 100;
   pointer-events: none;
-  font-weight: 600;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  font-weight: 500;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 .toast-fade-enter-active,
 .toast-fade-leave-active {
-  transition:
-    opacity 0.2s,
-    transform 0.2s;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .toast-fade-enter-from,
 .toast-fade-leave-to {
   opacity: 0;
-  transform: translate(-50%, -8px);
+  transform: translate(-50%, -8px) scale(0.95);
 }
 
-/* 1x1 style */
+/* 1x1 Style */
 .clip-tile-1x1 {
   display: flex;
   flex-direction: column;
@@ -456,144 +487,188 @@ const showDetail = ref(false)
   justify-content: center;
   height: 100%;
   width: 100%;
-  gap: 4px;
+  gap: 6px;
+  padding: 8px;
+  box-sizing: border-box;
+}
+.clip-icon-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .clip-icon {
-  font-size: 26px;
-  color: #3b82f6;
+  font-size: 32px;
+  background: linear-gradient(135deg, #60a5fa, #2563eb);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  transition: transform 0.3s;
 }
-.clip-count {
-  font-size: 10px;
+.clip-tile-1x1:hover .clip-icon {
+  transform: scale(1.1);
+}
+.clip-badge-count {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  background: linear-gradient(135deg, #f43f5e, #e11d48);
+  color: white;
+  font-size: 9px;
+  font-weight: bold;
+  padding: 1px 5px;
+  border-radius: 10px;
+  min-width: 14px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(225, 29, 72, 0.4);
+}
+.clip-label-1x1 {
+  font-size: 11px;
   color: #94a3b8;
-  white-space: nowrap;
+  font-weight: 500;
 }
 
-/* 1x2 style */
+/* 1x2 Style */
 .clip-tile-1x2 {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   width: 100%;
   height: 100%;
-  gap: 8px;
-  padding: 0 12px;
+  padding: 10px;
+  box-sizing: border-box;
+  justify-content: space-between;
+  position: relative;
 }
-.clip-tile-1x2 :deep(.widget-empty) {
-  padding: 0;
-  background: transparent;
-  border: none;
-  font-size: 11px;
-  margin: 0;
+.clip-list-1x2 {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+.clip-card-1x2 {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  padding: 8px;
   display: flex;
   align-items: center;
+  transition: all 0.2s ease;
 }
-.clip-row-1x2 {
+.clip-card-1x2:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.card-left {
   display: flex;
   align-items: center;
   gap: 8px;
   overflow: hidden;
+  width: 100%;
+}
+.card-content-text {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   flex: 1;
 }
-.row-icon {
-  font-size: 18px;
-  color: #64748b;
-  flex-shrink: 0;
-  transition: color 0.2s;
+.card-label {
+  font-size: 10px;
+  color: #60a5fa;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.copied-success {
-  color: #10b981 !important;
-}
-.clip-text-1x2 {
-  font-size: 13px;
+.card-text {
+  font-size: 11px;
   color: #e2e8f0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.add-btn-mini {
+.card-text.no-label {
+  font-size: 12px;
+}
+.add-btn-floating-1x2 {
   background: rgba(255, 255, 255, 0.08);
-  border: none;
-  color: #94a3b8;
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
   border-radius: 50%;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  flex-shrink: 0;
+  margin: 4px auto 0;
+  transition: all 0.2s;
 }
-.add-btn-mini:hover {
-  background: rgba(255, 255, 255, 0.15);
-  color: #f8fafc;
+.add-btn-floating-1x2:hover {
+  background: #2563eb;
+  color: white;
+  transform: scale(1.05);
 }
-.add-btn-mini .material-symbols-outlined {
-  font-size: 16px;
-}
-.clip-empty-1x2 {
-  font-size: 12px;
-  color: #64748b;
-  flex: 1;
+.add-btn-floating-1x2 .material-symbols-outlined {
+  font-size: 18px;
 }
 
-/* 2x1 style */
+/* 2x1 Style (Capsules) */
 .clip-tile-2x1 {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   width: 100%;
   height: 100%;
-  padding: 12px 6px;
+  padding: 10px;
   box-sizing: border-box;
 }
 .clip-tile-2x1 :deep(.widget-empty) {
-  padding: 10px 0;
-  font-size: 10px;
+  padding: 0;
+  margin: 0 auto;
+  font-size: 11px;
 }
-.tile-header-mini {
-  font-size: 10px;
-  font-weight: bold;
-  color: #94a3b8;
-  margin-bottom: 8px;
-  text-align: center;
-  white-space: nowrap;
-}
-.clip-list-mini {
+.clip-capsule-list {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: 6px;
-  overflow: hidden;
+  width: 100%;
+  overflow-x: auto;
+  padding: 4px 0;
 }
-.clip-item-mini {
+.clip-capsule-list::-webkit-scrollbar {
+  display: none;
+}
+.clip-capsule {
+  flex: 1;
+  min-width: 60px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 16px;
+  padding: 6px 10px;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.02);
-}
-.clip-item-mini:hover {
-  background: rgba(255, 255, 255, 0.06);
-}
-.mini-icon {
-  font-size: 14px;
-  color: #64748b;
-}
-.text-mini {
-  font-size: 10px;
-  color: #cbd5e1;
+  justify-content: center;
+  gap: 4px;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
-  flex: 1;
 }
-.clip-empty-mini {
+.clip-capsule:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(96, 165, 250, 0.3);
+  box-shadow: 0 0 8px rgba(96, 165, 250, 0.15);
+}
+.capsule-icon {
+  font-size: 13px;
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+.capsule-text {
   font-size: 11px;
-  color: #475569;
-  text-align: center;
-  margin-top: 20px;
+  color: #cbd5e1;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* 2x2 style */
+/* 2x2 Style */
 .clip-tile-2x2 {
   display: flex;
   flex-direction: column;
@@ -603,48 +678,233 @@ const showDetail = ref(false)
   box-sizing: border-box;
   overflow: hidden;
 }
-.tile-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-}
-.title-text {
-  font-size: 12px;
-  font-weight: 600;
-  color: #94a3b8;
-}
-.add-trigger-btn {
+.action-header-btn {
   background: none;
   border: none;
-  color: #64748b;
+  color: #94a3b8;
   cursor: pointer;
   display: flex;
   align-items: center;
   padding: 2px;
+  border-radius: 4px;
+  transition: all 0.2s;
 }
-.add-trigger-btn:hover {
+.action-header-btn:hover {
   color: #f8fafc;
+  background: rgba(255, 255, 255, 0.08);
 }
-.add-trigger-btn .material-symbols-outlined {
-  font-size: 18px;
+.action-header-btn .material-symbols-outlined {
+  font-size: 16px;
 }
-.inline-add-row {
+.inline-add-row-modern {
   display: flex;
   gap: 6px;
   margin-bottom: 8px;
 }
-.inline-input {
-  background: #0f172a;
+.inline-input-modern {
+  background: rgba(15, 23, 42, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: #f8fafc;
-  padding: 4px 8px;
-  border-radius: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
   font-size: 11px;
   flex: 1;
   min-width: 0;
+  transition: all 0.2s;
 }
-.inline-add-btn {
+.inline-input-modern:focus {
+  border-color: rgba(96, 165, 250, 0.5);
+  background: rgba(15, 23, 42, 0.85);
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.15);
+}
+.inline-add-btn-modern {
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  border: none;
+  color: white;
+  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.inline-add-btn-modern:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+.inline-add-btn-modern .material-symbols-outlined {
+  font-size: 14px;
+}
+.clip-list-std-modern {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.clip-list-std-modern::-webkit-scrollbar {
+  width: 3px;
+}
+.clip-list-std-modern::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+}
+.clip-row-std-modern {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border-left: 2px solid transparent;
+  transition: all 0.2s;
+}
+.clip-row-std-modern:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+.clip-row-std-modern.item-copied {
+  border-left-color: #10b981;
+  background: rgba(16, 185, 129, 0.08);
+}
+.list-icon-modern {
+  font-size: 16px;
+  color: #64748b;
+  flex-shrink: 0;
+  transition: color 0.2s;
+}
+.std-content-modern {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex: 1;
+}
+.std-label-modern {
+  font-size: 10px;
+  font-weight: 600;
+  color: #60a5fa;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.std-text-modern {
+  font-size: 11px;
+  color: #cbd5e1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.std-text-modern.no-label {
+  font-size: 12px;
+}
+
+/* 2x4 Style (Large) */
+.clip-tile-2x4 {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  box-sizing: border-box;
+  gap: 8px;
+  overflow: hidden;
+}
+.header-controls-2x4 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.search-box-2x4 {
+  position: relative;
+  flex: 1;
+}
+.search-input-2x4 {
+  width: 100%;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+  padding: 6px 8px 6px 28px;
+  border-radius: 8px;
+  font-size: 12px;
+  transition: all 0.2s;
+}
+.search-input-2x4:focus {
+  border-color: rgba(96, 165, 250, 0.5);
+  background: rgba(15, 23, 42, 0.85);
+  outline: none;
+}
+.search-icon-2x4 {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 16px;
+  color: #64748b;
+}
+.actions-group-2x4 {
+  display: flex;
+  gap: 6px;
+}
+.icon-action-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
+  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.icon-action-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+}
+.icon-action-btn.danger {
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.15);
+}
+.icon-action-btn.danger:hover {
+  background: rgba(239, 68, 68, 0.15);
+}
+.icon-action-btn .material-symbols-outlined {
+  font-size: 16px;
+}
+
+/* Quick Add Box in 2x4 */
+.quick-add-form-2x4 {
+  display: flex;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 6px;
+  border-radius: 8px;
+}
+.quick-input {
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  color: #f8fafc;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+.quick-input:focus {
+  border-color: rgba(96, 165, 250, 0.3);
+  outline: none;
+}
+.quick-input.label-in {
+  width: 70px;
+}
+.quick-input.text-in {
+  flex: 1;
+}
+.quick-submit-btn {
   background: #2563eb;
   border: none;
   color: white;
@@ -655,264 +915,113 @@ const showDetail = ref(false)
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  align-self: center;
 }
-.inline-add-btn .material-symbols-outlined {
-  font-size: 14px;
+.quick-submit-btn:hover {
+  background: #1d4ed8;
 }
-.clip-list-std {
+.quick-submit-btn .material-symbols-outlined {
+  font-size: 16px;
+}
+
+/* Large list 2x4 */
+.clip-list-large-modern {
   display: flex;
   flex-direction: column;
   gap: 6px;
   flex: 1;
   overflow-y: auto;
+  padding-right: 2px;
 }
-.clip-list-std::-webkit-scrollbar {
+.clip-list-large-modern::-webkit-scrollbar {
   width: 4px;
 }
-.clip-list-std::-webkit-scrollbar-thumb {
+.clip-list-large-modern::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.1);
   border-radius: 2px;
 }
-.clip-row-std {
+.clip-row-large-modern {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px;
-  border-radius: 6px;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
   background: rgba(255, 255, 255, 0.03);
-  transition: background 0.2s;
+  border-left: 2px solid transparent;
+  transition: all 0.2s;
 }
-.clip-row-std:hover {
+.clip-row-large-modern:hover {
   background: rgba(255, 255, 255, 0.08);
 }
-.list-icon {
-  font-size: 16px;
+.clip-row-large-modern.item-copied {
+  border-left-color: #10b981;
+  background: rgba(16, 185, 129, 0.06);
+}
+.list-icon-large {
+  font-size: 18px;
   color: #64748b;
   flex-shrink: 0;
 }
-.std-content {
+.large-content-modern {
   display: flex;
   flex-direction: column;
   overflow: hidden;
   flex: 1;
 }
-.std-label {
-  font-size: 11px;
+.large-label-modern {
+  font-size: 10px;
   font-weight: 600;
   color: #60a5fa;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.std-text {
-  font-size: 11px;
+.large-text-modern {
+  font-size: 12px;
   color: #cbd5e1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.std-text.no-label {
-  font-size: 12px;
-  color: #e2e8f0;
+.large-text-modern.no-label {
+  font-size: 12.5px;
 }
-.clip-empty-std {
-  text-align: center;
-  font-size: 11px;
-  color: #475569;
-  margin-top: 20px;
-}
-
-/* 2x4 style */
-.clip-tile-2x4 {
-  display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
-  width: 100%;
-  height: 100%;
-  padding: 16px;
-  box-sizing: border-box;
-  gap: 16px;
-  overflow: hidden;
-}
-.tile-left {
-  display: flex;
-  flex-direction: column;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-  padding-right: 16px;
-  overflow: hidden;
-  height: 100%;
-}
-.search-row {
-  position: relative;
-  margin-bottom: 10px;
-}
-.search-input {
-  width: 100%;
-  background: #0f172a;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #f8fafc;
-  padding: 4px 28px 4px 8px;
-  border-radius: 6px;
-  font-size: 12px;
-}
-.search-icon {
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 16px;
-  color: #64748b;
-}
-.clip-list-large {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  overflow-y: auto;
-  flex: 1;
-}
-.clip-list-large::-webkit-scrollbar {
-  width: 4px;
-}
-.clip-list-large::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 2px;
-}
-.clip-row-large {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.03);
-  transition: background 0.2s;
-}
-.clip-row-large:hover {
-  background: rgba(255, 255, 255, 0.08);
-}
-.large-content {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  flex: 1;
-}
-.large-label {
-  font-size: 11px;
-  font-weight: 600;
-  color: #60a5fa;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.large-text {
-  font-size: 11px;
-  color: #cbd5e1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.large-text.no-label {
-  font-size: 12px;
-}
-.del-row-btn {
+.del-row-btn-modern {
   background: none;
   border: none;
-  color: #ef4444;
+  color: #f87171;
   cursor: pointer;
-  opacity: 0.5;
+  opacity: 0;
   display: flex;
   align-items: center;
-  padding: 2px;
+  padding: 4px;
+  border-radius: 4px;
+  transition: all 0.2s;
 }
-.del-row-btn:hover {
-  opacity: 1;
+.clip-row-large-modern:hover .del-row-btn-modern {
+  opacity: 0.7;
 }
-.del-row-btn .material-symbols-outlined {
+.del-row-btn-modern:hover {
+  opacity: 1 !important;
+  background: rgba(239, 68, 68, 0.1);
+}
+.del-row-btn-modern .material-symbols-outlined {
   font-size: 16px;
 }
-.clip-empty-large {
-  text-align: center;
-  font-size: 12px;
-  color: #475569;
-  margin-top: 20px;
-}
-
-.tile-right {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 100%;
-  overflow: hidden;
-}
-.right-header {
-  font-size: 12px;
-  font-weight: 600;
-  color: #94a3b8;
-  margin-bottom: 6px;
-}
-.add-form-inline {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.right-input {
-  background: #0f172a;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #f8fafc;
-  padding: 6px 8px;
-  border-radius: 6px;
-  font-size: 11px;
-}
-.add-btn-inline {
-  background: #2563eb;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  padding: 6px;
-  font-size: 11px;
-  font-weight: bold;
-  cursor: pointer;
-}
-.add-btn-inline:hover {
-  background: #1d4ed8;
-}
-.stats-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 10px;
-}
-.stats-count {
-  font-size: 11px;
-  color: #64748b;
-}
-.clear-btn-inline {
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.2);
-  color: #f87171;
-  border-radius: 6px;
-  padding: 3px 6px;
+.footer-stats-2x4 {
   font-size: 10px;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  cursor: pointer;
-}
-.clear-btn-inline:hover {
-  background: rgba(239, 68, 68, 0.2);
-}
-.clear-btn-inline .material-symbols-outlined {
-  font-size: 12px;
+  color: #64748b;
+  text-align: right;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 4px;
 }
 
-/* Label below widget */
+/* Row Icon & Copy Success color styling */
+.copied-success {
+  color: #10b981 !important;
+}
 
-
-/* Modal Styling */
-
-
-
-
-
-
+/* Modal styling */
 .modal-add-form {
   display: flex;
   flex-direction: column;
@@ -1043,14 +1152,18 @@ const showDetail = ref(false)
 .del-btn:hover {
   color: #f87171;
 }
-.empty-list-lbl {
-  font-size: 13px;
-  color: #475569;
-  text-align: center;
-  padding: 24px 0;
+
+/* Animations using TransitionGroup name="widget-list" */
+.widget-list-enter-active,
+.widget-list-leave-active {
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
-
-/* Modal Animations */
-
-
+.widget-list-enter-from {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+.widget-list-leave-to {
+  opacity: 0;
+  transform: translateY(8px);
+}
 </style>

@@ -11,7 +11,8 @@
     "test:unit": "vitest",
     "build-only": "vite build",
     "type-check": "vue-tsc --build",
-    "format": "prettier --write --experimental-cli src/"
+    "format": "prettier --write --experimental-cli src/",
+    "create-widget": "node scripts/create-widget.mjs"
   },
   "dependencies": {
     "@fontsource/material-icons": "^5.2.7",

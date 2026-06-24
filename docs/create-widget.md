@@ -190,36 +190,15 @@ export default {
 } satisfies WidgetModule
 ```
 
-### Step 4: 注册到 registry.ts
+### Step 4: 自动注册（无需手动操作） ✅
 
-编辑 `src/widgets/registry.ts`，需要添加 **两处** 代码：
+在之前的版本中，你需要手动编辑 `src/widgets/registry.ts` 来导入和定义小组件。
 
-**① 在 `widgetDefinitions` 数组中添加元数据：**
+现在，项目已经实现了 **完全自动化注册**！`src/widgets/registry.ts` 会利用 Vite 的 `import.meta.glob` 自动扫描 `src/widgets/*/index.ts` 文件。
 
-```ts
-export const widgetDefinitions: WidgetDefinition[] = [
-  // ... 现有组件
-  {
-    id: 'component:example',
-    title: '示例组件',
-    description: '这是一个示例组件的描述，会显示在组件选择器中',
-    icon: 'widgets',
-    defaultSize: '2x2',
-    defaultTabs: ['office'],
-  },
-]
-```
+因此：
+> **你不需要手动修改任何注册表文件**。只要在 `src/widgets/` 下创建好包含 `index.ts` 的组件目录，系统就会自动识别并加载该组件，它会直接显示在“添加小组件”面板中。
 
-**② 在 `widgetComponentRegistry` 中添加异步组件映射：**
-
-```ts
-export const widgetComponentRegistry: Record<WidgetId, any> = {
-  // ... 现有组件
-  'component:example': defineAsyncComponent(() => import('./example/ExampleWidget.vue')),
-}
-```
-
-> 完成以上步骤后，新组件会自动出现在「添加小组件」面板中，用户可以将其拖入网格布局。
 
 ### Step 5: 添加持久化存储（可选）
 

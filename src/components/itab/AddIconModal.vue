@@ -10,6 +10,32 @@ import {
 } from './addIconModalData'
 import { useCustomIconForm, type LinkPayload } from '../../composables/useCustomIconForm'
 import WidgetPreviewCard from './WidgetPreviewCard.vue'
+import { useItabStore } from '../../stores/itab'
+import type { TabId } from '../../types/itab'
+
+const itabStore = useItabStore()
+const isDestDropdownOpen = ref(false)
+
+function changeDestTab(tabId: TabId) {
+  itabStore.activeTab = tabId
+  isDestDropdownOpen.value = false
+}
+
+function closeDropdown(e: Event) {
+  const target = e.target as HTMLElement
+  if (!target.closest('.dest-selector')) {
+    isDestDropdownOpen.value = false
+  }
+}
+
+watch(isDestDropdownOpen, (val) => {
+  if (val) {
+    document.addEventListener('click', closeDropdown)
+  } else {
+    document.removeEventListener('click', closeDropdown)
+  }
+})
+
 
 const props = defineProps<{
   isOpen: boolean
@@ -100,11 +126,15 @@ watch(
       return
     }
     stopTiltListeners()
+    isDestDropdownOpen.value = false
   },
   { immediate: true },
 )
 
-onUnmounted(stopTiltListeners)
+onUnmounted(() => {
+  stopTiltListeners()
+  document.removeEventListener('click', closeDropdown)
+})
 
 // Left sidebar tabs
 const activeSidebarTab = ref<'widget' | 'nav' | 'custom'>('widget')
@@ -275,10 +305,24 @@ function handleAddWidget(widgetId: WidgetId) {
               </div>
               <div class="dest-selector">
                 <span>添加到：</span>
-                <div class="dest-select-btn">
+                <div class="dest-select-btn" @click.stop="isDestDropdownOpen = !isDestDropdownOpen">
                   <span>{{ activeTabName }}</span>
                   <span class="material-symbols-outlined expand-icon">expand_more</span>
                 </div>
+
+                <!-- Dropdown list -->
+                <ul v-if="isDestDropdownOpen" class="dest-dropdown-menu">
+                  <li 
+                    v-for="item in itabStore.sidebarNavItems" 
+                    :key="item.id"
+                    class="dest-dropdown-item"
+                    :class="{ active: item.id === itabStore.activeTab }"
+                    @click.stop="changeDestTab(item.id)"
+                  >
+                    <span class="material-symbols-outlined dropdown-item-icon">{{ item.icon }}</span>
+                    <span class="dropdown-item-label">{{ item.label }}</span>
+                  </li>
+                </ul>
               </div>
               <!-- Close button -->
               <button class="modal-close-btn" type="button" @click="emit('close')">
@@ -669,6 +713,7 @@ function handleAddWidget(widgetId: WidgetId) {
   gap: 8px;
   font-size: 14px;
   color: rgba(255, 255, 255, 0.6);
+  position: relative;
 }
 
 .dest-select-btn {
@@ -1187,6 +1232,55 @@ function handleAddWidget(widgetId: WidgetId) {
 .designer-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+.dest-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  background: rgba(30, 35, 45, 0.95);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 6px;
+  min-width: 140px;
+  list-style: none;
+  z-index: 100;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dest-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.dest-dropdown-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.dest-dropdown-item.active {
+  background: rgba(59, 130, 246, 0.15);
+  color: #60a5fa;
+  font-weight: 500;
+}
+
+.dropdown-item-icon {
+  font-size: 18px !important;
+}
+
+.dropdown-item-label {
+  white-space: nowrap;
 }
 
 </style>

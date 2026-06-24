@@ -13,6 +13,7 @@ export type LinkPayload = {
 
 interface IconModalStore {
   activeTab: TabId
+  sidebarNavItems: Array<{ id: TabId; label: string }>
   addLinkToTab(tabId: TabId, link: LinkPayload): void
   updateLinkInTab(tabId: TabId, linkId: string, updatedFields: LinkPayload): void
 }
@@ -22,7 +23,8 @@ export function useIconModal(store: IconModalStore) {
   const editingLink = shallowRef<AppLink | null>(null)
 
   const activeTabChineseName = computed(() => {
-    return tabDisplayNames[store.activeTab] || store.activeTab
+    const matched = store.sidebarNavItems.find((item) => item.id === store.activeTab)
+    return matched ? matched.label : (tabDisplayNames[store.activeTab] || store.activeTab)
   })
 
   function openAddModal() {

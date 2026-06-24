@@ -58,7 +58,10 @@ export const useItabStore = defineStore('itab', () => {
 
     // Link Actions
     updateLinkInTab: linkStore.updateLinkInTab,
-    addLinkToTab: linkStore.addLinkToTab,
+    addLinkToTab(tabId: TabId, link: any) {
+      linkStore.addLinkToTab(tabId, link)
+      layoutStore.repackLayout(tabId)
+    },
 
     // Layout Actions
     updateLayoutCols: layoutStore.updateLayoutCols,
