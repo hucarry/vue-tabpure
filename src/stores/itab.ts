@@ -4,6 +4,8 @@ import { useSidebarStore } from './sidebar'
 import { useLinkStore } from './links'
 import { useLayoutStore } from './layout'
 import type { TabId } from '../types/itab'
+import { navItems } from '../data/itab'
+import { saveWidgetsByTab } from '../utils/widgetStorage'
 
 export const useItabStore = defineStore('itab', () => {
   const settingsStore = useSettingsStore()
@@ -75,5 +77,57 @@ export const useItabStore = defineStore('itab', () => {
       layoutStore.removeItem(tabId, itemId)
     },
     addWidgetToTab: layoutStore.addWidgetToTab,
+    resetAllIconsAndWidgets() {
+      sidebarStore.sidebarNavItems = navItems.map((item) => ({ ...item }))
+
+      const defaultTabs: TabId[] = ['office', 'search', 'favorite', 'games', 'shopping', 'code', 'cloud', 'school']
+      const cleanedLinks = {} as Record<TabId, any[]>
+      defaultTabs.forEach((tabId) => {
+        cleanedLinks[tabId] = [
+          { id: 'add', label: '添加图标', symbol: 'add', className: 'icon-add', isAdd: true }
+        ]
+      })
+      linkStore.linksByTab = cleanedLinks
+
+      layoutStore.resetAllLayoutsAndWidgets(defaultTabs)
+    },
+    resetSelectedTabs(tabIds: TabId[], actions: Record<TabId, 'clear' | 'delete'>) {
+      const tabsToDelete = tabIds.filter(id => actions[id] === 'delete')
+      const tabsToClear = tabIds.filter(id => actions[id] === 'clear')
+
+      if (tabsToDelete.length > 0) {
+        const remainingItems = sidebarStore.sidebarNavItems.filter(
+          item => !tabsToDelete.includes(item.id)
+        )
+        if (remainingItems.length > 0) {
+          sidebarStore.sidebarNavItems = remainingItems
+          if (tabsToDelete.includes(activeTab.value)) {
+            activeTab.value = remainingItems[0].id
+          }
+        } else {
+          const keepId = sidebarStore.sidebarNavItems[0]?.id
+          sidebarStore.sidebarNavItems = sidebarStore.sidebarNavItems.filter(
+            item => item.id === keepId
+          )
+          if (tabsToDelete.includes(activeTab.value)) {
+            activeTab.value = keepId
+          }
+          tabsToClear.push(keepId)
+        }
+      }
+
+      const allResetTabs = Array.from(new Set([...tabsToClear, ...tabsToDelete]))
+      allResetTabs.forEach(tabId => {
+        linkStore.linksByTab[tabId] = [
+          { id: 'add', label: '添加图标', symbol: 'add', className: 'icon-add', isAdd: true }
+        ]
+        widgetsByTab.value[tabId] = []
+      })
+      saveWidgetsByTab(widgetsByTab.value)
+
+      allResetTabs.forEach(tabId => {
+        layoutStore.repackLayout(tabId)
+      })
+    },
   }
 })

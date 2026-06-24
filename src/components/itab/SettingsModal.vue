@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useItabStore } from '../../stores/itab'
 import {
   downloadBackup,
@@ -10,6 +10,9 @@ import {
   restoreCloudBackup,
   signInWithEmail,
   uploadBackup,
+  signUpWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
 } from '../../utils/backupSync'
 import { isSupabaseConfigured } from '../../lib/supabase'
 
@@ -438,6 +441,9 @@ const sidebarWidth = computed({
 })
 
 const backupEmail = ref('')
+const backupPassword = ref('')
+const authMode = ref<'login' | 'register'>('login')
+const currentUser = ref<any>(null)
 const backupStatusText = ref('')
 const backupLastUpdatedAt = ref('')
 const isBackupBusy = ref(false)
@@ -451,8 +457,9 @@ async function refreshBackupStatus() {
 
   try {
     const user = await getCurrentUser()
+    currentUser.value = user
     if (!user) {
-      backupStatusText.value = '请先输入邮箱登录'
+      backupStatusText.value = '请先登录'
       return
     }
 
@@ -461,22 +468,52 @@ async function refreshBackupStatus() {
     backupLastUpdatedAt.value = status?.updatedAt || ''
     backupStatusText.value = status ? '云端备份已连接' : '云端暂无备份'
   } catch {
+    currentUser.value = null
     backupStatusText.value = '备份状态获取失败'
   }
 }
 
-async function handleBackupLogin() {
-  if (!backupEmail.value.trim()) {
+async function handleAuthAction() {
+  const email = backupEmail.value.trim()
+  const password = backupPassword.value.trim()
+
+  if (!email) {
     backupStatusText.value = '请输入邮箱'
+    return
+  }
+  if (!password || password.length < 6) {
+    backupStatusText.value = '请输入至少6位密码'
     return
   }
 
   isBackupBusy.value = true
   try {
-    await signInWithEmail(backupEmail.value.trim())
-    backupStatusText.value = '登录链接已发送到邮箱'
-  } catch {
-    backupStatusText.value = '登录失败，请检查 Supabase 配置'
+    if (authMode.value === 'register') {
+      await signUpWithEmailAndPassword(email, password)
+      backupStatusText.value = '注册成功，正在登录...'
+    }
+    
+    const user = await signInWithEmailAndPassword(email, password)
+    currentUser.value = user
+    backupPassword.value = ''
+    await refreshBackupStatus()
+  } catch (error: any) {
+    backupStatusText.value = error?.message || '操作失败，请检查账号密码或 Supabase 配置'
+  } finally {
+    isBackupBusy.value = false
+  }
+}
+
+async function handleLogout() {
+  isBackupBusy.value = true
+  try {
+    await signOut()
+    currentUser.value = null
+    backupEmail.value = ''
+    backupPassword.value = ''
+    backupStatusText.value = '已成功退出登录'
+  } catch (error: any) {
+    backupStatusText.value = error?.message || '退出登录失败'
   } finally {
     isBackupBusy.value = false
   }
@@ -584,7 +621,23 @@ const iconColors = [
   'linear-gradient(135deg, #f43f5e, #10b981)',
 ]
 
-function handleClose() {
+const openedAt = ref(0)
+watch(() => props.isOpen, (newVal) => {
+  if (newVal) {
+    openedAt.value = Date.now()
+    if (activeSidebarTab.value === 'backup') {
+      void refreshBackupStatus()
+    }
+  }
+}, { immediate: true })
+
+function handleClose(event?: MouseEvent) {
+  if (event && event.detail > 1) {
+    return
+  }
+  if (Date.now() - openedAt.value < 500) {
+    return
+  }
   emit('close')
 }
 
@@ -688,7 +741,7 @@ function selectSettingsTab(tab: SettingsTab) {
               :class="{ active: activeSidebarTab === 'sidebar' }"
               @click="activeSidebarTab = 'sidebar'"
             >
-              <span class="material-symbols-outlined">dock_to_left</span>
+              <span class="material-symbols-outlined">view_sidebar</span>
               <span>侧边栏</span>
             </button>
             <button
@@ -724,32 +777,10 @@ function selectSettingsTab(tab: SettingsTab) {
           <header class="modal-top-header">
             <div class="header-titles">
               <h2 class="settings-panel-title">
-                {{
-                  activeSidebarTab === 'user'
-                    ? '个人信息'
-                    : activeSidebarTab === 'subscribe'
-                      ? '订阅中心'
-                      : activeSidebarTab === 'openMethod'
-                        ? '打开方式'
-                        : activeSidebarTab === 'searchBar'
-                          ? '搜索栏'
-                          : activeSidebarTab === 'icon'
-                            ? '图标'
-                            : '选项设置'
-                }}
+                {{ currentTabMeta.title }}
               </h2>
               <p class="settings-panel-subtitle">
-                {{
-                  activeSidebarTab === 'subscribe'
-                    ? '订阅更多丰富功能'
-                    : activeSidebarTab === 'openMethod'
-                      ? '图标、搜索结果'
-                      : activeSidebarTab === 'searchBar'
-                        ? '搜索栏样式、翻译'
-                        : activeSidebarTab === 'icon'
-                          ? '图标样式、图标间距、宽度'
-                          : ''
-                }}
+                {{ currentTabMeta.subtitle }}
               </p>
             </div>
             <!-- Close Button -->
@@ -844,86 +875,179 @@ function selectSettingsTab(tab: SettingsTab) {
 
             <!-- PANEL: BACKUP -->
             <div v-else-if="activeSidebarTab === 'backup'" class="settings-group-stack">
-              <div class="settings-card p-5 flex flex-col gap-4">
-                <div class="flex flex-col gap-1">
-                  <span class="font-medium text-[14px] text-gray-800">Supabase 云同步</span>
-                  <span class="text-xs text-gray-400">{{
-                    backupStatusText || '使用邮箱魔法链接登录后同步数据'
-                  }}</span>
+              <!-- Section 1: Cloud Sync -->
+              <div class="settings-section-block">
+                <span class="card-section-title px-1">云端同步管理</span>
+                <div class="settings-card p-5 flex flex-col gap-4">
+                  <div class="flex items-start gap-3">
+                    <span class="material-symbols-outlined text-[22px] text-blue-500 mt-0.5">cloud_queue</span>
+                    <div class="flex flex-col gap-0.5 flex-1">
+                      <span class="font-semibold text-[14px] text-gray-800">Supabase 账号云同步</span>
+                      <span class="text-xs text-gray-400">使用账号和密码进行安全云同步</span>
+                    </div>
+                  </div>
+                  
+                  <!-- Warning/Error Notice banner if config is invalid or login failed -->
+                  <div v-if="backupStatusText" class="backup-status-banner" :class="{ 'banner-error': backupStatusText.includes('失败') || backupStatusText.includes('输入') || backupStatusText.includes('至少') }">
+                    <span class="material-symbols-outlined text-[16px]">{{ backupStatusText.includes('失败') || backupStatusText.includes('输入') || backupStatusText.includes('至少') ? 'error' : 'info' }}</span>
+                    <span>{{ backupStatusText }}</span>
+                  </div>
+
+                  <!-- If Logged Out -->
+                  <div v-if="!currentUser" class="flex flex-col gap-3">
+                    <div class="backup-input-wrapper">
+                      <span class="material-symbols-outlined backup-input-icon">mail</span>
+                      <input
+                        v-model="backupEmail"
+                        class="backup-email-input"
+                        type="email"
+                        placeholder="请输入电子邮箱"
+                      />
+                    </div>
+                    
+                    <div class="backup-input-wrapper">
+                      <span class="material-symbols-outlined backup-input-icon">lock</span>
+                      <input
+                        v-model="backupPassword"
+                        class="backup-email-input"
+                        type="password"
+                        placeholder="请输入密码（至少6位）"
+                      />
+                    </div>
+
+                    <div class="flex items-center justify-between gap-4 mt-1">
+                      <button
+                        class="text-xs text-blue-500 hover:underline"
+                        type="button"
+                        @click="authMode = authMode === 'login' ? 'register' : 'login'"
+                      >
+                        {{ authMode === 'login' ? '没有账号？立即注册' : '已有账号？去登录' }}
+                      </button>
+                      <button
+                        class="settings-btn-primary"
+                        type="button"
+                        :disabled="isBackupBusy"
+                        @click="handleAuthAction"
+                      >
+                        {{ authMode === 'login' ? '登录' : '注册并登录' }}
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- If Logged In -->
+                  <div v-else class="flex flex-col gap-3">
+                    <div class="flex justify-between items-center bg-gray-50 p-3 rounded-xl border border-gray-100 gap-3">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span class="material-symbols-outlined text-[18px] text-green-500 shrink-0">account_circle</span>
+                        <span class="text-xs font-semibold text-gray-700 truncate" :title="currentUser.email">{{ currentUser.email }}</span>
+                      </div>
+                      <button
+                        class="text-xs text-red-500 hover:underline flex items-center gap-0.5 shrink-0 whitespace-nowrap"
+                        type="button"
+                        @click="handleLogout"
+                      >
+                        <span class="material-symbols-outlined text-[14px] shrink-0">logout</span>
+                        <span>退出登录</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="card-inner-divider"></div>
+
+                  <!-- Cloud Actions -->
+                  <div class="flex flex-col gap-3">
+                    <div class="backup-action-row">
+                      <div class="backup-row-info">
+                        <span class="backup-row-title">备份本地数据至云端</span>
+                        <span class="backup-row-desc">将当前配置、小组件及图标布局安全备份到云数据库</span>
+                      </div>
+                      <button
+                        class="backup-row-btn"
+                        type="button"
+                        :disabled="isBackupBusy"
+                        @click="handleUploadBackup"
+                      >
+                        立即备份
+                      </button>
+                    </div>
+
+                    <div class="backup-action-row">
+                      <div class="backup-row-info">
+                        <span class="backup-row-title">从云端恢复历史数据</span>
+                        <span class="backup-row-desc">拉取云端最新的同步快照并应用到当前设备</span>
+                      </div>
+                      <button
+                        class="backup-row-btn btn-outline"
+                        type="button"
+                        :disabled="isBackupBusy"
+                        @click="handleRestoreCloudBackup"
+                      >
+                        恢复数据
+                      </button>
+                    </div>
+                  </div>
                 </div>
-                <div class="flex gap-2">
+              </div>
+
+              <!-- Section 2: Local Management -->
+              <div class="settings-section-block">
+                <span class="card-section-title px-1">本地数据备份</span>
+                <div class="settings-card p-5 flex flex-col gap-4">
+                  <div class="backup-action-row">
+                    <div class="backup-row-info">
+                      <span class="backup-row-title">导出本地数据 (.json)</span>
+                      <span class="backup-row-desc">下载当前浏览器中的所有配置、图标与小组件数据为备份文件</span>
+                    </div>
+                    <button
+                      class="backup-row-btn btn-outline"
+                      type="button"
+                      @click="exportBackupFile"
+                    >
+                      导出
+                    </button>
+                  </div>
+
+                  <div class="card-inner-divider"></div>
+
+                  <div class="backup-action-row">
+                    <div class="backup-row-info">
+                      <span class="backup-row-title">导入备份数据 (.json)</span>
+                      <span class="backup-row-desc">选择之前导出的本地数据文件以覆盖当前浏览器的配置</span>
+                    </div>
+                    <button
+                      class="backup-row-btn btn-outline"
+                      type="button"
+                      :disabled="isBackupBusy"
+                      @click="openBackupFilePicker"
+                    >
+                      导入
+                    </button>
+                  </div>
+
                   <input
-                    v-model="backupEmail"
-                    class="backup-email-input"
-                    type="email"
-                    placeholder="邮箱"
+                    ref="backupFileInputRef"
+                    type="file"
+                    accept="application/json,.json"
+                    class="hidden"
+                    @change="handleImportBackupFile"
                   />
-                  <button
-                    class="backup-action-btn shrink-0"
-                    type="button"
-                    :disabled="isBackupBusy"
-                    @click="handleBackupLogin"
-                  >
-                    登录
-                  </button>
                 </div>
               </div>
 
-              <button
-                class="settings-card action-single-card justify-center text-blue-400 font-semibold"
-                type="button"
-                :disabled="isBackupBusy"
-                @click="handleSyncToLocal"
-              >
-                同步到本地
-              </button>
-
-              <div class="backup-label">上次备份: {{ formatBackupTime(backupLastUpdatedAt) }}</div>
-
-              <div class="settings-card flex flex-col gap-4 p-5">
+              <!-- Backup Stats / Sync status -->
+              <div class="settings-action-card justify-between py-3">
+                <span class="text-xs text-gray-500 flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[16px] text-gray-400">history</span>
+                  上次备份时间：{{ formatBackupTime(backupLastUpdatedAt) || '暂无备份' }}
+                </span>
                 <button
-                  class="text-left text-blue-400 font-semibold hover:opacity-80 disabled:opacity-50"
+                  class="text-xs text-blue-500 font-semibold hover:underline"
                   type="button"
                   :disabled="isBackupBusy"
-                  @click="handleUploadBackup"
+                  @click="handleSyncToLocal"
                 >
-                  立即备份
+                  强制同步到本地
                 </button>
-                <div class="card-inner-divider"></div>
-                <button
-                  class="text-left text-blue-400 font-semibold hover:opacity-80 disabled:opacity-50"
-                  type="button"
-                  :disabled="isBackupBusy"
-                  @click="handleRestoreCloudBackup"
-                >
-                  恢复历史数据
-                </button>
-              </div>
-
-              <div class="settings-card flex flex-col gap-4 p-5">
-                <button
-                  class="text-left text-blue-400 font-semibold hover:opacity-80"
-                  type="button"
-                  @click="exportBackupFile"
-                >
-                  导出本地数据
-                </button>
-                <div class="card-inner-divider"></div>
-                <button
-                  class="text-left text-blue-400 font-semibold hover:opacity-80 disabled:opacity-50"
-                  type="button"
-                  :disabled="isBackupBusy"
-                  @click="openBackupFilePicker"
-                >
-                  导入备份数据
-                </button>
-                <input
-                  ref="backupFileInputRef"
-                  type="file"
-                  accept="application/json,.json"
-                  class="hidden"
-                  @change="handleImportBackupFile"
-                />
               </div>
             </div>
 
@@ -2185,46 +2309,134 @@ function selectSettingsTab(tab: SettingsTab) {
   color: rgba(31, 41, 55, 0.45);
 }
 
-.backup-label {
-  font-size: 11px;
-  color: rgba(0, 0, 0, 0.4);
-  text-align: center;
-  margin-top: 2px;
+.settings-section-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.backup-status-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.15);
+  border-radius: 8px;
+  font-size: 12px;
+  color: #2563eb;
+}
+
+.backup-status-banner.banner-error {
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+
+.backup-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.backup-input-icon {
+  position: absolute;
+  left: 12px;
+  font-size: 16px !important;
+  color: #9ca3af;
+  pointer-events: none;
 }
 
 .backup-email-input {
-  min-width: 0;
-  flex: 1;
+  width: 100%;
   height: 36px;
   border: 1px solid rgba(0, 0, 0, 0.06);
   border-radius: 10px;
   background: rgba(0, 0, 0, 0.035);
-  padding: 0 12px;
+  padding: 0 12px 0 34px;
   color: #111827;
   font-size: 13px;
   outline: none;
+  transition: all 150ms ease;
 }
 
 .backup-email-input:focus {
-  border-color: rgba(59, 130, 246, 0.55);
+  border-color: rgba(59, 130, 246, 0.5);
   background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
-.backup-action-btn {
-  height: 36px;
-  border: 0;
-  border-radius: 10px;
-  background: #3b82f6;
-  color: #ffffff;
-  cursor: pointer;
-  padding: 0 14px;
+.backup-action-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.backup-row-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.backup-row-title {
   font-size: 13px;
   font-weight: 600;
+  color: #374151;
 }
 
-.backup-action-btn:disabled {
+.backup-row-desc {
+  font-size: 11px;
+  color: #9ca3af;
+  line-height: 1.35;
+}
+
+.backup-row-btn {
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  background: #3b82f6;
+  color: #ffffff;
+  transition: all 150ms ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.backup-row-btn:hover:not(:disabled) {
+  background: #2563eb;
+  transform: translateY(-1px);
+}
+
+.backup-row-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.backup-row-btn:disabled {
+  opacity: 0.5;
   cursor: not-allowed;
-  opacity: 0.55;
+}
+
+.backup-row-btn.btn-outline {
+  background: transparent;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  color: #4b5563;
+}
+
+.backup-row-btn.btn-outline:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.02);
+  border-color: rgba(0, 0, 0, 0.15);
+  color: #1f2937;
 }
 
 /* Switch toggle element */
@@ -2392,6 +2604,7 @@ input:checked + .switch-slider:before {
 .drawer-enter-active,
 .drawer-leave-active {
   transition: opacity 300ms ease;
+  pointer-events: none;
 }
 
 .drawer-enter-active .modal-container,

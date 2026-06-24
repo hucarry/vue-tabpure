@@ -78,6 +78,38 @@ export async function signInWithEmail(email: string) {
   }
 }
 
+export async function signUpWithEmailAndPassword(email: string, password: string) {
+  const client = requireSupabase()
+  const { data, error } = await client.auth.signUp({
+    email,
+    password,
+  })
+  if (error) {
+    throw error
+  }
+  return data.user
+}
+
+export async function signInWithEmailAndPassword(email: string, password: string) {
+  const client = requireSupabase()
+  const { data, error } = await client.auth.signInWithPassword({
+    email,
+    password,
+  })
+  if (error) {
+    throw error
+  }
+  return data.user
+}
+
+export async function signOut() {
+  const client = requireSupabase()
+  const { error } = await client.auth.signOut()
+  if (error) {
+    throw error
+  }
+}
+
 export async function uploadBackup() {
   const client = requireSupabase()
   const user = await getCurrentUser()

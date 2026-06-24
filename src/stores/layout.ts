@@ -34,9 +34,26 @@ export const useLayoutStore = defineStore('itab-layout', () => {
   // 2. 暴露给外部、符合老接口的当前分辨率一维布局
   const layouts = ref<Record<TabId, Layout>>({ ...defaultLayouts })
 
+  function getAllTabIds(): TabId[] {
+    const defaultTabs: TabId[] = ['office', 'search', 'favorite', 'games', 'shopping', 'code', 'cloud', 'school']
+    try {
+      const raw = localStorage.getItem('itab-sidebar-nav-items')
+      if (raw) {
+        const parsed = JSON.parse(raw)
+        if (Array.isArray(parsed)) {
+          const ids = parsed.map((item: any) => item?.id).filter((id): id is TabId => typeof id === 'string')
+          return Array.from(new Set([...defaultTabs, ...ids]))
+        }
+      }
+    } catch (e) {
+      // Ignore
+    }
+    return defaultTabs
+  }
+
   function loadResponsiveLayouts(defaults: Record<TabId, Layout>): Record<TabId, Record<number, Layout>> {
     const result = {} as Record<TabId, Record<number, Layout>>
-    const tabs: TabId[] = ['office', 'search', 'favorite', 'games', 'shopping', 'code', 'cloud', 'school']
+    const tabs = getAllTabIds()
     
     try {
       // 1. 优先从专用响应式 key 读取
@@ -87,7 +104,7 @@ export const useLayoutStore = defineStore('itab-layout', () => {
 
   // 初始化响应式隔离和对外一维布局
   function initResponsiveLayouts() {
-    const tabs: TabId[] = ['office', 'search', 'favorite', 'games', 'shopping', 'code', 'cloud', 'school']
+    const tabs = getAllTabIds()
     const loaded = loadResponsiveLayouts(defaultLayouts)
     Object.assign(responsiveLayouts.value, loaded)
     tabs.forEach((tabId) => {
@@ -286,6 +303,40 @@ export const useLayoutStore = defineStore('itab-layout', () => {
     }
   }
 
+  function resetAllLayoutsAndWidgets(defaultTabs: TabId[]) {
+    // 1. Clear widgets
+    const cleanedWidgets = {} as Record<TabId, WidgetId[]>
+    defaultTabs.forEach((tabId) => {
+      cleanedWidgets[tabId] = []
+    })
+    widgetsByTab.value = cleanedWidgets
+    saveWidgetsByTab(cleanedWidgets)
+
+    // 2. Reset layouts and responsiveLayouts
+    const cleanedLayouts = {} as Record<TabId, Layout>
+    const cleanedResponsive = {} as Record<TabId, Record<number, Layout>>
+    
+    defaultTabs.forEach((tabId) => {
+      const initialLinks = linkStore.linksByTab[tabId] || [
+        { id: 'add', label: '添加图标', symbol: 'add', className: 'icon-add', isAdd: true }
+      ]
+      cleanedLayouts[tabId] = generateLayout(initialLinks, currentCols.value)
+      cleanedResponsive[tabId] = {
+        12: generateLayout(initialLinks, 12),
+        8: [],
+        6: [],
+        4: [],
+        3: [],
+      }
+    })
+
+    layouts.value = cleanedLayouts
+    responsiveLayouts.value = cleanedResponsive
+    
+    // Switch active tab back to 'office'
+    activeTab.value = 'office'
+  }
+
   return {
     activeTab,
     isEditingHomepage,
@@ -300,5 +351,6 @@ export const useLayoutStore = defineStore('itab-layout', () => {
     removeItem,
     addWidgetToTab,
     initializeCustomTab,
+    resetAllLayoutsAndWidgets,
   }
 })
