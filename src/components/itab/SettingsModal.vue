@@ -1773,10 +1773,10 @@ function submitClearPanel() {
                   >点击桌面时间也可以快速切换极简模式</span
                 >
 
-                <div class="flex gap-4">
+                <div class="flex gap-2">
                   <!-- Widget layout card -->
                   <button
-                    class="flex-1 flex flex-col items-center gap-3 p-4 rounded-xl border transition-all bg-gray-50/50"
+                    class="flex-1 flex flex-col items-center gap-3 p-2 rounded-xl border transition-all bg-gray-50/50 min-w-0"
                     :class="
                       layoutMode === 'widget'
                         ? 'border-blue-500 bg-blue-50/20 text-blue-600'
@@ -1786,15 +1786,15 @@ function submitClearPanel() {
                   >
                     <!-- Layout schematic (Widget) -->
                     <div
-                      class="w-full h-24 rounded-lg bg-gray-200/50 flex flex-col items-center justify-center gap-2 p-3"
+                      class="w-full h-20 rounded-lg bg-gray-200/50 flex flex-col items-center justify-center gap-1.5 p-2"
                     >
-                      <div class="w-16 h-4 bg-gray-400/30 rounded"></div>
-                      <div class="grid grid-cols-4 gap-1 w-full mt-2">
-                        <div v-for="n in 8" :key="n" class="h-4 bg-gray-400/40 rounded-sm"></div>
+                      <div class="w-12 h-3 bg-gray-400/30 rounded"></div>
+                      <div class="grid grid-cols-4 gap-1 w-full mt-1 px-0.5">
+                        <div v-for="n in 8" :key="n" class="h-3 bg-gray-400/40 rounded-sm"></div>
                       </div>
                     </div>
                     <span
-                      class="px-5 py-1 text-xs font-semibold rounded-full"
+                      class="px-4 py-1 text-xs font-semibold rounded-full"
                       :class="
                         layoutMode === 'widget'
                           ? 'bg-blue-500 text-white'
@@ -1806,7 +1806,7 @@ function submitClearPanel() {
 
                   <!-- Simple layout card -->
                   <button
-                    class="flex-1 flex flex-col items-center gap-3 p-4 rounded-xl border transition-all bg-gray-50/50"
+                    class="flex-1 flex flex-col items-center gap-3 p-2 rounded-xl border transition-all bg-gray-50/50 min-w-0"
                     :class="
                       layoutMode === 'simple'
                         ? 'border-blue-500 bg-blue-50/20 text-blue-600'
@@ -1816,13 +1816,13 @@ function submitClearPanel() {
                   >
                     <!-- Layout schematic (Simple) -->
                     <div
-                      class="w-full h-24 rounded-lg bg-gray-200/50 flex flex-col items-center justify-center p-3"
+                      class="w-full h-20 rounded-lg bg-gray-200/50 flex flex-col items-center justify-center p-2"
                     >
-                      <div class="w-20 h-6 bg-gray-400/40 rounded mb-2"></div>
-                      <div class="w-28 h-1 bg-gray-400/30 rounded mt-2"></div>
+                      <div class="w-16 h-4.5 bg-gray-400/40 rounded mb-1.5"></div>
+                      <div class="w-20 h-0.5 bg-gray-400/30 rounded mt-1"></div>
                     </div>
                     <span
-                      class="px-5 py-1 text-xs font-semibold rounded-full"
+                      class="px-4 py-1 text-xs font-semibold rounded-full"
                       :class="
                         layoutMode === 'simple'
                           ? 'bg-blue-500 text-white'
@@ -2928,7 +2928,24 @@ input:checked + .switch-slider:before {
   max-height: 240px;
   overflow-y: auto;
   margin-bottom: 20px;
-  padding-right: 4px;
+  padding-right: 6px;
+}
+
+.clear-panel-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.clear-panel-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.clear-panel-list::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.12);
+  border-radius: 10px;
+}
+
+.clear-panel-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.22);
 }
 
 .clear-panel-item {
