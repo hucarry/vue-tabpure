@@ -1052,7 +1052,7 @@ function selectSettingsTab(tab: SettingsTab) {
               </div>
 
               <!-- Backup Stats / Sync status -->
-              <div class="settings-action-card justify-between py-3">
+              <div class="settings-card p-5 flex justify-between items-center">
                 <span class="text-xs text-gray-500 flex items-center gap-1.5">
                   <span class="material-symbols-outlined text-[16px] text-gray-400">history</span>
                   上次备份时间：{{ formatBackupTime(backupLastUpdatedAt) || '暂无备份' }}
@@ -1072,42 +1072,48 @@ function selectSettingsTab(tab: SettingsTab) {
             <div v-else-if="activeSidebarTab === 'subscribe'" class="settings-group-stack">
               <div class="settings-card p-5">
                 <h3 class="card-section-title">我的权益</h3>
-                <div class="rights-list-row mt-4">
-                  <span class="rights-label">PDF转换大师</span>
-                  <span class="rights-val">10/10</span>
-                </div>
-                <div class="card-inner-divider my-3"></div>
-                <div class="rights-list-row">
-                  <span class="rights-label">AiPPT</span>
-                  <span class="rights-val">1/1</span>
+                <div class="subscription-empty-state">
+                  <span class="material-symbols-outlined subscription-empty-icon">workspace_premium</span>
+                  <span class="subscription-empty-title">未订阅</span>
+                  <span class="subscription-empty-desc">暂无可用权益</span>
                 </div>
               </div>
 
               <!-- Orders button -->
               <button
-                class="settings-card p-5 flex justify-between items-center text-left hover:bg-white/5 transition-colors"
+                class="settings-card p-5 flex justify-between items-center text-left hover:bg-gray-50 transition-colors"
               >
-                <span class="font-semibold text-[15px] text-white">我的订单</span>
-                <span class="material-symbols-outlined text-white/40">chevron_right</span>
+                <span class="font-medium text-[14px] text-gray-800">我的订单</span>
+                <span class="material-symbols-outlined text-gray-400">chevron_right</span>
               </button>
             </div>
 
             <!-- PANEL 3: OPEN METHOD -->
             <div v-else-if="activeSidebarTab === 'openMethod'" class="settings-group-stack">
-              <div class="settings-card p-5 flex justify-between items-center">
-                <span class="font-medium text-[14px]">新标签页打开搜索结果</span>
-                <label class="switch-toggle">
-                  <input type="checkbox" v-model="newTabSearch" />
-                  <span class="switch-slider"></span>
-                </label>
-              </div>
+              <div class="settings-card p-5 flex flex-col gap-6">
+                <div class="flex justify-between items-center">
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-medium text-[14px] text-gray-800">新标签页打开搜索结果</span>
+                    <span class="text-xs text-gray-400">在输入搜索词并敲击回车时打开新页面</span>
+                  </div>
+                  <label class="switch-toggle">
+                    <input type="checkbox" v-model="newTabSearch" />
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
 
-              <div class="settings-card p-5 flex justify-between items-center">
-                <span class="font-medium text-[14px]">新标签页打开图标</span>
-                <label class="switch-toggle">
-                  <input type="checkbox" v-model="newTabIcon" />
-                  <span class="switch-slider"></span>
-                </label>
+                <div class="card-inner-divider"></div>
+
+                <div class="flex justify-between items-center">
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-medium text-[14px] text-gray-800">新标签页打开图标</span>
+                    <span class="text-xs text-gray-400">点击主页的图标链接时在独立的标签页打开</span>
+                  </div>
+                  <label class="switch-toggle">
+                    <input type="checkbox" v-model="newTabIcon" />
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
               </div>
             </div>
 
@@ -1116,12 +1122,14 @@ function selectSettingsTab(tab: SettingsTab) {
               <div class="settings-card p-5 flex flex-col gap-6">
                 <!-- Toggle show search -->
                 <div class="flex justify-between items-center">
-                  <span class="font-medium text-[14px]">显示搜索栏</span>
+                  <span class="font-medium text-[14px] text-gray-800">显示搜索栏</span>
                   <label class="switch-toggle">
                     <input type="checkbox" v-model="showSearch" />
                     <span class="switch-slider"></span>
                   </label>
                 </div>
+
+                <div class="card-inner-divider"></div>
 
                 <!-- Slider 1 -->
                 <div class="slider-row-item">
@@ -1156,7 +1164,7 @@ function selectSettingsTab(tab: SettingsTab) {
                 <!-- Slider 3 -->
                 <div class="slider-row-item">
                   <div class="slider-meta">
-                    <span class="slider-title">搜索栏透明</span>
+                    <span class="slider-title">搜索栏透明度</span>
                     <span class="slider-val">{{
                       parseFloat(String(searchOpacity)).toFixed(2)
                     }}</span>
@@ -1170,242 +1178,259 @@ function selectSettingsTab(tab: SettingsTab) {
                     class="settings-range-slider"
                   />
                 </div>
-              </div>
 
-              <!-- History Toggle -->
-              <div class="settings-card p-5 flex justify-between items-center">
-                <span class="font-medium text-[14px]">搜索历史</span>
-                <label class="switch-toggle">
-                  <input type="checkbox" v-model="searchHistory" />
-                  <span class="switch-slider"></span>
-                </label>
-              </div>
+                <div class="card-inner-divider"></div>
 
-              <!-- Translation Toggle -->
-              <div class="settings-card p-5 flex justify-between items-center">
-                <span class="font-medium text-[14px]">关闭翻译</span>
-                <label class="switch-toggle">
-                  <input type="checkbox" v-model="autoTranslate" />
-                  <span class="switch-slider"></span>
-                </label>
-              </div>
-
-              <!-- Suggestion Toggle -->
-              <div class="settings-card p-5 flex justify-between items-center">
-                <span class="font-medium text-[14px]">开启搜索建议</span>
-                <button
-                  class="bg-blue-500 text-white font-semibold text-xs px-4 py-1.5 rounded-lg hover:bg-blue-600 transition-colors"
-                >
-                  开启
-                </button>
-              </div>
-
-              <!-- Language selector -->
-              <div class="settings-card p-5 flex justify-between items-center">
-                <span class="font-medium text-[14px]">默认翻译</span>
-                <div class="select-box-mock">
-                  <span>Select</span>
-                  <span class="material-symbols-outlined text-[18px] opacity-40">expand_more</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- PANEL 5: APP ICONS SETTINGS -->
-            <div v-else-if="activeSidebarTab === 'icon'" class="settings-group-stack">
-              <div class="settings-card p-5 flex flex-col gap-6">
-                <!-- Icon type toggles (Default vs Circular) -->
-                <div class="flex gap-4">
-                  <button
-                    class="icon-layout-option flex-1 flex flex-col items-center gap-3 p-4 rounded-xl border border-white/5 bg-white/5"
-                    :class="{ active: iconStyle === 'default' }"
-                    @click="iconStyle = 'default'"
-                  >
-                    <div class="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center">
-                      <span class="material-symbols-outlined text-white/80">pets</span>
-                    </div>
-                    <span class="text-xs font-semibold">默认</span>
-                  </button>
-
-                  <button
-                    class="icon-layout-option flex-1 flex flex-col items-center gap-3 p-4 rounded-xl border border-white/5 bg-white/5"
-                    :class="{ active: iconStyle === 'circle' }"
-                    @click="iconStyle = 'circle'"
-                  >
-                    <div
-                      class="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center"
-                    >
-                      <span class="material-symbols-outlined text-white/80">pets</span>
-                    </div>
-                    <span class="text-xs font-semibold">圆形</span>
-                  </button>
-                </div>
-
-                <!-- Sliders for icon styles -->
-                <div class="slider-row-item">
-                  <div class="slider-meta">
-                    <span class="slider-title">图标大小</span>
-                    <span class="slider-val">{{ iconSize }} px</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="40"
-                    max="96"
-                    v-model="iconSize"
-                    class="settings-range-slider"
-                  />
-                </div>
-
-                <div class="slider-row-item">
-                  <div class="slider-meta">
-                    <span class="slider-title">图标圆角</span>
-                    <span class="slider-val">{{ iconRadius }} px</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="0"
-                    max="48"
-                    v-model="iconRadius"
-                    class="settings-range-slider"
-                  />
-                </div>
-
-                <div class="slider-row-item">
-                  <div class="slider-meta">
-                    <span class="slider-title">不透明度</span>
-                    <span class="slider-val"
-                      >{{ parseFloat(String(iconOpacity)).toFixed(2) }} %</span
-                    >
-                  </div>
-                  <input
-                    type="range"
-                    min="0.1"
-                    max="1"
-                    step="0.05"
-                    v-model="iconOpacity"
-                    class="settings-range-slider"
-                  />
-                </div>
-              </div>
-
-              <!-- Icon spacing settings -->
-              <div class="settings-card p-5 flex flex-col gap-6">
+                <!-- History Toggle -->
                 <div class="flex justify-between items-center">
-                  <span class="font-medium text-[14px]">间距</span>
-                  <div class="flex items-center gap-2">
-                    <span class="text-xs text-white/40">同步</span>
-                    <label class="switch-toggle">
-                      <input type="checkbox" v-model="syncSpacing" />
-                      <span class="switch-slider"></span>
-                    </label>
-                  </div>
-                </div>
-
-                <div class="slider-row-item">
-                  <div class="slider-meta">
-                    <span class="slider-title">图标间距</span>
-                    <span class="slider-val">{{ iconSpacing }} px</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="10"
-                    max="64"
-                    v-model="iconSpacing"
-                    class="settings-range-slider"
-                  />
-                </div>
-              </div>
-
-              <!-- Icon Labels naming settings -->
-              <div class="settings-card p-5 flex flex-col gap-6">
-                <div class="flex justify-between items-center">
-                  <span class="font-medium text-[14px]">图标名称</span>
+                  <span class="font-medium text-[14px] text-gray-800">搜索历史</span>
                   <label class="switch-toggle">
-                    <input type="checkbox" v-model="showIconName" />
+                    <input type="checkbox" v-model="searchHistory" />
                     <span class="switch-slider"></span>
                   </label>
                 </div>
 
-                <div class="slider-row-item">
-                  <div class="slider-meta">
-                    <span class="slider-title">文字大小</span>
-                    <span class="slider-val">{{ iconTextSize }} px</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="10"
-                    max="24"
-                    v-model="iconTextSize"
-                    class="settings-range-slider"
-                  />
+                <div class="card-inner-divider"></div>
+
+                <!-- Translation Toggle -->
+                <div class="flex justify-between items-center">
+                  <span class="font-medium text-[14px] text-gray-800">关闭翻译</span>
+                  <label class="switch-toggle">
+                    <input type="checkbox" v-model="autoTranslate" />
+                    <span class="switch-slider"></span>
+                  </label>
                 </div>
 
-                <div class="flex flex-col gap-2">
-                  <span class="text-xs text-white/50 font-medium">名称颜色</span>
-                  <div class="color-palette-horizontal mt-1">
-                    <button
-                      v-for="c in iconColors"
-                      :key="c"
-                      class="color-swatch-item flex items-center justify-center border border-white/10"
-                      :style="{ background: c }"
-                      @click="iconNameColor = c"
-                    >
-                      <span
-                        v-if="iconNameColor === c"
-                        class="material-symbols-outlined text-[14px]"
-                        :style="{ color: c === '#ffffff' ? '#000000' : '#ffffff' }"
-                        >done</span
-                      >
-                    </button>
-                  </div>
-                </div>
-              </div>
+                <div class="card-inner-divider"></div>
 
-              <!-- Max Width settings -->
-              <div class="settings-card p-5 flex flex-col gap-6">
-                <span class="font-medium text-[14px]">图标最大宽度</span>
-
-                <div class="flex items-center justify-between">
-                  <span class="text-xs text-white/50">单位</span>
-                  <div class="toggle-unit-bar">
-                    <button
-                      class="unit-btn"
-                      :class="{ active: iconUnit === 'px' }"
-                      @click="iconUnit = 'px'"
-                    >
-                      px
-                    </button>
-                    <button
-                      class="unit-btn"
-                      :class="{ active: iconUnit === '%' }"
-                      @click="iconUnit = '%'"
-                    >
-                      %
-                    </button>
-                  </div>
+                <!-- Suggestion Toggle -->
+                <div class="flex justify-between items-center">
+                  <span class="font-medium text-[14px] text-gray-800">开启搜索建议</span>
+                  <button
+                    class="bg-blue-500 text-white font-semibold text-xs px-4 py-1.5 rounded-lg hover:bg-blue-600 transition-colors"
+                  >
+                    开启
+                  </button>
                 </div>
 
-                <div class="slider-row-item">
-                  <input
-                    type="range"
-                    :min="iconUnit === '%' ? 50 : 600"
-                    :max="iconUnit === '%' ? 100 : 1800"
-                    :step="iconUnit === '%' ? 5 : 50"
-                    v-model="iconMaxWidth"
-                    class="settings-range-slider"
-                  />
-                  <div class="flex justify-between mt-2 text-[12px] text-white/50">
-                    <span>{{ iconMaxWidth }} {{ iconUnit }}</span>
+                <div class="card-inner-divider"></div>
+
+                <!-- Language selector -->
+                <div class="flex justify-between items-center">
+                  <span class="font-medium text-[14px] text-gray-800">默认翻译</span>
+                  <div class="select-box-mock">
+                    <span>Select</span>
+                    <span class="material-symbols-outlined text-[18px] opacity-40">expand_more</span>
                   </div>
                 </div>
               </div>
 
-              <!-- Reset Layout button -->
               <button
-                class="settings-card p-5 flex justify-center text-red-500 font-semibold hover:bg-white/5 transition-colors"
-                @click="itabStore.resetIconSettings"
+                class="settings-card p-5 flex justify-between items-center text-left hover:bg-gray-50 transition-colors"
+                type="button"
+                @click="itabStore.resetSearchBarSettings"
               >
-                重置图标布局
+                <span class="font-medium text-[14px] text-gray-800">恢复默认布局</span>
+                <span class="material-symbols-outlined text-gray-400">restart_alt</span>
               </button>
+            </div>
+
+            <!-- PANEL 5: APP ICONS SETTINGS -->
+            <div v-else-if="activeSidebarTab === 'icon'" class="settings-group-stack icon-settings-panel">
+              <div class="icon-settings-grid">
+                <div class="icon-settings-col">
+                  <div class="settings-card p-5 flex flex-col gap-6">
+                    <!-- Icon type toggles (Default vs Circular) -->
+                    <div class="flex gap-4">
+                      <button
+                        class="icon-layout-option flex-1 flex items-center justify-center gap-2 p-2 rounded-xl border border-white/5 bg-white/5"
+                        :class="{ active: iconStyle === 'default' }"
+                        @click="iconStyle = 'default'"
+                      >
+                        <div class="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center">
+                          <span class="material-symbols-outlined text-white/80">pets</span>
+                        </div>
+                        <span class="text-xs font-semibold">默认</span>
+                      </button>
+
+                      <button
+                        class="icon-layout-option flex-1 flex items-center justify-center gap-2 p-2 rounded-xl border border-white/5 bg-white/5"
+                        :class="{ active: iconStyle === 'circle' }"
+                        @click="iconStyle = 'circle'"
+                      >
+                        <div
+                          class="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center"
+                        >
+                          <span class="material-symbols-outlined text-white/80">pets</span>
+                        </div>
+                        <span class="text-xs font-semibold">圆形</span>
+                      </button>
+                    </div>
+
+                    <!-- Sliders for icon styles -->
+                    <div class="slider-row-item">
+                      <div class="slider-meta">
+                        <span class="slider-title">图标大小</span>
+                        <span class="slider-val">{{ iconSize }} px</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="40"
+                        max="96"
+                        v-model="iconSize"
+                        class="settings-range-slider"
+                      />
+                    </div>
+
+                    <div class="slider-row-item">
+                      <div class="slider-meta">
+                        <span class="slider-title">图标圆角</span>
+                        <span class="slider-val">{{ iconRadius }} px</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="0"
+                        max="48"
+                        v-model="iconRadius"
+                        class="settings-range-slider"
+                      />
+                    </div>
+
+                    <div class="slider-row-item">
+                      <div class="slider-meta">
+                        <span class="slider-title">不透明度</span>
+                        <span class="slider-val"
+                          >{{ parseFloat(String(iconOpacity)).toFixed(2) }} %</span
+                        >
+                      </div>
+                      <input
+                        type="range"
+                        min="0.1"
+                        max="1"
+                        step="0.05"
+                        v-model="iconOpacity"
+                        class="settings-range-slider"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="settings-card p-5 flex flex-col gap-6">
+                    <div class="flex justify-between items-center">
+                      <span class="font-medium text-[14px]">间距</span>
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs text-white/40">同步</span>
+                        <label class="switch-toggle">
+                          <input type="checkbox" v-model="syncSpacing" />
+                          <span class="switch-slider"></span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <div class="slider-row-item">
+                      <div class="slider-meta">
+                        <span class="slider-title">图标间距</span>
+                        <span class="slider-val">{{ iconSpacing }} px</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="10"
+                        max="64"
+                        v-model="iconSpacing"
+                        class="settings-range-slider"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="settings-card p-5 flex flex-col gap-6">
+                    <div class="flex justify-between items-center">
+                      <span class="font-medium text-[14px]">图标名称</span>
+                      <label class="switch-toggle">
+                        <input type="checkbox" v-model="showIconName" />
+                        <span class="switch-slider"></span>
+                      </label>
+                    </div>
+
+                    <div class="slider-row-item">
+                      <div class="slider-meta">
+                        <span class="slider-title">文字大小</span>
+                        <span class="slider-val">{{ iconTextSize }} px</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="10"
+                        max="24"
+                        v-model="iconTextSize"
+                        class="settings-range-slider"
+                      />
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                      <span class="text-xs text-white/50 font-medium">名称颜色</span>
+                      <div class="color-palette-horizontal mt-1">
+                        <button
+                          v-for="c in iconColors"
+                          :key="c"
+                          class="color-swatch-item flex items-center justify-center border border-white/10"
+                          :style="{ background: c }"
+                          @click="iconNameColor = c"
+                        >
+                          <span
+                            v-if="iconNameColor === c"
+                            class="material-symbols-outlined text-[14px]"
+                            :style="{ color: c === '#ffffff' ? '#000000' : '#ffffff' }"
+                            >done</span
+                          >
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="settings-card p-5 flex flex-col gap-6">
+                    <span class="font-medium text-[14px]">图标最大宽度</span>
+
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs text-white/50">单位</span>
+                      <div class="toggle-unit-bar">
+                        <button
+                          class="unit-btn"
+                          :class="{ active: iconUnit === 'px' }"
+                          @click="iconUnit = 'px'"
+                        >
+                          px
+                        </button>
+                        <button
+                          class="unit-btn"
+                          :class="{ active: iconUnit === '%' }"
+                          @click="iconUnit = '%'"
+                        >
+                          %
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="slider-row-item">
+                      <input
+                        type="range"
+                        :min="iconUnit === '%' ? 50 : 600"
+                        :max="iconUnit === '%' ? 100 : 1800"
+                        :step="iconUnit === '%' ? 5 : 50"
+                        v-model="iconMaxWidth"
+                        class="settings-range-slider"
+                      />
+                      <div class="flex justify-between mt-2 text-[12px] text-white/50">
+                        <span>{{ iconMaxWidth }} {{ iconUnit }}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button
+                    class="settings-card p-5 flex justify-center text-red-500 font-semibold hover:bg-white/5 transition-colors"
+                    @click="itabStore.resetIconSettings"
+                  >
+                    重置图标布局
+                  </button>
+                </div>
+              </div>
             </div>
 
             <!-- PANEL: DATE TIME -->
@@ -1549,19 +1574,21 @@ function selectSettingsTab(tab: SettingsTab) {
               <div class="settings-card p-5 flex flex-col gap-6">
                 <!-- darkMode toggles -->
                 <div class="flex justify-between items-center">
-                  <span class="font-medium text-[14px]">深色模式</span>
+                  <span class="font-medium text-[14px] text-gray-800">深色模式</span>
                   <label class="switch-toggle">
                     <input type="checkbox" v-model="darkMode" />
                     <span class="switch-slider"></span>
                   </label>
                 </div>
                 <div class="flex justify-between items-center">
-                  <span class="font-medium text-[14px]">跟随系统</span>
+                  <span class="font-medium text-[14px] text-gray-800">跟随系统</span>
                   <label class="switch-toggle">
                     <input type="checkbox" v-model="followSystem" />
                     <span class="switch-slider"></span>
                   </label>
                 </div>
+
+                <div class="card-inner-divider"></div>
 
                 <!-- themeColors Swatch -->
                 <div class="flex flex-col gap-2">
@@ -1587,7 +1614,7 @@ function selectSettingsTab(tab: SettingsTab) {
 
               <!-- Wallpaper settings -->
               <div class="settings-card p-5 flex flex-col gap-5">
-                <span class="font-medium text-[14px]">壁纸</span>
+                <span class="font-medium text-[14px] text-gray-800">壁纸</span>
 
                 <!-- Wallpaper preview card -->
                 <div
@@ -1643,6 +1670,8 @@ function selectSettingsTab(tab: SettingsTab) {
                   <span v-else>{{ wallpaperStatus }}</span>
                 </div>
 
+                <div class="card-inner-divider"></div>
+
                 <!-- Sliders for mask and blur -->
                 <div class="slider-row-item">
                   <div class="slider-meta">
@@ -1672,30 +1701,34 @@ function selectSettingsTab(tab: SettingsTab) {
                     class="settings-range-slider"
                   />
                 </div>
-              </div>
 
-              <!-- Auto Wallpaper -->
-              <div class="settings-card p-5 flex justify-between items-center">
-                <span class="font-medium text-[14px]">自动壁纸</span>
-                <div>
-                  <select
-                    v-model="autoWallpaper"
-                    class="bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 text-xs text-gray-700 focus:outline-none focus:border-blue-500 cursor-pointer"
-                  >
-                    <option value="none">不自动切换</option>
-                    <option value="daily">每日切换</option>
-                    <option value="hourly">每小时切换</option>
-                  </select>
+                <div class="card-inner-divider"></div>
+
+                <!-- Auto Wallpaper -->
+                <div class="flex justify-between items-center">
+                  <span class="font-medium text-[14px] text-gray-800">自动壁纸</span>
+                  <div>
+                    <select
+                      v-model="autoWallpaper"
+                      class="bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 text-xs text-gray-700 focus:outline-none focus:border-blue-500 cursor-pointer"
+                    >
+                      <option value="none">不自动切换</option>
+                      <option value="daily">每日切换</option>
+                      <option value="hourly">每小时切换</option>
+                    </select>
+                  </div>
                 </div>
-              </div>
 
-              <!-- Wallpaper Switch Button -->
-              <div class="settings-card p-5 flex justify-between items-center">
-                <span class="font-medium text-[14px]">桌面显示壁纸切换按钮</span>
-                <label class="switch-toggle">
-                  <input type="checkbox" v-model="showWallpaperSwitch" />
-                  <span class="switch-slider"></span>
-                </label>
+                <div class="card-inner-divider"></div>
+
+                <!-- Wallpaper Switch Button -->
+                <div class="flex justify-between items-center">
+                  <span class="font-medium text-[14px] text-gray-800">桌面显示壁纸切换按钮</span>
+                  <label class="switch-toggle">
+                    <input type="checkbox" v-model="showWallpaperSwitch" />
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
               </div>
             </div>
 
@@ -1908,9 +1941,7 @@ function selectSettingsTab(tab: SettingsTab) {
 
             <!-- PANEL: RESET SETTINGS -->
             <div v-else-if="activeSidebarTab === 'reset'" class="settings-group-stack">
-              <div
-                class="settings-card p-5 flex justify-between items-center bg-white border border-gray-200/50"
-              >
+              <div class="settings-card p-5 flex justify-between items-center">
                 <div class="flex flex-col gap-1 max-w-[280px]">
                   <span class="font-medium text-[14px] text-gray-800">重置设置</span>
                   <span class="text-xs text-gray-400"
@@ -1925,9 +1956,7 @@ function selectSettingsTab(tab: SettingsTab) {
                 </button>
               </div>
 
-              <div
-                class="settings-card p-5 flex justify-between items-center bg-white border border-gray-200/50"
-              >
+              <div class="settings-card p-5 flex justify-between items-center">
                 <div class="flex flex-col gap-1 max-w-[280px]">
                   <span class="font-medium text-[14px] text-gray-800">重置图标</span>
                   <span class="text-xs text-gray-400">重置您的图标成默认</span>
@@ -1942,7 +1971,7 @@ function selectSettingsTab(tab: SettingsTab) {
             </div>
 
             <!-- PLACEHOLDERS FOR OTHERS -->
-            <div v-else class="settings-card p-8 text-center text-white/40">
+            <div v-else class="settings-card p-8 text-center text-gray-400">
               <span class="material-symbols-outlined text-[48px] opacity-30">construction</span>
               <p class="mt-4 text-[14px]">该面板正在建设中...</p>
             </div>
@@ -2217,6 +2246,33 @@ function selectSettingsTab(tab: SettingsTab) {
   font-size: 14px;
   font-weight: 600;
   color: #111827;
+}
+
+.subscription-empty-state {
+  min-height: 110px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: rgba(31, 41, 55, 0.5);
+  text-align: center;
+}
+
+.subscription-empty-icon {
+  font-size: 28px;
+  color: rgba(31, 41, 55, 0.24);
+}
+
+.subscription-empty-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(31, 41, 55, 0.72);
+}
+
+.subscription-empty-desc {
+  font-size: 12px;
+  color: rgba(31, 41, 55, 0.42);
 }
 
 .rights-list-row {
@@ -2569,6 +2625,57 @@ input:checked + .switch-slider:before {
   border-color: #3b82f6;
   background: rgba(59, 130, 246, 0.08);
   color: #3b82f6;
+}
+
+.modal-content-area:has(.icon-settings-panel) {
+  overflow-y: auto;
+}
+
+.icon-settings-panel {
+  height: auto;
+  gap: 10px;
+}
+
+.icon-settings-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: stretch;
+  width: 100%;
+}
+
+.icon-settings-col {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.icon-settings-panel .settings-card {
+  border-radius: 14px;
+}
+
+.icon-settings-panel .settings-card.p-5 {
+  padding: 12px 14px !important;
+}
+
+.icon-settings-panel .gap-6 {
+  gap: 10px !important;
+}
+
+.icon-settings-panel .gap-4 {
+  gap: 8px !important;
+}
+
+.icon-settings-panel .icon-layout-option {
+  min-height: 48px;
+  padding: 8px 12px !important;
+}
+
+.icon-settings-panel .icon-layout-option .w-12 {
+  width: 28px !important;
+  height: 28px !important;
 }
 
 /* Color swatches inside list label settings */

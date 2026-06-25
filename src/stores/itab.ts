@@ -32,6 +32,7 @@ export const useItabStore = defineStore('itab', () => {
     // Settings Actions
     resetSettings: settingsStore.resetSettings,
     resetIconSettings: settingsStore.resetIconSettings,
+    resetSearchBarSettings: settingsStore.resetSearchBarSettings,
     resetConfigSettings: settingsStore.resetConfigSettings,
 
     // Sidebar Actions
