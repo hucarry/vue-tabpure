@@ -92,6 +92,14 @@ export const useItabStore = defineStore('itab', () => {
 
       layoutStore.resetAllLayoutsAndWidgets(defaultTabs)
     },
+    clearAllChannelsAndLayouts() {
+      sidebarStore.sidebarNavItems = []
+      activeTab.value = '' as TabId
+      linkStore.linksByTab = {} as any
+      widgetsByTab.value = {} as any
+      saveWidgetsByTab(widgetsByTab.value)
+      layouts.value = {} as any
+    },
     resetSelectedTabs(tabIds: TabId[], actions: Record<TabId, 'clear' | 'delete'>) {
       const tabsToDelete = tabIds.filter(id => actions[id] === 'delete')
       const tabsToClear = tabIds.filter(id => actions[id] === 'clear')

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
+import type { TabId } from '../../types/itab'
 import { useItabStore } from '../../stores/itab'
 import {
   downloadBackup,
@@ -662,6 +663,39 @@ function selectSettingsTab(tab: SettingsTab) {
   activeSidebarTab.value = tab
   if (tab === 'backup') {
     void refreshBackupStatus()
+  }
+}
+
+const isClearPanelOpen = ref(false)
+const clearPanelActions = ref<Record<string, 'clear' | 'delete' | undefined>>({})
+
+function openClearPanel() {
+  const actions: Record<string, 'clear' | 'delete' | undefined> = {}
+  itabStore.sidebarNavItems.forEach((item) => {
+    actions[item.id] = undefined
+  })
+  clearPanelActions.value = actions
+  isClearPanelOpen.value = true
+}
+
+function submitClearPanel() {
+  const tabIds = Object.keys(clearPanelActions.value) as TabId[]
+  const actions = {} as Record<TabId, 'clear' | 'delete'>
+  const hasActions = tabIds.some(id => clearPanelActions.value[id] !== undefined)
+  if (!hasActions) {
+    isClearPanelOpen.value = false
+    return
+  }
+
+  if (window.confirm('确定要对选中的频道执行清空/删除操作吗？该操作不可撤销！')) {
+    tabIds.forEach(id => {
+      const act = clearPanelActions.value[id]
+      if (act) {
+        actions[id] = act
+      }
+    })
+    itabStore.resetSelectedTabs(tabIds.filter(id => clearPanelActions.value[id] !== undefined), actions)
+    isClearPanelOpen.value = false
   }
 }
 </script>
@@ -1941,32 +1975,56 @@ function selectSettingsTab(tab: SettingsTab) {
 
             <!-- PANEL: RESET SETTINGS -->
             <div v-else-if="activeSidebarTab === 'reset'" class="settings-group-stack">
-              <div class="settings-card p-5 flex justify-between items-center">
-                <div class="flex flex-col gap-1 max-w-[280px]">
-                  <span class="font-medium text-[14px] text-gray-800">重置设置</span>
-                  <span class="text-xs text-gray-400"
-                    >重置成默认配置，如壁纸、布局，但不会重置图标</span
+              <div class="settings-card p-5 flex flex-col gap-6">
+                <!-- Reset config settings -->
+                <div class="flex justify-between items-center gap-4">
+                  <div class="flex flex-col gap-0.5 flex-1 min-w-0">
+                    <span class="font-medium text-[14px] text-gray-800">重置设置</span>
+                    <span class="text-xs text-gray-400 leading-normal"
+                      >重置成默认配置，如壁纸、布局，但不会重置图标</span
+                    >
+                  </div>
+                  <button
+                    class="btn-reset"
+                    @click="itabStore.resetConfigSettings"
                   >
+                    重置
+                  </button>
                 </div>
-                <button
-                  class="bg-blue-500 hover:bg-blue-600 text-white font-semibold text-xs px-5 py-2 rounded-lg transition-colors"
-                  @click="itabStore.resetConfigSettings"
-                >
-                  重置
-                </button>
-              </div>
 
-              <div class="settings-card p-5 flex justify-between items-center">
-                <div class="flex flex-col gap-1 max-w-[280px]">
-                  <span class="font-medium text-[14px] text-gray-800">重置图标</span>
-                  <span class="text-xs text-gray-400">重置您的图标成默认</span>
+                <div class="card-inner-divider"></div>
+
+                <!-- Reset icon layouts -->
+                <div class="flex justify-between items-center gap-4">
+                  <div class="flex flex-col gap-0.5 flex-1 min-w-0">
+                    <span class="font-medium text-[14px] text-gray-800">重置图标</span>
+                    <span class="text-xs text-gray-400 leading-normal">重置您的图标成默认</span>
+                  </div>
+                  <button
+                    class="btn-reset"
+                    @click="itabStore.resetIconSettings"
+                  >
+                    重置
+                  </button>
                 </div>
-                <button
-                  class="bg-blue-500 hover:bg-blue-600 text-white font-semibold text-xs px-5 py-2 rounded-lg transition-colors"
-                  @click="itabStore.resetIconSettings"
-                >
-                  重置
-                </button>
+
+                <div class="card-inner-divider"></div>
+
+                <!-- Delete all channels, icons and widgets -->
+                <div class="flex justify-between items-center gap-4">
+                  <div class="flex flex-col gap-0.5 flex-1 min-w-0">
+                    <span class="font-medium text-[14px] text-gray-800">清空与删除频道管理</span>
+                    <span class="text-xs text-gray-400 leading-normal"
+                      >管理各个频道的分组：可选择清空频道内容或直接删除整个频道</span
+                    >
+                  </div>
+                  <button
+                    class="btn-reset"
+                    @click="openClearPanel"
+                  >
+                    管理
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -1978,6 +2036,50 @@ function selectSettingsTab(tab: SettingsTab) {
           </main>
         </div>
       </div>
+      <!-- Pop-up clear panel modal overlay -->
+      <Transition name="fade">
+        <div v-if="isClearPanelOpen" class="clear-panel-overlay" @click.self="isClearPanelOpen = false">
+          <div class="clear-panel-modal">
+            <header class="clear-panel-header">
+              <h3 class="font-bold text-[15px] text-gray-800">清空与删除频道</h3>
+              <button class="clear-panel-close-btn" @click="isClearPanelOpen = false">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+              </button>
+            </header>
+            <p class="text-xs text-gray-400 mb-4 leading-normal">
+              请选择各个频道的操作。清空仅清除图标与组件，删除将连同频道一起移除。
+            </p>
+            <div class="clear-panel-list">
+              <div v-for="item in itabStore.sidebarNavItems" :key="item.id" class="clear-panel-item">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-[18px] text-gray-500">{{ item.icon }}</span>
+                  <span class="text-sm text-gray-700 font-medium truncate max-w-[120px]">{{ item.label }}</span>
+                </div>
+                <div class="flex border border-gray-200/80 rounded-lg overflow-hidden text-[11px] bg-white">
+                  <button
+                    class="px-3 py-1 transition-colors"
+                    :class="clearPanelActions[item.id] === 'clear' ? 'bg-amber-50 text-amber-600 font-bold' : 'text-gray-500 hover:bg-gray-50'"
+                    @click="clearPanelActions[item.id] = clearPanelActions[item.id] === 'clear' ? undefined : 'clear'"
+                  >
+                    清空
+                  </button>
+                  <button
+                    class="px-3 py-1 border-l border-gray-200/80 transition-colors"
+                    :class="clearPanelActions[item.id] === 'delete' ? 'bg-red-50 text-red-600 font-bold' : 'text-gray-500 hover:bg-gray-50'"
+                    @click="clearPanelActions[item.id] = clearPanelActions[item.id] === 'delete' ? undefined : 'delete'"
+                  >
+                    删除
+                  </button>
+                </div>
+              </div>
+            </div>
+            <footer class="clear-panel-footer">
+              <button class="clear-panel-cancel-btn" @click="isClearPanelOpen = false">取消</button>
+              <button class="clear-panel-confirm-btn" @click="submitClearPanel">确定执行</button>
+            </footer>
+          </div>
+        </div>
+      </Transition>
     </div>
   </Transition>
 </template>
@@ -2724,6 +2826,30 @@ input:checked + .switch-slider:before {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
+.btn-reset {
+  background: rgba(239, 68, 68, 0.07);
+  border: 1px solid rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  font-weight: 600;
+  font-size: 12px;
+  padding: 6px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 150ms ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.btn-reset:hover {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.3);
+  color: #dc2626;
+}
+
+.btn-reset:active {
+  background: rgba(239, 68, 68, 0.22);
+}
+
 /* Drawer Transitions */
 .drawer-enter-active,
 .drawer-leave-active {
@@ -2748,5 +2874,119 @@ input:checked + .switch-slider:before {
 }
 .drawer-leave-to .modal-container {
   transform: translateX(100%);
+}
+
+/* Pop-up clear panel modal overlay */
+.clear-panel-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 10010;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  backdrop-filter: blur(4px);
+}
+
+.clear-panel-modal {
+  width: 380px;
+  max-width: 100%;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.clear-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.clear-panel-close-btn {
+  background: transparent;
+  border: 0;
+  color: #9ca3af;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.clear-panel-close-btn:hover {
+  color: #4b5563;
+}
+
+.clear-panel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 240px;
+  overflow-y: auto;
+  margin-bottom: 20px;
+  padding-right: 4px;
+}
+
+.clear-panel-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: #f9fafb;
+  border: 1px solid rgba(0, 0, 0, 0.03);
+  border-radius: 12px;
+}
+
+.clear-panel-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.clear-panel-cancel-btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  font-size: 13px;
+  font-weight: 500;
+  color: #4b5563;
+  background: #ffffff;
+  cursor: pointer;
+  transition: all 150ms;
+}
+
+.clear-panel-cancel-btn:hover {
+  background: #f9fafb;
+}
+
+.clear-panel-confirm-btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(239, 68, 68, 0.15);
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  background: #ef4444;
+  cursor: pointer;
+  transition: all 150ms;
+}
+
+.clear-panel-confirm-btn:hover {
+  background: #dc2626;
+}
+
+/* Fade Transition */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 200ms ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
 }
 </style>
