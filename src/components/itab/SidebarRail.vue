@@ -176,6 +176,14 @@ function openEditor(item: NavItem) {
   editForm.icon = item.icon
   editForm.label = item.label
   editingItem.value = item
+  
+  const iconIdx = addIconOptions.indexOf(item.icon)
+  if (iconIdx !== -1) {
+    currentIconPage.value = Math.floor(iconIdx / 28)
+  } else {
+    currentIconPage.value = 0
+  }
+  
   closeContextMenu()
 }
 
@@ -316,14 +324,44 @@ onBeforeUnmount(() => {
           </button>
         </header>
 
+        <div class="sidebar-icon-carousel-viewport">
+          <div
+            class="sidebar-icon-carousel-track"
+            :style="{ transform: `translateX(-${currentIconPage * 100}%)` }"
+          >
+            <div
+              v-for="(page, pageIdx) in addIconPages"
+              :key="pageIdx"
+              class="sidebar-icon-grid-page"
+            >
+              <button
+                v-for="icon in page"
+                :key="icon"
+                class="sidebar-icon-option"
+                :class="{ 'sidebar-icon-option-active': editForm.icon === icon }"
+                type="button"
+                @click="editForm.icon = icon"
+              >
+                <span class="material-symbols-outlined">{{ icon }}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 分页指示器 -->
+        <div class="sidebar-icon-pagination">
+          <span
+            v-for="(page, pageIdx) in addIconPages"
+            :key="pageIdx"
+            class="sidebar-icon-pagination-dot"
+            :class="{ active: currentIconPage === pageIdx }"
+            @click="currentIconPage = pageIdx"
+          ></span>
+        </div>
+
         <label class="sidebar-editor-field">
           <span>标签</span>
           <input v-model.trim="editForm.label" maxlength="8" required />
-        </label>
-
-        <label class="sidebar-editor-field">
-          <span>图标</span>
-          <input v-model.trim="editForm.icon" maxlength="32" required placeholder="home" />
         </label>
 
         <div class="sidebar-editor-preview">
