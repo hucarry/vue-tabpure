@@ -181,6 +181,16 @@ export const useSettingsStore = defineStore('itab-settings', () => {
     settings.value.iconMaxWidth = defaultSettings.iconMaxWidth
   }
 
+  function resetSearchBarSettings() {
+    settings.value.showSearch = defaultSettings.showSearch
+    settings.value.searchHeight = defaultSettings.searchHeight
+    settings.value.searchRadius = defaultSettings.searchRadius
+    settings.value.searchOpacity = defaultSettings.searchOpacity
+    settings.value.searchHistory = defaultSettings.searchHistory
+    settings.value.autoTranslate = defaultSettings.autoTranslate
+    settings.value.searchSuggestion = defaultSettings.searchSuggestion
+  }
+
   function resetConfigSettings() {
     settings.value.newTabSearch = defaultSettings.newTabSearch
     settings.value.newTabIcon = defaultSettings.newTabIcon
@@ -227,6 +237,7 @@ export const useSettingsStore = defineStore('itab-settings', () => {
     settings,
     resetSettings,
     resetIconSettings,
+    resetSearchBarSettings,
     resetConfigSettings,
   }
 })
