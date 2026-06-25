@@ -101,11 +101,12 @@ export const useItabStore = defineStore('itab', () => {
         )
         if (remainingItems.length > 0) {
           sidebarStore.sidebarNavItems = remainingItems
+          const nextActiveTab = remainingItems[0]?.id ?? 'office'
           if (tabsToDelete.includes(activeTab.value)) {
-            activeTab.value = remainingItems[0].id
+            activeTab.value = nextActiveTab
           }
         } else {
-          const keepId = sidebarStore.sidebarNavItems[0]?.id
+          const keepId = sidebarStore.sidebarNavItems[0]?.id ?? 'office'
           sidebarStore.sidebarNavItems = sidebarStore.sidebarNavItems.filter(
             item => item.id === keepId
           )
