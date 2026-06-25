@@ -2028,6 +2028,58 @@ function submitClearPanel() {
               </div>
             </div>
 
+            <!-- PANEL 11: ABOUT -->
+            <div v-else-if="activeSidebarTab === 'about'" class="settings-group-stack">
+              <div class="settings-card p-6 flex flex-col items-center text-center gap-4">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-500 to-indigo-600 flex items-center justify-center shadow-md">
+                  <span class="material-symbols-outlined text-white text-[36px]">rocket_launch</span>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <span class="font-bold text-[18px] text-gray-800">葫芦标签页</span>
+                  <span class="text-xs text-gray-400">Version 1.0.2</span>
+                </div>
+                <p class="text-xs text-gray-500 leading-relaxed max-w-[260px]">
+                  一个轻量、高效、极简的主页扩展，支持多端数据同步、小组件布局及高自由度的外观定制。
+                </p>
+              </div>
+
+              <div class="settings-card p-5 flex flex-col gap-4">
+                <div class="flex justify-between items-center text-xs">
+                  <span class="text-gray-500 font-medium">项目名称</span>
+                  <span class="text-gray-700 font-semibold">vue-itablink</span>
+                </div>
+                <div class="card-inner-divider"></div>
+                <div class="flex justify-between items-center text-xs">
+                  <span class="text-gray-500 font-medium">技术栈</span>
+                  <span class="text-gray-700 font-semibold">Vue 3 + Vite + Pinia</span>
+                </div>
+                <div class="card-inner-divider"></div>
+                <div class="flex justify-between items-center text-xs">
+                  <span class="text-gray-500 font-medium">开源协议</span>
+                  <span class="text-gray-700 font-semibold">MIT License</span>
+                </div>
+              </div>
+
+              <div class="settings-card p-5 flex flex-col gap-4">
+                <a
+                  href="https://github.com"
+                  target="_blank"
+                  class="flex justify-between items-center text-xs text-gray-700 hover:text-blue-500 transition-colors"
+                >
+                  <span class="font-medium">GitHub 仓库</span>
+                  <span class="material-symbols-outlined text-[16px] text-gray-400">open_in_new</span>
+                </a>
+                <div class="card-inner-divider"></div>
+                <a
+                  href="mailto:support@example.com"
+                  class="flex justify-between items-center text-xs text-gray-700 hover:text-blue-500 transition-colors"
+                >
+                  <span class="font-medium">问题反馈 & 建议</span>
+                  <span class="material-symbols-outlined text-[16px] text-gray-400">mail</span>
+                </a>
+              </div>
+            </div>
+
             <!-- PLACEHOLDERS FOR OTHERS -->
             <div v-else class="settings-card p-8 text-center text-gray-400">
               <span class="material-symbols-outlined text-[48px] opacity-30">construction</span>
@@ -2222,6 +2274,23 @@ function submitClearPanel() {
   gap: 4px;
 }
 
+.sidebar-menu-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar-menu-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-menu-list::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.06);
+  border-radius: 10px;
+}
+
+.sidebar-menu-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.15);
+}
+
 .sidebar-item {
   display: flex;
   align-items: center;
@@ -2326,6 +2395,23 @@ function submitClearPanel() {
   padding: 20px 24px;
   overflow-y: auto;
   background: rgba(235, 237, 241, 0.45);
+}
+
+.modal-content-area::-webkit-scrollbar {
+  width: 5px;
+}
+
+.modal-content-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.modal-content-area::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+}
+
+.modal-content-area::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.2);
 }
 
 /* Form Styles & Cards */
