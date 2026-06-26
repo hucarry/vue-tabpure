@@ -6,6 +6,8 @@ import WidgetCardHeader from '../../components/itab/WidgetCardHeader.vue'
 import WidgetEmpty from '../../components/itab/WidgetEmpty.vue'
 import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
+import { createUniqueId } from '../../utils/id'
+import { getStorageItem, setStorageItem } from '../../utils/storageAdapter'
 
 // 接收外部传入的小组件尺寸参数（例如：1x1, 1x2, 2x1, 2x2, 2x4 等）
 const props = defineProps<{
@@ -51,7 +53,7 @@ const notes = useWidgetStorage<NoteEntry[]>(notesStorageKey, [], {
   debounce: 300,
   widgetId: props.widgetId,
 })
-const activeNoteId = ref(localStorage.getItem(activeNoteStorageKey) || notes.value[0]?.id || '')
+const activeNoteId = ref(getStorageItem(activeNoteStorageKey) || notes.value[0]?.id || '')
 if (!notes.value.some((note) => note.id === activeNoteId.value) && notes.value[0]) {
   activeNoteId.value = notes.value[0].id
 }
@@ -141,7 +143,7 @@ function saveNote() {
   if (activeNote.value) {
     activeNote.value.updatedAt = formatTimestamp(new Date())
   }
-  localStorage.setItem(activeNoteStorageKey, activeNoteId.value)
+  setStorageItem(activeNoteStorageKey, activeNoteId.value)
 }
 
 // 键盘事件监听：当按下 Enter 键（且没有同时按下 Shift 键换行）时，自动触发保存
@@ -159,7 +161,7 @@ function closeDetailPanel() {
 function selectNote(noteId: string) {
   saveNote()
   activeNoteId.value = noteId
-  localStorage.setItem(activeNoteStorageKey, noteId)
+  setStorageItem(activeNoteStorageKey, noteId)
 }
 
 function addNote() {
@@ -167,7 +169,7 @@ function addNote() {
   const now = new Date()
   const timestamp = formatTimestamp(now)
   const note: NoteEntry = {
-    id: `note_${Date.now()}`,
+    id: createUniqueId('note'),
     title: formatDateTitle(now),
     content: '',
     createdAt: timestamp,
@@ -198,7 +200,7 @@ function deleteNote(noteId: string) {
     const timestamp = formatTimestamp(now)
     notes.value = [
       {
-        id: `note_${Date.now()}`,
+        id: createUniqueId('note'),
         title: formatDateTitle(now),
         content: '',
         createdAt: timestamp,

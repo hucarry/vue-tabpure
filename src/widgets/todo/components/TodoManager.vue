@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import WidgetPanel from '../../../components/itab/WidgetPanel.vue'
+import { createUniqueId } from '../../../utils/id'
 
 interface TodoItem {
   id: string
@@ -24,7 +25,7 @@ const completedTodos = computed(() => todos.value.filter((t) => t.completed))
 function addTodo() {
   if (!newTodoText.value.trim()) return
   const item: TodoItem = {
-    id: `todo_${Date.now()}`,
+    id: createUniqueId('todo'),
     text: newTodoText.value.trim(),
     completed: false,
     priority: newPriority.value,

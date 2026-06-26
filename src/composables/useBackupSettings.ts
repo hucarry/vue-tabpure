@@ -18,6 +18,12 @@ function getErrorMessage(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback
 }
 
+function reloadAfterRestore() {
+  window.setTimeout(() => {
+    window.location.reload()
+  }, 250)
+}
+
 export function useBackupSettings() {
   const backupEmail = ref('')
   const backupPassword = ref('')
@@ -116,7 +122,8 @@ export function useBackupSettings() {
     try {
       const result = await restoreCloudBackup()
       backupLastUpdatedAt.value = result.updatedAt
-      backupStatusText.value = '已恢复云端数据，刷新页面后生效'
+      backupStatusText.value = '已恢复云端数据，正在刷新页面'
+      reloadAfterRestore()
     } catch (error) {
       backupStatusText.value = getErrorMessage(error, '恢复失败')
     } finally {
@@ -149,8 +156,9 @@ export function useBackupSettings() {
     isBackupBusy.value = true
     try {
       await importBackupFile(file)
-      backupStatusText.value = '已导入本地备份，刷新页面后生效'
+      backupStatusText.value = '已导入本地备份，正在刷新页面'
       input.value = ''
+      reloadAfterRestore()
     } catch {
       backupStatusText.value = '导入失败，文件格式不正确'
     } finally {

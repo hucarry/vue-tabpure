@@ -3,6 +3,7 @@ import { ref, computed, watch } from 'vue'
 import WidgetPanel from '../../../components/itab/WidgetPanel.vue'
 import WidgetEmpty from '../../../components/itab/WidgetEmpty.vue'
 import { useItabStore } from '../../../stores/itab'
+import { createUniqueId } from '../../../utils/id'
 
 interface BookmarkFolder {
   id: string
@@ -127,7 +128,7 @@ function addBookmark() {
   }
 
   const newItem: BookmarkItem = {
-    id: `bookmark_${Date.now()}`,
+    id: createUniqueId('bookmark'),
     folderId: newBookmarkFolderId.value,
     name: newBookmarkName.value.trim(),
     url,
@@ -198,7 +199,7 @@ function saveFolder() {
     })
   } else {
     const newFolder: BookmarkFolder = {
-      id: `folder_${Date.now()}`,
+      id: createUniqueId('folder'),
       name: newFolderName.value.trim(),
     }
     folders.value.push(newFolder)

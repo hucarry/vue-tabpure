@@ -5,6 +5,7 @@ import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
+import { createUniqueId } from '../../utils/id'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -313,7 +314,7 @@ const activeDateSchedules = computed(() => {
 function addEvent() {
   if (!newEventText.value.trim()) return
   const item: ScheduleItem = {
-    id: `event_${Date.now()}`,
+    id: createUniqueId('event'),
     time: newEventTime.value,
     text: newEventText.value.trim(),
     completed: false,

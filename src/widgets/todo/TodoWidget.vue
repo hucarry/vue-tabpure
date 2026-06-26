@@ -7,6 +7,7 @@ import WidgetCardHeader from '../../components/itab/WidgetCardHeader.vue'
 import WidgetEmpty from '../../components/itab/WidgetEmpty.vue'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
 import TodoManager from './components/TodoManager.vue'
+import { createUniqueId } from '../../utils/id'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -66,7 +67,7 @@ const newPriority = ref<'high' | 'medium' | 'low'>('medium')
 function addTodo() {
   if (!newTodoText.value.trim()) return
   const item: TodoItem = {
-    id: `todo_${Date.now()}`,
+    id: createUniqueId('todo'),
     text: newTodoText.value.trim(),
     completed: false,
     priority: newPriority.value,

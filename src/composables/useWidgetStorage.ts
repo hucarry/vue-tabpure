@@ -1,5 +1,6 @@
 import { ref, watch, type Ref } from 'vue'
 import { schemaRegistry } from '../utils/schemaRegistry'
+import { getStorageItem, setJsonStorage } from '../utils/storageAdapter'
 
 /**
  * Widget 存储选项
@@ -187,7 +188,7 @@ function loadFromStorage<T>(
       return memoryStore.get(key)
     }
 
-    const raw = localStorage.getItem(key)
+    const raw = getStorageItem(key)
     let parsed = raw !== null ? JSON.parse(raw) : defaultValue
 
     // 应用数据迁移
@@ -257,9 +258,8 @@ function saveData(key: string, value: any, driver?: 'localStorage' | 'indexedDB'
  */
 function saveToLocalStorage(key: string, value: any): void {
   try {
-    localStorage.setItem(key, JSON.stringify(value))
+    setJsonStorage(key, value)
   } catch (e) {
     console.error(`[useWidgetStorage] Failed to save to localStorage key "${key}" (Memory fallback active):`, e)
   }
 }
-

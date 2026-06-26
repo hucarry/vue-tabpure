@@ -2,9 +2,16 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import App from './App.vue'
 import './styles/main.css'
+import { hydrateStorageFromExtension } from './utils/storageAdapter'
 
-const app = createApp(App)
+async function bootstrap() {
+  await hydrateStorageFromExtension()
 
-app.use(createPinia())
+  const app = createApp(App)
 
-app.mount('#app')
+  app.use(createPinia())
+
+  app.mount('#app')
+}
+
+void bootstrap()

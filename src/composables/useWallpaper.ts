@@ -1,5 +1,6 @@
 import { computed, onMounted, shallowRef, watch } from 'vue'
 import type { ItabSettings } from '../types/itab'
+import { getStorageItem, setStorageItem } from '../utils/storageAdapter'
 
 interface WallpaperStore {
   settings: ItabSettings
@@ -87,7 +88,7 @@ export function useWallpaper(store: WallpaperStore) {
     try {
       if (!pexelsApiKey) {
         applyFallbackWallpaper(store.settings)
-        localStorage.setItem(wallpaperLastSwitchKey, String(Date.now()))
+        setStorageItem(wallpaperLastSwitchKey, String(Date.now()))
         return
       }
 
@@ -119,10 +120,10 @@ export function useWallpaper(store: WallpaperStore) {
       store.settings.wallpaperAuthor = photo.photographer
       store.settings.wallpaperAuthorUrl = photo.photographer_url
       store.settings.wallpaperDownloadUrl = photo.src.original || photo.url
-      localStorage.setItem(wallpaperLastSwitchKey, String(Date.now()))
+      setStorageItem(wallpaperLastSwitchKey, String(Date.now()))
     } catch {
       applyFallbackWallpaper(store.settings)
-      localStorage.setItem(wallpaperLastSwitchKey, String(Date.now()))
+      setStorageItem(wallpaperLastSwitchKey, String(Date.now()))
     } finally {
       isSwitchingWallpaper.value = false
     }
@@ -133,7 +134,7 @@ export function useWallpaper(store: WallpaperStore) {
       return
     }
 
-    const lastSwitch = Number(localStorage.getItem(wallpaperLastSwitchKey) || 0)
+    const lastSwitch = Number(getStorageItem(wallpaperLastSwitchKey) || 0)
     const interval = WALLPAPER_INTERVALS[store.settings.autoWallpaper as keyof typeof WALLPAPER_INTERVALS] ?? WALLPAPER_INTERVALS.daily
 
     if (Date.now() - lastSwitch >= interval) {

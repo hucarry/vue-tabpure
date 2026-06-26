@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   collectBackupData,
   parseBackupPayload,
@@ -57,5 +57,30 @@ describe('backupSync', () => {
     restoreBackupData(payload)
 
     expect(localStorage.getItem('itab-settings')).toBe('{"showSearch":false}')
+  })
+
+  it('mirrors restored data to chrome extension storage when available', () => {
+    const set = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(globalThis, 'chrome', {
+      configurable: true,
+      value: {
+        storage: {
+          local: {
+            get: vi.fn().mockResolvedValue({}),
+            set,
+          },
+        },
+      },
+    })
+
+    restoreBackupData({
+      version: 1,
+      exportedAt: '2026-06-26T00:00:00.000Z',
+      localStorage: {
+        'itab-settings': '{"showSearch":true}',
+      },
+    })
+
+    expect(set).toHaveBeenCalledWith({ 'itab-settings': '{"showSearch":true}' })
   })
 })

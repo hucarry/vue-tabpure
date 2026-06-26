@@ -5,6 +5,7 @@ import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
+import { createUniqueId } from '../../utils/id'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -205,7 +206,7 @@ function handleTimerComplete() {
     // 记录专注历史
     const now = new Date()
     const record: FocusRecord = {
-      id: `focus_${Date.now()}`,
+      id: createUniqueId('focus'),
       date: now.toISOString().split('T')[0] ?? '',
       time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
       duration: Math.round(focusDuration.value / 60),

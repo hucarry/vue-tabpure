@@ -7,6 +7,7 @@ import WidgetCardHeader from '../../components/itab/WidgetCardHeader.vue'
 import WidgetEmpty from '../../components/itab/WidgetEmpty.vue'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
+import { createUniqueId } from '../../utils/id'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -55,7 +56,7 @@ const newItemLabel = ref('')
 function addItem() {
   if (!newItemText.value.trim()) return
   const item: ClipboardItem = {
-    id: `clip_${Date.now()}`,
+    id: createUniqueId('clip'),
     text: newItemText.value.trim(),
     label: newItemLabel.value.trim() || undefined,
     createdAt: Date.now(),

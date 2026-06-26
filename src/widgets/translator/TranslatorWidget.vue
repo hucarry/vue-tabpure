@@ -5,6 +5,7 @@ import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
+import { createUniqueId } from '../../utils/id'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -208,7 +209,7 @@ function performTranslation() {
     )
     if (!isDuplicate) {
       historyList.value.unshift({
-        id: Date.now().toString(),
+        id: createUniqueId('history'),
         sourceText: query,
         targetText: result,
         sourceLang: sourceLang.value,
@@ -315,7 +316,7 @@ function addGlossaryItem() {
   if (!src || !tgt) return
 
   glossaryList.value.unshift({
-    id: Date.now().toString(),
+    id: createUniqueId('glossary'),
     sourceText: src,
     targetText: tgt,
     sourceLang: glossaryForm.value.sourceLang,

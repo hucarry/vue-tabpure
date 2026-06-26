@@ -5,6 +5,7 @@ import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
+import { createUniqueId } from '../../utils/id'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -410,7 +411,7 @@ watch(newItemName, (newVal) => {
 function addItem() {
   if (!newItemName.value.trim() || !newItemCode.value.trim()) return
   const item: FinanceItem = {
-    id: `item_${Date.now()}`,
+    id: createUniqueId('item'),
     name: newItemName.value.trim(),
     code: newItemCode.value.trim().toUpperCase(),
     type: newItemType.value,
