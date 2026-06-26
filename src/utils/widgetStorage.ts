@@ -4,6 +4,7 @@ import {
   getWidgetDefinitionId,
   widgetDefinitionsById,
 } from '../widgets/registry'
+import { getJsonStorage, setJsonStorage } from './storageAdapter'
 
 export const widgetsStorageKey = 'itab-widgets-by-tab'
 
@@ -53,19 +54,15 @@ function applySavedWidgetMap(
 
 export function loadWidgetsByTab() {
   const defaults = getDefaultWidgetsByTab()
+  const saved = getJsonStorage<unknown>(widgetsStorageKey, null)
 
-  try {
-    const raw = localStorage.getItem(widgetsStorageKey)
-    if (!raw) {
-      return cloneWidgetsByTab(defaults)
-    }
-
-    return applySavedWidgetMap(defaults, sanitizeSavedWidgets(JSON.parse(raw)))
-  } catch {
+  if (!saved) {
     return cloneWidgetsByTab(defaults)
   }
+
+  return applySavedWidgetMap(defaults, sanitizeSavedWidgets(saved))
 }
 
 export function saveWidgetsByTab(widgetsByTab: Record<TabId, WidgetId[]>) {
-  localStorage.setItem(widgetsStorageKey, JSON.stringify(widgetsByTab))
+  setJsonStorage(widgetsStorageKey, widgetsByTab)
 }

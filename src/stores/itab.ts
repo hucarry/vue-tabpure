@@ -3,9 +3,10 @@ import { useSettingsStore } from './settings'
 import { useSidebarStore } from './sidebar'
 import { useLinkStore } from './links'
 import { useLayoutStore } from './layout'
-import type { TabId } from '../types/itab'
+import type { AppLink, TabId, WidgetId } from '../types/itab'
 import { navItems } from '../data/itab'
 import { saveWidgetsByTab } from '../utils/widgetStorage'
+import type { Layout } from 'grid-layout-plus'
 
 export const useItabStore = defineStore('itab', () => {
   const settingsStore = useSettingsStore()
@@ -38,7 +39,7 @@ export const useItabStore = defineStore('itab', () => {
     // Sidebar Actions
     updateSidebarNavItem: sidebarStore.updateSidebarNavItem,
     addSidebarNavItem: sidebarStore.addSidebarNavItem,
-    
+
     // 联合 Action: 覆写删除导航逻辑以联动 activeTab 状态
     deleteSidebarNavItem(tabId: TabId) {
       sidebarStore.deleteSidebarNavItem(tabId)
@@ -46,7 +47,7 @@ export const useItabStore = defineStore('itab', () => {
         activeTab.value = sidebarStore.sidebarNavItems[0]?.id || 'office'
       }
     },
-    
+
     // 联合 Action: 覆写新建 Tab 分类逻辑，联动 links, widgets, layout 状态
     createSidebarNavItem(fields: { icon: string; label: string }) {
       const label = fields.label.trim() || '常用'
@@ -61,7 +62,11 @@ export const useItabStore = defineStore('itab', () => {
 
     // Link Actions
     updateLinkInTab: linkStore.updateLinkInTab,
-    addLinkToTab(tabId: TabId, link: any) {
+    addLinkToTab(
+      tabId: TabId,
+      link: Pick<AppLink, 'label'> &
+        Partial<Pick<AppLink, 'url' | 'iconText' | 'symbol' | 'image' | 'imageBgColor'>>,
+    ) {
       linkStore.addLinkToTab(tabId, link)
       layoutStore.repackLayout(tabId)
     },
@@ -81,11 +86,20 @@ export const useItabStore = defineStore('itab', () => {
     resetAllIconsAndWidgets() {
       sidebarStore.sidebarNavItems = navItems.map((item) => ({ ...item }))
 
-      const defaultTabs: TabId[] = ['office', 'search', 'favorite', 'games', 'shopping', 'code', 'cloud', 'school']
-      const cleanedLinks = {} as Record<TabId, any[]>
+      const defaultTabs: TabId[] = [
+        'office',
+        'search',
+        'favorite',
+        'games',
+        'shopping',
+        'code',
+        'cloud',
+        'school',
+      ]
+      const cleanedLinks = {} as Record<TabId, AppLink[]>
       defaultTabs.forEach((tabId) => {
         cleanedLinks[tabId] = [
-          { id: 'add', label: '添加图标', symbol: 'add', className: 'icon-add', isAdd: true }
+          { id: 'add', label: '添加图标', symbol: 'add', className: 'icon-add', isAdd: true },
         ]
       })
       linkStore.linksByTab = cleanedLinks
@@ -95,18 +109,18 @@ export const useItabStore = defineStore('itab', () => {
     clearAllChannelsAndLayouts() {
       sidebarStore.sidebarNavItems = []
       activeTab.value = '' as TabId
-      linkStore.linksByTab = {} as any
-      widgetsByTab.value = {} as any
+      linkStore.linksByTab = {} as Record<TabId, AppLink[]>
+      widgetsByTab.value = {} as Record<TabId, WidgetId[]>
       saveWidgetsByTab(widgetsByTab.value)
-      layouts.value = {} as any
+      layouts.value = {} as Record<TabId, Layout>
     },
     resetSelectedTabs(tabIds: TabId[], actions: Record<TabId, 'clear' | 'delete'>) {
-      const tabsToDelete = tabIds.filter(id => actions[id] === 'delete')
-      const tabsToClear = tabIds.filter(id => actions[id] === 'clear')
+      const tabsToDelete = tabIds.filter((id) => actions[id] === 'delete')
+      const tabsToClear = tabIds.filter((id) => actions[id] === 'clear')
 
       if (tabsToDelete.length > 0) {
         const remainingItems = sidebarStore.sidebarNavItems.filter(
-          item => !tabsToDelete.includes(item.id)
+          (item) => !tabsToDelete.includes(item.id),
         )
         if (remainingItems.length > 0) {
           sidebarStore.sidebarNavItems = remainingItems
@@ -117,7 +131,7 @@ export const useItabStore = defineStore('itab', () => {
         } else {
           const keepId = sidebarStore.sidebarNavItems[0]?.id ?? 'office'
           sidebarStore.sidebarNavItems = sidebarStore.sidebarNavItems.filter(
-            item => item.id === keepId
+            (item) => item.id === keepId,
           )
           if (tabsToDelete.includes(activeTab.value)) {
             activeTab.value = keepId
@@ -127,15 +141,15 @@ export const useItabStore = defineStore('itab', () => {
       }
 
       const allResetTabs = Array.from(new Set([...tabsToClear, ...tabsToDelete]))
-      allResetTabs.forEach(tabId => {
+      allResetTabs.forEach((tabId) => {
         linkStore.linksByTab[tabId] = [
-          { id: 'add', label: '添加图标', symbol: 'add', className: 'icon-add', isAdd: true }
+          { id: 'add', label: '添加图标', symbol: 'add', className: 'icon-add', isAdd: true },
         ]
         widgetsByTab.value[tabId] = []
       })
       saveWidgetsByTab(widgetsByTab.value)
 
-      allResetTabs.forEach(tabId => {
+      allResetTabs.forEach((tabId) => {
         layoutStore.repackLayout(tabId)
       })
     },

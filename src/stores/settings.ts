@@ -1,6 +1,12 @@
 import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
 import type { ItabSettings } from '../types/itab'
+import {
+  getJsonStorage,
+  getStorageItem,
+  setJsonStorage,
+  setStorageItem,
+} from '../utils/storageAdapter'
 
 export const useSettingsStore = defineStore('itab-settings', () => {
   const settingsStorageKey = 'itab-settings'
@@ -138,19 +144,14 @@ export const useSettingsStore = defineStore('itab-settings', () => {
   }
 
   function loadSettings(): ItabSettings {
-    try {
-      const raw = localStorage.getItem(settingsStorageKey)
-      const loadedSettings = raw ? mergeSavedSettings(JSON.parse(raw)) : cloneDefaultSettings()
+    const loadedSettings = mergeSavedSettings(getJsonStorage<unknown>(settingsStorageKey, null))
 
-      if (localStorage.getItem(wallpaperSwitchMigrationKey) !== '1') {
-        loadedSettings.showWallpaperSwitch = true
-        localStorage.setItem(wallpaperSwitchMigrationKey, '1')
-      }
-
-      return loadedSettings
-    } catch {
-      return cloneDefaultSettings()
+    if (getStorageItem(wallpaperSwitchMigrationKey) !== '1') {
+      loadedSettings.showWallpaperSwitch = true
+      setStorageItem(wallpaperSwitchMigrationKey, '1')
     }
+
+    return loadedSettings
   }
 
   const settings = ref<ItabSettings>(loadSettings())
@@ -158,7 +159,7 @@ export const useSettingsStore = defineStore('itab-settings', () => {
   watch(
     settings,
     (newVal) => {
-      localStorage.setItem(settingsStorageKey, JSON.stringify(newVal))
+      setJsonStorage(settingsStorageKey, newVal)
     },
     { deep: true },
   )

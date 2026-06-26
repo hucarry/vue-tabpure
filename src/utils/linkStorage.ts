@@ -1,5 +1,6 @@
 import { appLinksByTab } from '../data/itab'
 import type { AppLink, TabId } from '../types/itab'
+import { getJsonStorage, setJsonStorage } from './storageAdapter'
 
 export const linksStorageKey = 'itab-links-by-tab'
 
@@ -63,21 +64,17 @@ function sanitizeSavedLinks(value: unknown) {
 }
 
 export function loadLinksByTab() {
-  try {
-    const raw = localStorage.getItem(linksStorageKey)
-    if (!raw) {
-      return cloneLinksByTab(appLinksByTab)
-    }
-
-    return {
-      ...cloneLinksByTab(appLinksByTab),
-      ...sanitizeSavedLinks(JSON.parse(raw)),
-    } as Record<TabId, AppLink[]>
-  } catch {
+  const saved = getJsonStorage<unknown>(linksStorageKey, null)
+  if (!saved) {
     return cloneLinksByTab(appLinksByTab)
   }
+
+  return {
+    ...cloneLinksByTab(appLinksByTab),
+    ...sanitizeSavedLinks(saved),
+  } as Record<TabId, AppLink[]>
 }
 
 export function saveLinksByTab(linksByTab: Record<TabId, AppLink[]>) {
-  localStorage.setItem(linksStorageKey, JSON.stringify(linksByTab))
+  setJsonStorage(linksStorageKey, linksByTab)
 }

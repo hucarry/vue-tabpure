@@ -1,5 +1,6 @@
 import type { Layout } from 'grid-layout-plus'
 import type { TabId } from '../types/itab'
+import { getJsonStorage, setJsonStorage } from './storageAdapter'
 
 export const layoutsStorageKey = 'itab-layouts-by-tab'
 
@@ -52,21 +53,17 @@ function sanitizeSavedLayouts(value: unknown) {
 }
 
 export function loadLayoutsByTab(defaults: Record<TabId, Layout>) {
-  try {
-    const raw = localStorage.getItem(layoutsStorageKey)
-    if (!raw) {
-      return cloneLayouts(defaults)
-    }
-
-    return {
-      ...cloneLayouts(defaults),
-      ...sanitizeSavedLayouts(JSON.parse(raw)),
-    } as Record<TabId, Layout>
-  } catch {
+  const saved = getJsonStorage<unknown>(layoutsStorageKey, null)
+  if (!saved) {
     return cloneLayouts(defaults)
   }
+
+  return {
+    ...cloneLayouts(defaults),
+    ...sanitizeSavedLayouts(saved),
+  } as Record<TabId, Layout>
 }
 
 export function saveLayoutsByTab(layouts: Record<TabId, Layout>) {
-  localStorage.setItem(layoutsStorageKey, JSON.stringify(layouts))
+  setJsonStorage(layoutsStorageKey, layouts)
 }

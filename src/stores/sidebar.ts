@@ -2,50 +2,46 @@ import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
 import type { NavItem, TabId } from '../types/itab'
 import { navItems } from '../data/itab'
+import { getJsonStorage, setJsonStorage } from '../utils/storageAdapter'
 
 export const useSidebarStore = defineStore('itab-sidebar', () => {
   const sidebarNavStorageKey = 'itab-sidebar-nav-items'
 
   function loadSidebarNavItems(): NavItem[] {
-    try {
-      const raw = localStorage.getItem(sidebarNavStorageKey)
-      if (!raw) {
-        return navItems.map((item) => ({ ...item }))
-      }
-
-      const savedItems = JSON.parse(raw) as Partial<NavItem>[]
-      const validItems = savedItems
-        .filter((item): item is NavItem =>
-          Boolean(
-            item &&
-            (navItems.some((defaultItem) => defaultItem.id === item.id) ||
-              (typeof item.id === 'string' && item.id.startsWith('custom:'))) &&
-            typeof item.icon === 'string' &&
-            typeof item.label === 'string',
-          ),
-        )
-        .map((item) => ({
-          id: item.id,
-          icon:
-            item.icon.trim() ||
-            navItems.find((defaultItem) => defaultItem.id === item.id)?.icon ||
-            'apps',
-          label:
-            item.label.trim() ||
-            navItems.find((defaultItem) => defaultItem.id === item.id)?.label ||
-            item.id,
-        }))
-
-      return validItems.length > 0 ? validItems : navItems.map((item) => ({ ...item }))
-    } catch {
+    const savedItems = getJsonStorage<unknown>(sidebarNavStorageKey, null)
+    if (!Array.isArray(savedItems)) {
       return navItems.map((item) => ({ ...item }))
     }
+
+    const validItems = savedItems
+      .filter((item): item is NavItem =>
+        Boolean(
+          item &&
+          (navItems.some((defaultItem) => defaultItem.id === item.id) ||
+            (typeof item.id === 'string' && item.id.startsWith('custom:'))) &&
+          typeof item.icon === 'string' &&
+          typeof item.label === 'string',
+        ),
+      )
+      .map((item) => ({
+        id: item.id,
+        icon:
+          item.icon.trim() ||
+          navItems.find((defaultItem) => defaultItem.id === item.id)?.icon ||
+          'apps',
+        label:
+          item.label.trim() ||
+          navItems.find((defaultItem) => defaultItem.id === item.id)?.label ||
+          item.id,
+      }))
+
+    return validItems.length > 0 ? validItems : navItems.map((item) => ({ ...item }))
   }
 
   const sidebarNavItems = ref<NavItem[]>(loadSidebarNavItems())
 
   function saveSidebarNavItems() {
-    localStorage.setItem(sidebarNavStorageKey, JSON.stringify(sidebarNavItems.value))
+    setJsonStorage(sidebarNavStorageKey, sidebarNavItems.value)
   }
 
   // 声明式自动持久化

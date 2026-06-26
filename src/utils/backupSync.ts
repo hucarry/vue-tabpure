@@ -1,4 +1,5 @@
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
+import { collectStorageByPrefix, setStorageItem } from './storageAdapter'
 
 export interface ItabBackupPayload {
   version: 1
@@ -21,24 +22,10 @@ function requireSupabase() {
 }
 
 export function collectBackupData(): ItabBackupPayload {
-  const data: Record<string, string> = {}
-
-  for (let index = 0; index < localStorage.length; index += 1) {
-    const key = localStorage.key(index)
-    if (!key || !key.startsWith('itab-')) {
-      continue
-    }
-
-    const value = localStorage.getItem(key)
-    if (value !== null) {
-      data[key] = value
-    }
-  }
-
   return {
     version: 1,
     exportedAt: new Date().toISOString(),
-    localStorage: data,
+    localStorage: collectStorageByPrefix('itab-'),
   }
 }
 
@@ -49,7 +36,7 @@ export function restoreBackupData(payload: ItabBackupPayload) {
 
   Object.entries(payload.localStorage).forEach(([key, value]) => {
     if (key.startsWith('itab-')) {
-      localStorage.setItem(key, value)
+      setStorageItem(key, value)
     }
   })
 }
