@@ -213,52 +213,46 @@ const { isClearPanelOpen, clearPanelActions, openClearPanel, submitClearPanel } 
               <div class="settings-card user-info-card">
                 <div class="user-avatar-row">
                   <div class="avatar-large-wrap">
-                    <img
-                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuCUv2Ljjc64AkP--cGig7Zbi4AiCKMPjEYmnD6pm-O3DOH5HlnH09IrAM_VaOuNxFH8pnWxzIVu2g-9jz2NuaNff7RcUsTqQcrpLpzpFgB5mmsiw33tGJsmKPYqEaEoO6CBCk976FKBbgpSdoHlCpYfp5k8qt26rmSDixiUeakUghGiXzKnabzuxllt59naO1zQiENjdXdnDp8jFYkmFuQ04C5evZwrljKy2nsDEnox00VFClbvhSOaD3bCZGgwWAYUpYFaUs1yLsYG"
-                      alt="Avatar"
-                      class="avatar-large"
-                    />
+                    <span class="material-symbols-outlined avatar-large-icon">person</span>
                   </div>
-                  <button class="avatar-more-btn">
-                    <span class="material-symbols-outlined">more_horiz</span>
-                  </button>
+                  <span class="user-status-pill">{{ currentUser ? '已登录' : '未登录' }}</span>
                 </div>
 
                 <div class="info-row">
-                  <span class="info-label">昵称</span>
-                  <span class="info-value">葫芦</span>
-                  <span class="info-action">编辑</span>
+                  <span class="info-label">身份</span>
+                  <span class="info-value">本地用户</span>
+                  <span class="info-action action-dim">默认</span>
                 </div>
                 <div class="info-row">
                   <span class="info-label">邮箱</span>
-                  <span class="info-value">893522807@qq.com</span>
-                  <span class="info-action">修改</span>
+                  <span class="info-value" :class="{ 'value-dim': !currentUser?.email }">
+                    {{ currentUser?.email || '未绑定' }}
+                  </span>
+                  <span class="info-action action-dim">云同步</span>
                 </div>
                 <div class="info-row">
-                  <span class="info-label">手机</span>
-                  <span class="info-value value-dim">未绑定</span>
-                  <span class="info-action">绑定</span>
+                  <span class="info-label">数据</span>
+                  <span class="info-value">保存在当前浏览器</span>
+                  <span class="info-action action-dim">本地</span>
                 </div>
                 <div class="info-row">
-                  <span class="info-label">密码</span>
-                  <span class="info-value">••••••</span>
-                  <span class="info-action">修改</span>
-                </div>
-                <div class="info-row">
-                  <span class="info-label">微信</span>
-                  <span class="info-value">已绑定</span>
-                  <span class="info-action action-dim">解绑</span>
+                  <span class="info-label">同步</span>
+                  <span class="info-value" :class="{ 'value-dim': !currentUser }">
+                    {{ currentUser ? 'Supabase 云同步可用' : '登录后可使用云同步' }}
+                  </span>
+                  <span class="info-action" @click="selectSettingsTab('backup')">前往</span>
                 </div>
               </div>
 
-              <!-- Action Card 1 -->
               <button
                 class="settings-card action-single-card flex justify-center text-blue-400 font-semibold"
+                type="button"
+                @click="selectSettingsTab('backup')"
               >
-                同步到本地
+                打开备份与恢复
               </button>
 
-              <div class="backup-label">上次备份: 2026-06-03 10:59:55</div>
+              <div class="backup-label">上次备份: {{ formatBackupTime(backupLastUpdatedAt) }}</div>
 
               <!-- Action Card 2 -->
               <div class="settings-card flex flex-col gap-4 p-5">
@@ -848,7 +842,6 @@ const { isClearPanelOpen, clearPanelActions, openClearPanel, submitClearPanel } 
                       v-model="timeFont"
                       class="bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 text-xs text-gray-700 focus:outline-none focus:border-blue-500 cursor-pointer"
                     >
-                      <option value="HarmonyOS">HarmonyOS</option>
                       <option value="system-ui">系统默认</option>
                       <option value="serif">宋体/衬线</option>
                       <option value="monospace">等宽字体</option>
@@ -1109,8 +1102,8 @@ const { isClearPanelOpen, clearPanelActions, openClearPanel, submitClearPanel } 
                   >
                 </div>
                 <div class="flex flex-col gap-1">
-                  <span class="font-bold text-[18px] text-gray-800">葫芦标签页</span>
-                  <span class="text-xs text-gray-400">Version 1.0.2</span>
+                  <span class="font-bold text-[18px] text-gray-800">iTabLink</span>
+                  <span class="text-xs text-gray-400">Version 0.1.0</span>
                 </div>
                 <p class="text-xs text-gray-500 leading-relaxed max-w-[260px]">
                   一个轻量、高效、极简的主页扩展，支持多端数据同步、小组件布局及高自由度的外观定制。
@@ -1134,25 +1127,8 @@ const { isClearPanelOpen, clearPanelActions, openClearPanel, submitClearPanel } 
                 </div>
               </div>
 
-              <div class="settings-card p-5 flex flex-col gap-4">
-                <a
-                  href="https://github.com"
-                  target="_blank"
-                  class="flex justify-between items-center text-xs text-gray-700 hover:text-blue-500 transition-colors"
-                >
-                  <span class="font-medium">GitHub 仓库</span>
-                  <span class="material-symbols-outlined text-[16px] text-gray-400"
-                    >open_in_new</span
-                  >
-                </a>
-                <div class="card-inner-divider"></div>
-                <a
-                  href="mailto:support@example.com"
-                  class="flex justify-between items-center text-xs text-gray-700 hover:text-blue-500 transition-colors"
-                >
-                  <span class="font-medium">问题反馈 & 建议</span>
-                  <span class="material-symbols-outlined text-[16px] text-gray-400">mail</span>
-                </a>
+              <div class="settings-card p-5 text-xs text-gray-500 leading-relaxed">
+                项目支持本地配置、组件布局和云备份。仓库与反馈地址尚未配置，发布前请在关于面板中补充真实链接。
               </div>
             </div>
 
@@ -1491,24 +1467,27 @@ const { isClearPanelOpen, clearPanelActions, openClearPanel, submitClearPanel } 
 }
 
 .avatar-large-wrap {
+  display: grid;
   width: 56px;
   height: 56px;
+  place-items: center;
   border-radius: 50%;
-  overflow: hidden;
   border: 1px solid rgba(0, 0, 0, 0.08);
+  background: rgba(59, 130, 246, 0.1);
+  color: #3b82f6;
 }
 
-.avatar-large {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.avatar-large-icon {
+  font-size: 32px;
 }
 
-.avatar-more-btn {
-  background: transparent;
-  border: 0;
-  color: rgba(0, 0, 0, 0.4);
-  cursor: pointer;
+.user-status-pill {
+  border-radius: 999px;
+  background: rgba(59, 130, 246, 0.08);
+  padding: 4px 10px;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .info-row {

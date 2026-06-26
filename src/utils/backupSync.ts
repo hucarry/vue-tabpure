@@ -13,6 +13,30 @@ export interface BackupStatus {
 
 const backupTable = 'user_backups'
 
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value && typeof value === 'object' && !Array.isArray(value))
+}
+
+export function parseBackupPayload(value: unknown): ItabBackupPayload {
+  if (!isPlainRecord(value) || value.version !== 1 || !isPlainRecord(value.localStorage)) {
+    throw new Error('备份数据格式不正确')
+  }
+
+  const localStorageData: Record<string, string> = {}
+  Object.entries(value.localStorage).forEach(([key, storedValue]) => {
+    if (!key.startsWith('itab-') || typeof storedValue !== 'string') {
+      throw new Error('备份数据格式不正确')
+    }
+    localStorageData[key] = storedValue
+  })
+
+  return {
+    version: 1,
+    exportedAt: typeof value.exportedAt === 'string' ? value.exportedAt : '',
+    localStorage: localStorageData,
+  }
+}
+
 function requireSupabase() {
   if (!isSupabaseConfigured || !supabase) {
     throw new Error('请先配置 Supabase')
@@ -30,14 +54,10 @@ export function collectBackupData(): ItabBackupPayload {
 }
 
 export function restoreBackupData(payload: ItabBackupPayload) {
-  if (!payload || payload.version !== 1 || !payload.localStorage) {
-    throw new Error('备份数据格式不正确')
-  }
+  const safePayload = parseBackupPayload(payload)
 
-  Object.entries(payload.localStorage).forEach(([key, value]) => {
-    if (key.startsWith('itab-')) {
-      setStorageItem(key, value)
-    }
+  Object.entries(safePayload.localStorage).forEach(([key, value]) => {
+    setStorageItem(key, value)
   })
 }
 
@@ -143,7 +163,7 @@ export async function downloadBackup() {
   }
 
   return {
-    payload: data.data as ItabBackupPayload,
+    payload: parseBackupPayload(data.data),
     updatedAt: data.updated_at as string,
   }
 }
@@ -189,5 +209,5 @@ export function exportBackupFile() {
 
 export async function importBackupFile(file: File) {
   const text = await file.text()
-  restoreBackupData(JSON.parse(text) as ItabBackupPayload)
+  restoreBackupData(parseBackupPayload(JSON.parse(text)))
 }

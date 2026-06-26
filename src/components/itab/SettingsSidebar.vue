@@ -9,9 +9,6 @@ const emit = defineEmits<{
   select: [tab: SettingsTab]
 }>()
 
-const avatarUrl =
-  'https://lh3.googleusercontent.com/aida-public/AB6AXuCUv2Ljjc64AkP--cGig7Zbi4AiCKMPjEYmnD6pm-O3DOH5HlnH09IrAM_VaOuNxFH8pnWxzIVu2g-9jz2NuaNff7RcUsTqQcrpLpzpFgB5mmsiw33tGJsmKPYqEaEoO6CBCk976FKBbgpSdoHlCpYfp5k8qt26rmSDixiUeakUghGiXzKnabzuxllt59naO1zQiENjdXdnDp8jFYkmFuQ04C5evZwrljKy2nsDEnox00VFClbvhSOaD3bCZGgwWAYUpYFaUs1yLsYG'
-
 const sidebarItems: { tab: SettingsTab; icon: string; label: string }[] = [
   { tab: 'subscribe', icon: 'stars', label: '订阅中心' },
   { tab: 'openMethod', icon: 'open_in_new', label: '打开方式' },
@@ -36,9 +33,9 @@ const sidebarItems: { tab: SettingsTab; icon: string; label: string }[] = [
       @click="emit('select', 'user')"
     >
       <div class="user-avatar-wrap">
-        <img :src="avatarUrl" alt="用户头像" class="user-avatar" />
+        <span class="material-symbols-outlined user-avatar-icon">person</span>
       </div>
-      <span class="user-profile-name">葫芦</span>
+      <span class="user-profile-name">本地用户</span>
     </button>
 
     <div class="sidebar-divider"></div>
@@ -97,17 +94,18 @@ const sidebarItems: { tab: SettingsTab; icon: string; label: string }[] = [
 }
 
 .user-avatar-wrap {
+  display: grid;
   width: 32px;
   height: 32px;
+  place-items: center;
   border-radius: 50%;
-  overflow: hidden;
   border: 1px solid rgba(0, 0, 0, 0.08);
+  background: rgba(59, 130, 246, 0.1);
+  color: #3b82f6;
 }
 
-.user-avatar {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.user-avatar-icon {
+  font-size: 19px;
 }
 
 .user-profile-name {

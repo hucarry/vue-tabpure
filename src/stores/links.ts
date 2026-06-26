@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
 import type { TabId } from '../types/itab'
 import { loadLinksByTab, saveLinksByTab } from '../utils/linkStorage'
+import { createUniqueId } from '../utils/id'
 
 export const useLinkStore = defineStore('itab-links', () => {
   const linksByTab = ref(loadLinksByTab())
@@ -56,7 +57,7 @@ export const useLinkStore = defineStore('itab-links', () => {
       imageBgColor?: string
     },
   ) {
-    const newId = `custom_${Date.now()}`
+    const newId = createUniqueId('custom')
     const newLink = {
       id: newId,
       label: link.label,

@@ -7,6 +7,7 @@ import { generateLayout } from '../utils/layout'
 import { loadLayoutsByTab, saveLayoutsByTab } from '../utils/layoutStorage'
 import { loadWidgetsByTab, saveWidgetsByTab } from '../utils/widgetStorage'
 import { getJsonStorage, setJsonStorage } from '../utils/storageAdapter'
+import { createUniqueId } from '../utils/id'
 import { getWidgetLayoutDefinition } from '../widgets/registry'
 import { useLinkStore } from './links'
 
@@ -280,7 +281,7 @@ export const useLayoutStore = defineStore('itab-layout', () => {
   }
 
   function addWidgetToTab(tabId: TabId, widgetId: WidgetId) {
-    const instanceId = `${widgetId}#${Date.now()}`
+    const instanceId = `${widgetId}#${createUniqueId('instance')}`
     widgetsByTab.value[tabId] = [...(widgetsByTab.value[tabId] ?? []), instanceId as WidgetId]
     saveWidgetsByTab(widgetsByTab.value)
 

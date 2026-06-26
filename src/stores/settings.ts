@@ -39,7 +39,7 @@ export const useSettingsStore = defineStore('itab-settings', () => {
     showTime: true,
     timeFields: ['date', 'week', 'lunar', 'hour24', 'bold'],
     timeSize: 120,
-    timeFont: 'HarmonyOS',
+    timeFont: 'system-ui',
     timeColor: '#ffffff',
 
     // themeWallpaper defaults

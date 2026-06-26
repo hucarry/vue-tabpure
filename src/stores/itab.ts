@@ -6,6 +6,7 @@ import { useLayoutStore } from './layout'
 import type { AppLink, TabId, WidgetId } from '../types/itab'
 import { navItems } from '../data/itab'
 import { saveWidgetsByTab } from '../utils/widgetStorage'
+import { createUniqueId } from '../utils/id'
 import type { Layout } from 'grid-layout-plus'
 
 export const useItabStore = defineStore('itab', () => {
@@ -52,7 +53,7 @@ export const useItabStore = defineStore('itab', () => {
     createSidebarNavItem(fields: { icon: string; label: string }) {
       const label = fields.label.trim() || '常用'
       const icon = fields.icon.trim() || 'favorite'
-      const tabId = `custom:${Date.now()}` as TabId
+      const tabId = `custom:${createUniqueId('tab')}` as TabId
 
       sidebarStore.createSidebarNavItemRaw(tabId, icon, label)
       linkStore.initializeCustomTab(tabId)

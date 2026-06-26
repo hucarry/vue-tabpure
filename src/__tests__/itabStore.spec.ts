@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { useItabStore } from '../stores/itab'
@@ -42,7 +42,6 @@ describe('useItabStore', () => {
   })
 
   it('adds custom links before the add tile and persists them', async () => {
-    vi.spyOn(Date, 'now').mockReturnValue(12345)
     const store = useItabStore()
 
     store.addLinkToTab('search', {
@@ -52,14 +51,16 @@ describe('useItabStore', () => {
     })
 
     const ids = store.linksByTab.search.map((link) => link.id)
-    expect(ids.indexOf('custom_12345')).toBe(ids.indexOf('add') - 1)
+    const customId = store.linksByTab.search.find((link) => link.label === 'Example')?.id
+    expect(customId).toMatch(/^custom_/)
+    expect(ids.indexOf(customId!)).toBe(ids.indexOf('add') - 1)
     
     await nextTick()
     
     expect(JSON.parse(localStorage.getItem(linksStorageKey) ?? '{}').search).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          id: 'custom_12345',
+          id: customId,
           label: 'Example',
           url: 'https://example.com',
         }),

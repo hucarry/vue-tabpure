@@ -1,3 +1,5 @@
+import { createUniqueId } from './id'
+
 /**
  * Schema 配置定义
  */
@@ -35,7 +37,7 @@ export const schemaRegistry: Record<string, SchemaConfig> = {
 
         if (legacyTitle || legacyContent) {
           return [{
-            id: `note_${Date.now()}`,
+            id: createUniqueId('note'),
             title: legacyTitle || '2026-06-03',
             content: legacyContent || '双击卡片即可编辑备忘内容',
             createdAt: localStorage.getItem('itab-note-created-at') || '2026-06-04 10:44:52',
@@ -46,7 +48,7 @@ export const schemaRegistry: Record<string, SchemaConfig> = {
 
         // 都没有，创建默认备忘
         return [{
-          id: `note_${Date.now()}`,
+          id: createUniqueId('note'),
           title: '2026-06-03',
           content: '双击卡片即可编辑备忘内容',
           createdAt: '2026-06-04 10:44:52',
@@ -72,7 +74,7 @@ export const schemaRegistry: Record<string, SchemaConfig> = {
         }))
 
       return validNotes.length > 0 ? validNotes : [{
-        id: `note_${Date.now()}`,
+        id: createUniqueId('note'),
         title: '2026-06-03',
         content: '双击卡片即可编辑备忘内容',
         createdAt: '2026-06-04 10:44:52',
