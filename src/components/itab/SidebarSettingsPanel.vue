@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import type { ItabSettings } from '../../types/itab'
+import { useSettingsBindings } from '../../composables/useSettingsBindings'
 import SettingsSwitch from './SettingsSwitch.vue'
 
-const sidebarPosition = defineModel<ItabSettings['sidebarPosition']>('sidebarPosition', {
-  required: true,
-})
-const sidebarAutoHide = defineModel<boolean>('sidebarAutoHide', { required: true })
-const sidebarRememberGroup = defineModel<boolean>('sidebarRememberGroup', { required: true })
-const sidebarScrollGroup = defineModel<boolean>('sidebarScrollGroup', { required: true })
-const sidebarOpacity = defineModel<number>('sidebarOpacity', { required: true })
-const sidebarWidth = defineModel<number>('sidebarWidth', { required: true })
+const {
+  sidebarPosition,
+  sidebarAutoHide,
+  sidebarRememberGroup,
+  sidebarScrollGroup,
+  sidebarOpacity,
+  sidebarWidth,
+} = useSettingsBindings()
 </script>
 
 <template>

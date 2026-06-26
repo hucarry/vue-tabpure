@@ -2,7 +2,7 @@ export type StorageFallback<T> = T | (() => T)
 
 type ChromeStorageArea = {
   get(keys?: string | string[] | Record<string, unknown> | null): Promise<Record<string, unknown>>
-  set(items: Record<string, string>): Promise<void>
+  set(items: Record<string, unknown>): Promise<void>
 }
 
 type ChromeApi = {
@@ -20,6 +20,41 @@ function getChromeStorageLocal() {
   return chromeApi?.storage?.local ?? null
 }
 
+function getSyncMetaKey(key: string) {
+  return `itab-sync-meta:${key}`
+}
+
+function readLocalUpdatedAt(key: string) {
+  try {
+    const raw = localStorage.getItem(getSyncMetaKey(key))
+    if (!raw) {
+      return 0
+    }
+    const parsed = JSON.parse(raw) as { updatedAt?: unknown }
+    return typeof parsed.updatedAt === 'number' && Number.isFinite(parsed.updatedAt)
+      ? parsed.updatedAt
+      : 0
+  } catch {
+    return 0
+  }
+}
+
+function writeLocalUpdatedAt(key: string, updatedAt: number) {
+  try {
+    localStorage.setItem(getSyncMetaKey(key), JSON.stringify({ updatedAt }))
+  } catch {
+    // Metadata only improves merge quality; storage writes still work without it.
+  }
+}
+
+function readRemoteUpdatedAt(value: unknown) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return 0
+  }
+  const updatedAt = (value as { updatedAt?: unknown }).updatedAt
+  return typeof updatedAt === 'number' && Number.isFinite(updatedAt) ? updatedAt : 0
+}
+
 export function getStorageItem(key: string): string | null {
   try {
     return localStorage.getItem(key)
@@ -29,9 +64,13 @@ export function getStorageItem(key: string): string | null {
 }
 
 export function setStorageItem(key: string, value: string): boolean {
+  const updatedAt = Date.now()
   let didSaveLocal = false
   try {
     localStorage.setItem(key, value)
+    if (key.startsWith('itab-')) {
+      writeLocalUpdatedAt(key, updatedAt)
+    }
     didSaveLocal = true
   } catch {
     didSaveLocal = false
@@ -39,7 +78,12 @@ export function setStorageItem(key: string, value: string): boolean {
 
   const extensionStorage = getChromeStorageLocal()
   if (extensionStorage && key.startsWith('itab-')) {
-    void extensionStorage.set({ [key]: value }).catch(() => undefined)
+    void extensionStorage
+      .set({
+        [key]: value,
+        [getSyncMetaKey(key)]: { updatedAt },
+      })
+      .catch(() => undefined)
   }
 
   return didSaveLocal
@@ -71,6 +115,9 @@ export function collectStorageByPrefix(prefix: string) {
       if (!key || !key.startsWith(prefix)) {
         continue
       }
+      if (key.startsWith('itab-sync-meta:')) {
+        continue
+      }
 
       const value = getStorageItem(key)
       if (value !== null) {
@@ -93,12 +140,29 @@ export async function hydrateStorageFromExtension(prefix = 'itab-') {
   try {
     const data = await extensionStorage.get(null)
     Object.entries(data).forEach(([key, value]) => {
-      if (!key.startsWith(prefix) || typeof value !== 'string') {
+      if (!key.startsWith(prefix) || key.startsWith('itab-sync-meta:') || typeof value !== 'string') {
+        return
+      }
+
+      const remoteUpdatedAt = readRemoteUpdatedAt(data[getSyncMetaKey(key)])
+      const localValue = getStorageItem(key)
+      const localUpdatedAt = readLocalUpdatedAt(key)
+
+      if (localValue !== null && localUpdatedAt > remoteUpdatedAt) {
+        void extensionStorage
+          .set({
+            [key]: localValue,
+            [getSyncMetaKey(key)]: { updatedAt: localUpdatedAt },
+          })
+          .catch(() => undefined)
         return
       }
 
       try {
         localStorage.setItem(key, value)
+        if (remoteUpdatedAt > 0) {
+          writeLocalUpdatedAt(key, remoteUpdatedAt)
+        }
       } catch {
         // Keep startup resilient if localStorage is unavailable.
       }

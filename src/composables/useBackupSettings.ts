@@ -32,7 +32,6 @@ export function useBackupSettings() {
   const backupStatusText = ref('')
   const backupLastUpdatedAt = ref('')
   const isBackupBusy = ref(false)
-  const backupFileInputRef = ref<HTMLInputElement | null>(null)
 
   async function refreshBackupStatus() {
     if (!isSupabaseConfigured) {
@@ -144,10 +143,6 @@ export function useBackupSettings() {
     }
   }
 
-  function openBackupFilePicker() {
-    backupFileInputRef.value?.click()
-  }
-
   async function handleImportBackupFile(event: Event) {
     const input = event.target as HTMLInputElement
     const file = input.files?.[0]
@@ -179,7 +174,6 @@ export function useBackupSettings() {
     backupStatusText,
     backupLastUpdatedAt,
     isBackupBusy,
-    backupFileInputRef,
     exportBackupFile,
     refreshBackupStatus,
     handleAuthAction,
@@ -187,7 +181,6 @@ export function useBackupSettings() {
     handleUploadBackup,
     handleRestoreCloudBackup,
     handleSyncToLocal,
-    openBackupFilePicker,
     handleImportBackupFile,
     formatBackupTime,
   }

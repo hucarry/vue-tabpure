@@ -81,6 +81,9 @@ describe('backupSync', () => {
       },
     })
 
-    expect(set).toHaveBeenCalledWith({ 'itab-settings': '{"showSearch":true}' })
+    expect(set).toHaveBeenCalledWith({
+      'itab-settings': '{"showSearch":true}',
+      'itab-sync-meta:itab-settings': { updatedAt: expect.any(Number) },
+    })
   })
 })

@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import type { ItabSettings } from '../../types/itab'
+import { useSettingsBindings } from '../../composables/useSettingsBindings'
 import SettingsSwitch from './SettingsSwitch.vue'
 
-const layoutMode = defineModel<ItabSettings['layoutMode']>('layoutMode', { required: true })
-const showQuote = defineModel<boolean>('showQuote', { required: true })
+const { layoutMode, showQuote } = useSettingsBindings()
 </script>
 
 <template>

@@ -1,16 +1,18 @@
 <script setup lang="ts">
+import { useSettingsBindings } from '../../composables/useSettingsBindings'
+import { useItabStore } from '../../stores/itab'
 import SettingsSwitch from './SettingsSwitch.vue'
 
-const showSearch = defineModel<boolean>('showSearch', { required: true })
-const searchHeight = defineModel<number>('searchHeight', { required: true })
-const searchRadius = defineModel<number>('searchRadius', { required: true })
-const searchOpacity = defineModel<number>('searchOpacity', { required: true })
-const searchHistory = defineModel<boolean>('searchHistory', { required: true })
-const autoTranslate = defineModel<boolean>('autoTranslate', { required: true })
-
-const emit = defineEmits<{
-  reset: []
-}>()
+const itabStore = useItabStore()
+const {
+  showSearch,
+  searchHeight,
+  searchRadius,
+  searchOpacity,
+  searchHistory,
+  autoTranslate,
+  searchSuggestion,
+} = useSettingsBindings()
 </script>
 
 <template>
@@ -86,8 +88,11 @@ const emit = defineEmits<{
         <span class="font-medium text-[14px] text-gray-800">开启搜索建议</span>
         <button
           class="bg-blue-500 text-white font-semibold text-xs px-4 py-1.5 rounded-lg hover:bg-blue-600 transition-colors"
+          :class="{ 'bg-gray-400 hover:bg-gray-400': searchSuggestion }"
+          type="button"
+          @click="searchSuggestion = !searchSuggestion"
         >
-          开启
+          {{ searchSuggestion ? '已开启' : '开启' }}
         </button>
       </div>
 
@@ -105,7 +110,7 @@ const emit = defineEmits<{
     <button
       class="settings-card p-5 flex justify-between items-center text-left hover:bg-gray-50 transition-colors"
       type="button"
-      @click="emit('reset')"
+      @click="itabStore.resetSearchBarSettings"
     >
       <span class="font-medium text-[14px] text-gray-800">恢复默认布局</span>
       <span class="material-symbols-outlined text-gray-400">restart_alt</span>

@@ -1,19 +1,25 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import SidebarSettingsPanel from '../components/itab/SidebarSettingsPanel.vue'
+import { useItabStore } from '../stores/itab'
 
 describe('SidebarSettingsPanel', () => {
-  it('emits sidebar setting updates', async () => {
-    const wrapper = mount(SidebarSettingsPanel, {
-      props: {
-        sidebarPosition: 'left',
-        sidebarAutoHide: false,
-        sidebarRememberGroup: false,
-        sidebarScrollGroup: true,
-        sidebarOpacity: 0.13,
-        sidebarWidth: 42,
-      },
-    })
+  beforeEach(() => {
+    localStorage.clear()
+    setActivePinia(createPinia())
+  })
+
+  it('updates sidebar settings', async () => {
+    const store = useItabStore()
+    store.settings.sidebarPosition = 'left'
+    store.settings.sidebarAutoHide = false
+    store.settings.sidebarRememberGroup = false
+    store.settings.sidebarScrollGroup = true
+    store.settings.sidebarOpacity = 0.13
+    store.settings.sidebarWidth = 42
+
+    const wrapper = mount(SidebarSettingsPanel)
 
     await wrapper.findAll('button')[1]!.trigger('click')
 
@@ -28,11 +34,11 @@ describe('SidebarSettingsPanel', () => {
     await sliders[0]!.setValue(0.4)
     await sliders[1]!.setValue(56)
 
-    expect(wrapper.emitted('update:sidebarPosition')).toEqual([['right']])
-    expect(wrapper.emitted('update:sidebarAutoHide')).toEqual([[true]])
-    expect(wrapper.emitted('update:sidebarRememberGroup')).toEqual([[true]])
-    expect(wrapper.emitted('update:sidebarScrollGroup')).toEqual([[false]])
-    expect(wrapper.emitted('update:sidebarOpacity')).toEqual([[0.4]])
-    expect(wrapper.emitted('update:sidebarWidth')).toEqual([[56]])
+    expect(store.settings.sidebarPosition).toBe('right')
+    expect(store.settings.sidebarAutoHide).toBe(true)
+    expect(store.settings.sidebarRememberGroup).toBe(true)
+    expect(store.settings.sidebarScrollGroup).toBe(false)
+    expect(store.settings.sidebarOpacity).toBe(0.4)
+    expect(store.settings.sidebarWidth).toBe(56)
   })
 })

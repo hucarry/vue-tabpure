@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { useSettingsBindings } from '../../composables/useSettingsBindings'
 import SettingsSwitch from './SettingsSwitch.vue'
 
-const newTabSearch = defineModel<boolean>('newTabSearch', { required: true })
-const newTabIcon = defineModel<boolean>('newTabIcon', { required: true })
+const { newTabSearch, newTabIcon } = useSettingsBindings()
 </script>
 
 <template>

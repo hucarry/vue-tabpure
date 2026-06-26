@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   getStorageItem,
   hydrateStorageFromExtension,
@@ -9,7 +9,13 @@ describe('storageAdapter', () => {
   beforeEach(() => {
     localStorage.clear()
     vi.restoreAllMocks()
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-06-26T12:00:00.000Z'))
     Reflect.deleteProperty(globalThis, 'chrome')
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
   })
 
   it('mirrors itab-prefixed writes to chrome extension storage', () => {
@@ -30,7 +36,10 @@ describe('storageAdapter', () => {
     setStorageItem('other-key', 'ignored')
 
     expect(set).toHaveBeenCalledTimes(1)
-    expect(set).toHaveBeenCalledWith({ 'itab-settings': '{}' })
+    expect(set).toHaveBeenCalledWith({
+      'itab-settings': '{}',
+      'itab-sync-meta:itab-settings': { updatedAt: Date.now() },
+    })
   })
 
   it('hydrates itab-prefixed values from chrome extension storage', async () => {
@@ -41,6 +50,7 @@ describe('storageAdapter', () => {
           local: {
             get: vi.fn().mockResolvedValue({
               'itab-settings': '{"showSearch":false}',
+              'itab-sync-meta:itab-settings': { updatedAt: Date.now() + 1000 },
               'other-key': 'ignored',
               'itab-invalid': { bad: true },
             }),
@@ -55,5 +65,34 @@ describe('storageAdapter', () => {
     expect(getStorageItem('itab-settings')).toBe('{"showSearch":false}')
     expect(getStorageItem('other-key')).toBeNull()
     expect(getStorageItem('itab-invalid')).toBeNull()
+  })
+
+  it('keeps newer local data and pushes it back to chrome storage', async () => {
+    const set = vi.fn().mockResolvedValue(undefined)
+    setStorageItem('itab-settings', '{"showSearch":true}')
+    const localUpdatedAt = Date.now()
+
+    Object.defineProperty(globalThis, 'chrome', {
+      configurable: true,
+      value: {
+        storage: {
+          local: {
+            get: vi.fn().mockResolvedValue({
+              'itab-settings': '{"showSearch":false}',
+              'itab-sync-meta:itab-settings': { updatedAt: localUpdatedAt - 1000 },
+            }),
+            set,
+          },
+        },
+      },
+    })
+
+    await hydrateStorageFromExtension()
+
+    expect(getStorageItem('itab-settings')).toBe('{"showSearch":true}')
+    expect(set).toHaveBeenCalledWith({
+      'itab-settings': '{"showSearch":true}',
+      'itab-sync-meta:itab-settings': { updatedAt: localUpdatedAt },
+    })
   })
 })

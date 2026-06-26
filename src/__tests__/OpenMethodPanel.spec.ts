@@ -1,15 +1,21 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import OpenMethodPanel from '../components/itab/OpenMethodPanel.vue'
+import { useItabStore } from '../stores/itab'
 
 describe('OpenMethodPanel', () => {
-  it('emits model updates when toggles change', async () => {
-    const wrapper = mount(OpenMethodPanel, {
-      props: {
-        newTabSearch: false,
-        newTabIcon: true,
-      },
-    })
+  beforeEach(() => {
+    localStorage.clear()
+    setActivePinia(createPinia())
+  })
+
+  it('updates tab opening settings when toggles change', async () => {
+    const store = useItabStore()
+    store.settings.newTabSearch = false
+    store.settings.newTabIcon = true
+
+    const wrapper = mount(OpenMethodPanel)
 
     const inputs = wrapper.findAll('input[type="checkbox"]')
     expect(inputs).toHaveLength(2)
@@ -18,7 +24,7 @@ describe('OpenMethodPanel', () => {
     await searchToggle!.setValue(true)
     await iconToggle!.setValue(false)
 
-    expect(wrapper.emitted('update:newTabSearch')).toEqual([[true]])
-    expect(wrapper.emitted('update:newTabIcon')).toEqual([[false]])
+    expect(store.settings.newTabSearch).toBe(true)
+    expect(store.settings.newTabIcon).toBe(false)
   })
 })
