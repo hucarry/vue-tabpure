@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ref, watch, onMounted, nextTick } from 'vue'
+import { computePosition, flip, shift, offset } from '@floating-ui/dom'
 import type { LayoutSize } from '../../types/itab'
 
 const props = defineProps<{
@@ -17,12 +19,48 @@ const emit = defineEmits<{
 }>()
 
 const layoutOptions: LayoutSize[] = ['1x1', '1x2', '2x1', '2x2', '2x4']
+const menuRef = ref<HTMLElement | null>(null)
+const coords = ref({ x: props.x, y: props.y })
+
+async function updatePosition() {
+  if (!menuRef.value) return
+  const virtualEl = {
+    getBoundingClientRect() {
+      return {
+        width: 0,
+        height: 0,
+        x: props.x,
+        y: props.y,
+        top: props.y,
+        left: props.x,
+        right: props.x,
+        bottom: props.y,
+      }
+    },
+  }
+
+  const { x, y } = await computePosition(virtualEl, menuRef.value, {
+    placement: 'bottom-start',
+    middleware: [offset(4), flip(), shift({ padding: 8 })],
+  })
+
+  coords.value = { x, y }
+}
+
+watch(() => [props.x, props.y], () => {
+  nextTick(updatePosition)
+})
+
+onMounted(() => {
+  updatePosition()
+})
 </script>
 
 <template>
   <div
+    ref="menuRef"
     class="itab-context-menu"
-    :style="{ left: `${props.x}px`, top: `${props.y}px` }"
+    :style="{ left: `${coords.x}px`, top: `${coords.y}px` }"
     role="menu"
     @click.stop
     @contextmenu.prevent

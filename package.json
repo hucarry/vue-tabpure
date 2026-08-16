@@ -16,9 +16,12 @@
     "create-widget": "node scripts/create-widget.mjs"
   },
   "dependencies": {
+    "@floating-ui/dom": "^1.8.0",
     "@fontsource/material-icons": "^5.2.7",
     "@supabase/supabase-js": "^2.107.0",
+    "@vueuse/core": "^14.4.0",
     "grid-layout-plus": "^1.1.1",
+    "idb-keyval": "^6.3.0",
     "pinia": "^3.0.4",
     "solarlunar": "^3.1.0",
     "vue": "^3.5.32"

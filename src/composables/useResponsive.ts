@@ -1,51 +1,24 @@
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { computed } from 'vue'
+import { useWindowSize } from '@vueuse/core'
 
 export function useResponsive() {
-  const colNum = ref(12)
+  const { width } = useWindowSize()
+
+  const colNum = computed(() => {
+    const w = width.value
+    if (w >= 1340) return 12
+    if (w >= 1080) return 8
+    if (w >= 820) return 6
+    if (w >= 560) return 4
+    return 3
+  })
 
   const officeGridGap = computed(() => {
-    if (colNum.value >= 12) return 32
-    if (colNum.value >= 8) return 24
-    if (colNum.value >= 6) return 16
+    const cols = colNum.value
+    if (cols >= 12) return 32
+    if (cols >= 8) return 24
+    if (cols >= 6) return 16
     return 12
-  })
-
-  function updateColNum() {
-    const width = window.innerWidth
-    if (width >= 1340) {
-      colNum.value = 12
-    } else if (width >= 1080) {
-      colNum.value = 8
-    } else if (width >= 820) {
-      colNum.value = 6
-    } else if (width >= 560) {
-      colNum.value = 4
-    } else {
-      colNum.value = 3
-    }
-  }
-
-  // Simple debounce helper
-  let timer: number | undefined
-  function handleResize() {
-    if (timer) {
-      clearTimeout(timer)
-    }
-    timer = window.setTimeout(() => {
-      updateColNum()
-    }, 100)
-  }
-
-  onMounted(() => {
-    updateColNum()
-    window.addEventListener('resize', handleResize)
-  })
-
-  onUnmounted(() => {
-    window.removeEventListener('resize', handleResize)
-    if (timer) {
-      clearTimeout(timer)
-    }
   })
 
   return {
@@ -53,3 +26,4 @@ export function useResponsive() {
     officeGridGap,
   }
 }
+

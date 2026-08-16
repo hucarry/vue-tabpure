@@ -1,4 +1,4 @@
-import { onMounted, onUnmounted } from 'vue'
+import { useEventListener } from '@vueuse/core'
 import type { useItabStore } from '../stores/itab'
 
 export interface GlobalShortcutsOptions {
@@ -11,7 +11,7 @@ export interface GlobalShortcutsOptions {
 export function useGlobalShortcuts(options: GlobalShortcutsOptions) {
   const { itabStore, isSettingsModalOpen, isAddModalOpen, closeContextMenu } = options
 
-  function handleKeydown(event: KeyboardEvent) {
+  useEventListener(window, 'keydown', (event: KeyboardEvent) => {
     const target = event.target as HTMLElement | null
     const isInputActive =
       target &&
@@ -63,13 +63,6 @@ export function useGlobalShortcuts(options: GlobalShortcutsOptions) {
         searchInput.select()
       }
     }
-  }
-
-  onMounted(() => {
-    window.addEventListener('keydown', handleKeydown)
-  })
-
-  onUnmounted(() => {
-    window.removeEventListener('keydown', handleKeydown)
   })
 }
+

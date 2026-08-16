@@ -1,4 +1,5 @@
-import { onMounted, onUnmounted, shallowRef } from 'vue'
+import { computed } from 'vue'
+import { useDocumentVisibility } from '@vueuse/core'
 
 /**
  * Exposes the document visibility state for long-lived new-tab widgets.
@@ -6,19 +7,9 @@ import { onMounted, onUnmounted, shallowRef } from 'vue'
  * in the background, then resume when the page becomes visible again.
  */
 export function usePageVisibility() {
-  const isPageVisible = shallowRef(typeof document === 'undefined' ? true : !document.hidden)
-
-  function handleVisibilityChange() {
-    isPageVisible.value = !document.hidden
-  }
-
-  onMounted(() => {
-    document.addEventListener('visibilitychange', handleVisibilityChange)
-  })
-
-  onUnmounted(() => {
-    document.removeEventListener('visibilitychange', handleVisibilityChange)
-  })
+  const visibility = useDocumentVisibility()
+  const isPageVisible = computed(() => visibility.value === 'visible')
 
   return { isPageVisible }
 }
+

@@ -1,4 +1,6 @@
-import { onScopeDispose, ref, watch, type Ref } from 'vue'
+import { ref, watch, type Ref } from 'vue'
+import { get, set, createStore } from 'idb-keyval'
+import { watchDebounced } from '@vueuse/core'
 import { schemaRegistry } from '../utils/schemaRegistry'
 import { getStorageItem, setJsonStorage } from '../utils/storageAdapter'
 
@@ -18,79 +20,34 @@ export interface WidgetStorageOptions<T = unknown> {
   driver?: 'localStorage' | 'indexedDB'
 }
 
-/**
- * 微型原生 IndexedDB 读写适配器，已增强健壮性与异常检测
- */
 const DB_NAME = 'itab-widgets-db'
 const STORE_NAME = 'widget-store'
 
+let customStore: ReturnType<typeof createStore> | null = null
+const getCustomStore = () => {
+  if (!customStore && typeof indexedDB !== 'undefined') {
+    customStore = createStore(DB_NAME, STORE_NAME)
+  }
+  return customStore
+}
+
 let isIDBSupported = typeof indexedDB !== 'undefined'
 const memoryStore = new Map<string, unknown>()
-let databasePromise: Promise<IDBDatabase> | null = null
 
-function openDatabase(): Promise<IDBDatabase> {
-  if (!isIDBSupported) {
-    return Promise.reject(new Error('IndexedDB is not supported or marked as failed'))
+async function getIDBValue<T>(key: string): Promise<T | undefined> {
+  const store = getCustomStore()
+  if (!store || !isIDBSupported) {
+    throw new Error('IndexedDB is not supported')
   }
-  if (databasePromise) return databasePromise
-
-  databasePromise = new Promise((resolve, reject) => {
-    let settled = false
-    const request = indexedDB.open(DB_NAME, 1)
-    const timeoutId = window.setTimeout(() => {
-      if (settled) return
-      settled = true
-      isIDBSupported = false
-      databasePromise = null
-      reject(new Error('IndexedDB open timeout'))
-    }, 2000)
-
-    request.onupgradeneeded = () => {
-      if (!request.result.objectStoreNames.contains(STORE_NAME)) {
-        request.result.createObjectStore(STORE_NAME)
-      }
-    }
-    request.onsuccess = () => {
-      if (settled) return
-      settled = true
-      window.clearTimeout(timeoutId)
-      resolve(request.result)
-    }
-    request.onerror = () => {
-      if (settled) return
-      settled = true
-      window.clearTimeout(timeoutId)
-      isIDBSupported = false
-      databasePromise = null
-      reject(request.error ?? new Error('IndexedDB open failed'))
-    }
-  })
-
-  return databasePromise
+  return await get<T>(key, store)
 }
 
-function getIDBValue<T>(key: string): Promise<T | undefined> {
-  return openDatabase().then(
-    (db) =>
-      new Promise<T | undefined>((resolve, reject) => {
-        const request = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).get(key)
-        request.onsuccess = () => resolve(request.result as T | undefined)
-        request.onerror = () => reject(request.error ?? new Error('IndexedDB read failed'))
-      }),
-  )
-}
-
-function setIDBValue<T>(key: string, value: T): Promise<void> {
-  return openDatabase().then(
-    (db) =>
-      new Promise<void>((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite')
-        tx.objectStore(STORE_NAME).put(value, key)
-        tx.oncomplete = () => resolve()
-        tx.onerror = () => reject(tx.error ?? new Error('IndexedDB write failed'))
-        tx.onabort = () => reject(tx.error ?? new Error('IndexedDB write aborted'))
-      }),
-  )
+async function setIDBValue<T>(key: string, value: T): Promise<void> {
+  const store = getCustomStore()
+  if (!store || !isIDBSupported) {
+    throw new Error('IndexedDB is not supported')
+  }
+  await set(key, value, store)
 }
 
 /**
@@ -107,8 +64,8 @@ export function useWidgetStorage<T>(
     | undefined
   const processEnv = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env
   const isTest = processEnv?.NODE_ENV === 'test'
-  
-  // 判断当前驱动类型，若 IndexedDB 失败，自动降级回退到 localStorage
+
+  // 判断当前驱动类型，若 IndexedDB 失败或在测试环境中未配置，降级回退
   let activeDriver = options?.driver || 'localStorage'
   if (activeDriver === 'indexedDB' && (!isIDBSupported || isTest)) {
     activeDriver = 'localStorage'
@@ -117,14 +74,13 @@ export function useWidgetStorage<T>(
   const isIDB = activeDriver === 'indexedDB'
 
   // 1. 初始化状态
-  // 如果是 IndexedDB 驱动，首帧使用 defaultValue，后续异步覆盖；若在 localStorage，立即读取
   const data = ref<T>(isIDB ? defaultValue : loadFromStorage(finalKey, defaultValue, migrateFn)) as Ref<T>
 
   // 2. 如果是 IndexedDB，触发异步加载并附带 localStorage/Memory 容错读取
   if (isIDB) {
-    getIDBValue(finalKey)
+    getIDBValue<T>(finalKey)
       .then((val) => {
-        let parsed = val !== undefined ? (val as T) : loadFromStorage(finalKey, defaultValue, migrateFn)
+        let parsed = val !== undefined ? val : loadFromStorage(finalKey, defaultValue, migrateFn)
         if (migrateFn) {
           parsed = migrateFn(parsed)
         }
@@ -132,7 +88,6 @@ export function useWidgetStorage<T>(
       })
       .catch((err) => {
         console.warn(`[useWidgetStorage] IndexedDB read failed for key "${finalKey}", falling back to localStorage:`, err)
-        // 标记并降级
         isIDBSupported = false
         let parsed = loadFromStorage(finalKey, defaultValue, migrateFn)
         if (migrateFn) {
@@ -195,30 +150,15 @@ function setupAutoSave<T>(
   key: string,
   options?: WidgetStorageOptions<T>
 ): void {
-  let saveTimer: number | undefined
+  const saveAction = (newValue: T) => {
+    saveData(key, newValue, options?.driver)
+  }
 
-  watch(
-    data,
-    (newValue) => {
-      if (options?.debounce && options.debounce > 0) {
-        // 防抖模式
-        clearTimeout(saveTimer)
-        saveTimer = window.setTimeout(() => {
-          saveData(key, newValue, options.driver)
-        }, options.debounce)
-      } else {
-        // 立即保存
-        saveData(key, newValue, options?.driver)
-      }
-    },
-    { deep: true },
-  )
-
-  onScopeDispose(() => {
-    if (saveTimer !== undefined) {
-      window.clearTimeout(saveTimer)
-    }
-  })
+  if (options?.debounce && options.debounce > 0) {
+    watchDebounced(data, saveAction, { deep: true, debounce: options.debounce })
+  } else {
+    watch(data, saveAction, { deep: true })
+  }
 }
 
 /**
@@ -227,7 +167,7 @@ function setupAutoSave<T>(
 function saveData(key: string, value: unknown, driver?: 'localStorage' | 'indexedDB'): void {
   const processEnv = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env
   const isTest = processEnv?.NODE_ENV === 'test'
-  
+
   // 更新内存缓存，保持数据最新
   memoryStore.set(key, value)
 

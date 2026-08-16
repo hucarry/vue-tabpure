@@ -1,36 +1,27 @@
-import { onMounted, onUnmounted } from 'vue'
+import { onKeyStroke, useEventListener } from '@vueuse/core'
 
 interface HomepageEditingStore {
   isEditingHomepage: boolean
 }
 
 export function useHomepageEditingExit(store: HomepageEditingStore) {
-  function handleGlobalClick(event: MouseEvent) {
+  useEventListener(window, 'click', (event: MouseEvent) => {
     if (!store.isEditingHomepage) return
 
-    const target = event.target as HTMLElement
-    const clickedGridItem = target.closest('.office-grid-item')
-    const clickedContextMenu = target.closest('.itab-context-menu')
-    const clickedModal = target.closest('.modal-container')
+    const target = event.target as HTMLElement | null
+    const clickedGridItem = target?.closest?.('.office-grid-item')
+    const clickedContextMenu = target?.closest?.('.itab-context-menu')
+    const clickedModal = target?.closest?.('.modal-container')
 
     if (!clickedGridItem && !clickedContextMenu && !clickedModal) {
       store.isEditingHomepage = false
     }
-  }
+  }, { capture: true })
 
-  function handleGlobalKeydown(event: KeyboardEvent) {
-    if (event.key === 'Escape' && store.isEditingHomepage) {
+  onKeyStroke('Escape', () => {
+    if (store.isEditingHomepage) {
       store.isEditingHomepage = false
     }
-  }
-
-  onMounted(() => {
-    window.addEventListener('keydown', handleGlobalKeydown)
-    window.addEventListener('click', handleGlobalClick, true)
-  })
-
-  onUnmounted(() => {
-    window.removeEventListener('keydown', handleGlobalKeydown)
-    window.removeEventListener('click', handleGlobalClick, true)
   })
 }
+
