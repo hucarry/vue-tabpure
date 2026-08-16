@@ -7,7 +7,7 @@ export interface SchemaConfig {
   /** 当前版本号 */
   version: number
   /** 数据迁移逻辑 */
-  migrate?: (oldData: any) => any
+  migrate?: (oldData: unknown) => unknown
 }
 
 /**
@@ -17,19 +17,19 @@ export interface SchemaConfig {
 export const schemaRegistry: Record<string, SchemaConfig> = {
   'itab-todo-list': {
     version: 1,
-    migrate: (oldData: any) => oldData,
+    migrate: (oldData: unknown) => oldData,
   },
   'itab-bookmarks-folders': {
     version: 1,
-    migrate: (oldData: any) => oldData,
+    migrate: (oldData: unknown) => oldData,
   },
   'itab-bookmarks-items': {
     version: 1,
-    migrate: (oldData: any) => oldData,
+    migrate: (oldData: unknown) => oldData,
   },
   'itab-notes': {
     version: 1,
-    migrate: (old: any) => {
+    migrate: (old: unknown) => {
       // 情况 1：空数据 -> 尝试从旧版单条备忘迁移
       if (!Array.isArray(old) || old.length === 0) {
         const legacyTitle = localStorage.getItem('itab-note-date')
@@ -58,19 +58,21 @@ export const schemaRegistry: Record<string, SchemaConfig> = {
       }
 
       // 情况 2：数组数据 -> 确保所有 note 都有 pinned 字段并过滤无效数据
-      const validNotes = old
-        .filter(
-          (note: any) =>
-            note &&
-            typeof note.id === 'string' &&
-            typeof note.title === 'string' &&
-            typeof note.content === 'string' &&
-            typeof note.createdAt === 'string' &&
-            typeof note.updatedAt === 'string',
-        )
-        .map((note: any) => ({
+      const validNotes = (Array.isArray(old) ? old : [])
+        .filter((note): note is Record<string, unknown> => {
+          if (!note || typeof note !== 'object' || Array.isArray(note)) return false
+          const candidate = note as Record<string, unknown>
+          return (
+            typeof candidate.id === 'string' &&
+            typeof candidate.title === 'string' &&
+            typeof candidate.content === 'string' &&
+            typeof candidate.createdAt === 'string' &&
+            typeof candidate.updatedAt === 'string'
+          )
+        })
+        .map((note) => ({
           ...note,
-          pinned: note.pinned ?? false
+          pinned: Boolean(note.pinned),
         }))
 
       return validNotes.length > 0 ? validNotes : [{
@@ -85,22 +87,22 @@ export const schemaRegistry: Record<string, SchemaConfig> = {
   },
   'itab-woodenfish-config': {
     version: 1,
-    migrate: (oldData: any) => oldData,
+    migrate: (oldData: unknown) => oldData,
   },
   'itab-weather-city': {
     version: 1,
-    migrate: (oldData: any) => oldData,
+    migrate: (oldData: unknown) => oldData,
   },
   'itab-offwork-config': {
     version: 1,
-    migrate: (oldData: any) => oldData,
+    migrate: (oldData: unknown) => oldData,
   },
   'itab-calendar-events': {
     version: 1,
-    migrate: (oldData: any) => oldData,
+    migrate: (oldData: unknown) => oldData,
   },
   'itab-pomodoro-history': {
     version: 1,
-    migrate: (oldData: any) => oldData,
+    migrate: (oldData: unknown) => oldData,
   },
 }

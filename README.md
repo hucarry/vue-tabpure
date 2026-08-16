@@ -2,6 +2,8 @@
 
 iTabLink is a Vue 3 + Vite custom new tab page packaged as a Microsoft Edge extension.
 
+For handoff and long-term maintenance conventions, see [docs/maintenance-guide.md](docs/maintenance-guide.md).
+
 ## Recommended IDE Setup
 
 [VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
@@ -55,4 +57,10 @@ The extension package is generated in `dist/`.
 
 ```sh
 npm run test:unit
+```
+
+### Verify Before Handoff
+
+```sh
+npm run verify
 ```

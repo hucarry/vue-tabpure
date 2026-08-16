@@ -5,6 +5,7 @@ import WidgetShell from '../../components/itab/WidgetShell.vue'
 import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
+import { usePageVisibility } from '../../composables/usePageVisibility'
 import {
   applyGoldPriceUpdates,
   cloneGoldData,
@@ -26,6 +27,8 @@ const props = defineProps<{
 
 const title = '今日金价'
 const showDetail = ref(false)
+const { isPageVisible } = usePageVisibility()
+let sinaHeaderRuleRegistered = false
 
 // 存储持仓和配置数据
 const goldData = useWidgetStorage<GoldItem[]>('itab-gold-market-data', cloneGoldData(), {
@@ -54,7 +57,7 @@ const safeHoldingsBuyPrice = computed(() => sanitizePositiveNumber(holdingsBuyPr
 
 // 当前选中的主打展示项，默认是Au9999
 const activeItem = computed((): GoldItem => {
-  const found = goldData.value.find(item => item.id === 'AU9999')
+  const found = goldData.value.find((item) => item.id === 'AU9999')
   if (found) return found
   const first = goldData.value[0]
   if (first) return first
@@ -81,6 +84,7 @@ const profitRate = computed(() => {
 
 // 注入 chrome declarativeNetRequest 规则修改请求头以允许新浪API
 function registerSinaHeaderRule() {
+  if (sinaHeaderRuleRegistered) return
   type ChromeWithDeclarativeNetRequest = Window & {
     chrome?: {
       declarativeNetRequest?: {
@@ -108,19 +112,23 @@ function registerSinaHeaderRule() {
               {
                 header: 'Referer',
                 operation: 'set',
-                value: 'https://finance.sina.com.cn'
-              }
-            ]
+                value: 'https://finance.sina.com.cn',
+              },
+            ],
           },
           condition: {
             urlFilter: '*://*.sinajs.cn/*',
-            resourceTypes: ['xmlhttprequest']
-          }
-        }
-      ]
-    }).catch((err: any) => {
-      console.error('Failed to update declarativeNetRequest rules:', err)
+            resourceTypes: ['xmlhttprequest'],
+          },
+        },
+      ],
     })
+      .then(() => {
+        sinaHeaderRuleRegistered = true
+      })
+      .catch((err: unknown) => {
+        console.warn('新浪行情请求头规则注册失败，将继续使用缓存数据:', err)
+      })
   }
 }
 
@@ -130,9 +138,22 @@ function simulateFluctuations() {
 }
 
 // 抓取新浪真实金价
+let requestController: AbortController | null = null
+let consecutiveFailures = 0
+let lastFailureLogAt = 0
+
 async function fetchSinaGoldPrices() {
+  requestController?.abort()
+  requestController = new AbortController()
+  let timeoutId: number | undefined
+
   try {
-    const response = await fetch('https://hq.sinajs.cn/list=gds_AU9999,gds_AUTD,hf_XAU')
+    timeoutId = window.setTimeout(() => requestController?.abort(), 5000)
+    const response = await fetch('https://hq.sinajs.cn/list=gds_AU9999,gds_AUTD,hf_XAU', {
+      signal: requestController.signal,
+      credentials: 'omit',
+      cache: 'no-store',
+    })
     if (!response.ok) throw new Error('Network error')
 
     const text = await response.text()
@@ -141,42 +162,80 @@ async function fetchSinaGoldPrices() {
       throw new Error('No valid gold prices in response')
     }
     goldData.value = applyGoldPriceUpdates(goldData.value, updates)
-  } catch (err: any) {
-    console.warn('无法获取新浪实时金价，切换到模拟/缓存数据:', err)
+    consecutiveFailures = 0
+    return true
+  } catch (error: unknown) {
+    if (error instanceof DOMException && error.name === 'AbortError') return false
+    consecutiveFailures += 1
+    const now = Date.now()
+    if (now - lastFailureLogAt > 300000) {
+      lastFailureLogAt = now
+      console.warn('新浪行情暂时不可用，已切换到缓存/模拟数据:', error)
+    }
     simulateFluctuations()
+    return false
+  } finally {
+    if (timeoutId !== undefined) window.clearTimeout(timeoutId)
   }
 }
 
 // 定时更新
 let timer: number | undefined
+let lifecycleToken = 0
+
+function getNextUpdateDelay() {
+  if (apiSource.value !== 'sina' || consecutiveFailures === 0) return 15000
+  return Math.min(300000, 15000 * 2 ** Math.min(consecutiveFailures, 4))
+}
+
+function scheduleNextUpdate(token: number, delay: number) {
+  timer = window.setTimeout(async () => {
+    timer = undefined
+    await updateMarketData()
+    if (token === lifecycleToken) {
+      scheduleNextUpdate(token, getNextUpdateDelay())
+    }
+  }, delay)
+}
 
 function startUpdateTimer() {
   stopUpdateTimer()
-  updateMarketData()
-  timer = window.setInterval(() => {
-    updateMarketData()
-  }, 15000)
+  const token = lifecycleToken
+  void updateMarketData().then(() => {
+    if (token === lifecycleToken) {
+      scheduleNextUpdate(token, getNextUpdateDelay())
+    }
+  })
 }
 
 function stopUpdateTimer() {
-  if (timer) {
-    clearInterval(timer)
+  lifecycleToken += 1
+  requestController?.abort()
+  requestController = null
+  if (timer !== undefined) {
+    window.clearTimeout(timer)
     timer = undefined
   }
 }
 
-function updateMarketData() {
+async function updateMarketData() {
   if (apiSource.value === 'sina') {
-    fetchSinaGoldPrices()
+    return fetchSinaGoldPrices()
   } else {
     simulateFluctuations()
+    consecutiveFailures = 0
+    return true
   }
 }
 
 // 监听 API 源配置切换，立即刷新
-watch(apiSource, () => {
+watch([apiSource, isPageVisible], () => {
   apiSource.value = sanitizeApiSource(apiSource.value)
-  updateMarketData()
+  if (isPageVisible.value) {
+    startUpdateTimer()
+  } else {
+    stopUpdateTimer()
+  }
 })
 
 function normalizeHoldings() {
@@ -186,7 +245,7 @@ function normalizeHoldings() {
 
 onMounted(() => {
   registerSinaHeaderRule()
-  startUpdateTimer()
+  if (isPageVisible.value) startUpdateTimer()
 })
 
 onUnmounted(() => {
@@ -230,15 +289,17 @@ function getSvgPath(history: number[]): string {
         <!-- 1x2 扁长尺寸 -->
         <template #1x2>
           <div class="gold-tile-1x2">
-            <div 
-              v-for="item in goldData.slice(0, 2)" 
-              :key="item.id" 
+            <div
+              v-for="item in goldData.slice(0, 2)"
+              :key="item.id"
               class="gold-sub-item"
               :class="item.changePercent >= 0 ? 'up' : 'down'"
             >
               <span class="sub-name">{{ item.id }}</span>
               <span class="sub-price">{{ item.price.toFixed(1) }}</span>
-              <span class="sub-pct">{{ item.changePercent >= 0 ? '+' : '' }}{{ item.changePercent }}%</span>
+              <span class="sub-pct"
+                >{{ item.changePercent >= 0 ? '+' : '' }}{{ item.changePercent }}%</span
+              >
             </div>
           </div>
         </template>
@@ -246,9 +307,9 @@ function getSvgPath(history: number[]): string {
         <!-- 2x1 窄高尺寸 -->
         <template #2x1>
           <div class="gold-tile-2x1">
-            <div 
-              v-for="item in goldData" 
-              :key="item.id" 
+            <div
+              v-for="item in goldData"
+              :key="item.id"
               class="gold-row"
               :class="item.changePercent >= 0 ? 'up' : 'down'"
             >
@@ -257,7 +318,9 @@ function getSvgPath(history: number[]): string {
               </div>
               <div class="row-values">
                 <span class="row-price">{{ item.price.toFixed(1) }}</span>
-                <span class="row-pct">{{ item.changePercent >= 0 ? '+' : '' }}{{ item.changePercent }}%</span>
+                <span class="row-pct"
+                  >{{ item.changePercent >= 0 ? '+' : '' }}{{ item.changePercent }}%</span
+                >
               </div>
             </div>
           </div>
@@ -272,17 +335,20 @@ function getSvgPath(history: number[]): string {
                 <span class="material-symbols-outlined">settings</span>
               </button>
             </header>
-            
+
             <div class="prices-container">
-              <div 
-                v-for="item in goldData" 
-                :key="item.id" 
+              <div
+                v-for="item in goldData"
+                :key="item.id"
                 class="price-card"
                 :class="item.changePercent >= 0 ? 'up' : 'down'"
               >
                 <div class="card-left">
                   <span class="card-name">{{ item.name }}</span>
-                  <span class="card-price">{{ item.price.toFixed(2) }} <small class="unit">{{ item.unit.split('/')[1] }}</small></span>
+                  <span class="card-price"
+                    >{{ item.price.toFixed(2) }}
+                    <small class="unit">{{ item.unit.split('/')[1] }}</small></span
+                  >
                 </div>
                 <div class="card-right">
                   <svg class="mini-chart" viewBox="0 0 70 18">
@@ -315,9 +381,9 @@ function getSvgPath(history: number[]): string {
                 </button>
               </header>
               <div class="prices-list-full">
-                <div 
-                  v-for="item in goldData" 
-                  :key="item.id" 
+                <div
+                  v-for="item in goldData"
+                  :key="item.id"
                   class="full-price-row"
                   :class="item.changePercent >= 0 ? 'up' : 'down'"
                 >
@@ -336,7 +402,9 @@ function getSvgPath(history: number[]): string {
                   </svg>
                   <div class="full-val-col">
                     <span class="main-price">{{ item.price.toFixed(2) }}</span>
-                    <span class="main-pct">{{ item.changePercent >= 0 ? '+' : '' }}{{ item.changePercent }}%</span>
+                    <span class="main-pct"
+                      >{{ item.changePercent >= 0 ? '+' : '' }}{{ item.changePercent }}%</span
+                    >
                   </div>
                 </div>
               </div>
@@ -351,11 +419,27 @@ function getSvgPath(history: number[]): string {
                 <div class="calc-row-inputs">
                   <div class="calc-field">
                     <label>持有重量 (克)</label>
-                    <input v-model.number="holdingsWeight" type="number" min="0" step="0.01" class="calc-input" placeholder="持仓克数" @change="normalizeHoldings" />
+                    <input
+                      v-model.number="holdingsWeight"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      class="calc-input"
+                      placeholder="持仓克数"
+                      @change="normalizeHoldings"
+                    />
                   </div>
                   <div class="calc-field">
                     <label>买入均价 (元/克)</label>
-                    <input v-model.number="holdingsBuyPrice" type="number" min="0" step="0.01" class="calc-input" placeholder="持仓均价" @change="normalizeHoldings" />
+                    <input
+                      v-model.number="holdingsBuyPrice"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      class="calc-input"
+                      placeholder="持仓均价"
+                      @change="normalizeHoldings"
+                    />
                   </div>
                 </div>
                 <div class="calc-results">
@@ -367,7 +451,9 @@ function getSvgPath(history: number[]): string {
                     <span class="result-label">累计净收益</span>
                     <span class="result-val" :class="totalProfit >= 0 ? 'up' : 'down'">
                       {{ totalProfit >= 0 ? '+' : '' }}¥{{ totalProfit }}
-                      <small class="rate">({{ profitRate >= 0 ? '+' : '' }}{{ profitRate }}%)</small>
+                      <small class="rate"
+                        >({{ profitRate >= 0 ? '+' : '' }}{{ profitRate }}%)</small
+                      >
                     </span>
                   </div>
                 </div>
@@ -397,11 +483,27 @@ function getSvgPath(history: number[]): string {
             <h3 class="section-title">我的黄金持仓</h3>
             <div class="form-group">
               <label class="form-label">持仓重量 (克)</label>
-              <input v-model.number="holdingsWeight" type="number" min="0" step="0.01" class="form-input" placeholder="输入持有克数" @change="normalizeHoldings" />
+              <input
+                v-model.number="holdingsWeight"
+                type="number"
+                min="0"
+                step="0.01"
+                class="form-input"
+                placeholder="输入持有克数"
+                @change="normalizeHoldings"
+              />
             </div>
             <div class="form-group">
               <label class="form-label">买入均价 (元/克)</label>
-              <input v-model.number="holdingsBuyPrice" type="number" min="0" step="0.01" class="form-input" placeholder="输入买入平均单价" @change="normalizeHoldings" />
+              <input
+                v-model.number="holdingsBuyPrice"
+                type="number"
+                min="0"
+                step="0.01"
+                class="form-input"
+                placeholder="输入买入平均单价"
+                @change="normalizeHoldings"
+              />
             </div>
           </div>
         </section>
@@ -631,7 +733,8 @@ function getSvgPath(history: number[]): string {
   height: 100%;
   gap: 16px;
 }
-.panel-left, .panel-right {
+.panel-left,
+.panel-right {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -813,7 +916,8 @@ function getSvgPath(history: number[]): string {
   font-size: 12px;
   opacity: 0.8;
 }
-.form-select, .form-input {
+.form-select,
+.form-input {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 6px;
@@ -821,7 +925,8 @@ function getSvgPath(history: number[]): string {
   color: #fff;
   font-size: 13px;
 }
-.form-select:focus, .form-input:focus {
+.form-select:focus,
+.form-input:focus {
   border-color: #fbbf24;
   outline: none;
 }

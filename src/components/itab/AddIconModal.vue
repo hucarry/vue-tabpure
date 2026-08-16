@@ -141,6 +141,8 @@ const activeSidebarTab = ref<'widget' | 'nav' | 'custom'>('widget')
 
 const {
   officialIconUrl,
+  uploadedIconUrl,
+  uploadError,
   customName,
   customUrl,
   customIconText,
@@ -151,8 +153,37 @@ const {
   resetForAdd,
   resetForEdit,
   fetchIcon,
+  selectUploadedIcon,
   buildPayload,
 } = useCustomIconForm()
+
+const uploadInputRef = ref<HTMLInputElement | null>(null)
+const isCustomSubmitDisabled = computed(
+  () =>
+    !customName.value ||
+    !customUrl.value ||
+    (iconType.value === 'image' && !uploadedIconUrl.value),
+)
+
+function openUploadPicker() {
+  uploadInputRef.value?.click()
+}
+
+function handleUploadCardClick() {
+  iconType.value = 'image'
+  if (!uploadedIconUrl.value) {
+    openUploadPicker()
+  }
+}
+
+function handleUploadChange(event: Event) {
+  const target = event.target as HTMLInputElement
+  const file = target.files?.[0]
+  if (file) {
+    selectUploadedIcon(file)
+  }
+  target.value = ''
+}
 
 // Watch opening / editingLink change to prefill custom tab
 watch(
@@ -547,14 +578,44 @@ function handleAddWidget(widgetId: WidgetId) {
                         <div
                           class="preview-option-card upload-trigger"
                           :class="{ selected: iconType === 'image' }"
-                          @click="iconType = 'image'"
+                          @click="handleUploadCardClick"
                         >
-                          <div class="preview-box upload-box squircle-preview-box">
-                            <span class="material-symbols-outlined">add</span>
+                          <div
+                            class="preview-box upload-box squircle-preview-box"
+                            :class="{ 'has-uploaded-image': uploadedIconUrl }"
+                            :style="uploadedIconUrl ? { background: selectedColor } : undefined"
+                          >
+                            <img
+                              v-if="uploadedIconUrl"
+                              :src="uploadedIconUrl"
+                              alt="上传图标"
+                              class="uploaded-preview-img"
+                              draggable="false"
+                            />
+                            <span v-else class="material-symbols-outlined">add</span>
+                            <span v-if="iconType === 'image'" class="checkmark-badge">✓</span>
                           </div>
-                          <span class="preview-label">上传</span>
+                          <span class="preview-label">{{
+                            uploadedIconUrl ? '上传图标' : '上传'
+                          }}</span>
+                          <button
+                            v-if="uploadedIconUrl"
+                            class="replace-upload-btn"
+                            type="button"
+                            @click.stop="openUploadPicker"
+                          >
+                            更换
+                          </button>
                         </div>
                       </div>
+                      <input
+                        ref="uploadInputRef"
+                        class="upload-input"
+                        type="file"
+                        accept="image/*"
+                        @change="handleUploadChange"
+                      />
+                      <p v-if="uploadError" class="upload-error">{{ uploadError }}</p>
                     </div>
 
                     <!-- Form Submits -->
@@ -562,7 +623,7 @@ function handleAddWidget(widgetId: WidgetId) {
                       <button
                         class="designer-btn save-btn"
                         type="button"
-                        :disabled="!customName || !customUrl"
+                        :disabled="isCustomSubmitDisabled"
                         @click="handleAddCustom(false)"
                       >
                         保存
@@ -571,7 +632,7 @@ function handleAddWidget(widgetId: WidgetId) {
                         v-if="!props.editingLink"
                         class="designer-btn continue-btn"
                         type="button"
-                        :disabled="!customName || !customUrl"
+                        :disabled="isCustomSubmitDisabled"
                         @click="handleAddCustom(true)"
                       >
                         保存并继续
@@ -1165,6 +1226,52 @@ function handleAddWidget(widgetId: WidgetId) {
   background: rgba(255, 255, 255, 0.1);
   color: rgba(255, 255, 255, 0.7);
   border-color: rgba(255, 255, 255, 0.25);
+}
+
+.upload-box.has-uploaded-image {
+  border-style: solid;
+  color: #fff;
+}
+
+.uploaded-preview-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+
+.replace-upload-btn {
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 11px;
+  line-height: 22px;
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    color 150ms ease;
+}
+
+.replace-upload-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.upload-input {
+  display: none;
+}
+
+.upload-error {
+  margin: 2px 0 0;
+  color: #fca5a5;
+  font-size: 12px;
+  line-height: 18px;
 }
 
 .preview-label {

@@ -224,7 +224,7 @@ const emit = defineEmits<{
   filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.22));
   transform-origin: left top;
   transition:
-    transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
     filter 260ms ease;
 }
 
@@ -494,6 +494,10 @@ const emit = defineEmits<{
   opacity: 1;
   pointer-events: auto;
   transform: translateY(-50%) translateX(0);
+}
+
+.app-link-container.has-hover-menu:hover .add-menu-item {
+  pointer-events: auto;
 }
 
 /* Provide invisible bridge for mouse to traverse from icon to menu on the right */

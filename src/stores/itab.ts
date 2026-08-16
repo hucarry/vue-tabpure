@@ -66,7 +66,9 @@ export const useItabStore = defineStore('itab', () => {
     addLinkToTab(
       tabId: TabId,
       link: Pick<AppLink, 'label'> &
-        Partial<Pick<AppLink, 'url' | 'iconText' | 'symbol' | 'image' | 'imageBgColor'>>,
+        Partial<
+          Pick<AppLink, 'url' | 'iconText' | 'symbol' | 'image' | 'imageBgColor' | 'imageFit'>
+        >,
     ) {
       linkStore.addLinkToTab(tabId, link)
       layoutStore.repackLayout(tabId)

@@ -9,6 +9,7 @@ export type LinkPayload = {
   symbol?: string
   image?: string
   imageBgColor?: string
+  imageFit?: AppLink['imageFit']
 }
 
 interface IconModalStore {

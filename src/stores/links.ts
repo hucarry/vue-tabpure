@@ -26,6 +26,7 @@ export const useLinkStore = defineStore('itab-links', () => {
       symbol?: string
       image?: string
       imageBgColor?: string
+      imageFit?: 'contain' | 'cover' | 'fill' | 'none' | 'scale-down'
     },
   ) {
     if (linksByTab.value[tabId]) {
@@ -33,12 +34,14 @@ export const useLinkStore = defineStore('itab-links', () => {
         if (l.id === linkId) {
           return {
             ...l,
+            className: 'icon-image',
             label: updatedFields.label,
             url: updatedFields.url,
             iconText: updatedFields.iconText,
             symbol: updatedFields.symbol,
             image: updatedFields.image,
             imageBgColor: updatedFields.imageBgColor,
+            imageFit: updatedFields.imageFit,
           }
         }
         return l
@@ -55,6 +58,7 @@ export const useLinkStore = defineStore('itab-links', () => {
       symbol?: string
       image?: string
       imageBgColor?: string
+      imageFit?: 'contain' | 'cover' | 'fill' | 'none' | 'scale-down'
     },
   ) {
     const newId = createUniqueId('custom')
@@ -67,6 +71,7 @@ export const useLinkStore = defineStore('itab-links', () => {
       image: link.image,
       className: 'icon-image',
       imageBgColor: link.imageBgColor ?? 'rgba(59, 130, 246, 0.4)',
+      imageFit: link.imageFit,
     }
 
     if (!linksByTab.value[tabId]) {

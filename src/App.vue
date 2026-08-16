@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ClockSearch from './components/itab/ClockSearch.vue'
+import LazyWidgetHost from './components/itab/LazyWidgetHost.vue'
 import SidebarRail from './components/itab/SidebarRail.vue'
 import StatusButton from './components/itab/StatusButton.vue'
 import ContextMenu from './components/itab/ContextMenu.vue'
@@ -298,7 +299,16 @@ function toggleSimpleMode() {
                 <span class="material-symbols-outlined delete-icon">close</span>
               </button>
 
+              <LazyWidgetHost
+                v-if="String(item.i).startsWith('component:')"
+                :widget-component="getWidgetComponent(String(item.i))"
+                :component-props="getWidgetProps(item)"
+                :layout-size="getLayoutSize(item)"
+                :icon-size="itabStore.settings.iconSize"
+                class="grid-content"
+              />
               <component
+                v-else
                 :is="getWidgetComponent(String(item.i))"
                 class="grid-content"
                 :class="{

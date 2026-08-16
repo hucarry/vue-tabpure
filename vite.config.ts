@@ -26,6 +26,26 @@ export default defineConfig(({ mode }) => ({
     watch: mode === 'development' ? {
       include: 'src/**',
     } : null,
+    rollupOptions: {
+      output: {
+        // Keep stable third-party chunks cacheable between extension updates.
+        // This also prevents application edits from invalidating Vue/grid code.
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined
+          if (
+            id.includes('/vue/') ||
+            id.includes('\\vue\\') ||
+            id.includes('/pinia/') ||
+            id.includes('\\pinia\\')
+          ) {
+            return 'vendor-vue'
+          }
+          if (id.includes('grid-layout-plus')) return 'vendor-grid'
+          if (id.includes('@fontsource')) return 'vendor-icons'
+          return undefined
+        },
+      },
+    },
   },
   resolve: {
     alias: {

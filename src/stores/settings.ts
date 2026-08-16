@@ -12,6 +12,25 @@ export const useSettingsStore = defineStore('itab-settings', () => {
   const settingsStorageKey = 'itab-settings'
   const wallpaperSwitchMigrationKey = 'itab-wallpaper-switch-default-enabled'
 
+  const numericBounds: Partial<Record<keyof ItabSettings, readonly [number, number]>> = {
+    searchHeight: [24, 120],
+    searchRadius: [0, 60],
+    searchOpacity: [0, 1],
+    iconSize: [32, 240],
+    iconRadius: [0, 120],
+    iconOpacity: [0, 1],
+    iconSpacing: [0, 120],
+    iconTextSize: [8, 32],
+    iconMaxWidth: [320, 2400],
+    timeSize: [24, 240],
+    wallpaperMask: [0, 1],
+    wallpaperBlur: [0, 40],
+    sidebarOpacity: [0, 1],
+    sidebarWidth: [32, 320],
+  }
+
+  const supportedSearchEngines = new Set(['bing', 'baidu', 'google', 'sogou', 'so360', 'duckduckgo'])
+
   const defaultSettings: ItabSettings = {
     newTabSearch: false,
     newTabIcon: false,
@@ -107,6 +126,13 @@ export const useSettingsStore = defineStore('itab-settings', () => {
         return
       }
 
+      if (key === 'searchEngine') {
+        if (typeof savedValue === 'string' && supportedSearchEngines.has(savedValue)) {
+          merged.searchEngine = savedValue
+        }
+        return
+      }
+
       if (key === 'iconUnit') {
         if (savedValue === 'px' || savedValue === '%') {
           merged.iconUnit = savedValue
@@ -135,7 +161,13 @@ export const useSettingsStore = defineStore('itab-settings', () => {
         return
       }
 
-      if (typeof savedValue === typeof defaultValue) {
+      const bounds = numericBounds[key]
+      if (bounds && typeof savedValue === 'number' && Number.isFinite(savedValue)) {
+        assignSetting(key, Math.min(bounds[1], Math.max(bounds[0], savedValue)))
+        return
+      }
+
+      if (!bounds && typeof savedValue === typeof defaultValue) {
         assignSetting(key, savedValue)
       }
     })

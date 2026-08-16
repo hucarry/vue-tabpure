@@ -5,6 +5,7 @@ import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
+import { usePageVisibility } from '../../composables/usePageVisibility'
 import { createUniqueId } from '../../utils/id'
 
 const props = defineProps<{
@@ -13,6 +14,7 @@ const props = defineProps<{
 }>()
 
 const title = '股市基金'
+const { isPageVisible } = usePageVisibility()
 
 // 数据定义
 interface FinanceItem {
@@ -78,6 +80,7 @@ const apiSource = useWidgetStorage<'simulated' | 'tencent' | 'sina'>(apiSourceKe
 
 // 模拟实时行情变动
 let updateInterval: number | undefined
+let updateInFlight = false
 
 function simulateMarketDynamics() {
   watchlist.value = watchlist.value.map((item) => {
@@ -134,13 +137,13 @@ function getSinaSymbol(code: string): string {
 
 async function fetchTencentData(watchlistItems: FinanceItem[]) {
   if (watchlistItems.length === 0) return
-  const symbols = watchlistItems.map(item => getTencentSymbol(item.code))
+  const symbols = watchlistItems.map((item) => getTencentSymbol(item.code))
   try {
     const response = await fetch(`https://qt.gtimg.cn/q=${symbols.join(',')}`)
     const text = await response.text()
     const lines = text.split('\n').filter(Boolean)
     const dataMap: Record<string, { price: number; changePercent: number }> = {}
-    
+
     for (const line of lines) {
       const match = line.match(/v_([a-zA-Z0-9_]+)="([^"]+)"/)
       if (match && match[1] && match[2]) {
@@ -150,16 +153,17 @@ async function fetchTencentData(watchlistItems: FinanceItem[]) {
         if (parts.length > 5) {
           const current = parseFloat(parts[3] || '0')
           const yesterday = parseFloat(parts[4] || '0')
-          const pct = yesterday > 0 ? Number((((current - yesterday) / yesterday) * 100).toFixed(2)) : 0
+          const pct =
+            yesterday > 0 ? Number((((current - yesterday) / yesterday) * 100).toFixed(2)) : 0
           dataMap[symbol] = {
             price: current,
-            changePercent: pct
+            changePercent: pct,
           }
         }
       }
     }
-    
-    watchlist.value = watchlist.value.map(item => {
+
+    watchlist.value = watchlist.value.map((item) => {
       const sym = getTencentSymbol(item.code).toLowerCase()
       const live = dataMap[sym]
       if (live) {
@@ -168,7 +172,7 @@ async function fetchTencentData(watchlistItems: FinanceItem[]) {
           ...item,
           price: live.price,
           changePercent: live.changePercent,
-          history: newHistory
+          history: newHistory,
         }
       }
       return item
@@ -180,13 +184,13 @@ async function fetchTencentData(watchlistItems: FinanceItem[]) {
 
 async function fetchSinaData(watchlistItems: FinanceItem[]) {
   if (watchlistItems.length === 0) return
-  const symbols = watchlistItems.map(item => getSinaSymbol(item.code))
+  const symbols = watchlistItems.map((item) => getSinaSymbol(item.code))
   try {
     const response = await fetch(`https://hq.sinajs.cn/list=${symbols.join(',')}`)
     const text = await response.text()
     const lines = text.split('\n').filter(Boolean)
     const dataMap: Record<string, { price: number; changePercent: number }> = {}
-    
+
     for (const line of lines) {
       const match = line.match(/var hq_str_([a-zA-Z0-9_]+)="([^"]+)"/)
       if (match && match[1] && match[2]) {
@@ -196,7 +200,7 @@ async function fetchSinaData(watchlistItems: FinanceItem[]) {
         if (parts.length > 5) {
           let current = 0
           let yesterday = 0
-          
+
           if (symbol.startsWith('gb_')) {
             current = parseFloat(parts[1] || '0')
             yesterday = parseFloat(parts[26] || '0')
@@ -207,17 +211,18 @@ async function fetchSinaData(watchlistItems: FinanceItem[]) {
             current = parseFloat(parts[3] || '0')
             yesterday = parseFloat(parts[2] || '0')
           }
-          
-          const pct = yesterday > 0 ? Number((((current - yesterday) / yesterday) * 100).toFixed(2)) : 0
+
+          const pct =
+            yesterday > 0 ? Number((((current - yesterday) / yesterday) * 100).toFixed(2)) : 0
           dataMap[symbol] = {
             price: current,
-            changePercent: pct
+            changePercent: pct,
           }
         }
       }
     }
-    
-    watchlist.value = watchlist.value.map(item => {
+
+    watchlist.value = watchlist.value.map((item) => {
       const sym = getSinaSymbol(item.code).toLowerCase()
       const live = dataMap[sym]
       if (live) {
@@ -226,7 +231,7 @@ async function fetchSinaData(watchlistItems: FinanceItem[]) {
           ...item,
           price: live.price,
           changePercent: live.changePercent,
-          history: newHistory
+          history: newHistory,
         }
       }
       return item
@@ -237,28 +242,39 @@ async function fetchSinaData(watchlistItems: FinanceItem[]) {
 }
 
 async function updateMarketData() {
-  if (apiSource.value === 'simulated') {
-    simulateMarketDynamics()
-  } else if (apiSource.value === 'tencent') {
-    await fetchTencentData(watchlist.value)
-  } else if (apiSource.value === 'sina') {
-    await fetchSinaData(watchlist.value)
+  if (!isPageVisible.value || updateInFlight) return
+  updateInFlight = true
+
+  try {
+    if (apiSource.value === 'simulated') {
+      simulateMarketDynamics()
+    } else if (apiSource.value === 'tencent') {
+      await fetchTencentData(watchlist.value)
+    } else if (apiSource.value === 'sina') {
+      await fetchSinaData(watchlist.value)
+    }
+  } finally {
+    updateInFlight = false
   }
 }
 
-watch(apiSource, () => {
+function restartMarketUpdates() {
   if (updateInterval) {
     window.clearInterval(updateInterval)
+    updateInterval = undefined
   }
+
+  if (!isPageVisible.value) return
+
   updateMarketData()
   const intervalTime = apiSource.value === 'simulated' ? 4000 : 10000
   updateInterval = window.setInterval(updateMarketData, intervalTime)
-})
+}
+
+watch([apiSource, isPageVisible], restartMarketUpdates)
 
 onMounted(() => {
-  updateMarketData()
-  const intervalTime = apiSource.value === 'simulated' ? 4000 : 10000
-  updateInterval = window.setInterval(updateMarketData, intervalTime)
+  restartMarketUpdates()
 })
 
 onUnmounted(() => {
@@ -323,7 +339,9 @@ async function querySuggestions(query: string) {
     return
   }
   try {
-    const response = await fetch(`https://smartbox.gtimg.cn/s3/?q=${encodeURIComponent(query)}&t=all`)
+    const response = await fetch(
+      `https://smartbox.gtimg.cn/s3/?q=${encodeURIComponent(query)}&t=all`,
+    )
     const text = await response.text()
     const match = text.match(/v_hint="([\s\S]*?)"/)
     if (match && match[1] && match[1] !== 'N') {
@@ -337,17 +355,17 @@ async function querySuggestions(query: string) {
           const code = parts[1] || ''
           const name = parts[2] || ''
           const typeCode = parts[4] || ''
-          
+
           let type: 'stock' | 'fund' = 'stock'
           if (typeCode.includes('JJ') || typeCode.includes('F')) {
             type = 'fund'
           }
-          
+
           list.push({
             symbol: `${market}${code}`,
             code,
             name,
-            type
+            type,
           })
         }
       }
@@ -382,9 +400,9 @@ function selectSuggestion(item: StockSuggestion) {
   newItemName.value = item.name
   newItemCode.value = item.code
   newItemType.value = item.type
-  
+
   fetchSingleStockPrice(item)
-  
+
   suggestions.value = []
   showSuggestions.value = false
 }
@@ -461,10 +479,7 @@ function getSvgPath(history: number[]): string {
 
 <template>
   <WidgetShell :layout-size="layoutSize" :title="title" @dblclick="showDetail = true">
-    <article
-      class="finance-widget"
-      :class="[`finance-widget-${layoutSize}`]"
-    >
+    <article class="finance-widget" :class="[`finance-widget-${layoutSize}`]">
       <WidgetLayout :layout-size="layoutSize">
         <!-- 1x1 极小尺寸 -->
         <template #1x1>
@@ -616,11 +631,7 @@ function getSvgPath(history: number[]): string {
     </article>
 
     <!-- 弹出式自选管理层 -->
-    <WidgetPanel
-      v-model:show="showDetail"
-      title="自选股与基金管理"
-      type="horizontal"
-    >
+    <WidgetPanel v-model:show="showDetail" title="自选股与基金管理" type="horizontal">
       <main class="modal-layout">
         <!-- Left pane: Add form -->
         <section class="modal-left-pane">
@@ -659,7 +670,9 @@ function getSvgPath(history: number[]): string {
                 >
                   <span class="suggest-name">{{ item.name }}</span>
                   <span class="suggest-code">{{ item.code }}</span>
-                  <span class="suggest-tag" :class="item.type">{{ item.type === 'stock' ? '股' : '基' }}</span>
+                  <span class="suggest-tag" :class="item.type">{{
+                    item.type === 'stock' ? '股' : '基'
+                  }}</span>
                 </div>
               </div>
             </div>
@@ -727,7 +740,6 @@ function getSvgPath(history: number[]): string {
 </template>
 
 <style scoped>
-
 .up {
   color: #f43f5e !important; /* 经典中国红 */
 }

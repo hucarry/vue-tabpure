@@ -11,8 +11,11 @@
     "declarativeNetRequest"
   ],
   "host_permissions": [
+    "http://*/*",
+    "https://*/*",
     "https://api.pexels.com/*",
     "https://*.supabase.co/*",
+    "https://faviconsnap.com/*",
     "https://www.google.com/*",
     "https://icons.duckduckgo.com/*",
     "*://*.gtimg.cn/*",

@@ -41,6 +41,25 @@ describe('useItabStore', () => {
     expect(store.settings.sidebarWidth).toBe(42)
   })
 
+  it('clamps unsafe numeric settings and rejects unknown search engines', () => {
+    localStorage.setItem(
+      'itab-settings',
+      JSON.stringify({
+        searchEngine: 'javascript:alert(1)',
+        searchOpacity: 8,
+        iconSize: -100,
+        sidebarWidth: 9999,
+      }),
+    )
+
+    const store = useItabStore()
+
+    expect(store.settings.searchEngine).toBe('bing')
+    expect(store.settings.searchOpacity).toBe(1)
+    expect(store.settings.iconSize).toBe(32)
+    expect(store.settings.sidebarWidth).toBe(320)
+  })
+
   it('adds custom links before the add tile and persists them', async () => {
     const store = useItabStore()
 
