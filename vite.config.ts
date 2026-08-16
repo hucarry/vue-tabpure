@@ -42,6 +42,7 @@ export default defineConfig(({ mode }) => ({
           }
           if (id.includes('grid-layout-plus')) return 'vendor-grid'
           if (id.includes('@fontsource')) return 'vendor-icons'
+          if (id.includes('@supabase')) return 'vendor-supabase'
           return undefined
         },
       },

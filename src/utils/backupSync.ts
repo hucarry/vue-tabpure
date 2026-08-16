@@ -1,4 +1,4 @@
-import { isSupabaseConfigured, supabase } from '../lib/supabase'
+import { isSupabaseConfigured, getSupabaseClient } from '../lib/supabase'
 import { collectStorageByPrefix, setStorageItem } from './storageAdapter'
 
 export interface ItabBackupPayload {
@@ -37,12 +37,17 @@ export function parseBackupPayload(value: unknown): ItabBackupPayload {
   }
 }
 
-function requireSupabase() {
-  if (!isSupabaseConfigured || !supabase) {
+async function requireSupabase() {
+  if (!isSupabaseConfigured) {
     throw new Error('请先配置 Supabase')
   }
 
-  return supabase
+  const client = await getSupabaseClient()
+  if (!client) {
+    throw new Error('Supabase 客户端不可用')
+  }
+
+  return client
 }
 
 export function collectBackupData(): ItabBackupPayload {
@@ -62,7 +67,7 @@ export function restoreBackupData(payload: ItabBackupPayload) {
 }
 
 export async function getCurrentUser() {
-  const client = requireSupabase()
+  const client = await requireSupabase()
   const { data, error } = await client.auth.getUser()
   if (error) {
     throw error
@@ -72,7 +77,7 @@ export async function getCurrentUser() {
 }
 
 export async function signInWithEmail(email: string) {
-  const client = requireSupabase()
+  const client = await requireSupabase()
   const { error } = await client.auth.signInWithOtp({
     email,
     options: {
@@ -86,7 +91,7 @@ export async function signInWithEmail(email: string) {
 }
 
 export async function signUpWithEmailAndPassword(email: string, password: string) {
-  const client = requireSupabase()
+  const client = await requireSupabase()
   const { data, error } = await client.auth.signUp({
     email,
     password,
@@ -98,7 +103,7 @@ export async function signUpWithEmailAndPassword(email: string, password: string
 }
 
 export async function signInWithEmailAndPassword(email: string, password: string) {
-  const client = requireSupabase()
+  const client = await requireSupabase()
   const { data, error } = await client.auth.signInWithPassword({
     email,
     password,
@@ -110,7 +115,7 @@ export async function signInWithEmailAndPassword(email: string, password: string
 }
 
 export async function signOut() {
-  const client = requireSupabase()
+  const client = await requireSupabase()
   const { error } = await client.auth.signOut()
   if (error) {
     throw error
@@ -118,7 +123,7 @@ export async function signOut() {
 }
 
 export async function uploadBackup() {
-  const client = requireSupabase()
+  const client = await requireSupabase()
   const user = await getCurrentUser()
   if (!user) {
     throw new Error('请先登录')
@@ -142,29 +147,29 @@ export async function uploadBackup() {
 }
 
 export async function downloadBackup() {
-  const client = requireSupabase()
+  const client = await requireSupabase()
   const user = await getCurrentUser()
   if (!user) {
     throw new Error('请先登录')
   }
 
-  const { data, error } = await client
+  const { data: record, error: fetchError } = await client
     .from(backupTable)
     .select('data, updated_at')
     .eq('user_id', user.id)
     .maybeSingle()
 
-  if (error) {
-    throw error
+  if (fetchError) {
+    throw fetchError
   }
 
-  if (!data) {
+  if (!record) {
     throw new Error('云端暂无备份')
   }
 
   return {
-    payload: parseBackupPayload(data.data),
-    updatedAt: data.updated_at as string,
+    payload: parseBackupPayload(record.data),
+    updatedAt: record.updated_at as string,
   }
 }
 
@@ -175,7 +180,10 @@ export async function restoreCloudBackup() {
 }
 
 export async function getBackupStatus(): Promise<BackupStatus | null> {
-  const client = requireSupabase()
+  if (!isSupabaseConfigured) {
+    return null
+  }
+  const client = await requireSupabase()
   const user = await getCurrentUser()
   if (!user) {
     return null

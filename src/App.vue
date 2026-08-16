@@ -4,6 +4,8 @@ import LazyWidgetHost from './components/itab/LazyWidgetHost.vue'
 import SidebarRail from './components/itab/SidebarRail.vue'
 import StatusButton from './components/itab/StatusButton.vue'
 import ContextMenu from './components/itab/ContextMenu.vue'
+import WallpaperLayer from './components/itab/WallpaperLayer.vue'
+import TabChangeBanner from './components/itab/TabChangeBanner.vue'
 import { useResponsive } from './composables/useResponsive'
 import { useContextMenu } from './composables/useContextMenu'
 import { useGridItems } from './composables/useGridItems'
@@ -12,6 +14,7 @@ import { useIconModal } from './composables/useIconModal'
 import { useTabBanner } from './composables/useTabBanner'
 import { useTabWheelNavigation } from './composables/useTabWheelNavigation'
 import { useWallpaper } from './composables/useWallpaper'
+import { useGlobalShortcuts } from './composables/useGlobalShortcuts'
 import { useItabStore } from './stores/itab'
 import { GridItem, GridLayout, type Layout } from 'grid-layout-plus'
 import type { LayoutSize, TabId } from './types/itab'
@@ -41,6 +44,12 @@ const {
   handleUpdateLink,
 } = useIconModal(itabStore)
 useHomepageEditingExit(itabStore)
+useGlobalShortcuts({
+  itabStore,
+  isSettingsModalOpen,
+  isAddModalOpen,
+  closeContextMenu: closeLayoutMenu,
+})
 
 watch(isAddModalOpen, (isOpen) => {
   if (isOpen) {
@@ -188,13 +197,10 @@ function toggleSimpleMode() {
     }"
   >
     <!-- Wallpaper & mask layer -->
-    <div class="wallpaper-background" :style="wallpaperBackgroundStyle"></div>
-    <div
-      class="wallpaper-mask"
-      :style="{
-        backgroundColor: `rgba(0, 0, 0, ${itabStore.settings.wallpaperMask})`,
-      }"
-    ></div>
+    <WallpaperLayer
+      :wallpaper-background-style="wallpaperBackgroundStyle"
+      :wallpaper-mask="itabStore.settings.wallpaperMask"
+    />
 
     <SidebarRail
       :active-tab="itabStore.activeTab"
@@ -240,12 +246,11 @@ function toggleSimpleMode() {
       <ClockSearch />
 
       <!-- Tab Change Banner -->
-      <Transition name="banner-fade">
-        <div v-if="showTabBanner" class="tab-change-banner">
-          <span class="material-symbols-outlined banner-icon">{{ bannerTabIcon }}</span>
-          <span class="banner-text">{{ bannerTabName }}</span>
-        </div>
-      </Transition>
+      <TabChangeBanner
+        :show="showTabBanner"
+        :icon="bannerTabIcon"
+        :name="bannerTabName"
+      />
 
       <section
         v-if="itabStore.settings.layoutMode === 'widget'"
@@ -375,29 +380,6 @@ function toggleSimpleMode() {
     'Segoe UI',
     sans-serif;
   position: relative;
-}
-
-.wallpaper-background {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background:
-    radial-gradient(circle at 86% 18%, rgba(253, 224, 71, 0.92) 0, transparent 34%),
-    radial-gradient(circle at 9% 10%, rgba(134, 239, 172, 0.82) 0, transparent 34%),
-    radial-gradient(circle at 47% 80%, rgba(13, 148, 136, 0.9) 0, transparent 57%),
-    linear-gradient(135deg, #10213d 0%, #102b33 45%, #101827 100%);
-  pointer-events: none;
-  transition:
-    filter 300ms ease,
-    transform 300ms ease;
-}
-
-.wallpaper-mask {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  transition: background-color 200ms ease;
 }
 
 .top-action-cluster {
@@ -584,56 +566,6 @@ function toggleSimpleMode() {
   .footer-quote p {
     padding-block: 3px;
   }
-}
-
-/* Tab Change Banner styles */
-.tab-change-banner {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 1000;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 24px 44px;
-  border-radius: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(18, 18, 18, 0.76);
-  backdrop-filter: blur(30px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 20px 50px rgba(0, 0, 0, 0.45);
-  pointer-events: none;
-}
-
-.banner-icon {
-  font-size: 48px;
-  color: #a0d0cb;
-}
-
-.banner-text {
-  font-size: 18px;
-  font-weight: 600;
-  color: #fff;
-  letter-spacing: 1px;
-}
-
-/* Banner Transition */
-.banner-fade-enter-active,
-.banner-fade-leave-active {
-  transition:
-    opacity 250ms ease,
-    transform 250ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.banner-fade-enter-from {
-  opacity: 0;
-  transform: translate(-50%, -40%) scale(0.92);
-}
-.banner-fade-leave-to {
-  opacity: 0;
-  transform: translate(-50%, -60%) scale(0.92);
 }
 
 /* Tab Switching sliding transitions */

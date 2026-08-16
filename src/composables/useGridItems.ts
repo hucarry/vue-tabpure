@@ -11,13 +11,35 @@ interface GridItemsStore {
 }
 
 export function useGridItems(store: GridItemsStore) {
-  function getAppLink(itemId: string) {
+  function getAppLink(itemId: string): AppLink | null {
     if (!itemId.startsWith('app:')) {
       return null
     }
 
     const id = itemId.replace('app:', '')
-    return store.linksByTab[store.activeTab]?.find((link) => link.id === id) ?? null
+    const activeLinks = store.linksByTab?.[store.activeTab]
+    const found = activeLinks?.find((link) => link.id === id)
+    if (found) {
+      return found
+    }
+
+    // Fallback: search across all tabs in linksByTab
+    if (store.linksByTab) {
+      for (const links of Object.values(store.linksByTab)) {
+        if (Array.isArray(links)) {
+          const match = links.find((link) => link.id === id)
+          if (match) return match
+        }
+      }
+    }
+
+    // Fallback: Return a default safe link object so tile never receives null
+    return {
+      id,
+      label: id.charAt(0).toUpperCase() + id.slice(1),
+      className: 'icon-image',
+      iconText: id.slice(0, 2).toUpperCase(),
+    }
   }
 
   function getWidgetComponent(itemId: string) {

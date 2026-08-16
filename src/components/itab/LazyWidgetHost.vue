@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, type Component } from 'vue'
+import { onErrorCaptured, onBeforeUnmount, onMounted, ref, type Component } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 
 const props = defineProps<{
@@ -11,7 +11,20 @@ const props = defineProps<{
 
 const hostRef = ref<HTMLElement | null>(null)
 const isMounted = ref(false)
+const hasError = ref(false)
+const errorMessage = ref('')
 let observer: IntersectionObserver | null = null
+
+onErrorCaptured((err) => {
+  hasError.value = true
+  errorMessage.value = err instanceof Error ? err.message : '组件运行异常'
+  return false
+})
+
+function retryRender() {
+  hasError.value = false
+  errorMessage.value = ''
+}
 
 onMounted(() => {
   if (
@@ -52,8 +65,13 @@ onBeforeUnmount(() => {
     class="lazy-widget-host grid-content"
     :style="{ '--icon-unit-size': `${props.iconSize}px` }"
   >
+    <div v-if="hasError" class="widget-error-fallback">
+      <span class="material-symbols-outlined error-icon">warning</span>
+      <span class="error-title">组件加载异常</span>
+      <button class="retry-btn" type="button" @click="retryRender">重试</button>
+    </div>
     <component
-      v-if="isMounted && props.widgetComponent"
+      v-else-if="isMounted && props.widgetComponent"
       :is="props.widgetComponent"
       v-bind="props.componentProps"
       :layout-size="props.layoutSize"
@@ -67,5 +85,51 @@ onBeforeUnmount(() => {
 .lazy-widget-content {
   width: 100%;
   height: 100%;
+}
+
+.widget-error-fallback {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--widget-radius-1x1, 18px);
+  background: rgba(30, 35, 45, 0.65);
+  backdrop-filter: blur(20px);
+  border: 1px dashed rgba(239, 68, 68, 0.4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px;
+  color: #fca5a5;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.error-icon {
+  font-size: 24px;
+  color: #f87171;
+}
+
+.error-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.retry-btn {
+  margin-top: 4px;
+  padding: 3px 12px;
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 999px;
+  color: #fff;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.retry-btn:hover {
+  background: rgba(239, 68, 68, 0.4);
+  border-color: rgba(239, 68, 68, 0.6);
 }
 </style>

@@ -5,10 +5,27 @@ import { useItabStore } from '../../stores/itab'
 
 const itabStore = useItabStore()
 
-const props = defineProps<{
-  link: AppLink
-  layoutSize: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    link?: AppLink | null
+    layoutSize?: string
+  }>(),
+  {
+    link: null,
+    layoutSize: '1x1',
+  },
+)
+
+const safeLink = computed<AppLink>(() => {
+  return (
+    props.link ?? {
+      id: 'app',
+      label: '应用',
+      className: 'icon-image',
+      iconText: '应',
+    }
+  )
+})
 
 const fallbackUrls: Record<string, string> = {
   aliyun: 'https://www.aliyun.com/',
@@ -50,7 +67,7 @@ const fallbackUrls: Record<string, string> = {
   zhihu: 'https://www.zhihu.com/',
 }
 
-const targetUrl = computed(() => props.link.url ?? fallbackUrls[props.link.id])
+const targetUrl = computed(() => safeLink.value.url ?? fallbackUrls[safeLink.value.id])
 const pointerStart = shallowRef<{ x: number; y: number } | null>(null)
 const hasDragged = shallowRef(false)
 
@@ -89,7 +106,7 @@ function openLink(event: MouseEvent) {
     return
   }
 
-  if (props.link.isAdd || !targetUrl.value) {
+  if (safeLink.value.isAdd || !targetUrl.value) {
     return
   }
 
@@ -107,12 +124,12 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="app-link-container" :class="{ 'has-hover-menu': link.isAdd }">
+  <div class="app-link-container" :class="{ 'has-hover-menu': safeLink.isAdd }">
     <button
       class="app-link"
       :class="`app-link-${layoutSize}`"
       type="button"
-      :title="link.isAdd ? '' : targetUrl ? `${link.label} - ${targetUrl}` : link.label"
+      :title="safeLink.isAdd ? '' : targetUrl ? `${safeLink.label} - ${targetUrl}` : safeLink.label"
       @pointerdown="handlePointerDown"
       @pointermove="handlePointerMove"
       @click="openLink"
@@ -120,39 +137,39 @@ const emit = defineEmits<{
     >
       <span
         class="app-icon"
-        :class="[link.className, { 'app-icon-add': link.isAdd }]"
-        :title="link.label"
+        :class="[safeLink.className, { 'app-icon-add': safeLink.isAdd }]"
+        :title="safeLink.label"
         :style="{
-          '--icon-bg-color': link.imageBgColor ?? 'transparent',
-          '--icon-fit': link.imageFit ?? 'contain',
+          '--icon-bg-color': safeLink.imageBgColor ?? 'transparent',
+          '--icon-fit': safeLink.imageFit ?? 'contain',
           borderRadius: `var(--widget-radius-${layoutSize})`,
           opacity: itabStore.settings.iconOpacity,
         }"
       >
         <img
-          v-if="link.image"
+          v-if="safeLink.image"
           class="app-item-img mask-100"
-          :alt="link.label"
-          :src="link.image"
+          :alt="safeLink.label"
+          :src="safeLink.image"
           draggable="false"
         />
-        <span v-else-if="link.symbol" class="material-symbols-outlined">{{ link.symbol }}</span>
-        <span v-else class="icon-text">{{ link.iconText }}</span>
+        <span v-else-if="safeLink.symbol" class="material-symbols-outlined">{{ safeLink.symbol }}</span>
+        <span v-else class="icon-text">{{ safeLink.iconText }}</span>
       </span>
       <span
         v-if="itabStore.settings.showIconName"
         class="app-label"
-        :class="{ 'app-label-muted': link.isAdd }"
+        :class="{ 'app-label-muted': safeLink.isAdd }"
         :style="{
           fontSize: `${itabStore.settings.iconTextSize}px`,
           color: itabStore.settings.iconNameColor,
         }"
-        >{{ link.label }}</span
+        >{{ safeLink.label }}</span
       >
     </button>
 
     <!-- Hover menu for Add button -->
-    <div v-if="link.isAdd" class="add-hover-menu" @pointerdown.stop @mousedown.stop>
+    <div v-if="safeLink.isAdd" class="add-hover-menu" @pointerdown.stop @mousedown.stop>
       <button class="add-menu-item" type="button" @click.stop.prevent="emit('add-component')">
         <span class="material-symbols-outlined menu-item-icon">widgets</span>
         <span>添加组件</span>

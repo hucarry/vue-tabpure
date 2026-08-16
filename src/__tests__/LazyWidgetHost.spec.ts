@@ -11,6 +11,13 @@ const DummyWidget = defineComponent({
   template: '<div class="dummy-widget">{{ layoutSize }} {{ widgetId }}</div>',
 })
 
+const FailingWidget = defineComponent({
+  setup() {
+    throw new Error('Test render failure')
+  },
+  template: '<div>Should not render</div>',
+})
+
 describe('LazyWidgetHost', () => {
   const originalIntersectionObserver = window.IntersectionObserver
 
@@ -94,5 +101,26 @@ describe('LazyWidgetHost', () => {
     observerInstance?.trigger(true)
     await nextTick()
     expect(wrapper.find('.dummy-widget').text()).toContain('component:dummy#1')
+  })
+
+  it('gracefully catches runtime exceptions with error fallback', async () => {
+    vi.stubGlobal('IntersectionObserver', undefined)
+    Object.defineProperty(window, 'IntersectionObserver', {
+      configurable: true,
+      value: undefined,
+    })
+
+    const wrapper = mount(LazyWidgetHost, {
+      props: {
+        widgetComponent: markRaw(FailingWidget),
+        componentProps: {},
+        layoutSize: '1x1',
+        iconSize: 72,
+      },
+    })
+
+    await nextTick()
+    expect(wrapper.find('.widget-error-fallback').exists()).toBe(true)
+    expect(wrapper.find('.error-title').text()).toBe('组件加载异常')
   })
 })
