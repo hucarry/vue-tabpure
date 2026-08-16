@@ -3,20 +3,70 @@ export interface QuickTool {
   name: string
   icon: string
   category?: string
+  color?: string
+  gradient?: string
 }
 
 export const quickToolsPage0: QuickTool[] = [
-  { id: 'calculator', name: '计算器', icon: 'calculate' },
-  { id: 'loan', name: '住房贷款', icon: 'percent' },
-  { id: 'tax', name: '个人所得税', icon: 'person' },
-  { id: 'length', name: '长度单位', icon: 'straighten' },
+  {
+    id: 'calculator',
+    name: '计算器',
+    icon: 'calculate',
+    color: '#38bdf8',
+    gradient: 'linear-gradient(135deg, #38bdf8 0%, #2563eb 100%)',
+  },
+  {
+    id: 'loan',
+    name: '住房贷款',
+    icon: 'percent',
+    color: '#fbbf24',
+    gradient: 'linear-gradient(135deg, #fbbf24 0%, #d97706 100%)',
+  },
+  {
+    id: 'tax',
+    name: '个人所得税',
+    icon: 'person',
+    color: '#34d399',
+    gradient: 'linear-gradient(135deg, #34d399 0%, #059669 100%)',
+  },
+  {
+    id: 'length',
+    name: '长度单位',
+    icon: 'straighten',
+    color: '#a78bfa',
+    gradient: 'linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%)',
+  },
 ]
 
 export const quickToolsPage1: QuickTool[] = [
-  { id: 'relative', name: '亲戚称呼', icon: 'family_restroom' },
-  { id: 'exchange', name: '货币汇率', icon: 'currency_exchange' },
-  { id: 'uppercase', name: '大写金额', icon: 'format_size' },
-  { id: 'bmi', name: 'BMI计算', icon: 'monitor_weight' },
+  {
+    id: 'exchange',
+    name: '货币汇率',
+    icon: 'currency_exchange',
+    color: '#f472b6',
+    gradient: 'linear-gradient(135deg, #f472b6 0%, #db2777 100%)',
+  },
+  {
+    id: 'relative',
+    name: '亲戚称呼',
+    icon: 'family_restroom',
+    color: '#fb923c',
+    gradient: 'linear-gradient(135deg, #fb923c 0%, #ea580c 100%)',
+  },
+  {
+    id: 'uppercase',
+    name: '大写金额',
+    icon: 'format_size',
+    color: '#2dd4bf',
+    gradient: 'linear-gradient(135deg, #2dd4bf 0%, #0d9488 100%)',
+  },
+  {
+    id: 'bmi',
+    name: 'BMI健康',
+    icon: 'monitor_weight',
+    color: '#818cf8',
+    gradient: 'linear-gradient(135deg, #818cf8 0%, #4f46e5 100%)',
+  },
 ]
 
 export const allToolsList: QuickTool[] = [

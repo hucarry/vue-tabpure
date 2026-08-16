@@ -14,7 +14,7 @@ defineProps<{
 
 const showDetailPanel = ref(false)
 const activeTab = ref('calculator')
-const pageIndex = ref(0) // For 2x2 layout page switching
+const pageIndex = ref(0)
 
 // Quick calculator for 2x4
 const calcExpression = ref('')
@@ -33,8 +33,6 @@ function handleCalcInput(char: string) {
     calcExpression.value = calcExpression.value.slice(0, -1)
   } else if (char === '=') {
     calcResult.value = evaluateExpression(calcExpression.value)
-  } else if (char === '大写') {
-    openTool('uppercase')
   } else {
     calcExpression.value += char
   }
@@ -65,68 +63,124 @@ function onWidgetClick(event: MouseEvent) {
       <WidgetLayout :layout-size="layoutSize">
         <!-- 1x1 Minimal Layout -->
         <template #1x1>
-          <div class="layout-body-1x1">
-            <span class="material-symbols-outlined widget-icon-large">calculate</span>
-            <span class="widget-name-1x1">换算器</span>
+          <div class="layout-body-1x1" @click.stop="openTool('calculator')">
+            <div class="icon-glow-badge">
+              <span class="material-symbols-outlined main-calc-icon">calculate</span>
+            </div>
+            <div class="calc-symbols-pill">
+              <span>+</span>
+              <span>−</span>
+              <span>×</span>
+              <span>÷</span>
+            </div>
           </div>
         </template>
 
         <!-- 1x2 Horizontal Layout -->
         <template #1x2>
-          <div class="tile-title-block">
-            <span class="material-symbols-outlined tile-icon">calculate</span>
-            <span class="tile-title">换算器</span>
-          </div>
-          <div class="tile-buttons-row">
-            <button class="converter-shortcut-btn-mini" type="button" @click.stop="openTool('calculator')">
-              <span class="material-symbols-outlined text-sky-400">calculate</span>
-              <span>计算器</span>
-            </button>
-            <button class="converter-shortcut-btn-mini" type="button" @click.stop="openTool('length')">
-              <span class="material-symbols-outlined text-emerald-400">straighten</span>
-              <span>长度</span>
-            </button>
-          </div>
-        </template>
-
-        <!-- 2x1 Vertical Layout -->
-        <template #2x1>
-          <div class="converter-widget-2x1-container">
-            <header class="widget-2x1-header">换算器</header>
-            <div class="grid-body-2x1">
-              <button class="converter-shortcut-btn" type="button" @click.stop="openTool('calculator')">
-                <span class="material-symbols-outlined text-sky-400">calculate</span>
+          <div class="layout-body-1x2">
+            <div class="tile-brand-badge" @click.stop="showDetailPanel = true">
+              <div class="mini-brand-icon">
+                <span class="material-symbols-outlined">calculate</span>
+              </div>
+              <div class="brand-text-col">
+                <span class="brand-title">换算器</span>
+                <span class="brand-sub">快捷工具</span>
+              </div>
+            </div>
+            <div class="tile-buttons-row">
+              <button
+                class="converter-glass-pill"
+                type="button"
+                @click.stop="openTool('calculator')"
+              >
+                <span class="mini-icon-circle bg-sky">
+                  <span class="material-symbols-outlined">calculate</span>
+                </span>
                 <span>计算器</span>
               </button>
-              <button class="converter-shortcut-btn" type="button" @click.stop="openTool('length')">
-                <span class="material-symbols-outlined text-emerald-400">straighten</span>
+              <button
+                class="converter-glass-pill"
+                type="button"
+                @click.stop="openTool('length')"
+              >
+                <span class="mini-icon-circle bg-purple">
+                  <span class="material-symbols-outlined">straighten</span>
+                </span>
                 <span>长度</span>
               </button>
             </div>
           </div>
         </template>
 
-        <!-- 2x2 Standard Grid Layout (Default) -->
+        <!-- 2x1 Vertical Layout -->
+        <template #2x1>
+          <div class="layout-body-2x1">
+            <header class="widget-2x1-top">
+              <div class="mini-brand-icon">
+                <span class="material-symbols-outlined">calculate</span>
+              </div>
+              <span class="brand-title-2x1">全能换算</span>
+            </header>
+            <div class="grid-body-2x1">
+              <button
+                class="converter-v-pill"
+                type="button"
+                @click.stop="openTool('calculator')"
+              >
+                <span class="pill-badge bg-sky">
+                  <span class="material-symbols-outlined">calculate</span>
+                </span>
+                <span class="pill-name">计算器</span>
+              </button>
+              <button
+                class="converter-v-pill"
+                type="button"
+                @click.stop="openTool('length')"
+              >
+                <span class="pill-badge bg-purple">
+                  <span class="material-symbols-outlined">straighten</span>
+                </span>
+                <span class="pill-name">单位换算</span>
+              </button>
+              <button
+                class="converter-v-pill"
+                type="button"
+                @click.stop="openTool('exchange')"
+              >
+                <span class="pill-badge bg-pink">
+                  <span class="material-symbols-outlined">currency_exchange</span>
+                </span>
+                <span class="pill-name">货币汇率</span>
+              </button>
+            </div>
+          </div>
+        </template>
+
+        <!-- 2x2 Standard Grid Layout -->
         <template #2x2>
           <div class="layout-body-2x2">
             <header class="widget-header-row">
-              <button
-                class="nav-arrow"
-                type="button"
-                aria-label="上一页"
-                @click.stop="pageIndex = pageIndex === 0 ? 1 : 0"
-              >
-                <span class="material-symbols-outlined">chevron_left</span>
-              </button>
-              <h3>换算器</h3>
-              <button
-                class="nav-arrow"
-                type="button"
-                aria-label="下一页"
-                @click.stop="pageIndex = pageIndex === 0 ? 1 : 0"
-              >
-                <span class="material-symbols-outlined">chevron_right</span>
-              </button>
+              <div class="header-left">
+                <span class="material-symbols-outlined header-icon">calculate</span>
+                <h3>{{ pageIndex === 0 ? '常用工具' : '金融与健康' }}</h3>
+              </div>
+              <div class="page-switcher-tabs">
+                <button
+                  class="page-dot"
+                  :class="{ active: pageIndex === 0 }"
+                  type="button"
+                  aria-label="常用工具"
+                  @click.stop="pageIndex = 0"
+                ></button>
+                <button
+                  class="page-dot"
+                  :class="{ active: pageIndex === 1 }"
+                  type="button"
+                  aria-label="更多工具"
+                  @click.stop="pageIndex = 1"
+                ></button>
+              </div>
             </header>
 
             <!-- Page 1 Grid -->
@@ -134,12 +188,14 @@ function onWidgetClick(event: MouseEvent) {
               <button
                 v-for="tool in quickToolsPage0"
                 :key="tool.id"
-                class="converter-shortcut-btn"
+                class="converter-tool-card"
                 type="button"
                 @click.stop="openTool(tool.id)"
               >
-                <span class="material-symbols-outlined icon-color-sky">{{ tool.icon }}</span>
-                <span>{{ tool.name }}</span>
+                <div class="tool-icon-wrapper" :style="{ background: tool.gradient }">
+                  <span class="material-symbols-outlined">{{ tool.icon }}</span>
+                </div>
+                <span class="tool-title">{{ tool.name }}</span>
               </button>
             </div>
 
@@ -148,12 +204,14 @@ function onWidgetClick(event: MouseEvent) {
               <button
                 v-for="tool in quickToolsPage1"
                 :key="tool.id"
-                class="converter-shortcut-btn"
+                class="converter-tool-card"
                 type="button"
                 @click.stop="openTool(tool.id)"
               >
-                <span class="material-symbols-outlined icon-color-rose">{{ tool.icon }}</span>
-                <span>{{ tool.name }}</span>
+                <div class="tool-icon-wrapper" :style="{ background: tool.gradient }">
+                  <span class="material-symbols-outlined">{{ tool.icon }}</span>
+                </div>
+                <span class="tool-title">{{ tool.name }}</span>
               </button>
             </div>
           </div>
@@ -162,19 +220,28 @@ function onWidgetClick(event: MouseEvent) {
         <!-- 2x4 Wide Grid Layout -->
         <template #2x4>
           <div class="layout-2x4-split">
-            <!-- Left: Quick tools grid -->
-            <div class="left-tools-grid">
-              <button
-                v-for="tool in [...quickToolsPage0, ...quickToolsPage1]"
-                :key="tool.id"
-                class="converter-shortcut-btn"
-                type="button"
-                @click.stop="openTool(tool.id)"
-              >
-                <span class="material-symbols-outlined icon-color-sky">{{ tool.icon }}</span>
-                <span>{{ tool.name }}</span>
-              </button>
+            <!-- Left: 6 Clean Tool Cards -->
+            <div class="left-tools-section">
+              <div class="left-tools-grid">
+                <button
+                  v-for="tool in [
+                    ...quickToolsPage0,
+                    quickToolsPage1[0]!,
+                    quickToolsPage1[2]!,
+                  ]"
+                  :key="tool.id"
+                  class="wide-tool-btn"
+                  type="button"
+                  @click.stop="openTool(tool.id)"
+                >
+                  <div class="wide-icon-box" :style="{ background: tool.gradient }">
+                    <span class="material-symbols-outlined">{{ tool.icon }}</span>
+                  </div>
+                  <span class="wide-tool-label">{{ tool.name }}</span>
+                </button>
+              </div>
             </div>
+
             <!-- Right: Mini Quick Calculator panel -->
             <div class="right-quick-calc">
               <div class="quick-calc-screen">
@@ -190,7 +257,7 @@ function onWidgetClick(event: MouseEvent) {
                 <button type="button" class="btn-num" @click.stop="handleCalcInput('7')">7</button>
                 <button type="button" class="btn-num" @click.stop="handleCalcInput('8')">8</button>
                 <button type="button" class="btn-num" @click.stop="handleCalcInput('9')">9</button>
-                <button type="button" class="btn-op" @click.stop="handleCalcInput('-')">-</button>
+                <button type="button" class="btn-op" @click.stop="handleCalcInput('-')">−</button>
 
                 <button type="button" class="btn-num" @click.stop="handleCalcInput('4')">4</button>
                 <button type="button" class="btn-num" @click.stop="handleCalcInput('5')">5</button>
@@ -227,193 +294,257 @@ function onWidgetClick(event: MouseEvent) {
   flex-direction: column;
   overflow: hidden;
   box-sizing: border-box;
-  background: rgba(30, 41, 59, 0.75);
-  backdrop-filter: blur(20px);
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.12);
   color: #ffffff;
   padding: 12px;
+  border-radius: 16px;
+  user-select: none;
 }
 
-/* 1x1 size styles */
+/* 1x1 Minimal Styles */
 .layout-body-1x1 {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   height: 100%;
+  gap: 8px;
+  cursor: pointer;
 }
-
-.widget-icon-large {
-  font-size: 28px !important;
-  color: #38bdf8;
-}
-
-.widget-name-1x1 {
-  font-size: 11px;
-  font-weight: 700;
-  opacity: 0.8;
-}
-
-/* 1x2 size styles */
-.converter-widget-1x2 :deep(.widget-layout) {
-  padding: 0 !important;
-  gap: 8px !important;
-}
-
-.tile-title-block {
+.icon-glow-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0ea5e9 0%, #3b82f6 50%, #6366f1 100%);
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  min-width: 44px;
+  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-
-.tile-title-block .tile-icon {
-  font-size: 20px !important;
-  color: #38bdf8;
+.layout-body-1x1:hover .icon-glow-badge {
+  transform: scale(1.08);
 }
-
-.tile-title-block .tile-title {
-  font-size: 10px;
+.main-calc-icon {
+  font-size: 26px !important;
+  color: #ffffff;
+}
+.calc-symbols-pill {
+  display: flex;
+  gap: 4px;
+  font-size: 11px;
   font-weight: 700;
-  opacity: 0.8;
-  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.15);
+  padding: 2px 8px;
+  border-radius: 99px;
+  letter-spacing: 1px;
 }
 
+/* 1x2 Horizontal Styles */
+.layout-body-1x2 {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  gap: 10px;
+  padding: 0 4px;
+}
+.tile-brand-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 10px;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+.tile-brand-badge:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.mini-brand-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #0ea5e9 0%, #3b82f6 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+.mini-brand-icon .material-symbols-outlined {
+  font-size: 20px !important;
+}
+.brand-text-col {
+  display: flex;
+  flex-direction: column;
+}
+.brand-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.2;
+}
+.brand-sub {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.7);
+  line-height: 1.2;
+}
 .tile-buttons-row {
   display: flex;
   flex: 1;
-  gap: 6px;
-  align-items: center;
+  gap: 8px;
 }
-
-.converter-shortcut-btn-mini {
+.converter-glass-pill {
   flex: 1;
   height: 38px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.04);
-  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 6px;
   color: #ffffff;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
-  padding: 0 4px;
-  min-width: 0;
+  white-space: nowrap;
+  padding: 0 10px;
+}
+.converter-glass-pill:hover {
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateY(-1px);
+}
+.mini-icon-circle {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+.mini-icon-circle .material-symbols-outlined {
+  font-size: 14px !important;
 }
 
-.converter-shortcut-btn-mini:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.1);
-}
-
-.converter-shortcut-btn-mini .material-symbols-outlined {
-  font-size: 16px !important;
-}
-
-/* 2x1 size styles */
-.converter-widget-2x1 {
-  padding: 8px 6px !important;
-}
-
-.converter-widget-2x1-container {
+/* 2x1 Vertical Styles */
+.layout-body-2x1 {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   height: 100%;
-  width: 100%;
+  padding: 6px 4px;
 }
-
-.converter-widget-2x1 :deep(.widget-layout) {
-  padding: 4px 0 !important;
-  gap: 4px !important;
+.widget-2x1-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
-
-.converter-widget-2x1 .converter-shortcut-btn {
-  padding: 4px 2px;
-  height: 42px;
-  border-radius: 8px;
-  font-size: 11px;
-}
-
-.converter-widget-2x1 .converter-shortcut-btn .material-symbols-outlined {
-  font-size: 18px !important;
-}
-
-.widget-2x1-header {
-  font-size: 12px;
+.brand-title-2x1 {
+  font-size: 13px;
   font-weight: 700;
-  text-align: center;
-  opacity: 0.7;
-  line-height: 1.2;
+  color: #ffffff;
 }
-
 .grid-body-2x1 {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  flex: 1;
+  justify-content: space-around;
+  margin-top: 6px;
+}
+.converter-v-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 6px 10px;
+  color: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.converter-v-pill:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateX(2px);
+}
+.pill-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+.pill-badge .material-symbols-outlined {
+  font-size: 16px !important;
+}
+.pill-name {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-/* 2x2 standard grid styles */
-.converter-widget-2x2 {
-  padding: 10px !important;
-}
-
-.converter-widget-2x2 :deep(.widget-layout) {
-  padding: 0 !important;
-  gap: 8px !important;
-}
-
-.converter-widget-2x2 .shortcut-grid {
-  gap: 6px !important;
-}
-
-.converter-widget-2x2 .converter-shortcut-btn {
-  padding: 6px 4px;
-  height: 100%;
-}
-
+/* 2x2 Standard Styles */
 .layout-body-2x2 {
   display: flex;
   flex-direction: column;
   height: 100%;
-  width: 100%;
+  gap: 8px;
 }
-
 .widget-header-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   padding-bottom: 6px;
-  margin-bottom: 6px;
 }
-
-.widget-header-row h3 {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-}
-
-.nav-arrow {
-  background: transparent;
-  border: 0;
-  color: rgba(255, 255, 255, 0.6);
-  cursor: pointer;
+.header-left {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 6px;
 }
-
-.nav-arrow:hover {
+.header-icon {
+  font-size: 18px !important;
+  color: #38bdf8;
+}
+.widget-header-row h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
   color: #ffffff;
 }
-
+.page-switcher-tabs {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.page-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.2s;
+}
+.page-dot.active {
+  width: 18px;
+  border-radius: 99px;
+  background: #38bdf8;
+}
 .shortcut-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -421,141 +552,125 @@ function onWidgetClick(event: MouseEvent) {
   gap: 8px;
   flex: 1;
 }
-
-.converter-shortcut-btn {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.04);
+.converter-tool-card {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  padding: 8px 4px;
+}
+.converter-tool-card:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+.tool-icon-wrapper {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+.tool-icon-wrapper .material-symbols-outlined {
+  font-size: 22px !important;
+}
+.tool-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+/* 2x4 Wide Layout Styles */
+.layout-2x4-split {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  height: 100%;
+  gap: 12px;
+}
+.left-tools-section {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.left-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 8px;
+  height: 100%;
+}
+.wide-tool-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4px;
   color: #ffffff;
-  font-size: 11px;
-  font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
-  padding: 8px 4px;
+  padding: 6px 4px;
 }
-
-.converter-shortcut-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.1);
+.wide-tool-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
   transform: translateY(-1px);
 }
-
-.converter-shortcut-btn .material-symbols-outlined {
-  font-size: 24px;
-}
-
-.icon-color-sky {
-  color: #38bdf8;
-}
-
-.icon-color-rose {
-  color: #fb7185;
-}
-
-/* 2x4 styles */
-.converter-widget-2x4 {
-  padding: 8px !important;
-}
-
-.converter-widget-2x4 :deep(.widget-layout) {
-  padding: 0 !important;
-  gap: 0 !important;
-}
-
-.converter-widget-2x4 .converter-shortcut-btn {
-  padding: 4px 2px;
+.wide-icon-box {
+  width: 32px;
+  height: 32px;
   border-radius: 8px;
-  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+.wide-icon-box .material-symbols-outlined {
+  font-size: 18px !important;
+}
+.wide-tool-label {
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-.converter-widget-2x4 .converter-shortcut-btn .material-symbols-outlined {
-  font-size: 20px !important;
-}
-
-.converter-widget-2x4 .layout-2x4-split {
-  gap: 8px !important;
-}
-
-.converter-widget-2x4 .left-tools-grid {
-  gap: 4px !important;
-}
-
-.converter-widget-2x4 .right-quick-calc {
-  padding: 6px !important;
-  border-radius: 12px;
-  gap: 4px;
-}
-
-.converter-widget-2x4 .quick-calc-screen {
-  padding: 2px 6px !important;
-  border-radius: 8px;
-}
-
-.converter-widget-2x4 .quick-calc-expr {
-  font-size: 10px !important;
-  height: 12px !important;
-}
-
-.converter-widget-2x4 .quick-calc-val {
-  font-size: 15px !important;
-  line-height: 1.2 !important;
-}
-
-.converter-widget-2x4 .quick-calc-keypad {
-  gap: 3px !important;
-}
-
-.converter-widget-2x4 .quick-calc-keypad button {
-  height: 20px !important;
-  font-size: 10px !important;
-  border-radius: 4px !important;
-}
-
-.layout-2x4-split {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  height: 100%;
-  gap: 12px;
-}
-
-.left-tools-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: repeat(2, 1fr);
-  gap: 6px;
-}
-
+/* Mini Calculator Section */
 .right-quick-calc {
-  background: rgba(15, 23, 42, 0.45);
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.04);
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
   padding: 8px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 6px;
 }
-
 .quick-calc-screen {
-  background: rgba(0, 0, 0, 0.25);
-  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 8px;
   padding: 4px 8px;
   text-align: right;
 }
-
 .quick-calc-expr {
-  font-size: 11px;
-  opacity: 0.6;
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.6);
   height: 14px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-
 .quick-calc-val {
   font-size: 18px;
   font-weight: 700;
@@ -563,47 +678,57 @@ function onWidgetClick(event: MouseEvent) {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  line-height: 1.2;
 }
-
 .quick-calc-keypad {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 4px;
 }
-
 .quick-calc-keypad button {
-  height: 28px;
+  height: 24px;
   border-radius: 6px;
   border: 0;
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
-  transition: opacity 0.15s;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-
 .quick-calc-keypad button:hover {
-  opacity: 0.85;
+  filter: brightness(1.2);
+}
+.quick-calc-keypad button:active {
+  transform: scale(0.94);
 }
 
 .btn-ctrl {
-  background: #475569;
+  background: rgba(255, 255, 255, 0.2);
   color: #fff;
 }
-
 .btn-op {
-  background: #38bdf8;
+  background: #0284c7;
   color: #fff;
 }
-
 .btn-num {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.1);
   color: #fff;
 }
-
 .btn-eq {
   background: #2563eb;
   color: #fff;
-  grid-row: span 2;
-  height: 100% !important;
+}
+
+/* Color Presets */
+.bg-sky {
+  background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+}
+.bg-purple {
+  background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%);
+}
+.bg-pink {
+  background: linear-gradient(135deg, #f472b6 0%, #db2777 100%);
 }
 </style>
