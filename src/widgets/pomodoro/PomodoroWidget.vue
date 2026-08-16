@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { computed, ref, onUnmounted, watch } from 'vue'
+import { ref } from 'vue'
 import type { LayoutSize } from '../../types/itab'
-import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 import WidgetLayout from '../../components/itab/WidgetLayout.vue'
-import { useWidgetStorage } from '../../composables/useWidgetStorage'
-import { createUniqueId } from '../../utils/id'
+import { usePomodoroEngine } from './composables/usePomodoroEngine'
+import PomodoroModal from './components/PomodoroModal.vue'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -13,255 +12,23 @@ const props = defineProps<{
 }>()
 
 const title = '番茄时钟'
-
-// 番茄钟状态
-type TimerMode = 'focus' | 'rest'
-type TimerStatus = 'idle' | 'running' | 'paused'
-
-const mode = ref<TimerMode>('focus')
-const status = ref<TimerStatus>('idle')
-
-// 基础时长配置 (秒)
-const focusDuration = useWidgetStorage('pomodoro-focus-time', 1500, {
-  widgetId: props.widgetId,
-  debounce: 300,
-}) // 默认 25 分钟
-const restDuration = useWidgetStorage('pomodoro-rest-time', 300, {
-  widgetId: props.widgetId,
-  debounce: 300,
-}) // 默认 5 分钟
-
-// 当前剩余秒数
-const timeLeft = ref(focusDuration.value)
-
-let timerId: number | undefined
-
-// 专注历史记录
-interface FocusRecord {
-  id: string
-  date: string // YYYY-MM-DD
-  time: string // HH:MM
-  duration: number // 分钟
-}
-
-const history = useWidgetStorage<FocusRecord[]>('itab-pomodoro-history', [], {
-  widgetId: props.widgetId,
-  debounce: 300,
-})
-
-// 今日已完成番茄个数
-const todayCompletedCount = computed(() => {
-  const todayStr = new Date().toISOString().split('T')[0]
-  return history.value.filter((record) => record.date === todayStr).length
-})
-
-// Web Audio API 提示音生成器
-function playAlertSound() {
-  try {
-    const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext
-    if (!AudioContextClass) return
-    const ctx = new AudioContextClass()
-    const osc = ctx.createOscillator()
-    const gain = ctx.createGain()
-
-    osc.type = 'sine'
-    osc.frequency.setValueAtTime(800, ctx.currentTime) // 800Hz 纯音
-    gain.gain.setValueAtTime(0.25, ctx.currentTime)
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2)
-
-    osc.connect(gain)
-    gain.connect(ctx.destination)
-
-    osc.start()
-    osc.stop(ctx.currentTime + 1.2)
-  } catch (e) {
-    console.error('播放提示音失败:', e)
-  }
-}
-
-// Web Audio API 虚拟白噪音雨声生成器
-let audioCtx: AudioContext | null = null
-let noiseNode: ScriptProcessorNode | null = null
-let gainNode: GainNode | null = null
-const isWhiteNoisePlaying = ref(false)
-const whiteNoiseVolume = ref(0.2) // 默认 20% 音量
-
-function startWhiteNoise() {
-  try {
-    const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext
-    if (!AudioContextClass) return
-
-    if (!audioCtx) {
-      audioCtx = new AudioContextClass()
-    }
-
-    if (noiseNode) return
-
-    // 4096 缓冲区，1输入，1输出通道
-    noiseNode = audioCtx.createScriptProcessor(4096, 1, 1)
-
-    // 生成粉红/白噪音模拟雨声
-    let lastOut = 0.0
-    noiseNode.onaudioprocess = (e) => {
-      const output = e.outputBuffer.getChannelData(0)
-      for (let i = 0; i < output.length; i++) {
-        const white = Math.random() * 2 - 1
-        // 一阶低通滤波器模拟温暖雨声 (Pinkish noise)
-        output[i] = 0.95 * lastOut + 0.05 * white
-        lastOut = output[i] ?? 0
-        // 增益微调
-        output[i] = (output[i] ?? 0) * 1.5
-      }
-    }
-
-    gainNode = audioCtx.createGain()
-    gainNode.gain.setValueAtTime(whiteNoiseVolume.value * 0.15, audioCtx.currentTime)
-
-    noiseNode.connect(gainNode)
-    gainNode.connect(audioCtx.destination)
-    isWhiteNoisePlaying.value = true
-  } catch (e) {
-    console.error('启动白噪音失败:', e)
-  }
-}
-
-function stopWhiteNoise() {
-  if (noiseNode) {
-    noiseNode.disconnect()
-    noiseNode = null
-  }
-  isWhiteNoisePlaying.value = false
-}
-
-function toggleWhiteNoise() {
-  if (isWhiteNoisePlaying.value) {
-    stopWhiteNoise()
-  } else {
-    startWhiteNoise()
-  }
-}
-
-watch(whiteNoiseVolume, (newVol) => {
-  if (gainNode && audioCtx) {
-    gainNode.gain.setValueAtTime(newVol * 0.15, audioCtx.currentTime)
-  }
-})
-
-// 倒计时进度计算
-const maxDuration = computed(() =>
-  mode.value === 'focus' ? focusDuration.value : restDuration.value,
-)
-const progressPercent = computed(() => {
-  if (maxDuration.value <= 0) return 0
-  return timeLeft.value / maxDuration.value
-})
-
-// 进度条的 SVG 偏移量 (周长 282.74, r = 45)
-const strokeDashoffset = computed(() => {
-  const circumference = 2 * Math.PI * 45
-  return circumference * (1 - progressPercent.value)
-})
-
-// 时间格式化 (MM:SS)
-const timeDisplay = computed(() => {
-  const mins = Math.floor(timeLeft.value / 60)
-  const secs = timeLeft.value % 60
-  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
-})
-
-// 核心倒计时功能
-function startTimer() {
-  if (status.value === 'running') return
-  status.value = 'running'
-
-  timerId = window.setInterval(() => {
-    if (timeLeft.value > 0) {
-      timeLeft.value--
-    } else {
-      handleTimerComplete()
-    }
-  }, 1000)
-}
-
-function pauseTimer() {
-  if (status.value !== 'running') return
-  status.value = 'paused'
-  if (timerId !== undefined) {
-    window.clearInterval(timerId)
-    timerId = undefined
-  }
-}
-
-function resetTimer() {
-  pauseTimer()
-  status.value = 'idle'
-  timeLeft.value = mode.value === 'focus' ? focusDuration.value : restDuration.value
-}
-
-function handleTimerComplete() {
-  pauseTimer()
-  playAlertSound()
-
-  if (mode.value === 'focus') {
-    // 记录专注历史
-    const now = new Date()
-    const record: FocusRecord = {
-      id: createUniqueId('focus'),
-      date: now.toISOString().split('T')[0] ?? '',
-      time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
-      duration: Math.round(focusDuration.value / 60),
-    }
-    history.value.unshift(record)
-
-    // 切换到休息模式
-    mode.value = 'rest'
-    timeLeft.value = restDuration.value
-  } else {
-    // 切换到专注模式
-    mode.value = 'focus'
-    timeLeft.value = focusDuration.value
-  }
-
-  status.value = 'idle'
-}
-
-// 切换模式 (专注/休息)
-function switchMode(newMode: TimerMode) {
-  pauseTimer()
-  mode.value = newMode
-  status.value = 'idle'
-  timeLeft.value = newMode === 'focus' ? focusDuration.value : restDuration.value
-}
-
-// 设置弹窗逻辑
 const showDetail = ref(false)
-const inputFocusTime = ref(Math.round(focusDuration.value / 60))
-const inputRestTime = ref(Math.round(restDuration.value / 60))
 
-watch(showDetail, (val) => {
-  if (val) {
-    inputFocusTime.value = Math.round(focusDuration.value / 60)
-    inputRestTime.value = Math.round(restDuration.value / 60)
-  }
-})
-
-function saveSettingsAction() {
-  const fTime = Math.max(1, inputFocusTime.value) * 60
-  const rTime = Math.max(1, inputRestTime.value) * 60
-
-  focusDuration.value = fTime
-  restDuration.value = rTime
-
-  resetTimer()
-  showDetail.value = false
-}
-
-onUnmounted(() => {
-  if (timerId !== undefined) {
-    window.clearInterval(timerId)
-  }
-  stopWhiteNoise()
-})
+const engine = usePomodoroEngine(props.widgetId)
+const {
+  mode,
+  status,
+  todayCompletedCount,
+  strokeDashoffset,
+  timeDisplay,
+  isWhiteNoisePlaying,
+  whiteNoiseVolume,
+  startTimer,
+  pauseTimer,
+  resetTimer,
+  switchMode,
+  toggleWhiteNoise,
+} = engine
 </script>
 
 <template>
@@ -271,7 +38,7 @@ onUnmounted(() => {
       :class="[`pomodoro-widget-${layoutSize}`, `mode-${mode}`]"
     >
       <WidgetLayout :layout-size="layoutSize">
-        <!-- 1x1 极小尺寸 -->
+        <!-- 1x1 Minimal Layout -->
         <template #1x1>
           <div
             class="pomodoro-tile-1x1"
@@ -280,6 +47,7 @@ onUnmounted(() => {
             <span class="mini-time">{{ timeDisplay }}</span>
             <button
               class="mini-play-btn"
+              type="button"
               @click.stop="status === 'running' ? pauseTimer() : startTimer()"
             >
               <span class="material-symbols-outlined">{{
@@ -289,7 +57,7 @@ onUnmounted(() => {
           </div>
         </template>
 
-        <!-- 1x2 扁长尺寸 -->
+        <!-- 1x2 Horizontal Layout -->
         <template #1x2>
           <div class="pomodoro-tile-1x2">
             <div class="time-block">
@@ -299,20 +67,21 @@ onUnmounted(() => {
             <div class="controls-block">
               <button
                 class="control-btn play"
+                type="button"
                 @click.stop="status === 'running' ? pauseTimer() : startTimer()"
               >
                 <span class="material-symbols-outlined">{{
                   status === 'running' ? 'pause' : 'play_arrow'
                 }}</span>
               </button>
-              <button class="control-btn reset" @click.stop="resetTimer">
+              <button class="control-btn reset" type="button" @click.stop="resetTimer">
                 <span class="material-symbols-outlined">replay</span>
               </button>
             </div>
           </div>
         </template>
 
-        <!-- 2x1 窄高尺寸 -->
+        <!-- 2x1 Vertical Layout -->
         <template #2x1>
           <div class="pomodoro-tile-2x1">
             <div class="time-display-row">
@@ -322,20 +91,21 @@ onUnmounted(() => {
             <div class="controls-col">
               <button
                 class="control-btn play"
+                type="button"
                 @click.stop="status === 'running' ? pauseTimer() : startTimer()"
               >
                 <span class="material-symbols-outlined">{{
                   status === 'running' ? 'pause' : 'play_arrow'
                 }}</span>
               </button>
-              <button class="control-btn reset" @click.stop="resetTimer">
+              <button class="control-btn reset" type="button" @click.stop="resetTimer">
                 <span class="material-symbols-outlined">replay</span>
               </button>
             </div>
           </div>
         </template>
 
-        <!-- 2x2 标准网格尺寸 -->
+        <!-- 2x2 Standard Layout -->
         <template #2x2>
           <div class="pomodoro-tile-2x2">
             <div class="circle-progress-container">
@@ -355,28 +125,32 @@ onUnmounted(() => {
               </div>
             </div>
             <div class="panel-controls">
-              <button class="panel-btn" @click.stop="switchMode(mode === 'focus' ? 'rest' : 'focus')">
+              <button
+                class="panel-btn"
+                type="button"
+                @click.stop="switchMode(mode === 'focus' ? 'rest' : 'focus')"
+              >
                 <span class="material-symbols-outlined">swap_horiz</span>
               </button>
               <button
                 class="panel-btn play-main"
+                type="button"
                 @click.stop="status === 'running' ? pauseTimer() : startTimer()"
               >
                 <span class="material-symbols-outlined">{{
                   status === 'running' ? 'pause' : 'play_arrow'
                 }}</span>
               </button>
-              <button class="panel-btn" @click.stop="resetTimer">
+              <button class="panel-btn" type="button" @click.stop="resetTimer">
                 <span class="material-symbols-outlined">replay</span>
               </button>
             </div>
           </div>
         </template>
 
-        <!-- 2x4 宽磁贴尺寸 -->
+        <!-- 2x4 Wide Layout -->
         <template #2x4>
           <div class="pomodoro-tile-2x4">
-            <!-- 左侧计时面板 -->
             <div class="tile-left">
               <div class="circle-progress-container">
                 <svg viewBox="0 0 100 100" class="progress-svg">
@@ -395,26 +169,29 @@ onUnmounted(() => {
                 </div>
               </div>
               <div class="panel-controls">
-                <button class="panel-btn" @click.stop="switchMode(mode === 'focus' ? 'rest' : 'focus')">
+                <button
+                  class="panel-btn"
+                  type="button"
+                  @click.stop="switchMode(mode === 'focus' ? 'rest' : 'focus')"
+                >
                   <span class="material-symbols-outlined">swap_horiz</span>
                 </button>
                 <button
                   class="panel-btn play-main"
+                  type="button"
                   @click.stop="status === 'running' ? pauseTimer() : startTimer()"
                 >
                   <span class="material-symbols-outlined">{{
                     status === 'running' ? 'pause' : 'play_arrow'
                   }}</span>
                 </button>
-                <button class="panel-btn" @click.stop="resetTimer">
+                <button class="panel-btn" type="button" @click.stop="resetTimer">
                   <span class="material-symbols-outlined">replay</span>
                 </button>
               </div>
             </div>
 
-            <!-- 右侧白噪音及统计面板 -->
             <div class="tile-right">
-              <!-- 统计 -->
               <div class="stats-card">
                 <span class="stats-label">今日已专注</span>
                 <span class="stats-number"
@@ -422,7 +199,6 @@ onUnmounted(() => {
                 >
               </div>
 
-              <!-- 白噪音 -->
               <div class="noise-card">
                 <div class="noise-header">
                   <span class="noise-title">
@@ -432,12 +208,13 @@ onUnmounted(() => {
                   <button
                     class="noise-toggle-btn"
                     :class="{ active: isWhiteNoisePlaying }"
+                    type="button"
                     @click.stop="toggleWhiteNoise"
                   >
                     {{ isWhiteNoisePlaying ? '开启中' : '已关闭' }}
                   </button>
                 </div>
-                <div class="noise-slider-row" v-if="isWhiteNoisePlaying">
+                <div v-if="isWhiteNoisePlaying" class="noise-slider-row">
                   <span class="material-symbols-outlined vol-icon">volume_down</span>
                   <input
                     v-model.number="whiteNoiseVolume"
@@ -456,354 +233,237 @@ onUnmounted(() => {
       </WidgetLayout>
     </article>
 
-    
-
-    <!-- 弹窗设置面板 -->
-    <WidgetPanel
+    <!-- Pomodoro Modal -->
+    <PomodoroModal
+      v-if="showDetail"
       v-model:show="showDetail"
-      title="番茄时钟设置"
-      type="vertical"
-    >
-      <div style="padding: 24px">
-        <div class="settings-form">
-              <div class="form-item">
-                <label>工作专注时间 (分钟)</label>
-                <input
-                  v-model.number="inputFocusTime"
-                  type="number"
-                  min="1"
-                  max="180"
-                  class="num-input"
-                />
-              </div>
-              <div class="form-item">
-                <label>休息时间 (分钟)</label>
-                <input
-                  v-model.number="inputRestTime"
-                  type="number"
-                  min="1"
-                  max="60"
-                  class="num-input"
-                />
-              </div>
-
-              <div class="white-noise-control-block">
-                <h3>环境白噪音</h3>
-                <div class="noise-setting-row">
-                  <button
-                    class="noise-btn"
-                    :class="{ active: isWhiteNoisePlaying }"
-                    @click="toggleWhiteNoise"
-                  >
-                    <span class="material-symbols-outlined">
-                      {{ isWhiteNoisePlaying ? 'volume_up' : 'volume_off' }}
-                    </span>
-                    <span>模拟环境雨声</span>
-                  </button>
-                  <input
-                    v-if="isWhiteNoisePlaying"
-                    v-model.number="whiteNoiseVolume"
-                    type="range"
-                    min="0"
-                    max="1"
-                    step="0.05"
-                    class="volume-slider-modal"
-                  />
-                </div>
-              </div>
-
-              <div class="form-actions">
-                <button class="action-btn cancel" @click="showDetail = false">取消</button>
-                <button class="action-btn save" @click="saveSettingsAction">保存配置</button>
-              </div>
-            </div>
-
-            <!-- 专注记录统计 -->
-            <div class="history-section">
-              <h3>最近专注历史</h3>
-              <div class="history-list-container">
-                <div v-if="history.length === 0" class="empty-history">
-                  尚未完成过专注，开启你的第一个番茄钟吧！
-                </div>
-                <div v-for="item in history.slice(0, 5)" :key="item.id" class="history-item">
-                  <span class="history-time">{{ item.date }} {{ item.time }}</span>
-                  <span class="history-lbl">完成了 {{ item.duration }} 分钟专注</span>
-                </div>
-              </div>
-            </div>
-      </div>
-    </WidgetPanel>
+      :engine="engine"
+    />
   </WidgetShell>
 </template>
 
 <style scoped>
-
-
-
-
-
-
-
 .pomodoro-widget {
-  /* 基础样式继承自 WidgetShell，只保留特定样式 */
-  background: rgba(26, 36, 43, 0.82); /* 科技磨砂深蓝 */
-  color: #e3f2fd;
-  padding: 12px;
+  width: 100%;
+  height: 100%;
+  transition: background-color 0.3s;
+  box-sizing: border-box;
 }
 
-/* 专注模式（红色底） */
-.pomodoro-widget.mode-focus {
-  background: rgba(192, 57, 43, 0.88);
+.mode-focus {
+  background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+  color: #fff;
 }
-/* 休息模式（绿色底） */
-.pomodoro-widget.mode-rest {
-  background: rgba(39, 174, 96, 0.88);
+.mode-rest {
+  background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+  color: #fff;
 }
 
-/* 1x1 极小尺寸 */
+/* 1x1 */
 .pomodoro-tile-1x1 {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   height: 100%;
-  gap: 4px;
+  gap: 6px;
 }
-.pomodoro-tile-1x1 .mini-time {
-  font-size: 18px;
-  font-weight: bold;
-  letter-spacing: 0.5px;
+.mini-time {
+  font-size: 16px;
+  font-weight: 800;
+  font-family: monospace;
 }
-.pomodoro-tile-1x1 .mini-play-btn {
-  background: rgba(255, 255, 255, 0.25);
-  border: none;
+.mini-play-btn {
+  background: rgba(255, 255, 255, 0.2);
+  border: 0;
+  color: #fff;
   border-radius: 50%;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
   cursor: pointer;
 }
-.pomodoro-tile-1x1 .mini-play-btn .material-symbols-outlined {
-  font-size: 16px;
-}
 
-/* 1x2 扁长尺寸 */
+/* 1x2 */
 .pomodoro-tile-1x2 {
   display: flex;
   align-items: center;
   justify-content: space-between;
   height: 100%;
-  padding: 0 8px;
+  padding: 0 16px;
 }
-.pomodoro-tile-1x2 .time-block {
+.time-block {
   display: flex;
   flex-direction: column;
 }
-.pomodoro-tile-1x2 .time-text {
-  font-size: 26px;
-  font-weight: bold;
-  line-height: 1;
+.time-text {
+  font-size: 18px;
+  font-weight: 800;
+  font-family: monospace;
 }
-.pomodoro-tile-1x2 .mode-tag {
+.mode-tag {
   font-size: 10px;
-  opacity: 0.75;
-  margin-top: 4px;
+  opacity: 0.8;
 }
-.pomodoro-tile-1x2 .controls-block {
+.controls-block {
   display: flex;
-  gap: 8px;
+  gap: 6px;
 }
-
 .control-btn {
   background: rgba(255, 255, 255, 0.2);
-  border: none;
+  border: 0;
+  color: #fff;
   border-radius: 50%;
   width: 32px;
   height: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
   cursor: pointer;
-  transition: background 150ms;
-}
-.control-btn:hover {
-  background: rgba(255, 255, 255, 0.35);
-}
-.control-btn .material-symbols-outlined {
-  font-size: 18px;
 }
 
-/* 2x1 窄高尺寸 */
+/* 2x1 */
 .pomodoro-tile-2x1 {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: space-around;
+  align-items: center;
   height: 100%;
-  padding: 6px 0;
+  padding: 12px 0;
 }
-.pomodoro-tile-2x1 .time-display-row {
+.time-display-row {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
 }
-.pomodoro-tile-2x1 .time-text {
-  font-size: 24px;
-  font-weight: bold;
-}
-.pomodoro-tile-2x1 .mode-tag {
-  font-size: 10px;
-  background: rgba(255, 255, 255, 0.2);
-  padding: 1px 6px;
-  border-radius: 8px;
-}
-.pomodoro-tile-2x1 .controls-col {
+.controls-col {
   display: flex;
-  flex-direction: column;
   gap: 8px;
-  align-items: center;
-}
-.pomodoro-tile-2x1 .control-btn {
-  width: 100%;
-  border-radius: 12px;
-  font-size: 11px;
 }
 
-/* 2x2 尺寸 */
+/* 2x2 */
 .pomodoro-tile-2x2 {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
   height: 100%;
+  padding: 14px;
+  box-sizing: border-box;
 }
 .circle-progress-container {
   position: relative;
-  width: 120px;
-  height: 120px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: 8px;
+  width: 100px;
+  height: 100px;
 }
 .progress-svg {
-  position: absolute;
-  top: 0;
-  left: 0;
   width: 100%;
   height: 100%;
   transform: rotate(-90deg);
 }
 .bg-circle {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.15);
-  stroke-width: 4px;
+  stroke: rgba(255, 255, 255, 0.2);
+  stroke-width: 6;
 }
 .active-circle {
   fill: none;
   stroke: #fff;
-  stroke-dasharray: 282.74; /* 2 * Math.PI * 45 */
-  stroke-width: 4px;
+  stroke-width: 6;
+  stroke-dasharray: 282.74;
   stroke-linecap: round;
-  transition: stroke-dashoffset 0.35s linear;
+  transition: stroke-dashoffset 0.5s;
 }
 .inner-time-info {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  z-index: 1;
+  justify-content: center;
 }
-.inner-time-info .time-large {
-  font-size: 24px;
-  font-weight: bold;
-  letter-spacing: 0.5px;
+.time-large {
+  font-size: 20px;
+  font-weight: 800;
+  font-family: monospace;
 }
-.inner-time-info .status-lbl {
+.status-lbl {
   font-size: 10px;
   opacity: 0.8;
-  margin-top: 2px;
 }
 .panel-controls {
   display: flex;
-  justify-content: center;
   align-items: center;
-  gap: 16px;
-  width: 100%;
+  gap: 12px;
 }
 .panel-btn {
-  background: transparent;
-  border: none;
-  color: rgba(255, 255, 255, 0.85);
-  cursor: pointer;
+  background: rgba(255, 255, 255, 0.2);
+  border: 0;
+  color: #fff;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
   display: flex;
   align-items: center;
-}
-.panel-btn .material-symbols-outlined {
-  font-size: 20px;
+  justify-content: center;
+  cursor: pointer;
 }
 .panel-btn.play-main {
-  background: rgba(255, 255, 255, 0.25);
-  border-radius: 50%;
-  width: 38px;
-  height: 38px;
-  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: #fff;
+  color: #ef4444;
 }
-.panel-btn.play-main:hover {
-  background: rgba(255, 255, 255, 0.4);
+.mode-rest .panel-btn.play-main {
+  color: #10b981;
 }
 
-/* 2x4 尺寸 */
+/* 2x4 */
 .pomodoro-tile-2x4 {
   display: grid;
-  grid-template-columns: 1.1fr 1fr;
+  grid-template-columns: 1fr 1fr;
   height: 100%;
-  gap: 16px;
 }
-.pomodoro-tile-2x4 .tile-left {
+.tile-left {
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  justify-content: space-around;
+  padding: 12px;
 }
-.pomodoro-tile-2x4 .tile-right {
-  border-left: 1px dashed rgba(255, 255, 255, 0.15);
-  padding-left: 16px;
+.tile-right {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: space-around;
+  padding: 16px;
 }
 .stats-card {
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 10px 14px;
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
-.stats-card .stats-label {
-  font-size: 10px;
-  opacity: 0.7;
-}
-.stats-card .stats-number {
-  font-size: 18px;
-  font-weight: 800;
-  margin-top: 4px;
-}
-.stats-card .stats-number .unit {
+.stats-label {
   font-size: 11px;
-  font-weight: normal;
   opacity: 0.8;
 }
+.stats-number {
+  font-size: 20px;
+  font-weight: 800;
+}
+.unit {
+  font-size: 12px;
+  font-weight: 500;
+}
 .noise-card {
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  padding: 8px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 10px 14px;
 }
 .noise-header {
   display: flex;
@@ -814,188 +474,38 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
-  font-weight: bold;
+  font-size: 12px;
+  font-weight: 600;
 }
 .noise-icon {
-  font-size: 14px !important;
+  font-size: 16px !important;
 }
 .noise-toggle-btn {
-  background: rgba(255, 255, 255, 0.15);
-  border: none;
-  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 0;
   color: #fff;
-  font-size: 9px;
-  padding: 2px 6px;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 10px;
   cursor: pointer;
 }
 .noise-toggle-btn.active {
-  background: #2ecc71;
+  background: #fff;
+  color: #1e293b;
+  font-weight: 700;
 }
 .noise-slider-row {
   display: flex;
   align-items: center;
   gap: 6px;
+  margin-top: 8px;
 }
 .vol-icon {
-  font-size: 14px !important;
+  font-size: 16px !important;
 }
 .volume-slider {
   flex: 1;
-  height: 3px;
-  background: rgba(255, 255, 255, 0.2);
-  outline: none;
-  border-radius: 2px;
-  cursor: pointer;
+  accent-color: #fff;
+  height: 4px;
 }
-
-/* ================== 设置面板 ================== */
-
-
-
-
-
-
-
-
-.settings-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.form-item {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.form-item label {
-  font-size: 12px;
-  font-weight: bold;
-  color: #7f8c8d;
-}
-.num-input {
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  border-radius: 8px;
-  padding: 8px 12px;
-  outline: none;
-  font-size: 14px;
-}
-.num-input:focus {
-  border-color: #3498db;
-}
-
-.white-noise-control-block {
-  border-top: 1px solid #f2f5f8;
-  padding-top: 16px;
-}
-.white-noise-control-block h3 {
-  font-size: 13px;
-  margin: 0 0 10px 0;
-  color: #2c3e50;
-}
-.noise-setting-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.noise-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: #f8f9fa;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  border-radius: 8px;
-  padding: 6px 12px;
-  font-size: 12px;
-  cursor: pointer;
-}
-.noise-btn.active {
-  background: #eafaf1;
-  border-color: #2ecc71;
-  color: #27ae60;
-}
-.volume-slider-modal {
-  flex: 1;
-}
-
-.form-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 8px;
-}
-.action-btn {
-  border: none;
-  border-radius: 8px;
-  padding: 8px 16px;
-  font-size: 13px;
-  cursor: pointer;
-  font-weight: bold;
-}
-.action-btn.cancel {
-  background: #f2f5f8;
-  color: #7f8c8d;
-}
-.action-btn.save {
-  background: #e74c3c;
-  color: #fff;
-}
-
-.history-section {
-  border-top: 1px solid #f2f5f8;
-  margin-top: 20px;
-  padding-top: 16px;
-}
-.history-section h3 {
-  font-size: 13px;
-  margin: 0 0 10px 0;
-}
-.history-list-container {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: 120px;
-  overflow-y: auto;
-}
-.empty-history {
-  font-size: 11px;
-  color: #bdc3c7;
-  text-align: center;
-  padding-top: 12px;
-}
-.history-item {
-  display: flex;
-  justify-content: space-between;
-  background: #f8f9fa;
-  border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 11px;
-}
-.history-time {
-  color: #7f8c8d;
-}
-
-/* 动效 */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes zoomIn {
-  from {
-    transform: scale(0.95);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-
-
 </style>

@@ -58,6 +58,8 @@ let fire_rumble_R = 0
 let pop_env_L = 0
 let pop_env_R = 0
 
+import { getSharedAudioContext } from '../../utils/audioManager'
+
 // Wave LFO cycle
 let waveTime = 0
 const waveSpeed = 0.08 // ~12 seconds per wave
@@ -65,13 +67,11 @@ const waveSpeed = 0.08 // ~12 seconds per wave
 function initAudio() {
   if (audioCtx) return
 
-  const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext
-  if (!AudioContextClass) {
+  audioCtx = getSharedAudioContext()
+  if (!audioCtx) {
     alert('您的浏览器不支持 Web Audio API')
     return
   }
-
-  audioCtx = new AudioContextClass()
   analyserNode = audioCtx.createAnalyser()
   analyserNode.fftSize = 64
   

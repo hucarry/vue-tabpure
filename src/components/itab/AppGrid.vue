@@ -64,6 +64,42 @@ function closeContextMenuOnEscape(event: KeyboardEvent) {
   }
 }
 
+function handleLinkKeydown(event: KeyboardEvent, index: number, link: AppLink) {
+  const grid = (event.currentTarget as HTMLElement).parentElement
+  if (!grid) return
+
+  const buttons = Array.from(grid.querySelectorAll<HTMLButtonElement>('.app-link'))
+  const total = buttons.length
+  if (total === 0) return
+
+  let targetIndex = -1
+
+  if (event.key === 'ArrowRight') {
+    targetIndex = (index + 1) % total
+  } else if (event.key === 'ArrowLeft') {
+    targetIndex = (index - 1 + total) % total
+  } else if (event.key === 'ArrowDown') {
+    targetIndex = Math.min(index + 6, total - 1)
+  } else if (event.key === 'ArrowUp') {
+    targetIndex = Math.max(index - 6, 0)
+  } else if (event.key === ' ' || event.key === 'Enter') {
+    if (!link.isAdd && event.shiftKey) {
+      event.preventDefault()
+      const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
+      contextMenu.value = {
+        linkId: link.id,
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+      }
+    }
+  }
+
+  if (targetIndex !== -1 && targetIndex !== index) {
+    event.preventDefault()
+    buttons[targetIndex]?.focus()
+  }
+}
+
 onMounted(() => {
   window.addEventListener('click', closeContextMenu)
   window.addEventListener('resize', closeContextMenu)
@@ -78,13 +114,16 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="app-grid" aria-label="应用列表">
+  <div class="app-grid" aria-label="应用列表" role="grid">
     <button
-      v-for="link in links"
+      v-for="(link, index) in links"
       :key="link.id"
       class="app-link"
       :class="`app-link-${getIconSize(link.id)}`"
       type="button"
+      tabindex="0"
+      :aria-label="link.label"
+      @keydown="handleLinkKeydown($event, index, link)"
       @contextmenu.prevent.stop="openContextMenu($event, link)"
     >
       <span class="app-icon" :class="[link.className, { 'app-icon-add': link.isAdd }]">
@@ -156,6 +195,14 @@ onUnmounted(() => {
   background: transparent;
   color: #fff;
   cursor: pointer;
+  outline: none;
+  border-radius: 16px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.app-link:focus-visible {
+  outline: 2px solid rgba(59, 130, 246, 0.9);
+  outline-offset: 4px;
 }
 
 .app-link-1x2 {

@@ -88,66 +88,7 @@ function checkTodayReset() {
   }
 }
 
-// --- Web Audio Sound Synthesizer ---
-let audioCtx: AudioContext | null = null
-
-function initAudio() {
-  if (!audioCtx) {
-    const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext
-    if (AudioContextClass) {
-      audioCtx = new AudioContextClass()
-    }
-  }
-  if (audioCtx && audioCtx.state === 'suspended') {
-    audioCtx.resume()
-  }
-}
-
-function playThumpSound() {
-  initAudio()
-  if (!audioCtx) return
-
-  // Create nodes
-  const osc = audioCtx.createOscillator()
-  const clickOsc = audioCtx.createOscillator()
-  const gainNode = audioCtx.createGain()
-  const clickGainNode = audioCtx.createGain()
-
-  // Primary thump (sine wave representing the resonant wood cavity)
-  osc.type = 'sine'
-  const baseFreq = 160 * config.value.pitch
-  const endFreq = 110 * config.value.pitch
-  osc.frequency.setValueAtTime(baseFreq, audioCtx.currentTime)
-  osc.frequency.exponentialRampToValueAtTime(endFreq, audioCtx.currentTime + 0.15)
-
-  // Primary volume decay
-  gainNode.gain.setValueAtTime(config.value.volume, audioCtx.currentTime)
-  gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22)
-
-  // High-frequency transient (triangle wave representing mallet click)
-  clickOsc.type = 'triangle'
-  const clickBaseFreq = 900 * config.value.pitch
-  const clickEndFreq = 400 * config.value.pitch
-  clickOsc.frequency.setValueAtTime(clickBaseFreq, audioCtx.currentTime)
-  clickOsc.frequency.exponentialRampToValueAtTime(clickEndFreq, audioCtx.currentTime + 0.02)
-
-  // Click volume decay
-  clickGainNode.gain.setValueAtTime(config.value.volume * 0.25, audioCtx.currentTime)
-  clickGainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.025)
-
-  // Connect and play
-  osc.connect(gainNode)
-  clickOsc.connect(clickGainNode)
-
-  gainNode.connect(audioCtx.destination)
-  clickGainNode.connect(audioCtx.destination)
-
-  osc.start(audioCtx.currentTime)
-  osc.stop(audioCtx.currentTime + 0.25)
-
-  clickOsc.start(audioCtx.currentTime)
-  clickOsc.stop(audioCtx.currentTime + 0.03)
-}
+import { playSynthesizedWoodenFish } from '../../utils/audioManager'
 
 // --- Interaction Actions ---
 function thump(event?: PointerEvent) {
@@ -162,7 +103,10 @@ function thump(event?: PointerEvent) {
   }, 150)
 
   // Sound
-  playThumpSound()
+  playSynthesizedWoodenFish({
+    pitch: config.value.pitch,
+    volume: config.value.volume,
+  })
 
   // Increment counters
   stats.value.total++

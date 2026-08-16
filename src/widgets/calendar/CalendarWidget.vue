@@ -1,354 +1,30 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import solarLunar from 'solarlunar'
+import { ref } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 import WidgetLayout from '../../components/itab/WidgetLayout.vue'
-import { useWidgetStorage } from '../../composables/useWidgetStorage'
-import { createUniqueId } from '../../utils/id'
+import { useCalendarEngine } from './composables/useCalendarEngine'
+import CalendarModal from './components/CalendarModal.vue'
 
-const props = defineProps<{
+defineProps<{
   layoutSize: LayoutSize
 }>()
 
 const title = '万年历'
-
-// 日程数据结构
-interface ScheduleItem {
-  id: string
-  time: string // 格式: "HH:MM"
-  text: string
-  completed: boolean
-}
-
-// 存储结构：以 "YYYY-MM-DD" 为 key
-type ScheduleData = Record<string, ScheduleItem[]>
-
-const schedules = useWidgetStorage<ScheduleData>('itab-calendar-events', {}, {
-  scope: 'global'
-})
-
-// 时间状态
-const today = new Date()
-const currentYear = ref(today.getFullYear())
-const currentMonth = ref(today.getMonth()) // 0 - 11
-const selectedDateStr = ref(
-  `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`,
-)
-
-// 详情面板弹窗控制
 const showDetailPanel = ref(false)
 
-// 新增日程输入
-const newEventTime = ref('09:00')
-const newEventText = ref('')
-
-// 宜忌静态字典
-const YI_LIST = [
-  '祭祀',
-  '祈福',
-  '嫁娶',
-  '出行',
-  '开市',
-  '交易',
-  '纳财',
-  '动土',
-  '安葬',
-  '修造',
-  '立券',
-  '栽种',
-  '入学',
-]
-const JI_LIST = [
-  '词讼',
-  '安床',
-  '作灶',
-  '针灸',
-  '掘井',
-  '盖屋',
-  '入殓',
-  '移徙',
-  '分居',
-  '纳畜',
-  '词讼',
-  '探病',
-  '出火',
-]
-
-interface SolarLunarResult {
-  lYear: number
-  lMonth: number
-  lDay: number
-  animal: string
-  monthCn: string
-  dayCn: string
-  cYear: number
-  cMonth: number
-  cDay: number
-  nWeek: number
-  ncWeek: string
-  isLeap: boolean
-  term?: string
-  gzYear?: string
-  gzMonth?: string
-  gzDay?: string
-}
-
-function getLunarInfo(y: number, m: number, d: number): SolarLunarResult {
-  const res = solarLunar.solar2lunar(y, m, d)
-  if (res === -1 || !res) {
-    return {
-      lYear: y,
-      lMonth: m,
-      lDay: d,
-      animal: '',
-      monthCn: '',
-      dayCn: '',
-      cYear: y,
-      cMonth: m,
-      cDay: d,
-      nWeek: 1,
-      ncWeek: '',
-      isLeap: false,
-      term: '',
-      gzYear: '',
-      gzMonth: '',
-      gzDay: '',
-    }
-  }
-  return res as SolarLunarResult
-}
-
-// 根据日期生成确定性的宜忌（哈希）
-function getYiJi(year: number, month: number, day: number) {
-  const seed = year * 10000 + month * 100 + day
-  const hash = (seed * 9301 + 49297) % 233280
-  const r1 = hash % YI_LIST.length
-  const r2 = (hash + 3) % YI_LIST.length
-  const r3 = hash % JI_LIST.length
-  const r4 = (hash + 5) % JI_LIST.length
-
-  const yi = [YI_LIST[r1], YI_LIST[r2]].filter((v, i, a) => a.indexOf(v) === i)
-  const ji = [JI_LIST[r3], JI_LIST[r4]].filter((v, i, a) => a.indexOf(v) === i)
-
-  return {
-    yi: yi.join('、'),
-    ji: ji.join('、'),
-  }
-}
-
-// 计算选定日期的农历详情
-const selectedDateInfo = computed(() => {
-  const parts = selectedDateStr.value.split('-').map(Number)
-  const y = parts[0] ?? today.getFullYear()
-  const m = parts[1] ?? today.getMonth() + 1
-  const d = parts[2] ?? today.getDate()
-  const lunar = getLunarInfo(y, m, d)
-  const yiji = getYiJi(y, m, d)
-  return {
-    year: y,
-    month: m,
-    day: d,
-    lunarMonth: lunar.monthCn,
-    lunarDay: lunar.dayCn,
-    animal: lunar.animal,
-    term: lunar.term || '',
-    weekDay: lunar.ncWeek,
-    gzYear: lunar.gzYear || '',
-    gzMonth: lunar.gzMonth || '',
-    gzDay: lunar.gzDay || '',
-    yi: yiji.yi,
-    ji: yiji.ji,
-  }
-})
-
-// 今天的数据详情
-const todayInfo = computed(() => {
-  const y = today.getFullYear()
-  const m = today.getMonth() + 1
-  const d = today.getDate()
-  const lunar = getLunarInfo(y, m, d)
-  return {
-    year: y,
-    month: m,
-    day: d,
-    dateStr: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
-    lunarMonth: lunar.monthCn,
-    lunarDay: lunar.dayCn,
-    term: lunar.term || '',
-    weekDay: lunar.ncWeek,
-  }
-})
-
-// 今日日程
-const todaySchedules = computed(() => {
-  return schedules.value[todayInfo.value.dateStr] || []
-})
-
-// 下一个待办日程
-const nextSchedule = computed(() => {
-  const allDates = Object.keys(schedules.value).sort()
-  const todayStr = todayInfo.value.dateStr
-  for (const dateStr of allDates) {
-    if (dateStr >= todayStr) {
-      const activeList = (schedules.value[dateStr] || []).filter((s) => !s.completed)
-      if (activeList.length > 0) {
-        const sorted = [...activeList].sort((a, b) => a.time.localeCompare(b.time))
-        const dateDesc = dateStr === todayStr ? '今天' : dateStr.slice(5)
-        const first = sorted[0]
-        if (first) {
-          return `${dateDesc} ${first.time} ${first.text}`
-        }
-      }
-    }
-  }
-  return '暂无待办日程'
-})
-
-// 计算当前月份日历网格的数据（共42天）
-const calendarDays = computed(() => {
-  const firstDayOfMonth = new Date(currentYear.value, currentMonth.value, 1)
-  const startDayOfWeek = firstDayOfMonth.getDay()
-
-  const days = []
-
-  const prevMonthEnd = new Date(currentYear.value, currentMonth.value, 0).getDate()
-  const prevMonthYear: number = currentMonth.value === 0 ? currentYear.value - 1 : currentYear.value
-  const prevMonth: number = currentMonth.value === 0 ? 11 : currentMonth.value - 1
-
-  for (let i = startDayOfWeek - 1; i >= 0; i--) {
-    const d = prevMonthEnd - i
-    const dateStr = `${prevMonthYear}-${String(prevMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
-    const lunar = getLunarInfo(prevMonthYear, prevMonth + 1, d)
-    days.push({
-      year: prevMonthYear,
-      month: prevMonth,
-      day: d,
-      dateStr,
-      isCurrentMonth: false,
-      isToday: false,
-      lunarText: lunar.term || lunar.dayCn,
-      isTerm: !!lunar.term,
-      hasEvents: (schedules.value[dateStr] || []).length > 0,
-    })
-  }
-
-  const currentMonthEnd = new Date(currentYear.value, currentMonth.value + 1, 0).getDate()
-  for (let d = 1; d <= currentMonthEnd; d++) {
-    const dateStr = `${currentYear.value}-${String(currentMonth.value + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
-    const isToday =
-      currentYear.value === today.getFullYear() &&
-      currentMonth.value === today.getMonth() &&
-      d === today.getDate()
-    const lunar = getLunarInfo(currentYear.value, currentMonth.value + 1, d)
-    days.push({
-      year: currentYear.value,
-      month: currentMonth.value,
-      day: d,
-      dateStr,
-      isCurrentMonth: true,
-      isToday,
-      lunarText: lunar.term || lunar.dayCn,
-      isTerm: !!lunar.term,
-      hasEvents: (schedules.value[dateStr] || []).length > 0,
-    })
-  }
-
-  const remainingCells = 42 - days.length
-  const nextMonthYear: number =
-    currentMonth.value === 11 ? currentYear.value + 1 : currentYear.value
-  const nextMonth: number = currentMonth.value === 11 ? 0 : currentMonth.value + 1
-
-  for (let d = 1; d <= remainingCells; d++) {
-    const dateStr = `${nextMonthYear}-${String(nextMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
-    const lunar = getLunarInfo(nextMonthYear, nextMonth + 1, d)
-    days.push({
-      year: nextMonthYear,
-      month: nextMonth,
-      day: d,
-      dateStr,
-      isCurrentMonth: false,
-      isToday: false,
-      lunarText: lunar.term || lunar.dayCn,
-      isTerm: !!lunar.term,
-      hasEvents: (schedules.value[dateStr] || []).length > 0,
-    })
-  }
-
-  return days
-})
-
-// 月份操作
-function prevMonthAction() {
-  if (currentMonth.value === 0) {
-    currentMonth.value = 11
-    currentYear.value -= 1
-  } else {
-    currentMonth.value -= 1
-  }
-}
-
-function nextMonthAction() {
-  if (currentMonth.value === 11) {
-    currentMonth.value = 0
-    currentYear.value += 1
-  } else {
-    currentMonth.value += 1
-  }
-}
-
-function toToday() {
-  currentYear.value = today.getFullYear()
-  currentMonth.value = today.getMonth()
-  selectedDateStr.value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
-}
-
-function selectDay(dateStr: string) {
-  selectedDateStr.value = dateStr
-}
-
-const activeDateSchedules = computed(() => {
-  return schedules.value[selectedDateStr.value] || []
-})
-
-function addEvent() {
-  if (!newEventText.value.trim()) return
-  const item: ScheduleItem = {
-    id: createUniqueId('event'),
-    time: newEventTime.value,
-    text: newEventText.value.trim(),
-    completed: false,
-  }
-
-  if (!schedules.value[selectedDateStr.value]) {
-    schedules.value[selectedDateStr.value] = []
-  }
-
-  const list = schedules.value[selectedDateStr.value]
-  if (list) {
-    list.push(item)
-    list.sort((a, b) => a.time.localeCompare(b.time))
-  }
-  newEventText.value = ''
-}
-
-function toggleEvent(item: ScheduleItem) {
-  item.completed = !item.completed
-}
-
-function removeEvent(itemId: string) {
-  const list = schedules.value[selectedDateStr.value]
-  if (list) {
-    schedules.value[selectedDateStr.value] = list.filter((item) => item.id !== itemId)
-    if (schedules.value[selectedDateStr.value]?.length === 0) {
-      delete schedules.value[selectedDateStr.value]
-    }
-  }
-}
+const engine = useCalendarEngine()
+const { todayInfo, nextSchedule, calendarDays, todaySchedules } = engine
 
 function onWidgetClick(event: MouseEvent) {
   const target = event.target as HTMLElement
-  if (target.closest('button') || target.closest('input') || target.closest('select') || target.closest('textarea') || target.closest('.no-widget-click')) {
+  if (
+    target.closest('button') ||
+    target.closest('input') ||
+    target.closest('select') ||
+    target.closest('textarea') ||
+    target.closest('.no-widget-click')
+  ) {
     return
   }
   showDetailPanel.value = true
@@ -357,12 +33,9 @@ function onWidgetClick(event: MouseEvent) {
 
 <template>
   <WidgetShell :layout-size="layoutSize" :title="title" @dblclick="onWidgetClick">
-    <article
-      class="calendar-widget"
-      :class="`calendar-widget-${layoutSize}`"
-    >
+    <article class="calendar-widget" :class="`calendar-widget-${layoutSize}`">
       <WidgetLayout :layout-size="layoutSize">
-        <!-- 1x1 极小尺寸 -->
+        <!-- 1x1 Minimal Layout -->
         <template #1x1>
           <div class="calendar-tile-1x1">
             <span class="day-num">{{ todayInfo.day }}</span>
@@ -370,7 +43,7 @@ function onWidgetClick(event: MouseEvent) {
           </div>
         </template>
 
-        <!-- 1x2 扁长尺寸 -->
+        <!-- 1x2 Horizontal Layout -->
         <template #1x2>
           <div class="calendar-tile-1x2">
             <div class="tile-date-block">
@@ -389,7 +62,7 @@ function onWidgetClick(event: MouseEvent) {
           </div>
         </template>
 
-        <!-- 2x1 窄高尺寸 -->
+        <!-- 2x1 Vertical Layout -->
         <template #2x1>
           <div class="calendar-tile-2x1">
             <header class="tile-header">
@@ -406,7 +79,7 @@ function onWidgetClick(event: MouseEvent) {
           </div>
         </template>
 
-        <!-- 2x2 标准网格尺寸 -->
+        <!-- 2x2 Standard Layout -->
         <template #2x2>
           <div class="calendar-tile-2x2">
             <div class="tile-header-bar">
@@ -434,10 +107,9 @@ function onWidgetClick(event: MouseEvent) {
           </div>
         </template>
 
-        <!-- 2x4 宽磁贴尺寸 -->
+        <!-- 2x4 Wide Layout -->
         <template #2x4>
           <div class="calendar-tile-2x4">
-            <!-- 左侧日历网格 -->
             <div class="grid-left-side">
               <div class="tile-header-bar">
                 <span class="date-label">{{ todayInfo.year }}年{{ todayInfo.month }}月</span>
@@ -462,21 +134,19 @@ function onWidgetClick(event: MouseEvent) {
                 </div>
               </div>
             </div>
-            <!-- 右侧今日日程 -->
+
             <div class="grid-right-side">
-              <h3 class="side-title">今日日程 ({{ todaySchedules.length }})</h3>
+              <h3 class="side-title">今日待办 ({{ todaySchedules.length }})</h3>
               <div class="side-event-list">
-                <div v-if="todaySchedules.length === 0" class="empty-tip">
-                  今日暂无行程，双击管理日程
-                </div>
+                <div v-if="todaySchedules.length === 0" class="empty-tip">今天暂无待办日程</div>
                 <div
-                  v-for="item in todaySchedules.slice(0, 3)"
-                  :key="item.id"
+                  v-for="s in todaySchedules.slice(0, 4)"
+                  :key="s.id"
                   class="side-event-item"
-                  :class="{ completed: item.completed }"
+                  :class="{ completed: s.completed }"
                 >
-                  <span class="time-badge">{{ item.time }}</span>
-                  <span class="item-text">{{ item.text }}</span>
+                  <span class="time-badge">{{ s.time }}</span>
+                  <span class="item-text">{{ s.text }}</span>
                 </div>
               </div>
             </div>
@@ -485,154 +155,16 @@ function onWidgetClick(event: MouseEvent) {
       </WidgetLayout>
     </article>
 
-    
-
-    <!-- 详情弹出面板 -->
-    <Teleport to="body">
-      <Transition name="modal-fade">
-        <div
-          v-if="showDetailPanel"
-          class="calendar-detail-overlay"
-          @click.self="showDetailPanel = false"
-        >
-          <div class="calendar-detail-window">
-            <!-- 左侧万年历 -->
-            <div class="detail-calendar-panel">
-              <header class="panel-header">
-                <h2>万年历</h2>
-                <div class="month-switcher">
-                  <button class="arrow-btn" @click="prevMonthAction">
-                    <span class="material-symbols-outlined">chevron_left</span>
-                  </button>
-                  <span class="month-title">{{ currentYear }}年{{ currentMonth + 1 }}月</span>
-                  <button class="arrow-btn" @click="nextMonthAction">
-                    <span class="material-symbols-outlined">chevron_right</span>
-                  </button>
-                  <button class="today-btn" @click="toToday">今天</button>
-                </div>
-              </header>
-
-              <div class="calendar-table-head">
-                <span>周日</span><span>周一</span><span>周二</span><span>周三</span><span>周四</span
-                ><span>周五</span><span>周六</span>
-              </div>
-
-              <div class="calendar-table-body">
-                <div
-                  v-for="d in calendarDays"
-                  :key="d.dateStr"
-                  class="calendar-table-cell"
-                  :class="{
-                    'not-current-month': !d.isCurrentMonth,
-                    'is-today': d.isToday,
-                    'is-selected': d.dateStr === selectedDateStr,
-                    'has-events': d.hasEvents,
-                  }"
-                  @click="selectDay(d.dateStr)"
-                >
-                  <span class="cell-solar">{{ d.day }}</span>
-                  <span class="cell-lunar" :class="{ 'is-term': d.isTerm }">{{ d.lunarText }}</span>
-                  <span v-if="d.hasEvents" class="event-dot"></span>
-                </div>
-              </div>
-            </div>
-
-            <!-- 右侧日程管理与黄历详情 -->
-            <div class="detail-schedule-panel">
-              <button class="close-window-btn" @click="showDetailPanel = false">
-                <span class="material-symbols-outlined">close</span>
-              </button>
-
-              <header class="schedule-header">
-                <div class="solar-row">
-                  <span class="day-large">{{ selectedDateInfo.day }}</span>
-                  <div class="solar-meta">
-                    <span class="year-month"
-                      >{{ selectedDateInfo.year }}年{{ selectedDateInfo.month }}月</span
-                    >
-                    <span class="weekday-lbl">{{ selectedDateInfo.weekDay }}</span>
-                  </div>
-                </div>
-
-                <div class="lunar-row">
-                  <span class="lunar-lbl"
-                    >农历 {{ selectedDateInfo.lunarMonth }}{{ selectedDateInfo.lunarDay }}</span
-                  >
-                  <span class="lunar-gz"
-                    >{{ selectedDateInfo.gzYear }}年 【属{{ selectedDateInfo.animal }}】</span
-                  >
-                  <span v-if="selectedDateInfo.term" class="term-lbl">{{
-                    selectedDateInfo.term
-                  }}</span>
-                </div>
-
-                <!-- 宜忌区 -->
-                <div class="yiji-box">
-                  <div class="yi-item">
-                    <span class="badge yi">宜</span
-                    ><span class="val">{{ selectedDateInfo.yi }}</span>
-                  </div>
-                  <div class="ji-item">
-                    <span class="badge ji">忌</span
-                    ><span class="val">{{ selectedDateInfo.ji }}</span>
-                  </div>
-                </div>
-              </header>
-
-              <main class="schedule-main">
-                <h3>日程安排</h3>
-                <div class="add-event-form">
-                  <input v-model="newEventTime" type="time" class="time-input" />
-                  <input
-                    v-model="newEventText"
-                    type="text"
-                    class="text-input"
-                    placeholder="输入日程内容..."
-                    @keydown.enter="addEvent"
-                  />
-                  <button class="add-btn" @click="addEvent">添加</button>
-                </div>
-
-                <div class="event-list-container">
-                  <div v-if="activeDateSchedules.length === 0" class="empty-events-tip">
-                    这天暂无行程安排
-                  </div>
-                  <div
-                    v-for="item in activeDateSchedules"
-                    :key="item.id"
-                    class="event-list-item"
-                    :class="{ completed: item.completed }"
-                  >
-                    <input
-                      type="checkbox"
-                      :checked="item.completed"
-                      class="event-checkbox"
-                      @change="toggleEvent(item)"
-                    />
-                    <span class="event-time">{{ item.time }}</span>
-                    <span class="event-text">{{ item.text }}</span>
-                    <button class="delete-btn" @click="removeEvent(item.id)">
-                      <span class="material-symbols-outlined">delete</span>
-                    </button>
-                  </div>
-                </div>
-              </main>
-            </div>
-          </div>
-        </div>
-      </Transition>
-    </Teleport>
+    <!-- Calendar Detail Modal -->
+    <CalendarModal
+      v-if="showDetailPanel"
+      v-model:show="showDetailPanel"
+      :engine="engine"
+    />
   </WidgetShell>
 </template>
 
 <style scoped>
-
-
-
-
-
-
-
 .calendar-widget {
   width: 100%;
   height: 100%;
@@ -640,18 +172,15 @@ function onWidgetClick(event: MouseEvent) {
   flex-direction: column;
   overflow: hidden;
   box-sizing: border-box;
-  background: rgba(253, 246, 240, 0.82); /* 精美古风象牙白 */
+  background: rgba(253, 246, 240, 0.82);
   color: #4a3728;
   padding: 12px;
 }
-
 .calendar-widget-1x2 {
   padding: 6px 8px !important;
 }
 
-
-
-/* 1x1 极小尺寸 */
+/* 1x1 */
 .calendar-tile-1x1 {
   display: flex;
   flex-direction: column;
@@ -663,14 +192,14 @@ function onWidgetClick(event: MouseEvent) {
   font-size: 32px;
   font-weight: 800;
   line-height: 1.1;
-  color: #c0392b; /* 中式红高亮 */
+  color: #c0392b;
 }
 .calendar-tile-1x1 .week-text {
   font-size: 11px;
   color: #7f8c8d;
 }
 
-/* 1x2 扁长尺寸 */
+/* 1x2 */
 .calendar-tile-1x2 {
   display: flex;
   align-items: center;
@@ -732,7 +261,7 @@ function onWidgetClick(event: MouseEvent) {
   line-height: 1.2;
 }
 
-/* 2x1 窄高尺寸 */
+/* 2x1 */
 .calendar-tile-2x1 {
   display: flex;
   flex-direction: column;
@@ -775,7 +304,7 @@ function onWidgetClick(event: MouseEvent) {
   text-overflow: ellipsis;
 }
 
-/* 2x2 网格设计 */
+/* 2x2 */
 .calendar-tile-2x2 {
   display: flex;
   flex-direction: column;
@@ -843,7 +372,7 @@ function onWidgetClick(event: MouseEvent) {
   border-radius: 50%;
 }
 
-/* 2x4 宽磁贴尺寸 */
+/* 2x4 */
 .calendar-tile-2x4 {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -901,402 +430,5 @@ function onWidgetClick(event: MouseEvent) {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-/* ================== 详情面板 ================== */
-.calendar-detail-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(10px);
-  animation: fadeIn 220ms ease-out;
-}
-
-.calendar-detail-window {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  width: min(920px, calc(100vw - 48px));
-  height: min(600px, calc(100vh - 48px));
-  border-radius: 24px;
-  background: #fff;
-  overflow: hidden;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-  color: #2c3e50;
-  animation: zoomIn 220ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* 详情左侧日历 */
-.detail-calendar-panel {
-  padding: 24px;
-  background: #fdfaf7;
-  border-right: 1px solid #f2e6dc;
-  display: flex;
-  flex-direction: column;
-}
-.detail-calendar-panel .panel-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-}
-.detail-calendar-panel .panel-header h2 {
-  font-size: 20px;
-  font-weight: 800;
-  color: #8e44ad;
-  margin: 0;
-}
-.month-switcher {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.month-switcher .arrow-btn {
-  background: none;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: #2c3e50;
-}
-.month-switcher .arrow-btn:hover {
-  background: rgba(0, 0, 0, 0.05);
-}
-.month-switcher .month-title {
-  font-weight: bold;
-  font-size: 16px;
-  min-width: 90px;
-  text-align: center;
-}
-.month-switcher .today-btn {
-  border: 1px solid #c0392b;
-  background: transparent;
-  color: #c0392b;
-  border-radius: 16px;
-  padding: 4px 12px;
-  font-size: 12px;
-  cursor: pointer;
-  font-weight: bold;
-}
-.month-switcher .today-btn:hover {
-  background: #c0392b;
-  color: #fff;
-}
-
-.calendar-table-head {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  text-align: center;
-  font-size: 13px;
-  font-weight: bold;
-  color: #7f8c8d;
-  margin-bottom: 12px;
-}
-
-.calendar-table-body {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  grid-template-rows: repeat(6, 1fr);
-  gap: 6px;
-  flex: 1;
-}
-
-.calendar-table-cell {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border-radius: 12px;
-  cursor: pointer;
-  transition: all 150ms ease;
-  position: relative;
-  border: 1px solid transparent;
-}
-.calendar-table-cell:hover {
-  background: rgba(192, 57, 43, 0.08);
-}
-.calendar-table-cell.not-current-month {
-  opacity: 0.3;
-}
-.calendar-table-cell.is-selected {
-  border-color: #c0392b;
-  background: rgba(192, 57, 43, 0.05);
-}
-.calendar-table-cell.is-today {
-  background: #c0392b;
-  color: #fff !important;
-}
-.calendar-table-cell.is-today .cell-lunar {
-  color: rgba(255, 255, 255, 0.8);
-}
-.calendar-table-cell .cell-solar {
-  font-size: 16px;
-  font-weight: bold;
-}
-.calendar-table-cell .cell-lunar {
-  font-size: 10px;
-  color: #7f8c8d;
-  margin-top: 2px;
-}
-.calendar-table-cell .cell-lunar.is-term {
-  color: #e67e22;
-  font-weight: bold;
-}
-.calendar-table-cell.is-today .cell-lunar.is-term {
-  color: #fff;
-}
-.calendar-table-cell .event-dot {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 5px;
-  height: 5px;
-  background: #e67e22;
-  border-radius: 50%;
-}
-
-/* 详情右侧日程管理 */
-.detail-schedule-panel {
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  position: relative;
-}
-.close-window-btn {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: #95a5a6;
-}
-.close-window-btn:hover {
-  color: #2c3e50;
-}
-
-.schedule-header {
-  border-bottom: 1px solid #f2f5f8;
-  padding-bottom: 16px;
-  margin-bottom: 16px;
-}
-.solar-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.solar-row .day-large {
-  font-size: 48px;
-  font-weight: 950;
-  color: #c0392b;
-  line-height: 1;
-}
-.solar-meta {
-  display: flex;
-  flex-direction: column;
-}
-.solar-meta .year-month {
-  font-weight: 800;
-  font-size: 14px;
-}
-.solar-meta .weekday-lbl {
-  font-size: 12px;
-  color: #7f8c8d;
-}
-
-.lunar-row {
-  margin-top: 12px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-.lunar-lbl {
-  font-size: 14px;
-  font-weight: bold;
-}
-.lunar-gz {
-  font-size: 12px;
-  color: #7f8c8d;
-}
-.term-lbl {
-  background: #e67e22;
-  color: #fff;
-  font-size: 10px;
-  padding: 2px 6px;
-  border-radius: 10px;
-  font-weight: bold;
-}
-
-.yiji-box {
-  margin-top: 12px;
-  background: #fdfaf7;
-  border: 1px solid #f2e6dc;
-  border-radius: 12px;
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.yi-item,
-.ji-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-}
-.badge {
-  font-weight: bold;
-  padding: 1px 6px;
-  border-radius: 4px;
-  color: #fff;
-}
-.badge.yi {
-  background: #2ecc71;
-}
-.badge.ji {
-  background: #e74c3c;
-}
-.yiji-box .val {
-  color: #555;
-}
-
-/* 日程管理主体 */
-.schedule-main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-.schedule-main h3 {
-  font-size: 14px;
-  margin: 0 0 10px 0;
-  font-weight: bold;
-}
-.add-event-form {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-.time-input {
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  border-radius: 8px;
-  padding: 6px;
-  outline: none;
-  font-size: 13px;
-}
-.text-input {
-  flex: 1;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  border-radius: 8px;
-  padding: 6px 12px;
-  outline: none;
-  font-size: 13px;
-}
-.text-input:focus {
-  border-color: #c0392b;
-}
-.add-event-form .add-btn {
-  background: #c0392b;
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  padding: 6px 16px;
-  font-size: 13px;
-  cursor: pointer;
-  font-weight: bold;
-}
-.add-event-form .add-btn:hover {
-  background: #a93226;
-}
-
-.event-list-container {
-  flex: 1;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-right: 4px;
-}
-.empty-events-tip {
-  text-align: center;
-  color: #bdc3c7;
-  font-size: 13px;
-  margin-top: 32px;
-}
-.event-list-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: #f8f9fa;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border-left: 3px solid #c0392b;
-}
-.event-list-item.completed {
-  opacity: 0.5;
-  border-left-color: #bdc3c7;
-}
-.event-list-item.completed .event-text {
-  text-decoration: line-through;
-}
-.event-checkbox {
-  cursor: pointer;
-}
-.event-time {
-  font-weight: bold;
-  font-size: 13px;
-  color: #c0392b;
-}
-.event-text {
-  flex: 1;
-  font-size: 13px;
-}
-.event-list-item .delete-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: #bdc3c7;
-  display: flex;
-  align-items: center;
-}
-.event-list-item .delete-btn:hover {
-  color: #e74c3c;
-}
-
-/* 动效 */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes zoomIn {
-  from {
-    transform: scale(0.95);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-.modal-fade-enter-active,
-.modal-fade-leave-active {
-  transition: opacity 0.22s ease;
-}
-.modal-fade-enter-from,
-.modal-fade-leave-to {
-  opacity: 0;
 }
 </style>
