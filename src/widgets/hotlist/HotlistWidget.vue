@@ -58,7 +58,15 @@ function handleSearch(item: HotItem) {
       <WidgetLayout :layout-size="layoutSize">
         <!-- Layout 1x1: Mini square -->
         <template #1x1>
-          <div class="tile-1x1" @click="cycleSource">
+          <div
+            class="tile-1x1"
+            role="button"
+            tabindex="0"
+            aria-label="切换热榜来源"
+            @click="cycleSource"
+            @keydown.enter.prevent="cycleSource"
+            @keydown.space.prevent="cycleSource"
+          >
             <div class="mini-header" :style="{ color: currentSourceConfig.color }">
               <span class="mini-icon">{{ currentSourceConfig.icon }}</span>
               <span class="mini-brand">{{ currentSourceConfig.name.slice(0, 2) }}</span>
@@ -78,20 +86,25 @@ function handleSearch(item: HotItem) {
         <template #1x2>
           <div class="tile-1x2">
             <div class="source-strip">
-              <span
+              <button
                 v-for="s in sources"
                 :key="s.id"
                 class="strip-tab"
                 :class="{ active: currentSource === s.id }"
                 :style="{ color: currentSource === s.id ? s.color : '' }"
+                type="button"
                 @click="handleSelectSource(s.id)"
               >
                 {{ s.name.slice(0, 2) }}
-              </span>
+              </button>
             </div>
             <div
               class="ticker-content"
+              role="button"
+              tabindex="0"
               @click="handleItemClick(tickerIndex, activeItems[tickerIndex]?.url)"
+              @keydown.enter.prevent="handleItemClick(tickerIndex, activeItems[tickerIndex]?.url)"
+              @keydown.space.prevent="handleItemClick(tickerIndex, activeItems[tickerIndex]?.url)"
             >
               <span class="rank-num text-orange-500 font-bold">#{{ tickerIndex + 1 }}</span>
               <Transition name="slide-up" mode="out-in">
@@ -112,15 +125,17 @@ function handleSearch(item: HotItem) {
             <div class="tile-header">
               <span class="title-text">今日热榜</span>
               <div class="mini-tabs">
-                <span
+                <button
                   v-for="s in sources"
                   :key="s.id"
                   class="mini-tab-dot"
                   :class="{ active: currentSource === s.id }"
                   :style="{ backgroundColor: s.color }"
                   :title="s.name"
+                  type="button"
+                  :aria-label="`切换到${s.name}`"
                   @click="handleSelectSource(s.id)"
-                ></span>
+                ></button>
               </div>
             </div>
             <div class="items-list scrollable-container">
@@ -128,7 +143,11 @@ function handleSearch(item: HotItem) {
                 v-for="(item, index) in activeItems.slice(0, 5)"
                 :key="item.id"
                 class="simple-item"
+                role="button"
+                tabindex="0"
                 @click="handleItemClick(index, item.url)"
+                @keydown.enter.prevent="handleItemClick(index, item.url)"
+                @keydown.space.prevent="handleItemClick(index, item.url)"
               >
                 <span class="item-rank" :class="`rank-${index + 1}`">{{ index + 1 }}</span>
                 <span class="item-title-text">{{ item.title }}</span>
@@ -170,7 +189,11 @@ function handleSearch(item: HotItem) {
                 v-for="(item, index) in activeItems"
                 :key="item.id"
                 class="feed-item"
+                role="button"
+                tabindex="0"
                 @click="handleOpenPopup(item)"
+                @keydown.enter.prevent="handleOpenPopup(item)"
+                @keydown.space.prevent="handleOpenPopup(item)"
               >
                 <div class="item-left">
                   <span class="item-rank-badge" :class="`rank-${index + 1}`">{{ index + 1 }}</span>
@@ -219,11 +242,13 @@ function handleSearch(item: HotItem) {
                       placeholder="搜索榜单关键字..."
                       class="search-bar-input"
                     />
-                    <span
+                    <button
                       v-if="searchQuery"
                       class="material-symbols-outlined clear-btn"
+                      type="button"
+                      aria-label="清空搜索"
                       @click="searchQuery = ''"
-                      >close</span
+                      >close</button
                     >
                   </div>
                   <button
@@ -243,7 +268,11 @@ function handleSearch(item: HotItem) {
                   :key="item.id"
                   class="feed-item-2x4"
                   :class="{ selected: selectedIndex === index }"
+                  role="button"
+                  tabindex="0"
                   @click="handleItemClick(index)"
+                  @keydown.enter.prevent="handleItemClick(index)"
+                  @keydown.space.prevent="handleItemClick(index)"
                 >
                   <div class="left-col">
                     <span class="item-rank-badge" :class="`rank-${item.rank}`">{{ item.rank }}</span>
@@ -454,6 +483,10 @@ function handleSearch(item: HotItem) {
   gap: 8px;
 }
 .strip-tab {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
   font-size: 11px;
   font-weight: 700;
   color: rgba(255, 255, 255, 0.4);
@@ -468,6 +501,14 @@ function handleSearch(item: HotItem) {
   gap: 6px;
   cursor: pointer;
   overflow: hidden;
+}
+
+.ticker-content:focus-visible,
+.simple-item:focus-visible,
+.feed-item:focus-visible,
+.feed-item-2x4:focus-visible,
+.tile-1x1[role='button']:focus-visible {
+  border-radius: 8px;
 }
 .ticker-text {
   font-size: 11px;
@@ -511,6 +552,8 @@ function handleSearch(item: HotItem) {
   border-radius: 50%;
   opacity: 0.3;
   cursor: pointer;
+  padding: 0;
+  border: 0;
 }
 .mini-tab-dot.active {
   opacity: 1;
@@ -712,6 +755,12 @@ function handleSearch(item: HotItem) {
   font-size: 12px !important;
   cursor: pointer;
   opacity: 0.5;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
 }
 .scroll-list-2x4 {
   flex: 1;

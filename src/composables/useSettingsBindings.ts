@@ -171,6 +171,8 @@ export function useSettingsBindings() {
   const darkMode = computed({
     get: () => itabStore.settings.darkMode,
     set: (val) => {
+      // A manual choice should always take precedence over the system theme.
+      itabStore.settings.followSystem = false
       itabStore.settings.darkMode = val
     },
   })
@@ -183,7 +185,9 @@ export function useSettingsBindings() {
   const themeColor = computed({
     get: () => itabStore.settings.themeColor,
     set: (val) => {
-      itabStore.settings.themeColor = val
+      if (/^#[\da-f]{6}$/i.test(val.trim())) {
+        itabStore.settings.themeColor = val.trim()
+      }
     },
   })
   const wallpaperMask = computed({

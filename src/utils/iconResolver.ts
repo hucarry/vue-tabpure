@@ -11,17 +11,10 @@ interface IconCandidate {
   url: string
 }
 
-interface DocumentIconInfo {
-  icons: IconCandidate[]
-  name?: string
-}
-
 export interface ResolveWebsiteIconOptions {
-  documentTimeoutMs?: number
   imageTimeoutMs?: number
 }
 
-const defaultDocumentTimeoutMs = 3500
 const defaultImageTimeoutMs = 2500
 
 export function normalizeWebsiteUrl(input: string) {
@@ -72,125 +65,6 @@ function loadIconImage(src: string, timeoutMs: number) {
   })
 }
 
-async function fetchTextWithTimeout(url: string, timeoutMs: number) {
-  const controller = new AbortController()
-  const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs)
-
-  try {
-    const response = await fetch(url, {
-      credentials: 'omit',
-      signal: controller.signal,
-    })
-
-    if (!response.ok) {
-      throw new Error(`Failed to fetch ${url}`)
-    }
-
-    return await response.text()
-  } finally {
-    window.clearTimeout(timeoutId)
-  }
-}
-
-function toAbsoluteUrl(href: string | null, baseUrl: string) {
-  if (!href) return null
-
-  try {
-    return new URL(href, baseUrl).href
-  } catch {
-    return null
-  }
-}
-
-function parseLargestSize(sizes: string | null) {
-  if (!sizes) return 0
-  if (sizes === 'any') return 1024
-
-  return Math.max(
-    0,
-    ...sizes.split(/\s+/).map((size) => {
-      const match = size.match(/^(\d+)x(\d+)$/i)
-      if (!match) return 0
-      return Number(match[1]) * Number(match[2])
-    }),
-  )
-}
-
-function getLinkIconPriority(link: HTMLLinkElement) {
-  const rel = link.rel.toLowerCase()
-  if (rel.includes('apple-touch-icon')) return 100
-  if (rel.includes('icon')) return 80
-  if (rel.includes('mask-icon')) return 40
-  return 0
-}
-
-function extractDocumentIcons(html: string, pageUrl: string): DocumentIconInfo {
-  const document = new DOMParser().parseFromString(html, 'text/html')
-  const links = [...document.querySelectorAll<HTMLLinkElement>('link[rel][href]')]
-  const icons = links
-    .filter((link) => getLinkIconPriority(link) > 0)
-    .map((link) => ({
-      priority: getLinkIconPriority(link) + parseLargestSize(link.getAttribute('sizes')),
-      source: link.rel,
-      url: toAbsoluteUrl(link.getAttribute('href'), pageUrl),
-    }))
-    .filter((icon): icon is IconCandidate & { priority: number } => Boolean(icon.url))
-    .sort((a, b) => b.priority - a.priority)
-    .map(({ source, url }) => ({ source, url }))
-
-  const name =
-    document.querySelector<HTMLMetaElement>('meta[property="og:site_name"]')?.content?.trim() ||
-    document.querySelector<HTMLMetaElement>('meta[name="application-name"]')?.content?.trim() ||
-    document.title.trim() ||
-    undefined
-
-  return { icons, name }
-}
-
-function extractManifestIcons(manifestText: string, manifestUrl: string): IconCandidate[] {
-  const manifest = JSON.parse(manifestText) as {
-    icons?: Array<{ src?: string; sizes?: string }>
-  }
-
-  return (manifest.icons ?? [])
-    .map((icon) => ({
-      priority: parseLargestSize(icon.sizes ?? null),
-      source: 'manifest',
-      url: toAbsoluteUrl(icon.src ?? null, manifestUrl),
-    }))
-    .filter((icon): icon is IconCandidate & { priority: number } => Boolean(icon.url))
-    .sort((a, b) => b.priority - a.priority)
-    .map(({ source, url }) => ({ source, url }))
-}
-
-async function discoverDocumentIcons(pageUrl: URL, timeoutMs: number): Promise<DocumentIconInfo> {
-  try {
-    const html = await fetchTextWithTimeout(pageUrl.href, timeoutMs)
-    const documentInfo = extractDocumentIcons(html, pageUrl.href)
-    const document = new DOMParser().parseFromString(html, 'text/html')
-    const manifestHref = document
-      .querySelector<HTMLLinkElement>('link[rel="manifest"]')
-      ?.getAttribute('href')
-    const manifestUrl = toAbsoluteUrl(manifestHref ?? null, pageUrl.href)
-
-    if (!manifestUrl) {
-      return documentInfo
-    }
-
-    try {
-      const manifestText = await fetchTextWithTimeout(manifestUrl, timeoutMs)
-      return {
-        ...documentInfo,
-        icons: [...extractManifestIcons(manifestText, manifestUrl), ...documentInfo.icons],
-      }
-    } catch {
-      return documentInfo
-    }
-  } catch {
-    return { icons: [] }
-  }
-}
-
 function getRootIconCandidates(pageUrl: URL): IconCandidate[] {
   const { origin } = pageUrl
   return [
@@ -238,7 +112,6 @@ async function resolveWebsiteIconUncached(inputUrl: string, options: ResolveWebs
   const domain = pageUrl.hostname
   const fallbackDisplayName = getDomainName(domain)
   const imageTimeoutMs = options.imageTimeoutMs ?? defaultImageTimeoutMs
-  const documentTimeoutMs = options.documentTimeoutMs ?? defaultDocumentTimeoutMs
   const rootIcons = getRootIconCandidates(pageUrl)
 
   const rootFaviconUrl = await loadFirstAvailableIcon(rootIcons.slice(0, 1), imageTimeoutMs)
@@ -252,17 +125,15 @@ async function resolveWebsiteIconUncached(inputUrl: string, options: ResolveWebs
     }
   }
 
-  const documentInfo = await discoverDocumentIcons(pageUrl, documentTimeoutMs)
-  const displayName = documentInfo.name || fallbackDisplayName
   const iconUrl = await loadFirstAvailableIcon(
-    [...documentInfo.icons, ...rootIcons.slice(1), ...getProviderCandidates(domain, pageUrl)],
+    [...rootIcons.slice(1), ...getProviderCandidates(domain, pageUrl)],
     imageTimeoutMs,
   )
 
   return {
     domain,
-    displayName,
-    fallbackText: getFallbackText(displayName),
+    displayName: fallbackDisplayName,
+    fallbackText: getFallbackText(fallbackDisplayName),
     iconUrl,
     normalizedUrl: pageUrl.href,
   }

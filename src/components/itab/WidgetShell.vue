@@ -75,10 +75,10 @@ const {
   box-sizing: border-box;
 
   /* 默认毛玻璃背景 - 各组件可覆盖 */
-  background: rgba(30, 41, 59, 0.75);
+  background: var(--app-surface);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--app-border);
 
   /* 统一阴影和过渡效果 */
   box-shadow:
@@ -90,7 +90,7 @@ const {
     filter 220ms ease;
 
   /* 统一文本和交互 */
-  color: #f8fafc;
+  color: var(--app-text-primary);
   user-select: none;
   cursor: pointer;
   touch-action: none;
@@ -144,7 +144,7 @@ const {
   text-align: center !important;
   font-size: 11px !important;
   font-weight: bold !important;
-  color: rgba(255, 255, 255, 0.72) !important;
+  color: var(--app-text-secondary) !important;
   white-space: nowrap !important;
   pointer-events: none !important;
   line-height: 16px !important;

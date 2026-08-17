@@ -197,7 +197,10 @@ function handleAdd(widgetId: WidgetId) {
   font-size: 13px;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 150ms ease;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
 
 .category-btn:hover {
@@ -271,5 +274,30 @@ function handleAdd(widgetId: WidgetId) {
   grid-auto-rows: 290px;
   align-items: stretch;
   gap: 24px;
+}
+
+@media (max-width: 720px) {
+  .categories-bar,
+  .section-title-row {
+    padding-inline: 14px;
+  }
+
+  .category-btn,
+  .refresh-btn {
+    min-height: 44px;
+  }
+
+  .title-secondary {
+    display: none;
+  }
+
+  .modal-content-area {
+    padding: 16px 14px 24px;
+  }
+
+  .widgets-cards-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
 }
 </style>

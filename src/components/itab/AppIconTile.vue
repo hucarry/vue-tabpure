@@ -513,6 +513,12 @@ const emit = defineEmits<{
   transform: translateY(-50%) translateX(0);
 }
 
+.app-link-container.has-hover-menu:focus-within .add-hover-menu {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(-50%) translateX(0);
+}
+
 .app-link-container.has-hover-menu:hover .add-menu-item {
   pointer-events: auto;
 }
@@ -563,5 +569,25 @@ const emit = defineEmits<{
 
 .add-menu-item:hover .menu-item-icon {
   color: #a0d0cb;
+}
+
+@media (max-width: 720px) {
+  .add-hover-menu {
+    top: calc(100% + 8px);
+    right: 0;
+    left: auto;
+    transform: translateY(-6px);
+  }
+
+  .app-link-container.has-hover-menu:hover .add-hover-menu,
+  .app-link-container.has-hover-menu:focus-within .add-hover-menu {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .add-menu-item {
+    min-height: 44px;
+  }
 }
 </style>

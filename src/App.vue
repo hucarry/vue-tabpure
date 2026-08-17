@@ -15,6 +15,7 @@ import { useTabBanner } from './composables/useTabBanner'
 import { useTabWheelNavigation } from './composables/useTabWheelNavigation'
 import { useWallpaper } from './composables/useWallpaper'
 import { useGlobalShortcuts } from './composables/useGlobalShortcuts'
+import { useTheme } from './composables/useTheme'
 import { useItabStore } from './stores/itab'
 import { GridItem, GridLayout, type Layout } from 'grid-layout-plus'
 import type { LayoutSize, TabId } from './types/itab'
@@ -30,6 +31,7 @@ const hasLoadedAddIconModal = shallowRef(false)
 const hasLoadedSettingsModal = shallowRef(false)
 
 const itabStore = useItabStore()
+useTheme(itabStore)
 const { colNum, officeGridGap } = useResponsive()
 const { contextMenu, openLayoutMenu, closeLayoutMenu } = useContextMenu()
 const { getAppLink, getWidgetComponent, getWidgetProps, getLayoutSize } = useGridItems(itabStore)
@@ -169,7 +171,7 @@ function toggleSimpleMode() {
 
 <template>
   <div
-    class="itab-page grid h-dvh w-screen overflow-hidden text-white relative z-10"
+    class="itab-page grid h-dvh w-screen overflow-hidden relative z-10"
     :style="{
       gridTemplateColumns:
         itabStore.settings.sidebarPosition === 'right'
@@ -216,10 +218,10 @@ function toggleSimpleMode() {
         '--sidebar-border-right':
           itabStore.settings.sidebarPosition === 'right'
             ? '0'
-            : '1px solid rgba(255, 255, 255, 0.08)',
+            : '1px solid var(--app-border)',
         '--sidebar-border-left':
           itabStore.settings.sidebarPosition === 'right'
-            ? '1px solid rgba(255, 255, 255, 0.08)'
+            ? '1px solid var(--app-border)'
             : '0',
       }"
     />
@@ -658,8 +660,8 @@ function toggleSimpleMode() {
   }
   .top-action-cluster :deep(.status-button),
   .wallpaper-switch-btn {
-    width: 36px !important;
-    height: 36px !important;
+    width: 44px !important;
+    height: 44px !important;
   }
   .top-action-cluster :deep(.status-button) .material-symbols-outlined,
   .wallpaper-switch-btn .material-symbols-outlined {

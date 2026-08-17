@@ -20,7 +20,7 @@ const {
   wallpaperPreviewUrl,
   openWallpaperFilePicker,
   handleWallpaperFileChange,
-  fetchPexelsWallpaper,
+  fetchOnlineWallpaper,
   downloadWallpaper,
 } = useWallpaperSettings()
 
@@ -34,7 +34,6 @@ const themeColors = [
   '#eab308',
   '#f97316',
   '#dc2626',
-  'linear-gradient(135deg, #3b82f6, #8b5cf6)',
 ]
 </script>
 
@@ -44,20 +43,20 @@ const themeColors = [
       <div class="flex justify-between items-center">
         <span class="font-medium text-[14px] text-gray-800">深色模式</span>
         <label class="switch-toggle">
-          <input v-model="darkMode" type="checkbox" />
+          <input v-model="darkMode" type="checkbox" aria-label="深色模式" />
           <span class="switch-slider"></span>
         </label>
       </div>
       <div class="flex justify-between items-center">
         <span class="font-medium text-[14px] text-gray-800">跟随系统</span>
         <label class="switch-toggle">
-          <input v-model="followSystem" type="checkbox" />
+          <input v-model="followSystem" type="checkbox" aria-label="跟随系统主题" />
           <span class="switch-slider"></span>
         </label>
       </div>
       <div class="card-inner-divider"></div>
       <div class="flex flex-col gap-2">
-        <span class="text-xs text-gray-500 font-medium">主题色</span>
+          <span class="text-xs text-gray-500 font-medium">主题色</span>
         <div class="color-palette-horizontal">
           <button
             v-for="c in themeColors"
@@ -65,6 +64,8 @@ const themeColors = [
             class="color-swatch-item"
             type="button"
             :style="{ background: c }"
+            :aria-label="`选择主题色 ${c}`"
+            :aria-pressed="themeColor === c"
             @click="themeColor = c"
           >
             <span v-if="themeColor === c" class="material-symbols-outlined">done</span>
@@ -87,7 +88,7 @@ const themeColors = [
         />
         <div class="preview-actions">
           <button type="button" @click="openWallpaperFilePicker">更换壁纸</button>
-          <button type="button" :disabled="isFetchingWallpaper" @click="fetchPexelsWallpaper">
+          <button type="button" :disabled="isFetchingWallpaper" @click="fetchOnlineWallpaper">
             {{ isFetchingWallpaper ? '获取中' : '在线壁纸' }}
           </button>
           <button type="button" @click="downloadWallpaper">下载壁纸</button>
@@ -101,7 +102,7 @@ const themeColors = [
           rel="noopener noreferrer"
           class="hover:text-blue-500"
         >
-          {{ wallpaperStatus || `来自 Pexels · ${wallpaperAuthor}` }}
+          {{ wallpaperStatus || `来自 ${wallpaperAuthor}` }}
         </a>
         <span v-else>{{ wallpaperStatus }}</span>
       </div>
@@ -133,7 +134,7 @@ const themeColors = [
       <div class="flex justify-between items-center">
         <span class="font-medium text-[14px] text-gray-800">桌面显示壁纸切换按钮</span>
         <label class="switch-toggle">
-          <input v-model="showWallpaperSwitch" type="checkbox" />
+          <input v-model="showWallpaperSwitch" type="checkbox" aria-label="桌面显示壁纸切换按钮" />
           <span class="switch-slider"></span>
         </label>
       </div>

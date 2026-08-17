@@ -13,7 +13,7 @@ defineProps<{
     <div
       class="wallpaper-mask"
       :style="{
-        backgroundColor: `rgba(0, 0, 0, ${wallpaperMask})`,
+        '--wallpaper-mask-alpha': wallpaperMask,
       }"
     ></div>
   </div>
@@ -47,6 +47,14 @@ defineProps<{
   inset: 0;
   z-index: 2;
   pointer-events: none;
+  background: rgb(var(--wallpaper-mask-rgb) / var(--wallpaper-mask-alpha, 0.28));
   transition: background-color 200ms ease;
+}
+
+:global(:root[data-theme='light']) .wallpaper-background {
+  background:
+    radial-gradient(circle at 82% 16%, rgba(253, 224, 71, 0.54) 0, transparent 34%),
+    radial-gradient(circle at 10% 12%, rgba(110, 231, 183, 0.48) 0, transparent 36%),
+    linear-gradient(135deg, #d9ece8 0%, #e8f3ed 48%, #e7edf4 100%);
 }
 </style>

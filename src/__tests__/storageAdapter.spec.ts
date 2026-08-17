@@ -42,6 +42,26 @@ describe('storageAdapter', () => {
     })
   })
 
+  it('mirrors all supported application namespaces', () => {
+    const set = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(globalThis, 'chrome', {
+      configurable: true,
+      value: {
+        storage: {
+          local: {
+            get: vi.fn().mockResolvedValue({}),
+            set,
+          },
+        },
+      },
+    })
+
+    setStorageItem('itab:netspeed:settings', '{}')
+    setStorageItem('pomodoro-focus-time', '1500')
+
+    expect(set).toHaveBeenCalledTimes(2)
+  })
+
   it('hydrates itab-prefixed values from chrome extension storage', async () => {
     Object.defineProperty(globalThis, 'chrome', {
       configurable: true,

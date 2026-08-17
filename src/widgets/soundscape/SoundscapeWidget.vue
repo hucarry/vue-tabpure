@@ -317,7 +317,15 @@ onUnmounted(() => {
       <WidgetLayout :layout-size="layoutSize">
         <!-- 1. 1x1 Mini size -->
         <template #1x1>
-          <div class="tile-1x1" @click.stop="togglePlay">
+          <div
+            class="tile-1x1"
+            role="button"
+            tabindex="0"
+            :aria-label="isPlaying ? '暂停环境音' : '播放环境音'"
+            @click.stop="togglePlay"
+            @keydown.enter.stop.prevent="togglePlay"
+            @keydown.space.stop.prevent="togglePlay"
+          >
             <div class="mini-pulsar" :class="{ 'pulsing': isPlaying }">
               <span class="material-symbols-outlined font-icon">
                 {{ isPlaying ? 'waves' : 'play_arrow' }}

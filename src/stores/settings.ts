@@ -133,6 +133,13 @@ export const useSettingsStore = defineStore('itab-settings', () => {
         return
       }
 
+      if (key === 'themeColor') {
+        if (typeof savedValue === 'string' && /^#[\da-f]{6}$/i.test(savedValue.trim())) {
+          merged.themeColor = savedValue.trim()
+        }
+        return
+      }
+
       if (key === 'iconUnit') {
         if (savedValue === 'px' || savedValue === '%') {
           merged.iconUnit = savedValue

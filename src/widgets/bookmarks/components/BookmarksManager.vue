@@ -371,7 +371,12 @@ watch(
                 />
               </label>
 
-              <div class="bookmark-favicon-box" @click="openBookmark(item.url)">
+              <button
+                class="bookmark-favicon-box"
+                type="button"
+                :aria-label="`打开书签：${item.name}`"
+                @click="openBookmark(item.url)"
+              >
                 <img
                   v-if="getFavicon(item.url)"
                   :src="getFavicon(item.url)"
@@ -380,12 +385,17 @@ watch(
                   @error="($event.target as HTMLElement).style.display = 'none'"
                 />
                 <span class="bookmark-favicon-fallback">{{ item.name[0] }}</span>
-              </div>
+              </button>
 
-              <div class="bookmark-main-info" @click="openBookmark(item.url)">
+              <button
+                class="bookmark-main-info"
+                type="button"
+                :aria-label="`打开书签：${item.name}`"
+                @click="openBookmark(item.url)"
+              >
                 <span class="bookmark-title-text">{{ item.name }}</span>
                 <span class="bookmark-url-text">{{ item.url }}</span>
-              </div>
+              </button>
 
               <!-- Actions on hover -->
               <div class="row-hover-actions">
@@ -789,6 +799,9 @@ watch(
   cursor: pointer;
   overflow: hidden;
   position: relative;
+  padding: 0;
+  color: inherit;
+  font: inherit;
 }
 
 .bookmark-favicon-img {
@@ -812,6 +825,12 @@ watch(
   flex-direction: column;
   min-width: 0;
   cursor: pointer;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
 }
 
 .bookmark-title-text {

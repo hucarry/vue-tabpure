@@ -24,12 +24,49 @@
   --office-grid-rows: 4;
   --office-grid-height: 512px;
 
+  --theme-accent: #3b82f6;
+  --theme-accent-rgb: 59 130 246;
+  --app-background: #121414;
+  --app-text-primary: #f8fafc;
+  --app-text-secondary: rgba(248, 250, 252, 0.76);
+  --app-text-muted: rgba(248, 250, 252, 0.56);
+  --app-surface: rgba(24, 31, 39, 0.78);
+  --app-surface-strong: rgba(15, 23, 32, 0.94);
+  --app-surface-soft: rgba(255, 255, 255, 0.08);
+  --app-border: rgba(255, 255, 255, 0.14);
+  --app-focus-ring: color-mix(in srgb, var(--theme-accent) 82%, white);
+  --app-shadow: rgba(0, 0, 0, 0.3);
+  --chrome-text: #f8fafc;
+  --chrome-text-muted: rgba(248, 250, 252, 0.68);
+  --search-text: #17212b;
+  --search-placeholder: rgba(23, 33, 43, 0.62);
+  --wallpaper-mask-rgb: 0 0 0;
+
   color-scheme: dark;
-  background: #121414;
+  background: var(--app-background);
+  color: var(--app-text-primary);
   font-synthesis: none;
   text-rendering: geometricPrecision;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+:root[data-theme='light'] {
+  --app-background: #eef4f3;
+  --app-text-primary: #10212a;
+  --app-text-secondary: rgba(16, 33, 42, 0.76);
+  --app-text-muted: rgba(16, 33, 42, 0.58);
+  --app-surface: rgba(255, 255, 255, 0.78);
+  --app-surface-strong: rgba(248, 250, 252, 0.96);
+  --app-surface-soft: rgba(16, 33, 42, 0.08);
+  --app-border: rgba(16, 33, 42, 0.15);
+  --app-focus-ring: color-mix(in srgb, var(--theme-accent) 84%, black);
+  --app-shadow: rgba(16, 33, 42, 0.18);
+  --chrome-text: #10212a;
+  --chrome-text-muted: rgba(16, 33, 42, 0.68);
+  --wallpaper-mask-rgb: 255 255 255;
+
+  color-scheme: light;
 }
 
 * {
@@ -53,6 +90,19 @@ input {
   font: inherit;
 }
 
+button,
+a,
+input,
+select,
+textarea {
+  caret-color: var(--theme-accent);
+}
+
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--app-focus-ring) !important;
+  outline-offset: 3px;
+}
+
 .material-symbols-outlined {
   direction: ltr;
   display: inline-block;
@@ -70,7 +120,11 @@ input {
 }
 
 ::selection {
-  background: rgba(160, 208, 203, 0.34);
+  background: rgb(var(--theme-accent-rgb) / 0.28);
+}
+
+* {
+  scrollbar-color: rgb(var(--theme-accent-rgb) / 0.45) transparent;
 }
 
 @media (max-width: 1120px) {
@@ -110,7 +164,9 @@ input {
 .widget-list-move,
 .widget-list-enter-active,
 .widget-list-leave-active {
-  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  transition:
+    opacity 180ms ease,
+    transform 220ms ease;
 }
 
 .widget-list-enter-from,
@@ -127,33 +183,37 @@ input {
 @utility widget-input {
   height: 38px;
   background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--app-border);
   border-radius: 99px;
   padding: 8px 12px;
   color: #fff;
   outline: none;
   font-size: 13px;
-  transition: all 150ms;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
 
   &:focus {
     background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(255, 255, 255, 0.2);
+    border-color: var(--app-focus-ring);
   }
 }
 
 @utility widget-input-rect {
   height: 38px;
   background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--app-border);
   border-radius: 10px;
   padding: 0 12px;
   color: #fff;
   outline: none;
   font-size: 13px;
-  transition: all 150ms;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
 
   &:focus {
-    border-color: rgba(59, 130, 246, 0.5);
+    border-color: var(--app-focus-ring);
     background: rgba(255, 255, 255, 0.12);
   }
 }
@@ -162,17 +222,19 @@ input {
 @utility widget-select {
   height: 38px;
   background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--app-border);
   border-radius: 10px;
   padding: 0 12px;
   color: #fff;
   outline: none;
   font-size: 13px;
   cursor: pointer;
-  transition: all 150ms;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
 
   &:focus {
-    border-color: rgba(59, 130, 246, 0.5);
+    border-color: var(--app-focus-ring);
   }
 
   & option {
@@ -183,7 +245,7 @@ input {
 
 /* 🎨 统一按钮样式 */
 @utility widget-btn-primary {
-  background: #3b82f6;
+  background: var(--theme-accent);
   border: 0;
   color: #fff;
   font-size: 13px;
@@ -191,15 +253,18 @@ input {
   border-radius: 10px;
   padding: 8px 18px;
   cursor: pointer;
-  box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
-  transition: all 180ms ease;
+  box-shadow: 0 4px 15px rgb(var(--theme-accent-rgb) / 0.28);
+  transition:
+    background-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
 
   &:hover {
-    background: #2563eb;
+    background: color-mix(in srgb, var(--theme-accent) 82%, black);
     transform: translateY(-1px);
   }
 }
@@ -212,7 +277,9 @@ input {
   padding: 8px 18px;
   font-size: 13px;
   cursor: pointer;
-  transition: all 150ms;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -234,6 +301,19 @@ input {
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .widget-list-move,
+  .widget-list-enter-active,
+  .widget-list-leave-active {
+    transition-duration: 120ms;
+  }
+
+  .jiggle-animation,
+  .wallpaper-switch-btn.is-switching .material-symbols-outlined {
+    animation: none !important;
+  }
 }
 
 @utility widget-dialog-box {

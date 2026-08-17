@@ -1,10 +1,12 @@
 import { isSupabaseConfigured, getSupabaseClient } from '../lib/supabase'
-import { collectStorageByPrefix, setStorageItem } from './storageAdapter'
+import { collectAppStorage, isAppStorageKey, setStorageItem } from './storageAdapter'
+import { collectWidgetIndexedDbData, restoreWidgetIndexedDbData } from './widgetIndexedDb'
 
 export interface ItabBackupPayload {
-  version: 1
+  version: 2
   exportedAt: string
   localStorage: Record<string, string>
+  indexedDB: Record<string, unknown>
 }
 
 export interface BackupStatus {
@@ -18,22 +20,35 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export function parseBackupPayload(value: unknown): ItabBackupPayload {
-  if (!isPlainRecord(value) || value.version !== 1 || !isPlainRecord(value.localStorage)) {
+  if (
+    !isPlainRecord(value) ||
+    (value.version !== 1 && value.version !== 2) ||
+    !isPlainRecord(value.localStorage)
+  ) {
     throw new Error('备份数据格式不正确')
   }
 
   const localStorageData: Record<string, string> = {}
   Object.entries(value.localStorage).forEach(([key, storedValue]) => {
-    if (!key.startsWith('itab-') || typeof storedValue !== 'string') {
+    if (!isAppStorageKey(key) || typeof storedValue !== 'string') {
       throw new Error('备份数据格式不正确')
     }
     localStorageData[key] = storedValue
   })
 
+  const indexedDBData = value.version === 2 ? value.indexedDB : {}
+  if (!isPlainRecord(indexedDBData)) {
+    throw new Error('备份数据格式不正确')
+  }
+  if (Object.keys(indexedDBData).some((key) => !isAppStorageKey(key))) {
+    throw new Error('备份数据格式不正确')
+  }
+
   return {
-    version: 1,
+    version: 2,
     exportedAt: typeof value.exportedAt === 'string' ? value.exportedAt : '',
     localStorage: localStorageData,
+    indexedDB: indexedDBData,
   }
 }
 
@@ -50,20 +65,22 @@ async function requireSupabase() {
   return client
 }
 
-export function collectBackupData(): ItabBackupPayload {
+export async function collectBackupData(): Promise<ItabBackupPayload> {
   return {
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
-    localStorage: collectStorageByPrefix('itab-'),
+    localStorage: collectAppStorage(),
+    indexedDB: await collectWidgetIndexedDbData(),
   }
 }
 
-export function restoreBackupData(payload: ItabBackupPayload) {
+export async function restoreBackupData(payload: unknown) {
   const safePayload = parseBackupPayload(payload)
 
   Object.entries(safePayload.localStorage).forEach(([key, value]) => {
     setStorageItem(key, value)
   })
+  await restoreWidgetIndexedDbData(safePayload.indexedDB)
 }
 
 export async function getCurrentUser() {
@@ -129,7 +146,7 @@ export async function uploadBackup() {
     throw new Error('请先登录')
   }
 
-  const payload = collectBackupData()
+  const payload = await collectBackupData()
   const updatedAt = new Date().toISOString()
   const { error } = await client.from(backupTable).upsert({
     user_id: user.id,
@@ -175,7 +192,7 @@ export async function downloadBackup() {
 
 export async function restoreCloudBackup() {
   const backup = await downloadBackup()
-  restoreBackupData(backup.payload)
+  await restoreBackupData(backup.payload)
   return backup
 }
 
@@ -202,8 +219,8 @@ export async function getBackupStatus(): Promise<BackupStatus | null> {
   return data ? { updatedAt: data.updated_at as string } : null
 }
 
-export function exportBackupFile() {
-  const payload = collectBackupData()
+export async function exportBackupFile() {
+  const payload = await collectBackupData()
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
@@ -217,5 +234,5 @@ export function exportBackupFile() {
 
 export async function importBackupFile(file: File) {
   const text = await file.text()
-  restoreBackupData(parseBackupPayload(JSON.parse(text)))
+  await restoreBackupData(JSON.parse(text))
 }

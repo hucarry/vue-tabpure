@@ -72,7 +72,7 @@ function openClearPanel() {
         <span class="material-symbols-outlined">close</span>
       </button>
 
-      <div class="modal-container">
+      <div class="modal-container" role="dialog" aria-modal="true" aria-labelledby="settings-panel-title">
         <SettingsSidebar :active-tab="activeSidebarTab" @select="selectSettingsTab" />
 
         <!-- Right Content Layout -->
@@ -80,7 +80,7 @@ function openClearPanel() {
           <!-- Top Header Section -->
           <header class="modal-top-header">
             <div class="header-titles">
-              <h2 class="settings-panel-title">
+              <h2 id="settings-panel-title" class="settings-panel-title">
                 {{ currentTabMeta.title }}
               </h2>
               <p class="settings-panel-subtitle">
@@ -88,7 +88,7 @@ function openClearPanel() {
               </p>
             </div>
             <!-- Close Button -->
-            <button class="modal-close-btn" type="button" @click="handleClose">
+            <button class="modal-close-btn" type="button" aria-label="关闭设置" @click="handleClose">
               <span class="material-symbols-outlined">close</span>
             </button>
           </header>
@@ -160,7 +160,9 @@ function openClearPanel() {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 200ms ease;
+  transition:
+    background-color 200ms ease,
+    transform 200ms ease;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
@@ -247,13 +249,25 @@ function openClearPanel() {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 150ms ease;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
   display: none;
 }
 
 @media (max-width: 640px) {
   .modal-close-btn {
     display: flex;
+    width: 44px;
+    height: 44px;
+  }
+
+  .modal-top-header {
+    padding: 16px 16px 10px;
+  }
+
+  .modal-content-area {
+    padding: 16px;
   }
 }
 

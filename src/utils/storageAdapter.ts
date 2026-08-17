@@ -1,5 +1,7 @@
 export type StorageFallback<T> = T | (() => T)
 
+export const appStoragePrefixes = ['itab-', 'itab:', 'pomodoro-'] as const
+
 type ChromeStorageArea = {
   get(keys?: string | string[] | Record<string, unknown> | null): Promise<Record<string, unknown>>
   set(items: Record<string, unknown>): Promise<void>
@@ -22,6 +24,10 @@ function getChromeStorageLocal() {
 
 function getSyncMetaKey(key: string) {
   return `itab-sync-meta:${key}`
+}
+
+export function isAppStorageKey(key: string) {
+  return appStoragePrefixes.some((prefix) => key.startsWith(prefix))
 }
 
 function readLocalUpdatedAt(key: string) {
@@ -68,7 +74,7 @@ export function setStorageItem(key: string, value: string): boolean {
   let didSaveLocal = false
   try {
     localStorage.setItem(key, value)
-    if (key.startsWith('itab-')) {
+    if (isAppStorageKey(key)) {
       writeLocalUpdatedAt(key, updatedAt)
     }
     didSaveLocal = true
@@ -77,7 +83,7 @@ export function setStorageItem(key: string, value: string): boolean {
   }
 
   const extensionStorage = getChromeStorageLocal()
-  if (extensionStorage && key.startsWith('itab-')) {
+  if (extensionStorage && isAppStorageKey(key)) {
     void extensionStorage
       .set({
         [key]: value,
@@ -131,7 +137,25 @@ export function collectStorageByPrefix(prefix: string) {
   return data
 }
 
-export async function hydrateStorageFromExtension(prefix = 'itab-') {
+export function collectAppStorage() {
+  const data: Record<string, string> = {}
+
+  try {
+    for (let index = 0; index < localStorage.length; index += 1) {
+      const key = localStorage.key(index)
+      if (!key || !isAppStorageKey(key) || key.startsWith('itab-sync-meta:')) continue
+
+      const value = getStorageItem(key)
+      if (value !== null) data[key] = value
+    }
+  } catch {
+    return data
+  }
+
+  return data
+}
+
+export async function hydrateStorageFromExtension() {
   const extensionStorage = getChromeStorageLocal()
   if (!extensionStorage) {
     return
@@ -140,7 +164,7 @@ export async function hydrateStorageFromExtension(prefix = 'itab-') {
   try {
     const data = await extensionStorage.get(null)
     Object.entries(data).forEach(([key, value]) => {
-      if (!key.startsWith(prefix) || key.startsWith('itab-sync-meta:') || typeof value !== 'string') {
+      if (!isAppStorageKey(key) || key.startsWith('itab-sync-meta:') || typeof value !== 'string') {
         return
       }
 

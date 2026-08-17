@@ -91,7 +91,7 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 100%;
   border-radius: var(--widget-radius-1x1, 18px);
-  background: rgba(30, 35, 45, 0.65);
+  background: var(--app-surface);
   backdrop-filter: blur(20px);
   border: 1px dashed rgba(239, 68, 68, 0.4);
   display: flex;

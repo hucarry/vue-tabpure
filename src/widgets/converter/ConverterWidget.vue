@@ -63,7 +63,15 @@ function onWidgetClick(event: MouseEvent) {
       <WidgetLayout :layout-size="layoutSize">
         <!-- 1x1 Minimal Layout -->
         <template #1x1>
-          <div class="layout-body-1x1" @click.stop="openTool('calculator')">
+          <div
+            class="layout-body-1x1"
+            role="button"
+            tabindex="0"
+            aria-label="打开计算器"
+            @click.stop="openTool('calculator')"
+            @keydown.enter.stop.prevent="openTool('calculator')"
+            @keydown.space.stop.prevent="openTool('calculator')"
+          >
             <div class="icon-glow-badge">
               <span class="material-symbols-outlined main-calc-icon">calculate</span>
             </div>
@@ -79,7 +87,15 @@ function onWidgetClick(event: MouseEvent) {
         <!-- 1x2 Horizontal Layout -->
         <template #1x2>
           <div class="layout-body-1x2">
-            <div class="tile-brand-badge" @click.stop="showDetailPanel = true">
+            <div
+              class="tile-brand-badge"
+              role="button"
+              tabindex="0"
+              aria-label="打开换算器详情"
+              @click.stop="showDetailPanel = true"
+              @keydown.enter.stop.prevent="showDetailPanel = true"
+              @keydown.space.stop.prevent="showDetailPanel = true"
+            >
               <div class="mini-brand-icon">
                 <span class="material-symbols-outlined">calculate</span>
               </div>

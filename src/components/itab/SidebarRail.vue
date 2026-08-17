@@ -340,6 +340,7 @@ onBeforeUnmount(() => {
                 class="sidebar-icon-option"
                 :class="{ 'sidebar-icon-option-active': editForm.icon === icon }"
                 type="button"
+                :aria-label="`选择图标 ${icon}`"
                 @click="editForm.icon = icon"
               >
                 <span class="material-symbols-outlined">{{ icon }}</span>
@@ -350,13 +351,16 @@ onBeforeUnmount(() => {
 
         <!-- 分页指示器 -->
         <div class="sidebar-icon-pagination">
-          <span
+          <button
             v-for="(page, pageIdx) in addIconPages"
             :key="pageIdx"
             class="sidebar-icon-pagination-dot"
             :class="{ active: currentIconPage === pageIdx }"
+            type="button"
+            :aria-label="`切换到图标第 ${pageIdx + 1} 页`"
+            :aria-current="currentIconPage === pageIdx ? 'page' : undefined"
             @click="currentIconPage = pageIdx"
-          ></span>
+          ></button>
         </div>
 
         <label class="sidebar-editor-field">
@@ -406,6 +410,7 @@ onBeforeUnmount(() => {
                 class="sidebar-icon-option"
                 :class="{ 'sidebar-icon-option-active': addForm.icon === icon }"
                 type="button"
+                :aria-label="`选择图标 ${icon}`"
                 @click="addForm.icon = icon"
               >
                 <span class="material-symbols-outlined">{{ icon }}</span>
@@ -416,13 +421,16 @@ onBeforeUnmount(() => {
 
         <!-- 分页指示器 -->
         <div class="sidebar-icon-pagination">
-          <span
+          <button
             v-for="(page, pageIdx) in addIconPages"
             :key="pageIdx"
             class="sidebar-icon-pagination-dot"
             :class="{ active: currentIconPage === pageIdx }"
+            type="button"
+            :aria-label="`切换到图标第 ${pageIdx + 1} 页`"
+            :aria-current="currentIconPage === pageIdx ? 'page' : undefined"
             @click="currentIconPage = pageIdx"
-          ></span>
+          ></button>
         </div>
 
         <label class="sidebar-editor-field">
@@ -494,7 +502,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 20px;
   padding: 22px 0;
-  border-right: var(--sidebar-border-right, 1px solid rgba(255, 255, 255, 0.08));
+  border-right: var(--sidebar-border-right, 1px solid var(--app-border));
   border-left: var(--sidebar-border-left, 0);
   background: rgba(255, 255, 255, var(--sidebar-opacity, 0.13));
   backdrop-filter: blur(40px);
@@ -511,7 +519,7 @@ onBeforeUnmount(() => {
 .nav-button {
   border: 0;
   background: transparent;
-  color: rgba(255, 255, 255, 0.62);
+  color: var(--chrome-text-muted);
   cursor: pointer;
 }
 
@@ -603,12 +611,12 @@ onBeforeUnmount(() => {
 
 .avatar-button:focus-visible,
 .nav-button:focus-visible {
-  outline: 1px solid rgba(255, 255, 255, 0.52);
+  outline: 2px solid var(--app-focus-ring);
   outline-offset: 3px;
 }
 
 .nav-button-active {
-  color: #fff;
+  color: var(--chrome-text);
   opacity: 1;
   background-color: transparent;
   border-color: transparent;
@@ -629,12 +637,12 @@ onBeforeUnmount(() => {
 }
 
 .sidebar-add-button {
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--chrome-text-muted);
 }
 
 .sidebar-add-button .material-symbols-outlined {
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--app-surface-soft);
 }
 
 .sidebar-add-button-disabled {
@@ -781,20 +789,36 @@ onBeforeUnmount(() => {
 }
 
 .sidebar-icon-pagination-dot {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.sidebar-icon-pagination-dot::before {
+  position: absolute;
+  top: 50%;
+  left: 50%;
   width: 5px;
   height: 5px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.2);
-  cursor: pointer;
-  transition: all 0.2s;
+  content: '';
+  transform: translate(-50%, -50%);
+  transition:
+    width 180ms ease,
+    background-color 180ms ease;
 }
 
-.sidebar-icon-pagination-dot:hover {
+.sidebar-icon-pagination-dot:hover::before {
   background: rgba(255, 255, 255, 0.4);
 }
 
-.sidebar-icon-pagination-dot.active {
-  background: #3b82f6;
+.sidebar-icon-pagination-dot.active::before {
+  background: var(--theme-accent);
   width: 12px;
   border-radius: 3px;
 }
@@ -1112,7 +1136,8 @@ onBeforeUnmount(() => {
     gap: 8px;
   }
   .nav-button-with-label {
-    height: 38px !important;
+    min-height: 44px !important;
+    height: 44px !important;
   }
   .nav-label {
     display: none;

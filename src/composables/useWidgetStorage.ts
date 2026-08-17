@@ -1,8 +1,12 @@
 import { ref, watch, type Ref } from 'vue'
-import { get, set, createStore } from 'idb-keyval'
 import { watchDebounced } from '@vueuse/core'
 import { schemaRegistry } from '../utils/schemaRegistry'
 import { getStorageItem, setJsonStorage } from '../utils/storageAdapter'
+import {
+  getWidgetIndexedDbValue,
+  isWidgetIndexedDbSupported,
+  setWidgetIndexedDbValue,
+} from '../utils/widgetIndexedDb'
 
 /**
  * Widget 存储选项
@@ -20,35 +24,8 @@ export interface WidgetStorageOptions<T = unknown> {
   driver?: 'localStorage' | 'indexedDB'
 }
 
-const DB_NAME = 'itab-widgets-db'
-const STORE_NAME = 'widget-store'
-
-let customStore: ReturnType<typeof createStore> | null = null
-const getCustomStore = () => {
-  if (!customStore && typeof indexedDB !== 'undefined') {
-    customStore = createStore(DB_NAME, STORE_NAME)
-  }
-  return customStore
-}
-
-let isIDBSupported = typeof indexedDB !== 'undefined'
+let isIDBSupported = isWidgetIndexedDbSupported()
 const memoryStore = new Map<string, unknown>()
-
-async function getIDBValue<T>(key: string): Promise<T | undefined> {
-  const store = getCustomStore()
-  if (!store || !isIDBSupported) {
-    throw new Error('IndexedDB is not supported')
-  }
-  return await get<T>(key, store)
-}
-
-async function setIDBValue<T>(key: string, value: T): Promise<void> {
-  const store = getCustomStore()
-  if (!store || !isIDBSupported) {
-    throw new Error('IndexedDB is not supported')
-  }
-  await set(key, value, store)
-}
 
 /**
  * 响应式 Widget 存储 Hook，支持同步 localStorage 或异步 indexedDB，并支持安全降级机制
@@ -78,22 +55,16 @@ export function useWidgetStorage<T>(
 
   // 2. 如果是 IndexedDB，触发异步加载并附带 localStorage/Memory 容错读取
   if (isIDB) {
-    getIDBValue<T>(finalKey)
+    getWidgetIndexedDbValue<T>(finalKey)
       .then((val) => {
-        let parsed = val !== undefined ? val : loadFromStorage(finalKey, defaultValue, migrateFn)
-        if (migrateFn) {
-          parsed = migrateFn(parsed)
-        }
-        data.value = parsed
+        const rawValue = val !== undefined ? val : loadFromStorage(finalKey, defaultValue)
+        data.value = migrateFn ? migrateFn(rawValue) : rawValue
       })
       .catch((err) => {
         console.warn(`[useWidgetStorage] IndexedDB read failed for key "${finalKey}", falling back to localStorage:`, err)
         isIDBSupported = false
-        let parsed = loadFromStorage(finalKey, defaultValue, migrateFn)
-        if (migrateFn) {
-          parsed = migrateFn(parsed)
-        }
-        data.value = parsed
+        const rawValue = loadFromStorage(finalKey, defaultValue)
+        data.value = migrateFn ? migrateFn(rawValue) : rawValue
       })
   }
 
@@ -174,7 +145,7 @@ function saveData(key: string, value: unknown, driver?: 'localStorage' | 'indexe
   if (driver === 'indexedDB' && !isTest && isIDBSupported) {
     // 使用深拷贝断开 Vue Proxy 的关联，防止 structuredClone 克隆异常
     const pureVal = JSON.parse(JSON.stringify(value))
-    setIDBValue(key, pureVal).catch((e) => {
+    setWidgetIndexedDbValue(key, pureVal).catch((e) => {
       console.warn(`[useWidgetStorage] Failed to save to IndexedDB key "${key}", falling back to localStorage:`, e)
       isIDBSupported = false
       saveToLocalStorage(key, value)

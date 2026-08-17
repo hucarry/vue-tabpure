@@ -73,6 +73,13 @@ const selectedSearchEngine = computed(
     defaultSearchEngine,
 )
 
+const clockColor = computed(() => {
+  const configured = itabStore.settings.timeColor.trim().toLowerCase()
+  return configured === '#ffffff' || configured === '#fff'
+    ? 'var(--app-text-primary)'
+    : itabStore.settings.timeColor
+})
+
 const now = shallowRef(new Date())
 let timerId: number | undefined
 
@@ -167,7 +174,7 @@ function selectSearchEngine(engineId: string) {
         fontSize: `${itabStore.settings.timeSize}px`,
         fontFamily:
           itabStore.settings.timeFont === 'system-ui' ? 'system-ui' : itabStore.settings.timeFont,
-        color: itabStore.settings.timeColor,
+        color: clockColor,
         fontWeight: itabStore.settings.timeFields.includes('bold') ? 'bold' : 'normal',
       }"
     >
@@ -265,7 +272,7 @@ function selectSearchEngine(engineId: string) {
 
 .clock-title {
   margin: 0 0 6px;
-  color: #fff;
+  color: var(--app-text-primary);
   font-size: 120px;
   font-weight: 800;
   letter-spacing: 0;
@@ -275,7 +282,7 @@ function selectSearchEngine(engineId: string) {
 
 .date-label {
   margin: 0 0 20px;
-  color: rgba(255, 255, 255, 0.92);
+  color: var(--app-text-primary);
   font-size: 19px;
   font-weight: 600;
   line-height: 26px;
@@ -319,7 +326,7 @@ function selectSearchEngine(engineId: string) {
   border: 0;
   border-right: 1px solid rgba(255, 255, 255, 0.1);
   background: transparent;
-  color: rgba(255, 255, 255, 0.62);
+  color: var(--search-placeholder);
   cursor: pointer;
 }
 
@@ -406,14 +413,14 @@ function selectSearchEngine(engineId: string) {
   border: 0;
   outline: none;
   background: transparent;
-  color: #fff;
+  color: var(--search-text);
   font: inherit;
   font-size: 16px;
   line-height: 24px;
 }
 
 .search-input::placeholder {
-  color: rgba(255, 255, 255, 0.48);
+  color: var(--search-placeholder);
 }
 
 .search-button {
@@ -425,7 +432,7 @@ function selectSearchEngine(engineId: string) {
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: #fff;
+  color: var(--search-text);
   cursor: pointer;
   transition: background 220ms ease;
 }

@@ -98,7 +98,7 @@ function handleAddWidget(widgetId: WidgetId) {
 <template>
   <Transition name="fade">
     <div v-if="isOpen" class="modal-overlay" @click.self="emit('close')">
-      <div class="modal-container">
+      <div class="modal-container" role="dialog" aria-modal="true" aria-label="添加内容">
         <div class="modal-body-layout">
           <!-- Left Sidebar Navigation -->
           <aside class="modal-sidebar">
@@ -147,22 +147,33 @@ function handleAddWidget(widgetId: WidgetId) {
 
               <div class="dest-selector">
                 <span>添加到：</span>
-                <div class="dest-select-btn" @click.stop="isDestDropdownOpen = !isDestDropdownOpen">
+                <button
+                  class="dest-select-btn"
+                  type="button"
+                  aria-haspopup="menu"
+                  :aria-expanded="isDestDropdownOpen"
+                  @click.stop="isDestDropdownOpen = !isDestDropdownOpen"
+                >
                   <span>{{ activeTabName }}</span>
                   <span class="material-symbols-outlined expand-icon">expand_more</span>
-                </div>
+                </button>
 
                 <!-- Dropdown list -->
-                <ul v-if="isDestDropdownOpen" class="dest-dropdown-menu">
+                <ul v-if="isDestDropdownOpen" class="dest-dropdown-menu" role="menu">
                   <li
                     v-for="item in itabStore.sidebarNavItems"
                     :key="item.id"
-                    class="dest-dropdown-item"
-                    :class="{ active: item.id === itabStore.activeTab }"
-                    @click.stop="changeDestTab(item.id)"
                   >
-                    <span class="material-symbols-outlined dropdown-item-icon">{{ item.icon }}</span>
-                    <span class="dropdown-item-label">{{ item.label }}</span>
+                    <button
+                      class="dest-dropdown-item"
+                      :class="{ active: item.id === itabStore.activeTab }"
+                      type="button"
+                      role="menuitem"
+                      @click.stop="changeDestTab(item.id)"
+                    >
+                      <span class="material-symbols-outlined dropdown-item-icon">{{ item.icon }}</span>
+                      <span class="dropdown-item-label">{{ item.label }}</span>
+                    </button>
                   </li>
                 </ul>
               </div>
@@ -266,7 +277,10 @@ function handleAddWidget(widgetId: WidgetId) {
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 200ms ease;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    box-shadow 200ms ease;
 }
 
 .sidebar-item:hover {
@@ -313,7 +327,9 @@ function handleAddWidget(widgetId: WidgetId) {
   color: #fff;
   outline: none;
   font-size: 14px;
-  transition: all 180ms ease;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
 }
 
 .modal-search-input:focus {
@@ -340,6 +356,7 @@ function handleAddWidget(widgetId: WidgetId) {
   border-radius: 10px;
   color: #fff;
   cursor: pointer;
+  font: inherit;
 }
 
 .expand-icon {
@@ -359,7 +376,9 @@ function handleAddWidget(widgetId: WidgetId) {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 150ms ease;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
 .modal-close-btn:hover {
@@ -385,6 +404,10 @@ function handleAddWidget(widgetId: WidgetId) {
   gap: 2px;
 }
 
+.dest-dropdown-menu > li {
+  display: contents;
+}
+
 .dest-dropdown-item {
   display: flex;
   align-items: center;
@@ -394,7 +417,14 @@ function handleAddWidget(widgetId: WidgetId) {
   color: rgba(255, 255, 255, 0.7);
   font-size: 13px;
   cursor: pointer;
-  transition: all 150ms ease;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
 .dest-dropdown-item:hover {
@@ -432,5 +462,60 @@ function handleAddWidget(widgetId: WidgetId) {
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
+}
+
+@media (max-width: 720px) {
+  .modal-container {
+    width: 100vw;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .modal-body-layout {
+    flex-direction: column;
+  }
+
+  .modal-sidebar {
+    width: 100%;
+    flex-direction: row;
+    gap: 4px;
+    padding: 8px;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--app-border);
+  }
+
+  .sidebar-item {
+    min-width: max-content;
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+
+  .modal-top-header {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 14px 8px;
+  }
+
+  .search-box-wrapper {
+    order: 2;
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .dest-selector {
+    flex: 1;
+  }
+
+  .dest-select-btn,
+  .modal-close-btn {
+    min-height: 44px;
+  }
+
+  .modal-close-btn {
+    width: 44px;
+    height: 44px;
+  }
 }
 </style>

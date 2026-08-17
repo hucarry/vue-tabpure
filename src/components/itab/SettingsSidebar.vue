@@ -76,7 +76,7 @@ const sidebarItems: { tab: SettingsTab; icon: string; label: string }[] = [
   cursor: pointer;
   transition: background 150ms ease;
   border: 0;
-  border-left: 3px solid transparent;
+  border: 1px solid transparent;
   background: transparent;
   color: #1f2937;
   text-align: left;
@@ -87,10 +87,10 @@ const sidebarItems: { tab: SettingsTab; icon: string; label: string }[] = [
 }
 
 .user-profile-header.active {
-  background: rgba(59, 130, 246, 0.08);
-  color: #3b82f6;
+  background: rgb(var(--theme-accent-rgb) / 0.1);
+  color: var(--theme-accent);
   font-weight: 600;
-  border-left-color: #3b82f6;
+  border-color: rgb(var(--theme-accent-rgb) / 0.25);
 }
 
 .user-avatar-wrap {
@@ -100,8 +100,8 @@ const sidebarItems: { tab: SettingsTab; icon: string; label: string }[] = [
   place-items: center;
   border-radius: 50%;
   border: 1px solid rgba(0, 0, 0, 0.08);
-  background: rgba(59, 130, 246, 0.1);
-  color: #3b82f6;
+  background: rgb(var(--theme-accent-rgb) / 0.1);
+  color: var(--theme-accent);
 }
 
 .user-avatar-icon {
@@ -156,15 +156,17 @@ const sidebarItems: { tab: SettingsTab; icon: string; label: string }[] = [
   box-sizing: border-box;
   padding: 10px 12px;
   background: transparent;
-  border: 0;
-  border-radius: 0 12px 12px 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
   color: rgba(31, 41, 55, 0.75);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   text-align: left;
-  transition: all 180ms ease;
-  border-left: 3px solid transparent;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
 }
 
 .sidebar-item:hover {
@@ -173,10 +175,10 @@ const sidebarItems: { tab: SettingsTab; icon: string; label: string }[] = [
 }
 
 .sidebar-item.active {
-  background: rgba(59, 130, 246, 0.08);
-  color: #3b82f6;
+  background: rgb(var(--theme-accent-rgb) / 0.1);
+  color: var(--theme-accent);
   font-weight: 600;
-  border-left-color: #3b82f6;
+  border-color: rgb(var(--theme-accent-rgb) / 0.25);
 }
 
 .sidebar-item .material-symbols-outlined {
@@ -189,5 +191,25 @@ const sidebarItems: { tab: SettingsTab; icon: string; label: string }[] = [
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .modal-sidebar {
+    width: 72px;
+  }
+
+  .user-profile-header,
+  .sidebar-item {
+    min-height: 44px;
+    justify-content: center;
+    padding-inline: 10px;
+    border-left: 0;
+    border-radius: 10px;
+  }
+
+  .user-profile-name,
+  .sidebar-item span:last-child {
+    display: none;
+  }
 }
 </style>
