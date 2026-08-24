@@ -9,7 +9,7 @@ export interface FetchRetryOptions<T> {
 export async function fetchWithRetry<T = unknown>(
   url: string | URL | Request,
   init?: RequestInit,
-  options: FetchRetryOptions<T> = {}
+  options: FetchRetryOptions<T> = {},
 ): Promise<T> {
   const { retries = 2, retryDelay = 500, timeout = 8000, fallback, onRetry } = options
 

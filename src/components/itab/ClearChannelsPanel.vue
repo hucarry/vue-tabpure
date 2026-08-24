@@ -34,7 +34,9 @@ defineExpose({
                 item.label
               }}</span>
             </div>
-            <div class="flex border border-gray-200/80 rounded-lg overflow-hidden text-[11px] bg-white">
+            <div
+              class="flex border border-gray-200/80 rounded-lg overflow-hidden text-[11px] bg-white"
+            >
               <button
                 class="px-3 py-1 transition-colors"
                 :class="

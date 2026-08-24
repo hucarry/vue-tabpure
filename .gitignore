@@ -38,3 +38,9 @@ __screenshots__/
 
 # Vite
 *.timestamp-*-*.mjs
+
+# Extension keys and packages
+dist.pem
+dist.crx
+*.pem
+*.crx

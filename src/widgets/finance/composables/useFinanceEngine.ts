@@ -52,14 +52,10 @@ export function getSvgPath(history: number[]): string {
 export function useFinanceEngine(widgetId?: string) {
   const { isPageVisible } = usePageVisibility()
 
-  const watchlist = useWidgetStorage<FinanceItem[]>(
-    'itab-finance-watchlist',
-    defaultFinanceList,
-    {
-      widgetId,
-      debounce: 300,
-    }
-  )
+  const watchlist = useWidgetStorage<FinanceItem[]>('itab-finance-watchlist', defaultFinanceList, {
+    widgetId,
+    debounce: 300,
+  })
 
   const apiSource = useWidgetStorage<ApiSourceType>('itab-finance-api-source', 'simulated', {
     widgetId,
@@ -271,7 +267,7 @@ export function useFinanceEngine(widgetId?: string) {
     }
     try {
       const response = await fetch(
-        `https://smartbox.gtimg.cn/s3/?q=${encodeURIComponent(query)}&t=all`
+        `https://smartbox.gtimg.cn/s3/?q=${encodeURIComponent(query)}&t=all`,
       )
       const text = await response.text()
       const match = text.match(/v_hint="([\s\S]*?)"/)

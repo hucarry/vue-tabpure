@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { ref, computed, onUnmounted, watch, onMounted } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 import WidgetLayout from '../../components/itab/WidgetLayout.vue'
-import { useWidgetStorage } from '../../composables/useWidgetStorage'
+import { useSoundscapeEngine } from './composables/useSoundscapeEngine'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -12,304 +11,30 @@ const props = defineProps<{
 
 const title = '白噪音空间'
 
-// --- Audio State & Volumes ---
-const isPlaying = ref(false)
-const masterVolume = useWidgetStorage('itab-soundscape-master-vol', 80, { widgetId: props.widgetId })
-const rainVolume = useWidgetStorage('itab-soundscape-rain-vol', 50, { widgetId: props.widgetId })
-const waveVolume = useWidgetStorage('itab-soundscape-wave-vol', 0, { widgetId: props.widgetId })
-const fireVolume = useWidgetStorage('itab-soundscape-fire-vol', 30, { widgetId: props.widgetId })
-
-// --- Timer State ---
-const timerOptions = [
-  { label: '关闭', value: 0 },
-  { label: '15分', value: 15 * 60 },
-  { label: '30分', value: 30 * 60 },
-  { label: '45分', value: 45 * 60 },
-  { label: '60分', value: 60 * 60 },
-]
-const timerDuration = ref(0) // Total duration in seconds
-const timeLeft = ref(0) // Remaining seconds
-let timerInterval: number | null = null
-
-// --- Web Audio Synth Engine Variables ---
-let audioCtx: AudioContext | null = null
-let synthNode: ScriptProcessorNode | null = null
-let gainNode: GainNode | null = null
-let analyserNode: AnalyserNode | null = null
-let visualizerAnimationId: number | null = null
-
-// Analyser data for reactive animations/CSS visualizer
-const volumeLevels = ref({ rain: 0, wave: 0, fire: 0, master: 0 })
-const audioFrequencies = ref<number[]>(new Array(16).fill(0))
-
-// Paul Kellet's Pink Noise filter coefficients for stereo
-let b0_L = 0, b1_L = 0, b2_L = 0, b3_L = 0, b4_L = 0, b5_L = 0, b6_L = 0
-let b0_R = 0, b1_R = 0, b2_R = 0, b3_R = 0, b4_R = 0, b5_R = 0, b6_R = 0
-
-// Filter states
-let rain_filter_L = 0
-let rain_filter_R = 0
-let wave_filter_L = 0
-let wave_filter_R = 0
-let fire_rumble_L = 0
-let fire_rumble_R = 0
-
-// L/R pop envelopes for camp fire
-let pop_env_L = 0
-let pop_env_R = 0
-
-import { getSharedAudioContext } from '../../utils/audioManager'
-
-// Wave LFO cycle
-let waveTime = 0
-const waveSpeed = 0.08 // ~12 seconds per wave
-
-function initAudio() {
-  if (audioCtx) return
-
-  audioCtx = getSharedAudioContext()
-  if (!audioCtx) {
-    alert('您的浏览器不支持 Web Audio API')
-    return
-  }
-  analyserNode = audioCtx.createAnalyser()
-  analyserNode.fftSize = 64
-  
-  gainNode = audioCtx.createGain()
-  gainNode.gain.setValueAtTime(masterVolume.value / 100, audioCtx.currentTime)
-
-  // 4096 buffer size, 0 inputs, 2 outputs (stereo)
-  synthNode = audioCtx.createScriptProcessor(4096, 0, 2)
-  synthNode.onaudioprocess = (e) => {
-    const outputL = e.outputBuffer.getChannelData(0)
-    const outputR = e.outputBuffer.getChannelData(1)
-    const len = outputL.length
-
-    const sampleRate = audioCtx?.sampleRate || 44100
-    const volRain = rainVolume.value / 100
-    const volWave = waveVolume.value / 100
-    const volFire = fireVolume.value / 100
-
-    for (let i = 0; i < len; i++) {
-      // 1. Generate Pink Noise (Stereo)
-      const whiteL = Math.random() * 2 - 1
-      const whiteR = Math.random() * 2 - 1
-
-      b0_L = 0.99886 * b0_L + whiteL * 0.0555179
-      b1_L = 0.99332 * b1_L + whiteL * 0.0750759
-      b2_L = 0.96900 * b2_L + whiteL * 0.1538520
-      b3_L = 0.86650 * b3_L + whiteL * 0.3104856
-      b4_L = 0.55000 * b4_L + whiteL * 0.5329522
-      b5_L = -0.7616 * b5_L - whiteL * 0.0168980
-      const pinkL = b0_L + b1_L + b2_L + b3_L + b4_L + b5_L + b6_L + whiteL * 0.5362
-      b6_L = whiteL * 0.115926
-
-      b0_R = 0.99886 * b0_R + whiteR * 0.0555179
-      b1_R = 0.99332 * b1_R + whiteR * 0.0750759
-      b2_R = 0.96900 * b2_R + whiteR * 0.1538520
-      b3_R = 0.86650 * b3_R + whiteR * 0.3104856
-      b4_R = 0.55000 * b4_R + whiteR * 0.5329522
-      b5_R = -0.7616 * b5_R - whiteR * 0.0168980
-      const pinkR = b0_R + b1_R + b2_R + b3_R + b4_R + b5_R + b6_R + whiteR * 0.5362
-      b6_R = whiteR * 0.115926
-
-      // 2. Synthesize Rain (Deep, lowpass filtered pink noise)
-      rain_filter_L = rain_filter_L * 0.88 + pinkL * 0.12
-      rain_filter_R = rain_filter_R * 0.88 + pinkR * 0.12
-      const rainOutL = rain_filter_L * volRain * 0.7
-      const rainOutR = rain_filter_R * volRain * 0.7
-
-      // 3. Synthesize Waves (Slow rolling gains modulated by LFO)
-      waveTime += 1 / sampleRate
-      const lfoL = Math.sin(waveTime * waveSpeed * 2 * Math.PI) * 0.5 + 0.5
-      // 0.25 cycle shift (90 degrees phase) for right channel to create spatial washing effect
-      const lfoR = Math.sin((waveTime * waveSpeed + 0.25) * 2 * Math.PI) * 0.5 + 0.5
-
-      // Modulate cutoff frequency dynamically to make it sound like surging spray
-      const alphaL = 0.04 + 0.12 * lfoL
-      const alphaR = 0.04 + 0.12 * lfoR
-      wave_filter_L = wave_filter_L * (1 - alphaL) + pinkL * alphaL
-      wave_filter_R = wave_filter_R * (1 - alphaR) + pinkR * alphaR
-
-      const waveOutL = wave_filter_L * lfoL * volWave * 1.2
-      const waveOutR = wave_filter_R * lfoR * volWave * 1.2
-
-      // 4. Synthesize Camp Fire (Deep rumble lowpass + random cracking pops)
-      fire_rumble_L = fire_rumble_L * 0.982 + pinkL * 0.018
-      fire_rumble_R = fire_rumble_R * 0.982 + pinkR * 0.018
-
-      // Trigger pop envelopes randomly
-      if (Math.random() < 0.00012) {
-        pop_env_L = 1.0 + Math.random() * 0.8
-      }
-      pop_env_L *= 0.994
-      const popL = pop_env_L > 0.01 ? (Math.random() * 2 - 1) * Math.pow(pop_env_L, 2.5) : 0
-
-      if (Math.random() < 0.00012) {
-        pop_env_R = 1.0 + Math.random() * 0.8
-      }
-      pop_env_R *= 0.994
-      const popR = pop_env_R > 0.01 ? (Math.random() * 2 - 1) * Math.pow(pop_env_R, 2.5) : 0
-
-      // Random tiny spark snap
-      const sparkL = Math.random() < 0.0005 ? (Math.random() * 2 - 1) * 0.18 : 0
-      const sparkR = Math.random() < 0.0005 ? (Math.random() * 2 - 1) * 0.18 : 0
-
-      const fireOutL = (fire_rumble_L * 1.4 + popL * 0.5 + sparkL) * volFire
-      const fireOutR = (fire_rumble_R * 1.4 + popR * 0.5 + sparkR) * volFire
-
-      // 5. Mix Outputs
-      outputL[i] = (rainOutL + waveOutL + fireOutL) * 0.6
-      outputR[i] = (rainOutR + waveOutR + fireOutR) * 0.6
-    }
-  }
-
-  synthNode.connect(analyserNode)
-  analyserNode.connect(gainNode)
-  gainNode.connect(audioCtx.destination)
-}
-
-function startAudio() {
-  initAudio()
-  if (audioCtx && audioCtx.state === 'suspended') {
-    audioCtx.resume()
-  }
-  isPlaying.value = true
-  startVisualizer()
-}
-
-function stopAudio() {
-  isPlaying.value = false
-  stopVisualizer()
-  if (audioCtx && audioCtx.state === 'running') {
-    audioCtx.suspend()
-  }
-}
-
-function togglePlay() {
-  if (isPlaying.value) {
-    stopAudio()
-  } else {
-    startAudio()
-  }
-}
-
-// --- Visualizer Animation Loop ---
-function startVisualizer() {
-  if (!analyserNode) return
-  const bufferLength = analyserNode.frequencyBinCount
-  const dataArray = new Uint8Array(bufferLength)
-
-  const draw = () => {
-    if (!isPlaying.value || !analyserNode) return
-    visualizerAnimationId = requestAnimationFrame(draw)
-    analyserNode.getByteFrequencyData(dataArray)
-
-    // Set 16 frequency bands for reactive visualizer
-    const step = Math.floor(bufferLength / 16)
-    const freqs: number[] = []
-    for (let i = 0; i < 16; i++) {
-      let sum = 0
-      for (let j = 0; j < step; j++) {
-        sum += dataArray[i * step + j] || 0
-      }
-      freqs.push(sum / step)
-    }
-    audioFrequencies.value = freqs
-  }
-  draw()
-}
-
-function stopVisualizer() {
-  if (visualizerAnimationId) {
-    cancelAnimationFrame(visualizerAnimationId)
-    visualizerAnimationId = null
-  }
-  audioFrequencies.value = new Array(16).fill(0)
-}
-
-// --- Watchers for Volumes ---
-watch(masterVolume, (newVol) => {
-  if (gainNode && audioCtx) {
-    gainNode.gain.setValueAtTime(newVol / 100, audioCtx.currentTime)
-  }
-})
-
-// --- Presets List ---
-interface SoundPreset {
-  name: string
-  rain: number
-  wave: number
-  fire: number
-  icon: string
-}
-
-const presets: SoundPreset[] = [
-  { name: '雨夜篝火', rain: 75, wave: 0, fire: 65, icon: 'tsunami' },
-  { name: '夏日沙滩', rain: 0, wave: 80, fire: 0, icon: 'beach_access' },
-  { name: '雷雨交加', rain: 85, wave: 30, fire: 0, icon: 'thunderstorm' },
-  { name: '林中露营', rain: 15, wave: 0, fire: 85, icon: 'forest' },
-  { name: '治愈海洋', rain: 20, wave: 65, fire: 30, icon: 'sailing' },
-  { name: '深度专注', rain: 50, wave: 40, fire: 20, icon: 'self_improvement' },
-]
-
-function applyPreset(preset: SoundPreset) {
-  rainVolume.value = preset.rain
-  waveVolume.value = preset.wave
-  fireVolume.value = preset.fire
-  // Auto play if not playing
-  if (!isPlaying.value) {
-    startAudio()
-  }
-}
-
-// --- Timer Logic ---
-const timerText = computed(() => {
-  if (timeLeft.value <= 0) return '已关闭'
-  const m = Math.floor(timeLeft.value / 60)
-  const s = timeLeft.value % 60
-  return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`
-})
-
-function selectTimer(seconds: number) {
-  timerDuration.value = seconds
-  timeLeft.value = seconds
-
-  if (timerInterval) {
-    clearInterval(timerInterval)
-    timerInterval = null
-  }
-
-  if (seconds > 0) {
-    // Start audio if not playing
-    if (!isPlaying.value) {
-      startAudio()
-    }
-
-    timerInterval = window.setInterval(() => {
-      if (timeLeft.value > 0) {
-        timeLeft.value--
-        if (timeLeft.value === 0) {
-          stopAudio()
-          selectTimer(0)
-        }
-      }
-    }, 1000)
-  }
-}
-
-// --- Drag & Click Safety Removed ---
-
-onUnmounted(() => {
-  stopAudio()
-  if (timerInterval) {
-    clearInterval(timerInterval)
-  }
-})
+const {
+  isPlaying,
+  masterVolume,
+  rainVolume,
+  waveVolume,
+  fireVolume,
+  timerDuration,
+  timeLeft,
+  timerText,
+  audioFrequencies,
+  presets,
+  timerOptions,
+  togglePlay,
+  applyPreset,
+  selectTimer,
+} = useSoundscapeEngine(props.widgetId)
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="title" @click="layoutSize === '1x1' ? togglePlay() : null">
+  <WidgetShell
+    :layout-size="layoutSize"
+    :title="title"
+    @click="layoutSize === '1x1' ? togglePlay() : null"
+  >
     <article
       class="soundscape-widget"
       :class="[`soundscape-widget-${layoutSize}`, { 'is-active': isPlaying }]"
@@ -326,7 +51,7 @@ onUnmounted(() => {
             @keydown.enter.stop.prevent="togglePlay"
             @keydown.space.stop.prevent="togglePlay"
           >
-            <div class="mini-pulsar" :class="{ 'pulsing': isPlaying }">
+            <div class="mini-pulsar" :class="{ pulsing: isPlaying }">
               <span class="material-symbols-outlined font-icon">
                 {{ isPlaying ? 'waves' : 'play_arrow' }}
               </span>
@@ -346,15 +71,33 @@ onUnmounted(() => {
             <div class="mixers-compact">
               <div class="compact-channel" :class="{ active: rainVolume > 0 }">
                 <span class="material-symbols-outlined channel-icon">grain</span>
-                <input type="range" v-model.number="rainVolume" min="0" max="100" class="compact-slider" />
+                <input
+                  type="range"
+                  v-model.number="rainVolume"
+                  min="0"
+                  max="100"
+                  class="compact-slider"
+                />
               </div>
               <div class="compact-channel" :class="{ active: waveVolume > 0 }">
                 <span class="material-symbols-outlined channel-icon">water</span>
-                <input type="range" v-model.number="waveVolume" min="0" max="100" class="compact-slider" />
+                <input
+                  type="range"
+                  v-model.number="waveVolume"
+                  min="0"
+                  max="100"
+                  class="compact-slider"
+                />
               </div>
               <div class="compact-channel" :class="{ active: fireVolume > 0 }">
                 <span class="material-symbols-outlined channel-icon">local_fire_department</span>
-                <input type="range" v-model.number="fireVolume" min="0" max="100" class="compact-slider" />
+                <input
+                  type="range"
+                  v-model.number="fireVolume"
+                  min="0"
+                  max="100"
+                  class="compact-slider"
+                />
               </div>
             </div>
           </div>
@@ -373,10 +116,10 @@ onUnmounted(() => {
               <span class="time-display">{{ timerText }}</span>
             </div>
             <div class="quick-timer-buttons">
-              <button 
-                v-for="opt in timerOptions.slice(1, 4)" 
-                :key="opt.value" 
-                class="mini-timer-btn" 
+              <button
+                v-for="opt in timerOptions.slice(1, 4)"
+                :key="opt.value"
+                class="mini-timer-btn"
                 :class="{ active: timerDuration === opt.value }"
                 @click.stop="selectTimer(opt.value)"
               >
@@ -394,7 +137,11 @@ onUnmounted(() => {
                 <span class="material-symbols-outlined widget-logo">waves</span>
                 <span class="widget-name">声境空间</span>
               </div>
-              <button class="master-play-btn" @click.stop="togglePlay" :class="{ playing: isPlaying }">
+              <button
+                class="master-play-btn"
+                @click.stop="togglePlay"
+                :class="{ playing: isPlaying }"
+              >
                 <span class="material-symbols-outlined">
                   {{ isPlaying ? 'pause' : 'play_arrow' }}
                 </span>
@@ -403,18 +150,42 @@ onUnmounted(() => {
 
             <div class="sliders-list">
               <div class="slider-row">
-                <span class="material-symbols-outlined row-icon" :class="{ active: rainVolume > 0 }">grain</span>
-                <input type="range" v-model.number="rainVolume" min="0" max="100" class="volume-slider" />
+                <span class="material-symbols-outlined row-icon" :class="{ active: rainVolume > 0 }"
+                  >grain</span
+                >
+                <input
+                  type="range"
+                  v-model.number="rainVolume"
+                  min="0"
+                  max="100"
+                  class="volume-slider"
+                />
                 <span class="slider-val">{{ rainVolume }}%</span>
               </div>
               <div class="slider-row">
-                <span class="material-symbols-outlined row-icon" :class="{ active: waveVolume > 0 }">water</span>
-                <input type="range" v-model.number="waveVolume" min="0" max="100" class="volume-slider" />
+                <span class="material-symbols-outlined row-icon" :class="{ active: waveVolume > 0 }"
+                  >water</span
+                >
+                <input
+                  type="range"
+                  v-model.number="waveVolume"
+                  min="0"
+                  max="100"
+                  class="volume-slider"
+                />
                 <span class="slider-val">{{ waveVolume }}%</span>
               </div>
               <div class="slider-row">
-                <span class="material-symbols-outlined row-icon" :class="{ active: fireVolume > 0 }">local_fire_department</span>
-                <input type="range" v-model.number="fireVolume" min="0" max="100" class="volume-slider" />
+                <span class="material-symbols-outlined row-icon" :class="{ active: fireVolume > 0 }"
+                  >local_fire_department</span
+                >
+                <input
+                  type="range"
+                  v-model.number="fireVolume"
+                  min="0"
+                  max="100"
+                  class="volume-slider"
+                />
                 <span class="slider-val">{{ fireVolume }}%</span>
               </div>
             </div>
@@ -425,9 +196,9 @@ onUnmounted(() => {
                 <span>{{ timerText }}</span>
               </span>
               <div class="timer-pills">
-                <button 
-                  v-for="opt in timerOptions" 
-                  :key="opt.value" 
+                <button
+                  v-for="opt in timerOptions"
+                  :key="opt.value"
                   class="timer-pill"
                   :class="{ active: timerDuration === opt.value }"
                   @click.stop="selectTimer(opt.value)"
@@ -445,11 +216,14 @@ onUnmounted(() => {
             <div class="cinematic-left">
               <!-- Live Audio Visualizer Bars -->
               <div class="visualizer-container">
-                <div 
-                  v-for="(height, idx) in audioFrequencies" 
-                  :key="idx" 
+                <div
+                  v-for="(height, idx) in audioFrequencies"
+                  :key="idx"
                   class="viz-bar"
-                  :style="{ height: `${Math.max(4, (height / 255) * 80)}px`, opacity: isPlaying ? 0.3 + (height / 255) * 0.7 : 0.2 }"
+                  :style="{
+                    height: `${Math.max(4, (height / 255) * 80)}px`,
+                    opacity: isPlaying ? 0.3 + (height / 255) * 0.7 : 0.2,
+                  }"
                 ></div>
               </div>
 
@@ -475,7 +249,11 @@ onUnmounted(() => {
                   <div class="app-title">白噪音空间</div>
                   <div class="app-status">{{ isPlaying ? '立体声合成运行中' : '静音待机' }}</div>
                 </div>
-                <button class="cinematic-play-btn" @click.stop="togglePlay" :class="{ playing: isPlaying }">
+                <button
+                  class="cinematic-play-btn"
+                  @click.stop="togglePlay"
+                  :class="{ playing: isPlaying }"
+                >
                   <span class="material-symbols-outlined">
                     {{ isPlaying ? 'pause' : 'play_arrow' }}
                   </span>
@@ -487,7 +265,14 @@ onUnmounted(() => {
                   <div class="mixer-icon-wrap" :class="{ active: rainVolume > 0 }">
                     <span class="material-symbols-outlined">grain</span>
                   </div>
-                  <input type="range" v-model.number="rainVolume" min="0" max="100" orient="vertical" class="vertical-slider" />
+                  <input
+                    type="range"
+                    v-model.number="rainVolume"
+                    min="0"
+                    max="100"
+                    orient="vertical"
+                    class="vertical-slider"
+                  />
                   <div class="val-txt">{{ rainVolume }}%</div>
                   <div class="label-txt">雨声</div>
                 </div>
@@ -495,7 +280,14 @@ onUnmounted(() => {
                   <div class="mixer-icon-wrap" :class="{ active: waveVolume > 0 }">
                     <span class="material-symbols-outlined">water</span>
                   </div>
-                  <input type="range" v-model.number="waveVolume" min="0" max="100" orient="vertical" class="vertical-slider" />
+                  <input
+                    type="range"
+                    v-model.number="waveVolume"
+                    min="0"
+                    max="100"
+                    orient="vertical"
+                    class="vertical-slider"
+                  />
                   <div class="val-txt">{{ waveVolume }}%</div>
                   <div class="label-txt">海浪</div>
                 </div>
@@ -503,7 +295,14 @@ onUnmounted(() => {
                   <div class="mixer-icon-wrap" :class="{ active: fireVolume > 0 }">
                     <span class="material-symbols-outlined">local_fire_department</span>
                   </div>
-                  <input type="range" v-model.number="fireVolume" min="0" max="100" orient="vertical" class="vertical-slider" />
+                  <input
+                    type="range"
+                    v-model.number="fireVolume"
+                    min="0"
+                    max="100"
+                    orient="vertical"
+                    class="vertical-slider"
+                  />
                   <div class="val-txt">{{ fireVolume }}%</div>
                   <div class="label-txt">篝火</div>
                 </div>
@@ -511,7 +310,14 @@ onUnmounted(() => {
                   <div class="mixer-icon-wrap active master-wrap">
                     <span class="material-symbols-outlined">volume_up</span>
                   </div>
-                  <input type="range" v-model.number="masterVolume" min="0" max="100" orient="vertical" class="vertical-slider master-slider" />
+                  <input
+                    type="range"
+                    v-model.number="masterVolume"
+                    min="0"
+                    max="100"
+                    orient="vertical"
+                    class="vertical-slider master-slider"
+                  />
                   <div class="val-txt">{{ masterVolume }}%</div>
                   <div class="label-txt">总音量</div>
                 </div>
@@ -523,9 +329,9 @@ onUnmounted(() => {
                   <span class="time-nums">{{ timerText }}</span>
                 </div>
                 <div class="timer-options-list">
-                  <button 
-                    v-for="opt in timerOptions" 
-                    :key="opt.value" 
+                  <button
+                    v-for="opt in timerOptions"
+                    :key="opt.value"
                     class="timer-opt-btn"
                     :class="{ active: timerDuration === opt.value }"
                     @click.stop="selectTimer(opt.value)"
@@ -543,10 +349,6 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-
-
-
-
 .soundscape-widget {
   width: 100%;
   height: 100%;
@@ -596,17 +398,26 @@ onUnmounted(() => {
 }
 
 @keyframes pulse-ring {
-  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.4); }
-  70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(14, 165, 233, 0); }
-  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.4);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 8px rgba(14, 165, 233, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(14, 165, 233, 0);
+  }
 }
 
-/* 1x2 Layout */
+/* 1x2 Horizontal Flat */
 .tile-1x2 {
   display: flex;
   align-items: center;
-  padding: 0 12px;
   height: 100%;
+  padding: 0 12px;
   gap: 12px;
 }
 
@@ -614,101 +425,77 @@ onUnmounted(() => {
   background: none;
   border: none;
   color: #38bdf8;
-  padding: 0;
   cursor: pointer;
   display: flex;
   align-items: center;
-  outline: none;
-  transition: transform 0.2s;
+  justify-content: center;
 }
-.play-btn:hover {
-  transform: scale(1.08);
-}
-.play-btn .material-symbols-outlined {
-  font-size: 38px;
+.play-btn span {
+  font-size: 32px;
 }
 
 .mixers-compact {
+  flex-grow: 1;
   display: flex;
   flex-direction: column;
-  flex: 1;
-  gap: 6px;
+  gap: 4px;
 }
 
 .compact-channel {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   opacity: 0.5;
-  transition: opacity 0.3s;
+  transition: opacity 0.2s;
 }
-
 .compact-channel.active {
   opacity: 1;
 }
-
-.channel-icon {
-  font-size: 15px;
-  color: #38bdf8;
-  width: 16px;
+.compact-channel .channel-icon {
+  font-size: 14px;
 }
-
 .compact-slider {
-  flex: 1;
+  flex-grow: 1;
   height: 3px;
+  accent-color: #38bdf8;
+  background: rgba(255, 255, 255, 0.1);
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.15);
-  outline: none;
-  appearance: none;
 }
 
-.compact-slider::-webkit-slider-thumb {
-  appearance: none;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #38bdf8;
-  cursor: pointer;
-}
-
-/* 2x1 Layout */
+/* 2x1 Narrow Vertical */
 .tile-2x1 {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
   height: 100%;
-  padding: 16px 8px;
+  padding: 12px 8px;
 }
 
 .main-toggle {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
   background: rgba(56, 189, 248, 0.15);
   border: 1px solid rgba(56, 189, 248, 0.3);
   color: #38bdf8;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
 }
-.main-toggle:hover {
-  background: rgba(56, 189, 248, 0.25);
-}
-.main-toggle .material-symbols-outlined {
-  font-size: 26px;
+.main-toggle span {
+  font-size: 24px;
 }
 
 .timer-section-compact {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.85);
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.6);
 }
-
-.timer-section-compact .material-symbols-outlined {
+.timer-section-compact span {
   font-size: 14px;
 }
 
@@ -716,30 +503,28 @@ onUnmounted(() => {
   display: flex;
   gap: 4px;
 }
-
 .mini-timer-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: none;
+  color: #94a3b8;
   font-size: 10px;
   padding: 2px 6px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.08);
-  border: none;
-  color: #fff;
+  border-radius: 4px;
   cursor: pointer;
 }
-
 .mini-timer-btn.active {
   background: #38bdf8;
-  color: #000;
+  color: #0f172a;
   font-weight: bold;
 }
 
-/* 2x2 Layout */
+/* 2x2 Standard */
 .tile-2x2 {
   display: flex;
   flex-direction: column;
-  height: 100%;
-  padding: 14px;
   justify-content: space-between;
+  height: 100%;
+  padding: 16px;
 }
 
 .header-row {
@@ -747,240 +532,187 @@ onUnmounted(() => {
   justify-content: space-between;
   align-items: center;
 }
-
 .title-area {
   display: flex;
   align-items: center;
   gap: 6px;
 }
-
 .widget-logo {
-  color: #38bdf8;
   font-size: 20px;
+  color: #38bdf8;
 }
-
 .widget-name {
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.5px;
 }
 
 .master-play-btn {
+  background: #38bdf8;
+  border: none;
+  color: #0f172a;
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
-  border: none;
-  color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.3s;
+  transition:
+    transform 0.2s,
+    background 0.2s;
 }
-
 .master-play-btn:hover {
-  background: rgba(255, 255, 255, 0.15);
+  transform: scale(1.05);
 }
-
 .master-play-btn.playing {
-  background: #38bdf8;
-  color: #0a0f1d;
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+  background: #0284c7;
+  color: #ffffff;
 }
 
 .sliders-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   margin: 8px 0;
 }
-
 .slider-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
-
 .row-icon {
-  font-size: 18px;
-  color: rgba(255, 255, 255, 0.4);
-  width: 20px;
-  transition: color 0.3s;
+  font-size: 16px;
+  color: #64748b;
 }
-
 .row-icon.active {
   color: #38bdf8;
 }
-
 .volume-slider {
-  flex: 1;
+  flex-grow: 1;
   height: 4px;
-  border-radius: 2px;
+  accent-color: #38bdf8;
   background: rgba(255, 255, 255, 0.1);
-  outline: none;
-  appearance: none;
+  border-radius: 2px;
 }
-
-.volume-slider::-webkit-slider-thumb {
-  appearance: none;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #e2e8f0;
-  cursor: pointer;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-  transition: background 0.2s;
-}
-
-.volume-slider::-webkit-slider-thumb:hover {
-  background: #38bdf8;
-}
-
 .slider-val {
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.5);
-  width: 32px;
+  font-size: 10px;
+  color: #94a3b8;
+  width: 28px;
   text-align: right;
 }
 
 .footer-timer-row {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 10px;
 }
-
 .timer-countdown {
   display: flex;
   align-items: center;
   gap: 4px;
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.4);
+  color: #94a3b8;
 }
-
 .timer-countdown.ticking {
   color: #38bdf8;
 }
-
-.timer-countdown .material-symbols-outlined {
-  font-size: 13px;
+.timer-countdown span {
+  font-size: 14px;
 }
-
 .timer-pills {
   display: flex;
-  justify-content: space-between;
   gap: 4px;
 }
-
 .timer-pill {
-  flex: 1;
-  font-size: 10px;
-  padding: 4px 0;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.06);
   border: none;
-  color: rgba(255, 255, 255, 0.8);
+  color: #94a3b8;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 10px;
   cursor: pointer;
-  transition: all 0.2s;
 }
-
-.timer-pill:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-
 .timer-pill.active {
   background: rgba(56, 189, 248, 0.2);
-  border: 1px solid rgba(56, 189, 248, 0.4);
   color: #38bdf8;
+  font-weight: 600;
 }
 
-/* 2x4 Layout */
+/* 2x4 Cinematic */
 .tile-2x4 {
-  display: flex;
-  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
   height: 100%;
   padding: 16px;
-  gap: 20px;
+  gap: 16px;
 }
 
 .cinematic-left {
-  flex: 1.1;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   border-right: 1px solid rgba(255, 255, 255, 0.08);
-  padding-right: 20px;
+  padding-right: 16px;
 }
 
 .visualizer-container {
-  height: 44px;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 3px;
-  padding: 0 4px;
-  background: rgba(255, 255, 255, 0.02);
+  height: 60px;
+  background: rgba(0, 0, 0, 0.2);
   border-radius: 8px;
-  overflow: hidden;
+  padding: 8px;
+  gap: 2px;
 }
-
 .viz-bar {
-  flex: 1;
-  background: linear-gradient(to top, #0284c7, #38bdf8);
-  border-radius: 1px;
-  min-height: 4px;
-  transition: height 0.08s ease;
+  flex-grow: 1;
+  background: #38bdf8;
+  border-radius: 2px;
+  transition: height 0.05s ease;
 }
 
 .presets-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  margin-top: 8px;
 }
-
 .preset-label {
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.4);
-  font-weight: 500;
+  color: #64748b;
+  margin-bottom: 6px;
 }
-
 .presets-list {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 6px;
 }
-
 .preset-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  padding: 6px 4px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 6px 4px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.04);
-  color: #e2e8f0;
+  gap: 2px;
+  color: #cbd5e1;
   cursor: pointer;
   transition: all 0.2s;
 }
-
 .preset-card:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(56, 189, 248, 0.15);
   border-color: rgba(56, 189, 248, 0.3);
+  color: #38bdf8;
 }
-
 .preset-icon {
   font-size: 16px;
-  color: #38bdf8;
-  margin-bottom: 2px;
 }
-
 .preset-name {
   font-size: 9px;
-  white-space: nowrap;
 }
 
 .cinematic-right {
-  flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -991,161 +723,109 @@ onUnmounted(() => {
   justify-content: space-between;
   align-items: center;
 }
-
-.meta .app-title {
-  font-size: 16px;
-  font-weight: 600;
+.app-title {
+  font-size: 14px;
+  font-weight: bold;
 }
-
-.meta .app-status {
+.app-status {
   font-size: 10px;
-  color: rgba(255, 255, 255, 0.45);
+  color: #64748b;
 }
 
 .cinematic-play-btn {
-  width: 38px;
-  height: 38px;
+  background: #38bdf8;
+  border: none;
+  color: #0f172a;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  background: rgba(56, 189, 248, 0.15);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  color: #38bdf8;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.3s;
 }
-
-.cinematic-play-btn:hover {
-  background: rgba(56, 189, 248, 0.25);
-  transform: scale(1.05);
-}
-
 .cinematic-play-btn.playing {
-  background: #38bdf8;
-  color: #000;
-  box-shadow: 0 0 15px rgba(56, 189, 248, 0.45);
+  background: #0284c7;
+  color: #fff;
 }
 
 .cinematic-mixers {
   display: flex;
-  justify-content: space-between;
+  justify-content: space-around;
   margin: 10px 0;
-  gap: 12px;
 }
-
 .mixer-vertical {
   display: flex;
   flex-direction: column;
   align-items: center;
-  flex: 1;
+  gap: 4px;
 }
-
 .mixer-icon-wrap {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.05);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 6px;
+  color: #64748b;
+  background: rgba(255, 255, 255, 0.04);
 }
-
 .mixer-icon-wrap.active {
-  background: rgba(56, 189, 248, 0.15);
   color: #38bdf8;
+  background: rgba(56, 189, 248, 0.1);
 }
-
-.mixer-icon-wrap.active.master-wrap {
-  background: #38bdf8;
-  color: #000;
-}
-
-.mixer-icon-wrap .material-symbols-outlined {
+.mixer-icon-wrap span {
   font-size: 14px;
 }
 
 .vertical-slider {
   writing-mode: vertical-lr;
   direction: rtl;
-  width: 8px;
+  width: 4px;
   height: 60px;
-  appearance: none;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 4px;
-  outline: none;
-  padding: 0 2px;
-}
-
-.vertical-slider::-webkit-slider-thumb {
-  appearance: none;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #e2e8f0;
-  cursor: pointer;
-}
-
-.vertical-slider::-webkit-slider-thumb:hover {
-  background: #38bdf8;
-}
-
-.master-slider::-webkit-slider-thumb {
-  background: #38bdf8;
+  accent-color: #38bdf8;
 }
 
 .val-txt {
   font-size: 9px;
-  color: rgba(255, 255, 255, 0.5);
-  margin-top: 4px;
+  color: #94a3b8;
+}
+.label-txt {
+  font-size: 10px;
+  color: #cbd5e1;
 }
 
-.label-txt {
-  font-size: 9px;
-  color: rgba(255, 255, 255, 0.35);
-  margin-top: 2px;
+.master-wrap {
+  background: rgba(56, 189, 248, 0.2);
+  color: #38bdf8;
 }
 
 .cinematic-timer {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  background: rgba(255, 255, 255, 0.02);
-  padding: 6px 10px;
-  border-radius: 10px;
-}
-
-.cinematic-timer .timer-countdown {
-  font-size: 13px;
-  font-weight: 500;
-  display: flex;
   align-items: center;
-  gap: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 8px;
 }
-
-.cinematic-timer .time-nums {
-  font-variant-numeric: tabular-nums;
+.time-nums {
+  font-size: 11px;
 }
-
 .timer-options-list {
   display: flex;
-  gap: 3px;
+  gap: 4px;
 }
-
 .timer-opt-btn {
-  font-size: 9px;
-  padding: 3px 6px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.04);
   border: none;
-  color: #fff;
+  color: #94a3b8;
+  font-size: 9px;
+  padding: 2px 6px;
+  border-radius: 4px;
   cursor: pointer;
 }
-
 .timer-opt-btn.active {
-  background: rgba(56, 189, 248, 0.2);
-  color: #38bdf8;
-  border: 1px solid rgba(56, 189, 248, 0.3);
+  background: #38bdf8;
+  color: #0f172a;
+  font-weight: bold;
 }
 </style>

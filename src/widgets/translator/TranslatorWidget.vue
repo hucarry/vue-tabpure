@@ -161,7 +161,9 @@ function onWidgetClick(event: MouseEvent) {
                   <button
                     class="action-btn-mini"
                     type="button"
-                    @click.stop="engine.handleSpeak(engine.targetText.value, engine.targetLang.value)"
+                    @click.stop="
+                      engine.handleSpeak(engine.targetText.value, engine.targetLang.value)
+                    "
                   >
                     <span class="material-symbols-outlined">volume_up</span>
                   </button>
@@ -261,7 +263,9 @@ function onWidgetClick(event: MouseEvent) {
                         class="footer-action-btn"
                         type="button"
                         title="朗读"
-                        @click.stop="engine.handleSpeak(engine.targetText.value, engine.targetLang.value)"
+                        @click.stop="
+                          engine.handleSpeak(engine.targetText.value, engine.targetLang.value)
+                        "
                       >
                         <span class="material-symbols-outlined">volume_up</span>
                       </button>
@@ -284,11 +288,7 @@ function onWidgetClick(event: MouseEvent) {
     </article>
 
     <!-- Detail Modal -->
-    <TranslatorModal
-      v-if="showDetailPanel"
-      v-model:show="showDetailPanel"
-      :engine="engine"
-    />
+    <TranslatorModal v-if="showDetailPanel" v-model:show="showDetailPanel" :engine="engine" />
   </WidgetShell>
 </template>
 

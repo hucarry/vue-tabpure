@@ -297,10 +297,7 @@ const activeTab = ref<'speed' | 'diagnostic' | 'settings'>('speed')
                 <!-- Interval -->
                 <div class="form-group">
                   <label>监控采样周期 ({{ props.settings.interval / 1000 }}秒)</label>
-                  <select
-                    v-model.number="props.settings.interval"
-                    class="custom-select"
-                  >
+                  <select v-model.number="props.settings.interval" class="custom-select">
                     <option :value="1000">1.0 秒 (高频)</option>
                     <option :value="2000">2.0 秒 (常规)</option>
                     <option :value="3000">3.0 秒 (低频)</option>
@@ -872,13 +869,21 @@ const activeTab = ref<'speed' | 'diagnostic' | 'settings'>('speed')
 }
 
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .drawer-fade-enter-active,

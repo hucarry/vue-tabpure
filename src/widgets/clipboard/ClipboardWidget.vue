@@ -81,7 +81,9 @@ const {
                   </span>
                   <div class="card-content-text">
                     <span v-if="item.label" class="card-label">{{ item.label }}</span>
-                    <span class="card-text" :class="{ 'no-label': !item.label }">{{ item.text }}</span>
+                    <span class="card-text" :class="{ 'no-label': !item.label }">{{
+                      item.text
+                    }}</span>
                   </div>
                 </div>
               </div>
@@ -172,7 +174,9 @@ const {
                   </span>
                   <div class="std-content-modern">
                     <span v-if="item.label" class="std-label-modern">{{ item.label }}</span>
-                    <span class="std-text-modern" :class="{ 'no-label': !item.label }">{{ item.text }}</span>
+                    <span class="std-text-modern" :class="{ 'no-label': !item.label }">{{
+                      item.text
+                    }}</span>
                   </div>
                 </div>
               </TransitionGroup>
@@ -254,7 +258,9 @@ const {
                   </span>
                   <div class="large-content-modern">
                     <span v-if="item.label" class="large-label-modern">{{ item.label }}</span>
-                    <span class="large-text-modern" :class="{ 'no-label': !item.label }">{{ item.text }}</span>
+                    <span class="large-text-modern" :class="{ 'no-label': !item.label }">{{
+                      item.text
+                    }}</span>
                   </div>
                   <button
                     class="del-row-btn-modern"
@@ -266,7 +272,9 @@ const {
                   </button>
                 </div>
               </TransitionGroup>
-              <WidgetEmpty v-if="filteredItems.length === 0" icon="search">未搜索到相关记录</WidgetEmpty>
+              <WidgetEmpty v-if="filteredItems.length === 0" icon="search"
+                >未搜索到相关记录</WidgetEmpty
+              >
             </div>
             <div class="footer-stats-2x4">
               <span>共 {{ items.length }} 条记录</span>
@@ -277,11 +285,7 @@ const {
     </article>
 
     <!-- Detail Management Overlay Panel -->
-    <ClipboardModal
-      v-if="showDetail"
-      v-model:show="showDetail"
-      :engine="engine"
-    />
+    <ClipboardModal v-if="showDetail" v-model:show="showDetail" :engine="engine" />
   </WidgetShell>
 </template>
 

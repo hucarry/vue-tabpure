@@ -18,7 +18,7 @@ export function useClipboardEngine(widgetId?: string) {
     return items.value.filter(
       (item) =>
         item.text.toLowerCase().includes(query) ||
-        (item.label && item.label.toLowerCase().includes(query))
+        (item.label && item.label.toLowerCase().includes(query)),
     )
   })
 

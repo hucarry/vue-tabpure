@@ -33,10 +33,7 @@ const {
 
 <template>
   <WidgetShell :layout-size="layoutSize" :title="title" @dblclick="showDetail = true">
-    <article
-      class="pomodoro-widget"
-      :class="[`pomodoro-widget-${layoutSize}`, `mode-${mode}`]"
-    >
+    <article class="pomodoro-widget" :class="[`pomodoro-widget-${layoutSize}`, `mode-${mode}`]">
       <WidgetLayout :layout-size="layoutSize">
         <!-- 1x1 Minimal Layout -->
         <template #1x1>
@@ -234,11 +231,7 @@ const {
     </article>
 
     <!-- Pomodoro Modal -->
-    <PomodoroModal
-      v-if="showDetail"
-      v-model:show="showDetail"
-      :engine="engine"
-    />
+    <PomodoroModal v-if="showDetail" v-model:show="showDetail" :engine="engine" />
   </WidgetShell>
 </template>
 

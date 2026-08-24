@@ -8,7 +8,7 @@ const loanTermYears = ref(30)
 const loanRate = ref(4.2)
 
 const loanResult = computed(() =>
-  calculateLoan(loanType.value, loanAmount.value, loanTermYears.value, loanRate.value)
+  calculateLoan(loanType.value, loanAmount.value, loanTermYears.value, loanRate.value),
 )
 </script>
 

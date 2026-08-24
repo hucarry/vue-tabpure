@@ -8,7 +8,7 @@ export function calculateTax(
   taxIncome: number,
   taxThreshold: number = 5000,
   taxInsurance: number = 0,
-  taxSpecialDeductions: number = 0
+  taxSpecialDeductions: number = 0,
 ): TaxResult {
   const taxable = taxIncome - taxThreshold - taxInsurance - taxSpecialDeductions
   if (taxable <= 0) {

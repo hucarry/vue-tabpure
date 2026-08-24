@@ -37,7 +37,10 @@ export const relativeMap: Record<string, string> = {
   我的爸爸的爸爸的妹妹: '姑奶奶',
 }
 
-export function handleRelativeStep(currentExpr: string, relation: string): { expression: string; result: string } {
+export function handleRelativeStep(
+  currentExpr: string,
+  relation: string,
+): { expression: string; result: string } {
   let expression = currentExpr
   if (relation === 'AC') {
     expression = '我'

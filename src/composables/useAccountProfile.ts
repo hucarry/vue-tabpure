@@ -20,7 +20,11 @@ function readMetadataString(user: User | null, keys: string[]) {
 export function useAccountProfile(currentUser: Ref<User | null>) {
   const email = computed(() => currentUser.value?.email ?? '')
   const displayName = computed(() => {
-    const metadataName = readMetadataString(currentUser.value, ['name', 'full_name', 'display_name'])
+    const metadataName = readMetadataString(currentUser.value, [
+      'name',
+      'full_name',
+      'display_name',
+    ])
     if (metadataName) {
       return metadataName
     }

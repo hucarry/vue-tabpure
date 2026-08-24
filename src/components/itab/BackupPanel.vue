@@ -103,7 +103,9 @@ onMounted(() => {
         </div>
 
         <div v-else class="flex flex-col gap-3">
-          <div class="flex justify-between items-center bg-gray-50 p-3 rounded-xl border border-gray-100 gap-3">
+          <div
+            class="flex justify-between items-center bg-gray-50 p-3 rounded-xl border border-gray-100 gap-3"
+          >
             <div class="flex items-center gap-2 min-w-0">
               <span class="material-symbols-outlined text-[18px] text-green-500 shrink-0"
                 >account_circle</span
@@ -165,7 +167,9 @@ onMounted(() => {
         <div class="backup-action-row">
           <div class="backup-row-info">
             <span class="backup-row-title">导出本地数据 (.json)</span>
-            <span class="backup-row-desc">下载当前浏览器中的所有配置、图标与小组件数据为备份文件</span>
+            <span class="backup-row-desc"
+              >下载当前浏览器中的所有配置、图标与小组件数据为备份文件</span
+            >
           </div>
           <button class="backup-row-btn btn-outline" type="button" @click="exportBackupFile">
             导出

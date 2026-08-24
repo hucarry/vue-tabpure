@@ -40,7 +40,9 @@ const emit = defineEmits<{
             <h3 class="popup-title">{{ props.item.title }}</h3>
             <div class="popup-score">
               <span class="material-symbols-outlined">local_fire_department</span>
-              <span>全网指数: <strong>{{ props.item.score }}</strong></span>
+              <span
+                >全网指数: <strong>{{ props.item.score }}</strong></span
+              >
             </div>
             <p class="popup-desc">
               {{
@@ -50,11 +52,7 @@ const emit = defineEmits<{
             </p>
           </div>
           <div class="popup-footer">
-            <button
-              class="popup-search-btn"
-              type="button"
-              @click="emit('open-url', props.item)"
-            >
+            <button class="popup-search-btn" type="button" @click="emit('open-url', props.item)">
               去网页查看详情
             </button>
           </div>

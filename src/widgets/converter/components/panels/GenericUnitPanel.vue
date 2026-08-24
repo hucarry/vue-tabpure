@@ -14,7 +14,16 @@ import {
 } from '../../converters/unitRates'
 
 const props = defineProps<{
-  unitType: 'area' | 'volume' | 'time' | 'speed' | 'power' | 'pressure' | 'force' | 'thermal' | 'angle'
+  unitType:
+    | 'area'
+    | 'volume'
+    | 'time'
+    | 'speed'
+    | 'power'
+    | 'pressure'
+    | 'force'
+    | 'thermal'
+    | 'angle'
 }>()
 
 const conversionInput = ref(1)
@@ -47,7 +56,7 @@ const unitConfig = computed(() => {
 const activeUnit = ref(unitConfig.value.defaultUnit)
 
 const convertedValues = computed(() =>
-  convertGeneric(conversionInput.value, activeUnit.value, unitConfig.value.units)
+  convertGeneric(conversionInput.value, activeUnit.value, unitConfig.value.units),
 )
 </script>
 

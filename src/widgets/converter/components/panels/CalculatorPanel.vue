@@ -63,9 +63,7 @@ function onCalcInput(char: string) {
 
       <button type="button" class="btn-num" @click="onCalcInput('0')">0</button>
       <button type="button" class="btn-num" @click="onCalcInput('.')">.</button>
-      <button type="button" class="btn-op btn-font-small" @click="onCalcInput('大写')">
-        大写
-      </button>
+      <button type="button" class="btn-op btn-font-small" @click="onCalcInput('大写')">大写</button>
       <button type="button" class="btn-op" @click="onCalcInput('/')">÷</button>
 
       <button type="button" class="btn-equal" @click="onCalcInput('=')">=</button>

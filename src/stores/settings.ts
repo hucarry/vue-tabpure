@@ -29,7 +29,14 @@ export const useSettingsStore = defineStore('itab-settings', () => {
     sidebarWidth: [32, 320],
   }
 
-  const supportedSearchEngines = new Set(['bing', 'baidu', 'google', 'sogou', 'so360', 'duckduckgo'])
+  const supportedSearchEngines = new Set([
+    'bing',
+    'baidu',
+    'google',
+    'sogou',
+    'so360',
+    'duckduckgo',
+  ])
 
   const defaultSettings: ItabSettings = {
     newTabSearch: false,

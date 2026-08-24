@@ -225,279 +225,265 @@ const backgroundColorStyle = computed(() => {
       <WidgetLayout :layout-size="layoutSize">
         <template #1x1>
           <div class="offwork-tile-1x1">
-        <span class="mini-title">下班</span>
-        <span class="mini-clock"
-          >{{ countdownText.split(':')[0] }}:{{ countdownText.split(':')[1] }}</span
-        >
+            <span class="mini-title">下班</span>
+            <span class="mini-clock"
+              >{{ countdownText.split(':')[0] }}:{{ countdownText.split(':')[1] }}</span
+            >
           </div>
         </template>
 
         <template #1x2>
           <div class="offwork-tile-1x2">
-        <div class="tile-row">
-          <span class="clock-label">下班还有：</span>
-          <span class="clock-val">{{ countdownText }}</span>
-        </div>
+            <div class="tile-row">
+              <span class="clock-label">下班还有：</span>
+              <span class="clock-val">{{ countdownText }}</span>
+            </div>
           </div>
         </template>
 
         <template #2x1>
           <div class="offwork-tile-2x1">
-        <div class="col-layout">
-          <span class="lbl">下班倒计时</span>
-          <span class="val-clock">{{ countdownText }}</span>
-          <div class="badge-col">
-            <div class="badge" v-if="config.showFriday">
-              <span class="lbl-b">周五</span>
-              <span class="val-b">{{ daysToFriday }}天</span>
+            <div class="col-layout">
+              <span class="lbl">下班倒计时</span>
+              <span class="val-clock">{{ countdownText }}</span>
+              <div class="badge-col">
+                <div class="badge" v-if="config.showFriday">
+                  <span class="lbl-b">周五</span>
+                  <span class="val-b">{{ daysToFriday }}天</span>
+                </div>
+                <div class="badge" v-if="config.showPayday">
+                  <span class="lbl-b">发薪</span>
+                  <span class="val-b">{{ daysToPayday }}天</span>
+                </div>
+              </div>
             </div>
-            <div class="badge" v-if="config.showPayday">
-              <span class="lbl-b">发薪</span>
-              <span class="val-b">{{ daysToPayday }}天</span>
-            </div>
-          </div>
-        </div>
           </div>
         </template>
 
         <template #2x2>
           <div class="offwork-tile-2x2">
-        <div class="main-countdown-area">
-          <div class="countdown-left">
-            <span class="countdown-title">下班还有</span>
-            <span class="countdown-val">{{ countdownText }}</span>
-          </div>
-          <!-- 摸鱼小猫猫简笔装饰图 -->
-          <div class="moyu-illustration">
-            <svg viewBox="0 0 100 100" class="cat-svg">
-              <path
-                d="M20,60 C20,30 80,30 80,60 C80,75 20,75 20,60 Z"
-                fill="#f59e0b"
-                opacity="0.85"
-              />
-              <circle cx="40" cy="50" r="4" fill="#333" />
-              <circle cx="60" cy="50" r="4" fill="#333" />
-              <path d="M45,58 Q50,62 55,58" stroke="#333" stroke-width="2" fill="none" />
-              <polygon points="25,35 38,45 28,48" fill="#f59e0b" />
-              <polygon points="75,35 62,45 72,48" fill="#f59e0b" />
-              <path
-                d="M78,65 Q85,55 82,45"
-                stroke="#f59e0b"
-                stroke-width="6"
-                fill="none"
-                stroke-linecap="round"
-              />
-            </svg>
-          </div>
-        </div>
+            <div class="main-countdown-area">
+              <div class="countdown-left">
+                <span class="countdown-title">下班还有</span>
+                <span class="countdown-val">{{ countdownText }}</span>
+              </div>
+              <!-- 摸鱼小猫猫简笔装饰图 -->
+              <div class="moyu-illustration">
+                <svg viewBox="0 0 100 100" class="cat-svg">
+                  <path
+                    d="M20,60 C20,30 80,30 80,60 C80,75 20,75 20,60 Z"
+                    fill="#f59e0b"
+                    opacity="0.85"
+                  />
+                  <circle cx="40" cy="50" r="4" fill="#333" />
+                  <circle cx="60" cy="50" r="4" fill="#333" />
+                  <path d="M45,58 Q50,62 55,58" stroke="#333" stroke-width="2" fill="none" />
+                  <polygon points="25,35 38,45 28,48" fill="#f59e0b" />
+                  <polygon points="75,35 62,45 72,48" fill="#f59e0b" />
+                  <path
+                    d="M78,65 Q85,55 82,45"
+                    stroke="#f59e0b"
+                    stroke-width="6"
+                    fill="none"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </div>
+            </div>
 
-        <!-- 摸鱼明细卡片组 -->
-        <div class="badges-row">
-          <div class="badge" v-if="config.showPayday">
-            <span class="badge-title">发薪日</span>
-            <span class="badge-val">{{ daysToPayday }}天</span>
-          </div>
-          <div class="badge" v-if="config.showFriday">
-            <span class="badge-title">周五还</span>
-            <span class="badge-val">{{ daysToFriday }}天</span>
-          </div>
-          <div class="badge" v-if="config.showHoliday">
-            <span class="badge-title">国庆节</span>
-            <span class="badge-val">{{ daysToHoliday }}天</span>
-          </div>
-          <div class="badge money" v-if="config.showIncome">
-            <span class="badge-title">今天赚了</span>
-            <span class="badge-val">¥{{ todayIncome }}</span>
-          </div>
-        </div>
+            <!-- 摸鱼明细卡片组 -->
+            <div class="badges-row">
+              <div class="badge" v-if="config.showPayday">
+                <span class="badge-title">发薪日</span>
+                <span class="badge-val">{{ daysToPayday }}天</span>
+              </div>
+              <div class="badge" v-if="config.showFriday">
+                <span class="badge-title">周五还</span>
+                <span class="badge-val">{{ daysToFriday }}天</span>
+              </div>
+              <div class="badge" v-if="config.showHoliday">
+                <span class="badge-title">国庆节</span>
+                <span class="badge-val">{{ daysToHoliday }}天</span>
+              </div>
+              <div class="badge money" v-if="config.showIncome">
+                <span class="badge-title">今天赚了</span>
+                <span class="badge-val">¥{{ todayIncome }}</span>
+              </div>
+            </div>
           </div>
         </template>
 
         <template #2x4>
           <div class="offwork-tile-2x4">
-        <div class="tile-left-full">
-          <div class="main-countdown-area">
-            <div class="countdown-left">
-              <span class="countdown-title">下班倒计时</span>
-              <span class="countdown-val-large">{{ countdownText }}</span>
+            <div class="tile-left-full">
+              <div class="main-countdown-area">
+                <div class="countdown-left">
+                  <span class="countdown-title">下班倒计时</span>
+                  <span class="countdown-val-large">{{ countdownText }}</span>
+                </div>
+                <!-- 摸鱼猫咪插画 -->
+                <div class="moyu-illustration-large">
+                  <svg viewBox="0 0 100 100" class="cat-svg">
+                    <path
+                      d="M20,60 C20,30 80,30 80,60 C80,75 20,75 20,60 Z"
+                      fill="#f59e0b"
+                      opacity="0.85"
+                    />
+                    <circle cx="40" cy="50" r="4" fill="#333" />
+                    <circle cx="60" cy="50" r="4" fill="#333" />
+                    <path d="M45,58 Q50,62 55,58" stroke="#333" stroke-width="2" fill="none" />
+                    <polygon points="25,35 38,45 28,48" fill="#f59e0b" />
+                    <polygon points="75,35 62,45 72,48" fill="#f59e0b" />
+                    <path
+                      d="M78,65 Q85,55 82,45"
+                      stroke="#f59e0b"
+                      stroke-width="6"
+                      fill="none"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </div>
+              </div>
+              <div class="badges-row">
+                <div class="badge" v-if="config.showPayday">
+                  <span class="badge-title">发薪日</span>
+                  <span class="badge-val">{{ daysToPayday }}天</span>
+                </div>
+                <div class="badge" v-if="config.showFriday">
+                  <span class="badge-title">周五还</span>
+                  <span class="badge-val">{{ daysToFriday }}天</span>
+                </div>
+                <div class="badge" v-if="config.showHoliday">
+                  <span class="badge-title">国庆节</span>
+                  <span class="badge-val">{{ daysToHoliday }}天</span>
+                </div>
+                <div class="badge money" v-if="config.showIncome">
+                  <span class="badge-title">今天已赚</span>
+                  <span class="badge-val">¥{{ todayIncome }}</span>
+                </div>
+              </div>
             </div>
-            <!-- 摸鱼猫咪插画 -->
-            <div class="moyu-illustration-large">
-              <svg viewBox="0 0 100 100" class="cat-svg">
-                <path
-                  d="M20,60 C20,30 80,30 80,60 C80,75 20,75 20,60 Z"
-                  fill="#f59e0b"
-                  opacity="0.85"
-                />
-                <circle cx="40" cy="50" r="4" fill="#333" />
-                <circle cx="60" cy="50" r="4" fill="#333" />
-                <path d="M45,58 Q50,62 55,58" stroke="#333" stroke-width="2" fill="none" />
-                <polygon points="25,35 38,45 28,48" fill="#f59e0b" />
-                <polygon points="75,35 62,45 72,48" fill="#f59e0b" />
-                <path
-                  d="M78,65 Q85,55 82,45"
-                  stroke="#f59e0b"
-                  stroke-width="6"
-                  fill="none"
-                  stroke-linecap="round"
-                />
-              </svg>
-            </div>
-          </div>
-          <div class="badges-row">
-            <div class="badge" v-if="config.showPayday">
-              <span class="badge-title">发薪日</span>
-              <span class="badge-val">{{ daysToPayday }}天</span>
-            </div>
-            <div class="badge" v-if="config.showFriday">
-              <span class="badge-title">周五还</span>
-              <span class="badge-val">{{ daysToFriday }}天</span>
-            </div>
-            <div class="badge" v-if="config.showHoliday">
-              <span class="badge-title">国庆节</span>
-              <span class="badge-val">{{ daysToHoliday }}天</span>
-            </div>
-            <div class="badge money" v-if="config.showIncome">
-              <span class="badge-title">今天已赚</span>
-              <span class="badge-val">¥{{ todayIncome }}</span>
-            </div>
-          </div>
-        </div>
 
-        <div class="tile-right-status">
-          <span class="status-header">摸鱼周报</span>
-          <div class="income-stats-box">
-            <span class="income-money-val">¥{{ todayIncome }}</span>
-            <span class="income-lbl">今日已进账</span>
-          </div>
-          <div class="moyu-tips">💡 下班不是终点，摸鱼也是一门学问！</div>
-        </div>
+            <div class="tile-right-status">
+              <span class="status-header">摸鱼周报</span>
+              <div class="income-stats-box">
+                <span class="income-money-val">¥{{ todayIncome }}</span>
+                <span class="income-lbl">今日已进账</span>
+              </div>
+              <div class="moyu-tips">💡 下班不是终点，摸鱼也是一门学问！</div>
+            </div>
           </div>
         </template>
       </WidgetLayout>
     </article>
 
-    
-
     <!-- 摸鱼自定义设置弹出面板 (Teleport) -->
-    <WidgetPanel
-      v-model:show="showSettings"
-      title="下班倒计时设置"
-      type="vertical"
-    >
+    <WidgetPanel v-model:show="showSettings" title="下班倒计时设置" type="vertical">
       <div style="padding: 24px">
         <div class="settings-form">
-              <!-- 工作日 -->
-              <div class="form-item">
-                <label>工作日选择</label>
-                <div class="weekdays-select">
-                  <button
-                    v-for="day in 7"
-                    :key="day"
-                    class="weekday-btn"
-                    :class="{ active: config.workdays.includes(day) }"
-                    @click="
-                      config.workdays.includes(day)
-                        ? (config.workdays = config.workdays.filter((d) => d !== day))
-                        : config.workdays.push(day)
-                    "
-                  >
-                    周{{ ['一', '二', '三', '四', '五', '六', '日'][day - 1] }}
-                  </button>
-                </div>
-              </div>
-
-              <!-- 时间段 -->
-              <div class="form-row">
-                <div class="form-item">
-                  <label>上班时间</label>
-                  <input v-model="config.workTimeStart" type="time" class="time-input" />
-                </div>
-                <div class="form-item">
-                  <label>下班时间</label>
-                  <input v-model="config.workTimeEnd" type="time" class="time-input" />
-                </div>
-              </div>
-
-              <!-- 薪资与发薪日 -->
-              <div class="form-row">
-                <div class="form-item">
-                  <label>月薪 (元)</label>
-                  <input v-model.number="config.salary" type="number" class="num-input" />
-                </div>
-                <div class="form-item">
-                  <label>发薪日 (号)</label>
-                  <select v-model.number="config.payday" class="select-input">
-                    <option v-for="d in 31" :key="d" :value="d">{{ d }}日</option>
-                  </select>
-                </div>
-              </div>
-
-              <!-- 字体与背景设置 -->
-              <div class="form-item">
-                <label>字体颜色</label>
-                <div class="colors-presets">
-                  <button
-                    v-for="color in colorPresets"
-                    :key="color"
-                    class="preset-color-btn"
-                    :style="{ backgroundColor: color }"
-                    :class="{ active: config.fontColor === color }"
-                    @click="config.fontColor = color"
-                  ></button>
-                </div>
-              </div>
-
-              <div class="form-item">
-                <label>卡片背景</label>
-                <div class="colors-presets">
-                  <button
-                    v-for="bg in bgPresets"
-                    :key="bg"
-                    class="preset-color-btn"
-                    :style="{ background: bg }"
-                    :class="{ active: config.bgColor === bg }"
-                    @click="config.bgColor = bg"
-                  ></button>
-                </div>
-              </div>
-
-              <!-- 显示设置 -->
-              <div class="form-item">
-                <label>显示内容选项</label>
-                <div class="checkbox-row">
-                  <label><input type="checkbox" v-model="config.showPayday" /> 发薪日</label>
-                  <label><input type="checkbox" v-model="config.showFriday" /> 距离周五</label>
-                  <label><input type="checkbox" v-model="config.showHoliday" /> 下一节日</label>
-                  <label><input type="checkbox" v-model="config.showIncome" /> 今天赚了</label>
-                </div>
-              </div>
-
-              <div class="form-actions">
-                <button
-                  class="save-btn"
-                  @click="showSettings = false"
-                >
-                  保存配置
-                </button>
-              </div>
+          <!-- 工作日 -->
+          <div class="form-item">
+            <label>工作日选择</label>
+            <div class="weekdays-select">
+              <button
+                v-for="day in 7"
+                :key="day"
+                class="weekday-btn"
+                :class="{ active: config.workdays.includes(day) }"
+                @click="
+                  config.workdays.includes(day)
+                    ? (config.workdays = config.workdays.filter((d) => d !== day))
+                    : config.workdays.push(day)
+                "
+              >
+                周{{ ['一', '二', '三', '四', '五', '六', '日'][day - 1] }}
+              </button>
             </div>
+          </div>
+
+          <!-- 时间段 -->
+          <div class="form-row">
+            <div class="form-item">
+              <label>上班时间</label>
+              <input v-model="config.workTimeStart" type="time" class="time-input" />
+            </div>
+            <div class="form-item">
+              <label>下班时间</label>
+              <input v-model="config.workTimeEnd" type="time" class="time-input" />
+            </div>
+          </div>
+
+          <!-- 薪资与发薪日 -->
+          <div class="form-row">
+            <div class="form-item">
+              <label>月薪 (元)</label>
+              <input v-model.number="config.salary" type="number" class="num-input" />
+            </div>
+            <div class="form-item">
+              <label>发薪日 (号)</label>
+              <select v-model.number="config.payday" class="select-input">
+                <option v-for="d in 31" :key="d" :value="d">{{ d }}日</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 字体与背景设置 -->
+          <div class="form-item">
+            <label>字体颜色</label>
+            <div class="colors-presets">
+              <button
+                v-for="color in colorPresets"
+                :key="color"
+                class="preset-color-btn"
+                :style="{ backgroundColor: color }"
+                :class="{ active: config.fontColor === color }"
+                @click="config.fontColor = color"
+              ></button>
+            </div>
+          </div>
+
+          <div class="form-item">
+            <label>卡片背景</label>
+            <div class="colors-presets">
+              <button
+                v-for="bg in bgPresets"
+                :key="bg"
+                class="preset-color-btn"
+                :style="{ background: bg }"
+                :class="{ active: config.bgColor === bg }"
+                @click="config.bgColor = bg"
+              ></button>
+            </div>
+          </div>
+
+          <!-- 显示设置 -->
+          <div class="form-item">
+            <label>显示内容选项</label>
+            <div class="checkbox-row">
+              <label><input type="checkbox" v-model="config.showPayday" /> 发薪日</label>
+              <label><input type="checkbox" v-model="config.showFriday" /> 距离周五</label>
+              <label><input type="checkbox" v-model="config.showHoliday" /> 下一节日</label>
+              <label><input type="checkbox" v-model="config.showIncome" /> 今天赚了</label>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="save-btn" @click="showSettings = false">保存配置</button>
+          </div>
+        </div>
       </div>
     </WidgetPanel>
   </WidgetShell>
 </template>
 
 <style scoped>
-
-
 .offwork-widget {
   width: var(--tile-w) !important;
   height: var(--tile-h) !important;
   border-radius: var(--widget-radius) !important;
-  
-  
+
   border: 1px solid rgba(0, 0, 0, 0.08);
-  
+
   overflow: hidden;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
@@ -509,18 +495,6 @@ const backgroundColorStyle = computed(() => {
   transform: translateY(-2px);
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* 1x1 Style */
 .mini-title {
@@ -680,10 +654,6 @@ const backgroundColorStyle = computed(() => {
 
 /* Modal Styling */
 
-
-
-
-
 .settings-form {
   display: flex;
   flex-direction: column;
@@ -781,9 +751,5 @@ const backgroundColorStyle = computed(() => {
   background: #2563eb;
 }
 
-
-
 /* Modal Transition */
-
-
 </style>

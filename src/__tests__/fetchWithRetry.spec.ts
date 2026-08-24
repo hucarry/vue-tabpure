@@ -17,7 +17,7 @@ describe('fetchWithRetry Tests', () => {
       vi.fn().mockResolvedValue({
         ok: true,
         json: async () => mockData,
-      })
+      }),
     )
 
     const result = await fetchWithRetry('https://api.example.com/data')

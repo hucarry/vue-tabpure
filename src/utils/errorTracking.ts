@@ -61,7 +61,11 @@ export function clearErrorLogs() {
 /**
  * 记录错误（替代 console.error）
  */
-export function logError(message: string, error?: Error | unknown, context?: Record<string, unknown>) {
+export function logError(
+  message: string,
+  error?: Error | unknown,
+  context?: Record<string, unknown>,
+) {
   const errorLog: ErrorLog = {
     message,
     stack: error instanceof Error ? error.stack : undefined,

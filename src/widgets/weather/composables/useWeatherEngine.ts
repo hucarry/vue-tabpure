@@ -9,7 +9,7 @@ export function useWeatherEngine(widgetId?: string) {
   })
 
   const database = ref<Record<string, WeatherCityData>>(
-    JSON.parse(JSON.stringify(defaultWeatherDatabase))
+    JSON.parse(JSON.stringify(defaultWeatherDatabase)),
   )
 
   const searchCityInput = ref('')

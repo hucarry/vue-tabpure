@@ -111,11 +111,7 @@ const { watchlist, activeItem } = engine
             <div class="tile-left">
               <header class="section-header">
                 <span>自选列表</span>
-                <button
-                  class="settings-trigger-btn"
-                  type="button"
-                  @click.stop="showDetail = true"
-                >
+                <button class="settings-trigger-btn" type="button" @click.stop="showDetail = true">
                   <span class="material-symbols-outlined">edit</span>
                 </button>
               </header>
@@ -174,11 +170,7 @@ const { watchlist, activeItem } = engine
     </article>
 
     <!-- Settings Modal -->
-    <FinanceModal
-      v-if="showDetail"
-      v-model:show="showDetail"
-      :engine="engine"
-    />
+    <FinanceModal v-if="showDetail" v-model:show="showDetail" :engine="engine" />
   </WidgetShell>
 </template>
 

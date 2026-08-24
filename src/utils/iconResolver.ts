@@ -72,7 +72,10 @@ function getRootIconCandidates(pageUrl: URL): IconCandidate[] {
     { source: 'root-svg', url: `${origin}/favicon.svg` },
     { source: 'root-png', url: `${origin}/favicon.png` },
     { source: 'root-apple-touch-icon', url: `${origin}/apple-touch-icon.png` },
-    { source: 'root-apple-touch-icon-precomposed', url: `${origin}/apple-touch-icon-precomposed.png` },
+    {
+      source: 'root-apple-touch-icon-precomposed',
+      url: `${origin}/apple-touch-icon-precomposed.png`,
+    },
   ]
 }
 
@@ -80,7 +83,10 @@ function getProviderCandidates(domain: string, pageUrl: URL): IconCandidate[] {
   const encodedDomain = encodeURIComponent(domain)
   const encodedPageUrl = encodeURIComponent(pageUrl.href)
   return [
-    { source: 'faviconsnap', url: `https://faviconsnap.com/api/favicon?url=${encodedPageUrl}&size=128` },
+    {
+      source: 'faviconsnap',
+      url: `https://faviconsnap.com/api/favicon?url=${encodedPageUrl}&size=128`,
+    },
     { source: 'duckduckgo', url: `https://icons.duckduckgo.com/ip3/${domain}.ico` },
     { source: 'google', url: `https://www.google.com/s2/favicons?sz=128&domain=${encodedDomain}` },
   ]
@@ -107,7 +113,10 @@ async function loadFirstAvailableIcon(candidates: IconCandidate[], timeoutMs: nu
   return undefined
 }
 
-async function resolveWebsiteIconUncached(inputUrl: string, options: ResolveWebsiteIconOptions = {}) {
+async function resolveWebsiteIconUncached(
+  inputUrl: string,
+  options: ResolveWebsiteIconOptions = {},
+) {
   const pageUrl = normalizeWebsiteUrl(inputUrl)
   const domain = pageUrl.hostname
   const fallbackDisplayName = getDomainName(domain)

@@ -27,7 +27,9 @@ const {
   formatBackupTime,
 } = useBackupSettings()
 const profileUser = computed(() =>
-  Object.prototype.hasOwnProperty.call(props, 'previewUser') ? (props.previewUser ?? null) : currentUser.value,
+  Object.prototype.hasOwnProperty.call(props, 'previewUser')
+    ? (props.previewUser ?? null)
+    : currentUser.value,
 )
 const visibleBackupLastUpdatedAt = computed(
   () => props.previewBackupLastUpdatedAt ?? backupLastUpdatedAt.value,

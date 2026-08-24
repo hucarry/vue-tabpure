@@ -1,10 +1,7 @@
 export function evaluateExpression(expr: string): string {
   try {
     // Evaluate basic arithmetic expression safely
-    const sanitized = expr
-      .replace(/×/g, '*')
-      .replace(/÷/g, '/')
-      .replace(/%/g, '/100')
+    const sanitized = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/%/g, '/100')
 
     if (!sanitized.trim()) return '0'
 

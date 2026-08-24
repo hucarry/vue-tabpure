@@ -23,7 +23,7 @@ export function useHotlistEngine() {
       (item) =>
         item.title.toLowerCase().includes(q) ||
         (item.desc && item.desc.toLowerCase().includes(q)) ||
-        (item.category && item.category.toLowerCase().includes(q))
+        (item.category && item.category.toLowerCase().includes(q)),
     )
   })
 

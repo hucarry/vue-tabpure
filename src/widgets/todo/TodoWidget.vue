@@ -185,7 +185,9 @@ const showDetail = ref(false)
                   <span class="material-symbols-outlined">delete</span>
                 </button>
               </div>
-              <WidgetEmpty v-if="pendingTodos.length === 0" icon="done_all">一切已就绪！</WidgetEmpty>
+              <WidgetEmpty v-if="pendingTodos.length === 0" icon="done_all"
+                >一切已就绪！</WidgetEmpty
+              >
             </div>
           </div>
           <!-- 右侧：统计与归档 -->
@@ -201,7 +203,11 @@ const showDetail = ref(false)
                 <span class="lbl">已完成</span>
               </div>
             </div>
-            <button v-if="completedTodos.length > 0" class="archive-btn" @click.stop="clearCompleted">
+            <button
+              v-if="completedTodos.length > 0"
+              class="archive-btn"
+              @click.stop="clearCompleted"
+            >
               <span class="material-symbols-outlined">archive</span>
               <span>归档已完成</span>
             </button>
@@ -496,4 +502,3 @@ const showDetail = ref(false)
   font-size: 14px;
 }
 </style>
-

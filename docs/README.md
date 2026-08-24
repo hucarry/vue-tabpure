@@ -78,6 +78,9 @@ npm run preview
 - **测试验证方法**（Chrome DevTools、Network 面板、内存验证）
 - **总计节省**：-239.27 KB bundle, -65 KB gzip, -70% 内存
 
+#### [优化历史过程归档](./optimization/)
+- 包含阶段分析、重构进展与完整执行记录（`OPTIMIZATION_*.md` 及 `REFACTORING_COMPLETE.md` 归档）。
+
 #### [优化路线图](./optimization-roadmap.md)
 - 长期优化规划
 - 待实施项目

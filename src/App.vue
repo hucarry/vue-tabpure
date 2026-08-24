@@ -216,13 +216,9 @@ function toggleSimpleMode() {
         order: itabStore.settings.sidebarPosition === 'right' ? 1 : 0,
         '--sidebar-opacity': itabStore.settings.sidebarOpacity,
         '--sidebar-border-right':
-          itabStore.settings.sidebarPosition === 'right'
-            ? '0'
-            : '1px solid var(--app-border)',
+          itabStore.settings.sidebarPosition === 'right' ? '0' : '1px solid var(--app-border)',
         '--sidebar-border-left':
-          itabStore.settings.sidebarPosition === 'right'
-            ? '1px solid var(--app-border)'
-            : '0',
+          itabStore.settings.sidebarPosition === 'right' ? '1px solid var(--app-border)' : '0',
       }"
     />
 
@@ -248,11 +244,7 @@ function toggleSimpleMode() {
       <ClockSearch />
 
       <!-- Tab Change Banner -->
-      <TabChangeBanner
-        :show="showTabBanner"
-        :icon="bannerTabIcon"
-        :name="bannerTabName"
-      />
+      <TabChangeBanner :show="showTabBanner" :icon="bannerTabIcon" :name="bannerTabName" />
 
       <section
         v-if="itabStore.settings.layoutMode === 'widget'"

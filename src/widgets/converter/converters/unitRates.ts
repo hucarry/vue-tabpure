@@ -110,7 +110,7 @@ export interface ConvertedUnit {
 export function convertGeneric(
   inputVal: number,
   activeUnit: string,
-  unitMap: UnitMap
+  unitMap: UnitMap,
 ): ConvertedUnit[] {
   const selected = unitMap[activeUnit]
   if (!selected || isNaN(inputVal)) return []
@@ -125,7 +125,7 @@ export function convertGeneric(
 export function calculateExchangeRate(
   amount: number,
   fromCurrency: string,
-  toCurrency: string
+  toCurrency: string,
 ): string {
   const fromRate = currencyRates[fromCurrency] || 1
   const toRate = currencyRates[toCurrency] || 1

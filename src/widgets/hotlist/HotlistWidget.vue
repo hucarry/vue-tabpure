@@ -72,7 +72,9 @@ function handleSearch(item: HotItem) {
               <span class="mini-brand">{{ currentSourceConfig.name.slice(0, 2) }}</span>
             </div>
             <div class="mini-body">
-              <span class="mini-badge" :style="{ backgroundColor: currentSourceConfig.color }">1</span>
+              <span class="mini-badge" :style="{ backgroundColor: currentSourceConfig.color }"
+                >1</span
+              >
               <div class="mini-title-wrap">
                 <p class="mini-title" :title="activeItems[0]?.title">
                   {{ activeItems[0]?.title }}
@@ -248,8 +250,9 @@ function handleSearch(item: HotItem) {
                       type="button"
                       aria-label="清空搜索"
                       @click="searchQuery = ''"
-                      >close</button
                     >
+                      close
+                    </button>
                   </div>
                   <button
                     class="action-icon-btn outline"
@@ -275,7 +278,9 @@ function handleSearch(item: HotItem) {
                   @keydown.space.prevent="handleItemClick(index)"
                 >
                   <div class="left-col">
-                    <span class="item-rank-badge" :class="`rank-${item.rank}`">{{ item.rank }}</span>
+                    <span class="item-rank-badge" :class="`rank-${item.rank}`">{{
+                      item.rank
+                    }}</span>
                     <span class="item-headline">{{ item.title }}</span>
                   </div>
                   <div class="right-col">
@@ -358,10 +363,7 @@ function handleSearch(item: HotItem) {
                       stroke-width="2.5"
                       stroke-linecap="round"
                     />
-                    <path
-                      :d="`${chartPath} L 290 100 L 10 100 Z`"
-                      fill="url(#gradient-chart)"
-                    />
+                    <path :d="`${chartPath} L 290 100 L 10 100 Z`" fill="url(#gradient-chart)" />
                   </svg>
                   <div class="chart-timeline">
                     <span>08:00</span>
@@ -580,9 +582,15 @@ function handleSearch(item: HotItem) {
   width: 14px;
   color: rgba(255, 255, 255, 0.5);
 }
-.item-rank.rank-1 { color: #f97316; }
-.item-rank.rank-2 { color: #fb923c; }
-.item-rank.rank-3 { color: #facc15; }
+.item-rank.rank-1 {
+  color: #f97316;
+}
+.item-rank.rank-2 {
+  color: #fb923c;
+}
+.item-rank.rank-3 {
+  color: #facc15;
+}
 .item-title-text {
   font-size: 11px;
   overflow: hidden;
@@ -666,9 +674,15 @@ function handleSearch(item: HotItem) {
   width: 14px;
   color: rgba(255, 255, 255, 0.5);
 }
-.item-rank-badge.rank-1 { color: #f97316; }
-.item-rank-badge.rank-2 { color: #fb923c; }
-.item-rank-badge.rank-3 { color: #facc15; }
+.item-rank-badge.rank-1 {
+  color: #f97316;
+}
+.item-rank-badge.rank-2 {
+  color: #fb923c;
+}
+.item-rank-badge.rank-3 {
+  color: #facc15;
+}
 .item-headline {
   font-size: 11px;
   overflow: hidden;
@@ -687,9 +701,16 @@ function handleSearch(item: HotItem) {
   height: 4px;
   border-radius: 50%;
 }
-.trend-indicator-dot.hot, .trend-indicator-dot.up { background: #ef4444; }
-.trend-indicator-dot.new { background: #3b82f6; }
-.trend-indicator-dot.down { background: #10b981; }
+.trend-indicator-dot.hot,
+.trend-indicator-dot.up {
+  background: #ef4444;
+}
+.trend-indicator-dot.new {
+  background: #3b82f6;
+}
+.trend-indicator-dot.down {
+  background: #10b981;
+}
 
 /* 2x4 styles */
 .tile-2x4 {
@@ -805,9 +826,16 @@ function handleSearch(item: HotItem) {
   font-size: 9px;
   font-weight: 800;
 }
-.trend-icon.hot, .trend-icon.up { color: #f87171; }
-.trend-icon.new { color: #60a5fa; }
-.trend-icon.down { color: #34d399; }
+.trend-icon.hot,
+.trend-icon.up {
+  color: #f87171;
+}
+.trend-icon.new {
+  color: #60a5fa;
+}
+.trend-icon.down {
+  color: #34d399;
+}
 .empty-state {
   font-size: 10px;
   opacity: 0.5;
@@ -907,7 +935,11 @@ function handleSearch(item: HotItem) {
 }
 
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 </style>

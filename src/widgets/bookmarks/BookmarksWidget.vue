@@ -40,16 +40,41 @@ const defaultFolders: BookmarkFolder[] = [
 ]
 
 const defaultItems: BookmarkItem[] = [
-  { id: 'b1', folderId: 'f1', name: 'OiiOii.ai - AI Animation agent team for you', url: 'https://oiioii.ai' },
+  {
+    id: 'b1',
+    folderId: 'f1',
+    name: 'OiiOii.ai - AI Animation agent team for you',
+    url: 'https://oiioii.ai',
+  },
   { id: 'b2', folderId: 'f1', name: '帮我生成一只猫', url: 'https://cat-generator.example.com' },
   { id: 'b3', folderId: 'f1', name: 'Sora', url: 'https://sora.openai.com' },
-  { id: 'b4', folderId: 'f1', name: 'Remove Watermark from Video Online - Free AI Tool', url: 'https://remove-watermark.example.com' },
-  { id: 'b5', folderId: 'f1', name: '即梦AI - 一站式AI创作平台', url: 'https://jimeng.bytedance.com' },
-  { id: 'b6', folderId: 'f1', name: '可灵 AI - 新一代 AI 创意生成力平台', url: 'https://kuaishou.com' },
+  {
+    id: 'b4',
+    folderId: 'f1',
+    name: 'Remove Watermark from Video Online - Free AI Tool',
+    url: 'https://remove-watermark.example.com',
+  },
+  {
+    id: 'b5',
+    folderId: 'f1',
+    name: '即梦AI - 一站式AI创作平台',
+    url: 'https://jimeng.bytedance.com',
+  },
+  {
+    id: 'b6',
+    folderId: 'f1',
+    name: '可灵 AI - 新一代 AI 创意生成力平台',
+    url: 'https://kuaishou.com',
+  },
   { id: 'b7', folderId: 'f2', name: 'Vercel', url: 'https://vercel.com' },
   { id: 'b8', folderId: 'f2', name: 'Netlify', url: 'https://netlify.com' },
   { id: 'b9', folderId: 'f2', name: 'GitHub Pages', url: 'https://pages.github.com' },
-  { id: 'b10', folderId: 'f3', name: 'MoeMail - 萌萌哒临时邮箱服务', url: 'https://moemail.example.com' },
+  {
+    id: 'b10',
+    folderId: 'f3',
+    name: 'MoeMail - 萌萌哒临时邮箱服务',
+    url: 'https://moemail.example.com',
+  },
   { id: 'b11', folderId: 'f3', name: '临时邮箱。10分钟邮箱。NiMail.CN', url: 'https://nimail.cn' },
   { id: 'b12', folderId: 'f4', name: 'ChatGPT', url: 'https://chatgpt.com' },
   { id: 'b13', folderId: 'f4', name: 'Claude AI', url: 'https://claude.ai' },

@@ -35,9 +35,7 @@ const {
 const uploadInputRef = ref<HTMLInputElement | null>(null)
 const isCustomSubmitDisabled = computed(
   () =>
-    !customName.value ||
-    !customUrl.value ||
-    (iconType.value === 'image' && !uploadedIconUrl.value),
+    !customName.value || !customUrl.value || (iconType.value === 'image' && !uploadedIconUrl.value),
 )
 
 function openUploadPicker() {
@@ -103,18 +101,8 @@ function handleSubmit(keepOpen = false) {
         <label class="row-label">地址</label>
         <div class="input-with-action">
           <span class="material-symbols-outlined input-prefix-icon">link</span>
-          <input
-            v-model="customUrl"
-            type="text"
-            placeholder="https://"
-            class="designer-input"
-          />
-          <button
-            class="fetch-btn"
-            type="button"
-            @click="fetchIcon"
-            :disabled="isFetchingIcon"
-          >
+          <input v-model="customUrl" type="text" placeholder="https://" class="designer-input" />
+          <button class="fetch-btn" type="button" @click="fetchIcon" :disabled="isFetchingIcon">
             {{ isFetchingIcon ? '获取中' : '获取图标' }}
           </button>
         </div>
@@ -124,12 +112,7 @@ function handleSubmit(keepOpen = false) {
         <label class="row-label">名称</label>
         <div class="input-container">
           <span class="material-symbols-outlined input-prefix-icon">edit</span>
-          <input
-            v-model="customName"
-            type="text"
-            placeholder="网站名称"
-            class="designer-input"
-          />
+          <input v-model="customName" type="text" placeholder="网站名称" class="designer-input" />
         </div>
       </div>
 
@@ -193,12 +176,7 @@ function handleSubmit(keepOpen = false) {
               <img
                 :src="officialIconUrl"
                 alt="官方图标"
-                style="
-                  max-width: 60%;
-                  max-height: 60%;
-                  object-fit: contain;
-                  pointer-events: none;
-                "
+                style="max-width: 60%; max-height: 60%; object-fit: contain; pointer-events: none"
               />
               <span v-if="iconType === 'official'" class="checkmark-badge">✓</span>
             </div>
@@ -225,9 +203,7 @@ function handleSubmit(keepOpen = false) {
               <span v-else class="material-symbols-outlined">add</span>
               <span v-if="iconType === 'image'" class="checkmark-badge">✓</span>
             </div>
-            <span class="preview-label">{{
-              uploadedIconUrl ? '上传图标' : '上传'
-            }}</span>
+            <span class="preview-label">{{ uploadedIconUrl ? '上传图标' : '上传' }}</span>
             <button
               v-if="uploadedIconUrl"
               class="replace-upload-btn"

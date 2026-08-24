@@ -39,7 +39,11 @@ describe('Widget Plugin Registry Tests', () => {
     const allPlugins = getAllWidgetPlugins()
     expect(allPlugins.some((p) => p.id === 'component:custom-sample-plugin')).toBe(true)
 
-    expect(widgetDefinitionsById['component:custom-sample-plugin' as WidgetId]?.title).toBe('自定义插件')
-    expect(widgetComponentRegistry['component:custom-sample-plugin' as WidgetId]).toBe(dummyComponent)
+    expect(widgetDefinitionsById['component:custom-sample-plugin' as WidgetId]?.title).toBe(
+      '自定义插件',
+    )
+    expect(widgetComponentRegistry['component:custom-sample-plugin' as WidgetId]).toBe(
+      dummyComponent,
+    )
   })
 })

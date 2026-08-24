@@ -171,7 +171,12 @@ export function calculateBmi(heightCm: number, weightKg: number): BmiResult {
   }
 }
 
-export function calculateDateResult(mode: 'interval' | 'offset', start: string, end: string, offsetDays: number): string {
+export function calculateDateResult(
+  mode: 'interval' | 'offset',
+  start: string,
+  end: string,
+  offsetDays: number,
+): string {
   if (!start) return ''
   if (mode === 'interval') {
     if (!end) return ''

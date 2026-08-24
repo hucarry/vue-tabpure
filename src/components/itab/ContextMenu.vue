@@ -47,9 +47,12 @@ async function updatePosition() {
   coords.value = { x, y }
 }
 
-watch(() => [props.x, props.y], () => {
-  nextTick(updatePosition)
-})
+watch(
+  () => [props.x, props.y],
+  () => {
+    nextTick(updatePosition)
+  },
+)
 
 onMounted(() => {
   updatePosition()

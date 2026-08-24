@@ -3,7 +3,7 @@ import type { User } from '@supabase/supabase-js'
 import { isSupabaseConfigured } from '../lib/supabase'
 import {
   downloadBackup,
-      exportBackupFile,
+  exportBackupFile,
   getBackupStatus,
   getCurrentUser,
   importBackupFile,

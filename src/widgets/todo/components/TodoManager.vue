@@ -49,11 +49,7 @@ function clearCompleted() {
 </script>
 
 <template>
-  <WidgetPanel
-    v-model:show="show"
-    title="待办事项管理"
-    type="vertical"
-  >
+  <WidgetPanel v-model:show="show" title="待办事项管理" type="vertical">
     <div style="padding: 24px">
       <!-- 新增面板 -->
       <div class="modal-add-form">
@@ -99,21 +95,13 @@ function clearCompleted() {
         <div class="list-section">
           <div class="section-title-row">
             <h3>已完成 ({{ completedTodos.length }})</h3>
-            <button
-              v-if="completedTodos.length > 0"
-              class="clear-all-link"
-              @click="clearCompleted"
-            >
+            <button v-if="completedTodos.length > 0" class="clear-all-link" @click="clearCompleted">
               清空已完成
             </button>
           </div>
           <div class="list-items">
             <TransitionGroup name="widget-list">
-              <div
-                v-for="item in completedTodos"
-                :key="item.id"
-                class="modal-todo-row completed"
-              >
+              <div v-for="item in completedTodos" :key="item.id" class="modal-todo-row completed">
                 <div class="left-parts">
                   <button class="check-circle done" @click="toggleTodo(item.id)">
                     <span class="material-symbols-outlined">check_circle</span>

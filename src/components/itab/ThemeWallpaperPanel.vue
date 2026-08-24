@@ -56,7 +56,7 @@ const themeColors = [
       </div>
       <div class="card-inner-divider"></div>
       <div class="flex flex-col gap-2">
-          <span class="text-xs text-gray-500 font-medium">主题色</span>
+        <span class="text-xs text-gray-500 font-medium">主题色</span>
         <div class="color-palette-horizontal">
           <button
             v-for="c in themeColors"
@@ -112,14 +112,27 @@ const themeColors = [
           <span class="slider-title">遮罩浓度</span>
           <span class="slider-val">{{ (wallpaperMask * 100).toFixed(0) }} %</span>
         </div>
-        <input v-model="wallpaperMask" type="range" min="0" max="1" step="0.05" class="settings-range-slider" />
+        <input
+          v-model="wallpaperMask"
+          type="range"
+          min="0"
+          max="1"
+          step="0.05"
+          class="settings-range-slider"
+        />
       </div>
       <div class="slider-row-item">
         <div class="slider-meta">
           <span class="slider-title">模糊度</span>
           <span class="slider-val">{{ wallpaperBlur }} %</span>
         </div>
-        <input v-model="wallpaperBlur" type="range" min="0" max="20" class="settings-range-slider" />
+        <input
+          v-model="wallpaperBlur"
+          type="range"
+          min="0"
+          max="20"
+          class="settings-range-slider"
+        />
       </div>
       <div class="card-inner-divider"></div>
       <div class="flex justify-between items-center">

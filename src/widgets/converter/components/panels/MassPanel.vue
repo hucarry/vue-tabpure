@@ -6,7 +6,7 @@ const conversionInput = ref(1)
 const activeUnit = ref('kg')
 
 const convertedValues = computed(() =>
-  convertGeneric(conversionInput.value, activeUnit.value, massUnits)
+  convertGeneric(conversionInput.value, activeUnit.value, massUnits),
 )
 </script>
 

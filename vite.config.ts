@@ -1,9 +1,31 @@
 import { fileURLToPath, URL } from 'node:url'
+import fs from 'node:fs'
+import path from 'node:path'
 
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import { removeConsolePlugin } from './vite-plugin-remove-console'
+
+function syncManifestVersionPlugin(): Plugin {
+  return {
+    name: 'sync-manifest-version',
+    closeBundle() {
+      try {
+        const pkgPath = path.resolve(__dirname, 'package.json')
+        const manifestDistPath = path.resolve(__dirname, 'dist', 'manifest.json')
+        if (fs.existsSync(pkgPath) && fs.existsSync(manifestDistPath)) {
+          const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8'))
+          const manifest = JSON.parse(fs.readFileSync(manifestDistPath, 'utf-8'))
+          manifest.version = pkg.version
+          fs.writeFileSync(manifestDistPath, JSON.stringify(manifest, null, 2) + '\n', 'utf-8')
+        }
+      } catch (err) {
+        console.warn('Failed to sync manifest version:', err)
+      }
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -12,10 +34,11 @@ export default defineConfig(({ mode }) => ({
     vue(),
     vueDevTools(),
     removeConsolePlugin(),
+    syncManifestVersionPlugin(),
   ],
   server: {
-    host: '127.0.0.1',
-    port: 5800,
+    host: '0.0.0.0',
+    port: 3000,
   },
   build: {
     outDir: 'dist',

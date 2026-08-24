@@ -7,7 +7,7 @@ const exchangeTo = ref('CNY')
 const exchangeAmount = ref(100)
 
 const exchangeResult = computed(() =>
-  calculateExchangeRate(exchangeAmount.value, exchangeFrom.value, exchangeTo.value)
+  calculateExchangeRate(exchangeAmount.value, exchangeFrom.value, exchangeTo.value),
 )
 
 function swapCurrencies() {

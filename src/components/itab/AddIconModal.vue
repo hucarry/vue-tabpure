@@ -160,10 +160,7 @@ function handleAddWidget(widgetId: WidgetId) {
 
                 <!-- Dropdown list -->
                 <ul v-if="isDestDropdownOpen" class="dest-dropdown-menu" role="menu">
-                  <li
-                    v-for="item in itabStore.sidebarNavItems"
-                    :key="item.id"
-                  >
+                  <li v-for="item in itabStore.sidebarNavItems" :key="item.id">
                     <button
                       class="dest-dropdown-item"
                       :class="{ active: item.id === itabStore.activeTab }"
@@ -171,7 +168,9 @@ function handleAddWidget(widgetId: WidgetId) {
                       role="menuitem"
                       @click.stop="changeDestTab(item.id)"
                     >
-                      <span class="material-symbols-outlined dropdown-item-icon">{{ item.icon }}</span>
+                      <span class="material-symbols-outlined dropdown-item-icon">{{
+                        item.icon
+                      }}</span>
                       <span class="dropdown-item-label">{{ item.label }}</span>
                     </button>
                   </li>
@@ -179,7 +178,12 @@ function handleAddWidget(widgetId: WidgetId) {
               </div>
 
               <!-- Close button -->
-              <button class="modal-close-btn" type="button" aria-label="关闭" @click="emit('close')">
+              <button
+                class="modal-close-btn"
+                type="button"
+                aria-label="关闭"
+                @click="emit('close')"
+              >
                 <span class="material-symbols-outlined">close</span>
               </button>
             </header>

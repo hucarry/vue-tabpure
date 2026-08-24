@@ -269,11 +269,7 @@ watch(
 
 <template>
   <!-- Teleported detail panel modal -->
-  <WidgetPanel
-    v-model:show="show"
-    title="书签管理"
-    type="horizontal"
-  >
+  <WidgetPanel v-model:show="show" title="书签管理" type="horizontal">
     <template #header>
       <!-- Search Box -->
       <div class="search-box-wrapper">
@@ -317,10 +313,7 @@ watch(
             <span class="folder-name-label">{{ folder.name }}</span>
             <span class="folder-count">{{ folderCounts[folder.id] || 0 }}</span>
             <!-- Hover actions for custom folders -->
-            <span
-              v-if="folder.id !== 'f1' && folder.id !== 'f2'"
-              class="folder-actions-span"
-            >
+            <span v-if="folder.id !== 'f1' && folder.id !== 'f2'" class="folder-actions-span">
               <span
                 class="material-symbols-outlined edit-f-btn"
                 @click.stop="openEditFolder(folder)"
@@ -448,11 +441,21 @@ watch(
         <div class="widget-dialog-body">
           <div class="widget-dialog-field">
             <label>名称</label>
-            <input v-model="newBookmarkName" type="text" placeholder="书签名称" class="widget-input-rect" />
+            <input
+              v-model="newBookmarkName"
+              type="text"
+              placeholder="书签名称"
+              class="widget-input-rect"
+            />
           </div>
           <div class="widget-dialog-field">
             <label>链接 URL</label>
-            <input v-model="newBookmarkUrl" type="text" placeholder="https://" class="widget-input-rect" />
+            <input
+              v-model="newBookmarkUrl"
+              type="text"
+              placeholder="https://"
+              class="widget-input-rect"
+            />
           </div>
           <div class="widget-dialog-field">
             <label>所属分类</label>
@@ -481,11 +484,21 @@ watch(
         <div class="widget-dialog-body">
           <div class="widget-dialog-field">
             <label>名称</label>
-            <input v-model="editBookmarkName" type="text" placeholder="书签名称" class="widget-input-rect" />
+            <input
+              v-model="editBookmarkName"
+              type="text"
+              placeholder="书签名称"
+              class="widget-input-rect"
+            />
           </div>
           <div class="widget-dialog-field">
             <label>链接 URL</label>
-            <input v-model="editBookmarkUrl" type="text" placeholder="https://" class="widget-input-rect" />
+            <input
+              v-model="editBookmarkUrl"
+              type="text"
+              placeholder="https://"
+              class="widget-input-rect"
+            />
           </div>
           <div class="widget-dialog-field">
             <label>所属分类</label>
@@ -510,7 +523,12 @@ watch(
         <div class="widget-dialog-body">
           <div class="widget-dialog-field">
             <label>分类名称</label>
-            <input v-model="newFolderName" type="text" placeholder="例如: 设计资源" class="widget-input-rect" />
+            <input
+              v-model="newFolderName"
+              type="text"
+              placeholder="例如: 设计资源"
+              class="widget-input-rect"
+            />
           </div>
         </div>
         <div class="widget-dialog-footer">

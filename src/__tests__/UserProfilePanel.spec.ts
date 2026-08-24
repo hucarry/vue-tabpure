@@ -41,7 +41,10 @@ describe('UserProfilePanel', () => {
       },
     })
 
-    await wrapper.findAll('button').find((button) => button.text().includes('打开备份'))?.trigger('click')
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('打开备份'))
+      ?.trigger('click')
     expect(wrapper.emitted('openBackup')).toHaveLength(1)
   })
 })

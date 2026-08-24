@@ -11,13 +11,8 @@ const emit = defineEmits<{
   (e: 'update:show', val: boolean): void
 }>()
 
-const {
-  history,
-  todayCompletedCount,
-  inputFocusTime,
-  inputRestTime,
-  saveSettingsAction,
-} = props.engine
+const { history, todayCompletedCount, inputFocusTime, inputRestTime, saveSettingsAction } =
+  props.engine
 </script>
 
 <template>
@@ -43,13 +38,7 @@ const {
         </div>
         <div class="form-group">
           <label class="form-label">休息时长 (分钟)</label>
-          <input
-            v-model.number="inputRestTime"
-            type="number"
-            min="1"
-            max="60"
-            class="form-input"
-          />
+          <input v-model.number="inputRestTime" type="number" min="1" max="60" class="form-input" />
         </div>
         <button class="save-btn" type="button" @click="saveSettingsAction">保存配置</button>
       </section>
@@ -69,11 +58,7 @@ const {
 
         <h3 class="pane-title history-title">专注历史记录</h3>
         <div class="history-list">
-          <div
-            v-for="record in history.slice(0, 15)"
-            :key="record.id"
-            class="history-row"
-          >
+          <div v-for="record in history.slice(0, 15)" :key="record.id" class="history-row">
             <div class="record-meta">
               <span class="record-date">{{ record.date }}</span>
               <span class="record-time">{{ record.time }}</span>

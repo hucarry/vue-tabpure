@@ -81,11 +81,7 @@ const {
 
           <!-- Right: Schedule & Lunar Info -->
           <div class="detail-schedule-panel">
-            <button
-              class="close-window-btn"
-              type="button"
-              @click="emit('update:show', false)"
-            >
+            <button class="close-window-btn" type="button" @click="emit('update:show', false)">
               <span class="material-symbols-outlined">close</span>
             </button>
 
@@ -115,12 +111,10 @@ const {
               <!-- Auspicious details -->
               <div class="yiji-box">
                 <div class="yi-item">
-                  <span class="badge yi">宜</span
-                  ><span class="val">{{ selectedDateInfo.yi }}</span>
+                  <span class="badge yi">宜</span><span class="val">{{ selectedDateInfo.yi }}</span>
                 </div>
                 <div class="ji-item">
-                  <span class="badge ji">忌</span
-                  ><span class="val">{{ selectedDateInfo.ji }}</span>
+                  <span class="badge ji">忌</span><span class="val">{{ selectedDateInfo.ji }}</span>
                 </div>
               </div>
             </header>
@@ -157,11 +151,7 @@ const {
                   />
                   <span class="event-time">{{ item.time }}</span>
                   <span class="event-text">{{ item.text }}</span>
-                  <button
-                    class="delete-btn"
-                    type="button"
-                    @click="removeEvent(item.id)"
-                  >
+                  <button class="delete-btn" type="button" @click="removeEvent(item.id)">
                     <span class="material-symbols-outlined">delete</span>
                   </button>
                 </div>

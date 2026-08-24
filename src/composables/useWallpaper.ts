@@ -57,7 +57,9 @@ export function useWallpaper(store: WallpaperStore) {
     }
 
     const lastSwitch = Number(getStorageItem(wallpaperLastSwitchKey) || 0)
-    const interval = WALLPAPER_INTERVALS[store.settings.autoWallpaper as keyof typeof WALLPAPER_INTERVALS] ?? WALLPAPER_INTERVALS.daily
+    const interval =
+      WALLPAPER_INTERVALS[store.settings.autoWallpaper as keyof typeof WALLPAPER_INTERVALS] ??
+      WALLPAPER_INTERVALS.daily
 
     if (Date.now() - lastSwitch >= interval) {
       void switchOnlineWallpaper()

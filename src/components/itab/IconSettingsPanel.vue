@@ -119,7 +119,13 @@ const iconColors = [
           <span class="slider-title">文字大小</span>
           <span class="slider-val">{{ iconTextSize }} px</span>
         </div>
-        <input v-model="iconTextSize" type="range" min="10" max="24" class="settings-range-slider" />
+        <input
+          v-model="iconTextSize"
+          type="range"
+          min="10"
+          max="24"
+          class="settings-range-slider"
+        />
       </div>
       <div class="flex flex-col gap-2">
         <span class="text-xs text-gray-500 font-medium">名称颜色</span>
@@ -143,8 +149,22 @@ const iconColors = [
       <div class="flex items-center justify-between">
         <span class="text-xs text-gray-500">单位</span>
         <div class="toggle-unit-bar">
-          <button class="unit-btn" :class="{ active: iconUnit === 'px' }" type="button" @click="iconUnit = 'px'">px</button>
-          <button class="unit-btn" :class="{ active: iconUnit === '%' }" type="button" @click="iconUnit = '%'">%</button>
+          <button
+            class="unit-btn"
+            :class="{ active: iconUnit === 'px' }"
+            type="button"
+            @click="iconUnit = 'px'"
+          >
+            px
+          </button>
+          <button
+            class="unit-btn"
+            :class="{ active: iconUnit === '%' }"
+            type="button"
+            @click="iconUnit = '%'"
+          >
+            %
+          </button>
         </div>
       </div>
       <input

@@ -8,8 +8,8 @@ const props = withDefaults(
     type?: 'horizontal' | 'vertical' | 'compact'
   }>(),
   {
-    type: 'horizontal'
-  }
+    type: 'horizontal',
+  },
 )
 
 const emit = defineEmits<{
@@ -41,12 +41,12 @@ function handleClose() {
               <span class="material-symbols-outlined">close</span>
             </button>
           </header>
-          
+
           <!-- Content Body -->
           <main class="widget-panel-body">
             <slot></slot>
           </main>
-          
+
           <!-- Optional Footer -->
           <footer v-if="slots.footer" class="widget-panel-footer">
             <slot name="footer"></slot>
@@ -61,7 +61,9 @@ function handleClose() {
 /* 统一弹窗面板的基础淡入淡出动画 */
 .widget-panel-fade-enter-active,
 .widget-panel-fade-leave-active {
-  transition: opacity 200ms ease, transform 200ms ease;
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease;
 }
 
 .widget-panel-fade-enter-from,
@@ -100,7 +102,7 @@ function handleClose() {
   -webkit-backdrop-filter: blur(35px);
   border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 24px;
-  box-shadow: 
+  box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.5),
     0 25px 50px -12px rgba(0, 0, 0, 0.15);
   color: #1e293b;

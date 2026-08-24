@@ -221,11 +221,7 @@ function deleteNote(noteId: string) {
 
 <template>
   <WidgetShell :layout-size="layoutSize" :title="title" @dblclick="showDetailPanel = true">
-    <article
-      class="note-widget"
-      :class="`note-widget-${layoutSize}`"
-      :aria-label="title"
-    >
+    <article class="note-widget" :class="`note-widget-${layoutSize}`" :aria-label="title">
       <WidgetLayout :layout-size="layoutSize">
         <!-- 1x1极小尺寸 -->
         <template #1x1>
@@ -348,7 +344,6 @@ function deleteNote(noteId: string) {
     </article>
 
     <!-- 磁贴下方在桌面上显示的组件名称标签 -->
-    
 
     <!-- 详情弹出面板 (使用 Teleport 渲染至 body，规避 grid 裁切) -->
     <Teleport to="body">
@@ -404,7 +399,11 @@ function deleteNote(noteId: string) {
                   </div>
                 </div>
               </TransitionGroup>
-              <WidgetEmpty v-if="filteredNotes.length === 0" icon="search" message="未找到匹配的备忘" />
+              <WidgetEmpty
+                v-if="filteredNotes.length === 0"
+                icon="search"
+                message="未找到匹配的备忘"
+              />
 
               <button class="note-add-btn" type="button" aria-label="新增备忘" @click="addNote">
                 <span class="material-symbols-outlined">add</span>
@@ -454,16 +453,7 @@ function deleteNote(noteId: string) {
 </template>
 
 <style scoped>
-
-
 /* 备忘录卡片基础样式 */
-
-
-
-
-
-
-
 
 .note-widget {
   background: rgba(203, 220, 210, 0.82); /* 磨砂绿背景 */
@@ -471,7 +461,6 @@ function deleteNote(noteId: string) {
 }
 
 /* 桌面小标签样式 */
-
 
 /* 顶部标题栏渐变背景 */
 .note-title-bar {
@@ -557,43 +546,11 @@ function deleteNote(noteId: string) {
 
 /* 1x1 尺寸样式：极小圆形磁贴，标题栏调窄，不展示正文 */
 
-
-
-
-
-
-
-
 /* 1x2 尺寸样式：扁长形磁贴，只展示大标题 */
-
-
-
-
-
-
-
 
 /* 2x1 尺寸样式：窄高形磁贴，缩小内边距和字号防止内容被裁切过多 */
 
-
-
-
-
-
-
-
-
-
-
-
 /* 2x2 与 2x4 尺寸样式：标准及宽大磁贴，提供完整的内边距 */
-
-
-
-
-
-
-
 
 /* ================= 编辑模式下的输入控件样式 ================= */
 .note-input,

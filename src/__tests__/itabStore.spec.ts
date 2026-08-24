@@ -73,9 +73,9 @@ describe('useItabStore', () => {
     const customId = store.linksByTab.search.find((link) => link.label === 'Example')?.id
     expect(customId).toMatch(/^custom_/)
     expect(ids.indexOf(customId!)).toBe(ids.indexOf('add') - 1)
-    
+
     await nextTick()
-    
+
     expect(JSON.parse(localStorage.getItem(linksStorageKey) ?? '{}').search).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -100,9 +100,9 @@ describe('useItabStore', () => {
       label: 'Google Search',
       url: 'https://google.com',
     })
-    
+
     await nextTick()
-    
+
     expect(JSON.parse(localStorage.getItem(linksStorageKey) ?? '{}').search).toEqual(
       expect.arrayContaining([expect.objectContaining({ id: 'google', label: 'Google Search' })]),
     )

@@ -113,7 +113,7 @@ export function usePomodoroEngine(widgetId?: string) {
   })
 
   const maxDuration = computed(() =>
-    mode.value === 'focus' ? focusDuration.value : restDuration.value
+    mode.value === 'focus' ? focusDuration.value : restDuration.value,
   )
 
   const progressPercent = computed(() => {

@@ -34,7 +34,7 @@ const memoryStore = new Map<string, unknown>()
 export function useWidgetStorage<T>(
   baseKey: string,
   defaultValue: T,
-  options?: WidgetStorageOptions<T>
+  options?: WidgetStorageOptions<T>,
 ): Ref<T> {
   const finalKey = getFinalKey(baseKey, options)
   const migrateFn = (options?.migrate ?? schemaRegistry[baseKey]?.migrate) as
@@ -52,7 +52,9 @@ export function useWidgetStorage<T>(
   const isIDB = activeDriver === 'indexedDB'
 
   // 1. 初始化状态
-  const data = ref<T>(isIDB ? defaultValue : loadFromStorage(finalKey, defaultValue, migrateFn)) as Ref<T>
+  const data = ref<T>(
+    isIDB ? defaultValue : loadFromStorage(finalKey, defaultValue, migrateFn),
+  ) as Ref<T>
 
   // 2. 如果是 IndexedDB，触发异步加载并附带 localStorage/Memory 容错读取
   if (isIDB) {
@@ -62,7 +64,9 @@ export function useWidgetStorage<T>(
         data.value = migrateFn ? migrateFn(rawValue) : rawValue
       })
       .catch((err) => {
-        logWarn(`IndexedDB read failed for key "${finalKey}", falling back to localStorage`, { error: String(err) })
+        logWarn(`IndexedDB read failed for key "${finalKey}", falling back to localStorage`, {
+          error: String(err),
+        })
         isIDBSupported = false
         const rawValue = loadFromStorage(finalKey, defaultValue)
         data.value = migrateFn ? migrateFn(rawValue) : rawValue
@@ -88,11 +92,7 @@ function getFinalKey(baseKey: string, options?: WidgetStorageOptions<unknown>): 
 /**
  * 从 localStorage (或 memoryStore 内存暂存) 加载数据
  */
-function loadFromStorage<T>(
-  key: string,
-  defaultValue: T,
-  migrateFn?: (oldData: unknown) => T
-): T {
+function loadFromStorage<T>(key: string, defaultValue: T, migrateFn?: (oldData: unknown) => T): T {
   try {
     // 优先尝试从内存，防止 localStorage 完全被禁用抛错
     if (memoryStore.has(key)) {
@@ -117,11 +117,7 @@ function loadFromStorage<T>(
 /**
  * 设置自动保存监听器
  */
-function setupAutoSave<T>(
-  data: Ref<T>,
-  key: string,
-  options?: WidgetStorageOptions<T>
-): void {
+function setupAutoSave<T>(data: Ref<T>, key: string, options?: WidgetStorageOptions<T>): void {
   const saveAction = (newValue: T) => {
     saveData(key, newValue, options?.driver)
   }
@@ -147,7 +143,9 @@ function saveData(key: string, value: unknown, driver?: 'localStorage' | 'indexe
     // 使用深拷贝断开 Vue Proxy 的关联，防止 structuredClone 克隆异常
     const pureVal = JSON.parse(JSON.stringify(value))
     setWidgetIndexedDbValue(key, pureVal).catch((e) => {
-      logWarn(`Failed to save to IndexedDB key "${key}", falling back to localStorage`, { error: String(e) })
+      logWarn(`Failed to save to IndexedDB key "${key}", falling back to localStorage`, {
+        error: String(e),
+      })
       isIDBSupported = false
       saveToLocalStorage(key, value)
     })
@@ -163,6 +161,9 @@ function saveToLocalStorage(key: string, value: unknown): void {
   try {
     setJsonStorage(key, value)
   } catch (e) {
-    logError(`Failed to save to localStorage key "${key}" (Memory fallback active)`, e instanceof Error ? e : new Error(String(e)))
+    logError(
+      `Failed to save to localStorage key "${key}" (Memory fallback active)`,
+      e instanceof Error ? e : new Error(String(e)),
+    )
   }
 }

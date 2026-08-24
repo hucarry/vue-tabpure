@@ -33,5 +33,11 @@ export interface GlossaryItem {
 
 export const defaultGlossary: GlossaryItem[] = [
   { id: '1', sourceLang: 'en', targetLang: 'zh', sourceText: 'itab', targetText: '新标签页组件库' },
-  { id: '2', sourceLang: 'zh', targetLang: 'en', sourceText: '新标签页', targetText: 'New Tab Page' },
+  {
+    id: '2',
+    sourceLang: 'zh',
+    targetLang: 'en',
+    sourceText: '新标签页',
+    targetText: 'New Tab Page',
+  },
 ]

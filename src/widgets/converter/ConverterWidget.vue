@@ -115,11 +115,7 @@ function onWidgetClick(event: MouseEvent) {
                 </span>
                 <span>计算器</span>
               </button>
-              <button
-                class="converter-glass-pill"
-                type="button"
-                @click.stop="openTool('length')"
-              >
+              <button class="converter-glass-pill" type="button" @click.stop="openTool('length')">
                 <span class="mini-icon-circle bg-purple">
                   <span class="material-symbols-outlined">straighten</span>
                 </span>
@@ -139,31 +135,19 @@ function onWidgetClick(event: MouseEvent) {
               <span class="brand-title-2x1">全能换算</span>
             </header>
             <div class="grid-body-2x1">
-              <button
-                class="converter-v-pill"
-                type="button"
-                @click.stop="openTool('calculator')"
-              >
+              <button class="converter-v-pill" type="button" @click.stop="openTool('calculator')">
                 <span class="pill-badge bg-sky">
                   <span class="material-symbols-outlined">calculate</span>
                 </span>
                 <span class="pill-name">计算器</span>
               </button>
-              <button
-                class="converter-v-pill"
-                type="button"
-                @click.stop="openTool('length')"
-              >
+              <button class="converter-v-pill" type="button" @click.stop="openTool('length')">
                 <span class="pill-badge bg-purple">
                   <span class="material-symbols-outlined">straighten</span>
                 </span>
                 <span class="pill-name">单位换算</span>
               </button>
-              <button
-                class="converter-v-pill"
-                type="button"
-                @click.stop="openTool('exchange')"
-              >
+              <button class="converter-v-pill" type="button" @click.stop="openTool('exchange')">
                 <span class="pill-badge bg-pink">
                   <span class="material-symbols-outlined">currency_exchange</span>
                 </span>
@@ -240,11 +224,7 @@ function onWidgetClick(event: MouseEvent) {
             <div class="left-tools-section">
               <div class="left-tools-grid">
                 <button
-                  v-for="tool in [
-                    ...quickToolsPage0,
-                    quickToolsPage1[0]!,
-                    quickToolsPage1[2]!,
-                  ]"
+                  v-for="tool in [...quickToolsPage0, quickToolsPage1[0]!, quickToolsPage1[2]!]"
                   :key="tool.id"
                   class="wide-tool-btn"
                   type="button"
@@ -265,8 +245,12 @@ function onWidgetClick(event: MouseEvent) {
                 <div class="quick-calc-val">{{ calcResult }}</div>
               </div>
               <div class="quick-calc-keypad">
-                <button type="button" class="btn-ctrl" @click.stop="handleCalcInput('AC')">AC</button>
-                <button type="button" class="btn-ctrl" @click.stop="handleCalcInput('DEL')">DEL</button>
+                <button type="button" class="btn-ctrl" @click.stop="handleCalcInput('AC')">
+                  AC
+                </button>
+                <button type="button" class="btn-ctrl" @click.stop="handleCalcInput('DEL')">
+                  DEL
+                </button>
                 <button type="button" class="btn-op" @click.stop="handleCalcInput('÷')">÷</button>
                 <button type="button" class="btn-op" @click.stop="handleCalcInput('×')">×</button>
 

@@ -61,7 +61,12 @@ export function getBackgroundStyle(s: CountdownSettings) {
 
 export function getThemeIcon(s: CountdownSettings) {
   const name = s.eventName || ''
-  if (s.themeType === 'love' || name.includes('爱') || name.includes('婚') || name.includes('相识')) {
+  if (
+    s.themeType === 'love' ||
+    name.includes('爱') ||
+    name.includes('婚') ||
+    name.includes('相识')
+  ) {
     return 'favorite'
   }
   if (name.includes('工资') || name.includes('钱') || name.includes('税') || name.includes('薪')) {

@@ -8,7 +8,7 @@ const dateEnd = ref(new Date().toISOString().split('T')[0] || '')
 const dateOffsetDays = ref(100)
 
 const dateResult = computed(() =>
-  calculateDateResult(dateCalcMode.value, dateStart.value, dateEnd.value, dateOffsetDays.value)
+  calculateDateResult(dateCalcMode.value, dateStart.value, dateEnd.value, dateOffsetDays.value),
 )
 </script>
 

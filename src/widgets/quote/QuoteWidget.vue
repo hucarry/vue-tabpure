@@ -77,10 +77,7 @@ onMounted(() => {
 
 <template>
   <WidgetShell :layout-size="layoutSize" :title="title" @dblclick="showDetail = true">
-    <article
-      class="quote-widget"
-      :class="[`quote-widget-${layoutSize}`]"
-    >
+    <article class="quote-widget" :class="[`quote-widget-${layoutSize}`]">
       <WidgetLayout :layout-size="layoutSize">
         <!-- 1x1 极小尺寸 -->
         <template #1x1>
@@ -158,31 +155,25 @@ onMounted(() => {
       </WidgetLayout>
     </article>
 
-    
-
     <!-- 一言分享详情 Teleport 弹窗 -->
-    <WidgetPanel
-      v-model:show="showDetail"
-      title="一言分享详情"
-      type="vertical"
-    >
+    <WidgetPanel v-model:show="showDetail" title="一言分享详情" type="vertical">
       <div style="padding: 24px">
         <div class="share-card-container">
-              <div class="share-poster">
-                <span class="quote-mark-poster">“</span>
-                <p class="poster-text">{{ currentQuote.hitokoto }}</p>
-                <div class="poster-author-info">
-                  <span class="poster-author" v-if="currentQuote.from_who">{{
-                    currentQuote.from_who
-                  }}</span>
-                  <span class="poster-source">《{{ currentQuote.from }}》</span>
-                </div>
-                <div class="poster-footer">
-                  <span class="brand">Antigravity iTab Link</span>
-                  <span class="creator">创建者: {{ currentQuote.creator }}</span>
-                </div>
-              </div>
+          <div class="share-poster">
+            <span class="quote-mark-poster">“</span>
+            <p class="poster-text">{{ currentQuote.hitokoto }}</p>
+            <div class="poster-author-info">
+              <span class="poster-author" v-if="currentQuote.from_who">{{
+                currentQuote.from_who
+              }}</span>
+              <span class="poster-source">《{{ currentQuote.from }}》</span>
             </div>
+            <div class="poster-footer">
+              <span class="brand">Antigravity iTab Link</span>
+              <span class="creator">创建者: {{ currentQuote.creator }}</span>
+            </div>
+          </div>
+        </div>
       </div>
     </WidgetPanel>
   </WidgetShell>
@@ -191,18 +182,6 @@ onMounted(() => {
 .quote-widget {
   background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* 1x1 */
 .quote-tile-1x1 {
@@ -415,9 +394,6 @@ onMounted(() => {
 
 /* Modal styling */
 
-
-
-
 .share-card-container {
   display: flex;
   flex-direction: column;
@@ -460,6 +436,4 @@ onMounted(() => {
   font-size: 11px;
   color: #64748b;
 }
-
-
 </style>

@@ -25,11 +25,7 @@ const emit = defineEmits<{
       >
         <div class="weather-detail-drawer" :class="props.themeClass">
           <!-- Close button -->
-          <button
-            class="close-drawer-btn"
-            type="button"
-            @click="emit('update:show', false)"
-          >
+          <button class="close-drawer-btn" type="button" @click="emit('update:show', false)">
             <span class="material-symbols-outlined">close</span>
           </button>
 
@@ -43,11 +39,7 @@ const emit = defineEmits<{
                 placeholder="搜索城市 (例如：上海、成都、杭州)"
                 @keydown.enter="props.engine.searchCity"
               />
-              <button
-                class="search-confirm-btn"
-                type="button"
-                @click="props.engine.searchCity"
-              >
+              <button class="search-confirm-btn" type="button" @click="props.engine.searchCity">
                 切换
               </button>
             </div>
@@ -102,11 +94,7 @@ const emit = defineEmits<{
             <section class="hourly-forecast-section">
               <h3 class="section-title">逐小时预报</h3>
               <div class="hourly-scroll-box">
-                <div
-                  v-for="(hour, idx) in props.weatherData.hourly"
-                  :key="idx"
-                  class="hourly-card"
-                >
+                <div v-for="(hour, idx) in props.weatherData.hourly" :key="idx" class="hourly-card">
                   <span class="hour-time">{{ hour.time }}</span>
                   <span class="material-symbols-outlined hour-icon">
                     {{ props.engine.getWeatherIcon(hour.icon) }}
@@ -120,11 +108,7 @@ const emit = defineEmits<{
             <section class="week-forecast-section">
               <h3 class="section-title">未来 7 天天气预报</h3>
               <div class="week-forecast-list">
-                <div
-                  v-for="(day, idx) in props.weatherData.forecast"
-                  :key="idx"
-                  class="week-row"
-                >
+                <div v-for="(day, idx) in props.weatherData.forecast" :key="idx" class="week-row">
                   <span class="week-day-name">{{ day.day }}</span>
                   <span class="week-cond-desc">
                     <span class="material-symbols-outlined week-icon">
@@ -377,7 +361,9 @@ const emit = defineEmits<{
 
 .panel-fade-enter-active,
 .panel-fade-leave-active {
-  transition: opacity 0.25s, transform 0.25s;
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
 }
 .panel-fade-enter-from,
 .panel-fade-leave-to {

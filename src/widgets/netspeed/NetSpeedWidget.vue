@@ -193,7 +193,9 @@ const currentThemeClass = computed(() => `theme-${settings.value.theme}`)
               </div>
               <div class="footer-stat">
                 <span class="label">Ping 延迟</span>
-                <span class="val-mono text-glow">{{ latency }}<span class="unit-small">ms</span></span>
+                <span class="val-mono text-glow"
+                  >{{ latency }}<span class="unit-small">ms</span></span
+                >
               </div>
             </footer>
           </div>
@@ -269,7 +271,9 @@ const currentThemeClass = computed(() => `theme-${settings.value.theme}`)
                 <div v-for="node in nodes.slice(0, 4)" :key="node.id" class="node-badge">
                   <span class="node-dot" :class="getLatencyClass(node.latency)"></span>
                   <span class="node-name">{{ node.label }}</span>
-                  <span class="node-ms">{{ node.latency !== null ? `${node.latency}ms` : '--' }}</span>
+                  <span class="node-ms">{{
+                    node.latency !== null ? `${node.latency}ms` : '--'
+                  }}</span>
                 </div>
               </div>
 

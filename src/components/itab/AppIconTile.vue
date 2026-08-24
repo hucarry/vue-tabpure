@@ -153,7 +153,9 @@ const emit = defineEmits<{
           :src="safeLink.image"
           draggable="false"
         />
-        <span v-else-if="safeLink.symbol" class="material-symbols-outlined">{{ safeLink.symbol }}</span>
+        <span v-else-if="safeLink.symbol" class="material-symbols-outlined">{{
+          safeLink.symbol
+        }}</span>
         <span v-else class="icon-text">{{ safeLink.iconText }}</span>
       </span>
       <span

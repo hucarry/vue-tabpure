@@ -9,7 +9,7 @@ export function calculateLoan(
   type: 'principal_interest' | 'principal',
   amountInWan: number,
   termYears: number,
-  annualRatePct: number
+  annualRatePct: number,
 ): LoanResult {
   const principalVal = amountInWan * 10000
   const months = termYears * 12

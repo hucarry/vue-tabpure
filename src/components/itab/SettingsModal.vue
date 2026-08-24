@@ -72,7 +72,12 @@ function openClearPanel() {
         <span class="material-symbols-outlined">close</span>
       </button>
 
-      <div class="modal-container" role="dialog" aria-modal="true" aria-labelledby="settings-panel-title">
+      <div
+        class="modal-container"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-panel-title"
+      >
         <SettingsSidebar :active-tab="activeSidebarTab" @select="selectSettingsTab" />
 
         <!-- Right Content Layout -->
@@ -88,7 +93,12 @@ function openClearPanel() {
               </p>
             </div>
             <!-- Close Button -->
-            <button class="modal-close-btn" type="button" aria-label="关闭设置" @click="handleClose">
+            <button
+              class="modal-close-btn"
+              type="button"
+              aria-label="关闭设置"
+              @click="handleClose"
+            >
               <span class="material-symbols-outlined">close</span>
             </button>
           </header>
@@ -118,7 +128,10 @@ function openClearPanel() {
 
             <SidebarSettingsPanel v-else-if="activeSidebarTab === 'sidebar'" />
 
-            <ResetPanel v-else-if="activeSidebarTab === 'reset'" @open-clear-panel="openClearPanel" />
+            <ResetPanel
+              v-else-if="activeSidebarTab === 'reset'"
+              @open-clear-panel="openClearPanel"
+            />
 
             <AboutPanel v-else-if="activeSidebarTab === 'about'" />
 

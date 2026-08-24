@@ -197,7 +197,9 @@ onUnmounted(() => {
   cursor: pointer;
   outline: none;
   border-radius: 16px;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .app-link:focus-visible {

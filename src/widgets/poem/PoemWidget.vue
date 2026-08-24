@@ -100,10 +100,7 @@ onMounted(() => {
 
 <template>
   <WidgetShell :layout-size="layoutSize" :title="title" @dblclick="showDetail = true">
-    <article
-      class="poem-widget"
-      :class="[`poem-widget-${layoutSize}`]"
-    >
+    <article class="poem-widget" :class="[`poem-widget-${layoutSize}`]">
       <WidgetLayout :layout-size="layoutSize">
         <!-- 1x1 极小尺寸 -->
         <template #1x1>
@@ -176,40 +173,30 @@ onMounted(() => {
       </WidgetLayout>
     </article>
 
-    
-
     <!-- 诗词详情 Teleport 面板 -->
-    <WidgetPanel
-      v-model:show="showDetail"
-      title="诗词赏析与收藏"
-      type="vertical"
-    >
+    <WidgetPanel v-model:show="showDetail" title="诗词赏析与收藏" type="vertical">
       <div style="padding: 24px">
         <div class="poem-paper">
-              <h2 class="paper-title">{{ currentPoem.title }}</h2>
-              <div class="paper-author">[ {{ currentPoem.dynasty }} ] {{ currentPoem.author }}</div>
+          <h2 class="paper-title">{{ currentPoem.title }}</h2>
+          <div class="paper-author">[ {{ currentPoem.dynasty }} ] {{ currentPoem.author }}</div>
 
-              <div class="paper-content">
-                <p class="paper-verse">{{ currentPoem.content }}</p>
-              </div>
+          <div class="paper-content">
+            <p class="paper-verse">{{ currentPoem.content }}</p>
+          </div>
 
-              <div class="paper-sections">
-                <div class="section-block">
-                  <span class="section-label">「译文」</span>
-                  <p
-                    v-for="(trans, index) in currentPoem.translate"
-                    :key="index"
-                    class="section-text"
-                  >
-                    {{ trans }}
-                  </p>
-                </div>
-                <div class="section-block">
-                  <span class="section-label">「赏析」</span>
-                  <p class="section-text">{{ currentPoem.appreciation }}</p>
-                </div>
-              </div>
+          <div class="paper-sections">
+            <div class="section-block">
+              <span class="section-label">「译文」</span>
+              <p v-for="(trans, index) in currentPoem.translate" :key="index" class="section-text">
+                {{ trans }}
+              </p>
             </div>
+            <div class="section-block">
+              <span class="section-label">「赏析」</span>
+              <p class="section-text">{{ currentPoem.appreciation }}</p>
+            </div>
+          </div>
+        </div>
       </div>
     </WidgetPanel>
   </WidgetShell>
@@ -221,18 +208,6 @@ onMounted(() => {
   border: 1px solid rgba(139, 119, 101, 0.2);
   color: #3b2e2a; /* 墨黑色 */
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* 1x1 */
 .poem-tile-1x1 {
@@ -437,9 +412,6 @@ onMounted(() => {
 
 /* Modal Details */
 
-
-
-
 .poem-paper {
   display: flex;
   flex-direction: column;
@@ -497,9 +469,5 @@ onMounted(() => {
   color: #5c4e48;
 }
 
-
-
 /* Modal Fade Animation */
-
-
 </style>

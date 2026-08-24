@@ -1,8 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import {
-  generateDynamicWeather,
-  defaultWeatherDatabase,
-} from '../widgets/weather/data/mockWeather'
+import { generateDynamicWeather, defaultWeatherDatabase } from '../widgets/weather/data/mockWeather'
 import { useWeatherEngine } from '../widgets/weather/composables/useWeatherEngine'
 
 describe('Weather Engine Tests', () => {

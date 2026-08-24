@@ -21,7 +21,7 @@ export const widgetDefinitions: WidgetDefinition[] = Object.values(modules).map(
 
 // 3. 导出所有组件的异步/同步渲染组件映射表
 export const widgetComponentRegistry: Record<WidgetId, Component> = Object.fromEntries(
-  Object.values(modules).map((mod) => [mod.default.id, mod.default.component])
+  Object.values(modules).map((mod) => [mod.default.id, mod.default.component]),
 )
 
 export const widgetDefinitionsById = Object.fromEntries(

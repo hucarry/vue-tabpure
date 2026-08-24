@@ -24,6 +24,12 @@ describe('Clipboard Engine Tests', () => {
     engine.searchQuery.value = 'github'
 
     const matches = engine.filteredItems.value
-    expect(matches.every((item) => item.text.toLowerCase().includes('github') || item.label?.toLowerCase().includes('github'))).toBe(true)
+    expect(
+      matches.every(
+        (item) =>
+          item.text.toLowerCase().includes('github') ||
+          item.label?.toLowerCase().includes('github'),
+      ),
+    ).toBe(true)
   })
 })

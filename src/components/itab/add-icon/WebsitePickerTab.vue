@@ -1,10 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import {
-  predefinedWebsites,
-  websiteCategories,
-  type RecommendedWebsite,
-} from '../addIconModalData'
+import { predefinedWebsites, websiteCategories, type RecommendedWebsite } from '../addIconModalData'
 
 const props = defineProps<{
   searchQuery: string
@@ -22,9 +18,7 @@ const displayedWebsites = computed(() => {
   if (!props.searchQuery) return list
   const query = props.searchQuery.toLowerCase()
   return list.filter(
-    (item) =>
-      item.name.toLowerCase().includes(query) ||
-      item.desc.toLowerCase().includes(query),
+    (item) => item.name.toLowerCase().includes(query) || item.desc.toLowerCase().includes(query),
   )
 })
 
@@ -53,11 +47,7 @@ function handleAddWebsite(item: RecommendedWebsite) {
     <!-- Main scroll area -->
     <div class="cards-scroll-container">
       <div class="cards-grid navigation-cards-grid">
-        <div
-          v-for="item in displayedWebsites"
-          :key="item.name"
-          class="nav-website-card"
-        >
+        <div v-for="item in displayedWebsites" :key="item.name" class="nav-website-card">
           <!-- Icon wrapper with solid colored background -->
           <div
             class="nav-card-icon-wrapper"
@@ -66,9 +56,7 @@ function handleAddWebsite(item: RecommendedWebsite) {
             <span v-if="item.symbol" class="material-symbols-outlined nav-card-icon">{{
               item.symbol
             }}</span>
-            <span v-else class="nav-card-icon-text">{{
-              item.iconText || item.name[0]
-            }}</span>
+            <span v-else class="nav-card-icon-text">{{ item.iconText || item.name[0] }}</span>
           </div>
 
           <!-- Right content layout -->
@@ -79,11 +67,7 @@ function handleAddWebsite(item: RecommendedWebsite) {
             </div>
             <p class="nav-card-desc">{{ item.desc }}</p>
             <div class="nav-card-footer">
-              <button
-                class="nav-card-add-btn"
-                type="button"
-                @click="handleAddWebsite(item)"
-              >
+              <button class="nav-card-add-btn" type="button" @click="handleAddWebsite(item)">
                 添加
               </button>
             </div>

@@ -151,7 +151,7 @@ export function useNetworkEngine(settings: Ref<UserSettings>) {
     const setDiag = (
       key: string,
       status: 'checking' | 'success' | 'warning' | 'error',
-      result: string
+      result: string,
     ) => {
       const item = diagnostics.value.find((i) => i.key === key)
       if (item) {
@@ -166,16 +166,12 @@ export function useNetworkEngine(settings: Ref<UserSettings>) {
     setDiag(
       'connection',
       online ? 'success' : 'error',
-      online ? '已连接 (公网互联)' : '未连接到网络'
+      online ? '已连接 (公网互联)' : '未连接到网络',
     )
 
     // 2. DNS check
     await new Promise((resolve) => setTimeout(resolve, 500))
-    setDiag(
-      'dns',
-      online ? 'success' : 'warning',
-      online ? '正常 (解析延时 8ms)' : 'DNS解析失败'
-    )
+    setDiag('dns', online ? 'success' : 'warning', online ? '正常 (解析延时 8ms)' : 'DNS解析失败')
 
     // 3. IPv6 support
     await new Promise((resolve) => setTimeout(resolve, 400))
@@ -189,7 +185,7 @@ export function useNetworkEngine(settings: Ref<UserSettings>) {
     setDiag(
       'ipv6',
       hasIpv6 ? 'success' : 'warning',
-      hasIpv6 ? '已启用 (IPv6 Ready)' : '未检测到全局 IPv6 地址'
+      hasIpv6 ? '已启用 (IPv6 Ready)' : '未检测到全局 IPv6 地址',
     )
 
     // 4. Gateway check
@@ -197,7 +193,7 @@ export function useNetworkEngine(settings: Ref<UserSettings>) {
     setDiag(
       'gateway',
       online ? 'success' : 'error',
-      online ? '联通正常 (网关 192.168.1.1)' : '网关不可达'
+      online ? '联通正常 (网关 192.168.1.1)' : '网关不可达',
     )
 
     // 5. NAT type evaluation
@@ -294,7 +290,7 @@ export function useNetworkEngine(settings: Ref<UserSettings>) {
     () => settings.value.interval,
     () => {
       startSimTimer()
-    }
+    },
   )
 
   onMounted(() => {

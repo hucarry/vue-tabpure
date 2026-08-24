@@ -22,7 +22,7 @@ const {
   },
   (event) => {
     emit('dblclick', event)
-  }
+  },
 )
 </script>
 

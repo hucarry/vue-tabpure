@@ -15,9 +15,7 @@ export function useGlobalShortcuts(options: GlobalShortcutsOptions) {
     const target = event.target as HTMLElement | null
     const isInputActive =
       target &&
-      (target.tagName === 'INPUT' ||
-        target.tagName === 'TEXTAREA' ||
-        target.isContentEditable)
+      (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
 
     // 1. Esc: Close open modals, context menu, or exit editing
     if (event.key === 'Escape') {
@@ -65,4 +63,3 @@ export function useGlobalShortcuts(options: GlobalShortcutsOptions) {
     }
   })
 }
-

@@ -1,237 +1,40 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { ref } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 import WidgetLayout from '../../components/itab/WidgetLayout.vue'
-import { useWidgetStorage } from '../../composables/useWidgetStorage'
+import { useWoodenFishEngine } from './composables/useWoodenFishEngine'
+import WoodenFishSettingsModal from './components/WoodenFishSettingsModal.vue'
 
 const props = defineProps<{
   layoutSize: LayoutSize
   widgetId?: string
 }>()
 
-// --- Types ---
-interface WoodenFishConfig {
-  customText: string
-  autoplay: boolean
-  autoplaySpeed: number // ms (e.g., 1000)
-  volume: number // 0 to 1
-  pitch: number // 0.5 to 2.0
-  theme: 'classic' | 'gold' | 'jade' | 'sakura' | 'neon'
-}
-
-interface ClickRecord {
-  id: number
-  text: string
-  x: number
-  y: number
-}
-
-// --- Defaults ---
-const defaultConfig: WoodenFishConfig = {
-  customText: '功德 +1',
-  autoplay: false,
-  autoplaySpeed: 1000,
-  volume: 0.8,
-  pitch: 1.0,
-  theme: 'classic',
-}
-
-// 使用 useWidgetStorage 替代手写 localStorage
-const config = useWidgetStorage<WoodenFishConfig>('itab-woodenfish-config', defaultConfig, {
-  widgetId: props.widgetId,
-  debounce: 300,
-})
-const stats = useWidgetStorage<{ total: number; history: Record<string, number> }>(
-  'itab-woodenfish-stats',
-  { total: 0, history: {} },
-  {
-    widgetId: props.widgetId,
-    debounce: 300,
-  }
-)
-
-// 从 stats 中提取响应式数据
-const totalCount = computed(() => stats.value.total)
-const history = computed(() => stats.value.history)
-const todayCount = computed(() => {
-  const today = new Date().toISOString().split('T')[0]
-  return stats.value.history[today || ''] || 0
-})
-
 const showSettings = ref(false)
 
-// Floating texts
-const floatingTexts = ref<ClickRecord[]>([])
-let floatId = 0
-
-// Animation state
-const isThumping = ref(false)
-const stickHit = ref(false)
-
-// Autoplay Timer
-let autoplayInterval: number | undefined
-
-// --- Date Utils ---
-function getTodayStr() {
-  const d = new Date()
-  const year = d.getFullYear()
-  const month = String(d.getMonth() + 1).padStart(2, '0')
-  const date = String(d.getDate()).padStart(2, '0')
-  return `${year}-${month}-${date}`
-}
-
-function checkTodayReset() {
-  const today = getTodayStr()
-  if (!stats.value.history[today]) {
-    stats.value.history[today] = 0
-  }
-}
-
-import { playSynthesizedWoodenFish } from '../../utils/audioManager'
-
-// --- Interaction Actions ---
-function thump(event?: PointerEvent) {
-  // Visual thump trigger
-  isThumping.value = true
-  stickHit.value = true
-  setTimeout(() => {
-    isThumping.value = false
-  }, 100)
-  setTimeout(() => {
-    stickHit.value = false
-  }, 150)
-
-  // Sound
-  playSynthesizedWoodenFish({
-    pitch: config.value.pitch,
-    volume: config.value.volume,
-  })
-
-  // Increment counters
-  stats.value.total++
-  const today = getTodayStr()
-  stats.value.history[today] = (stats.value.history[today] || 0) + 1
-
-  // Float text
-  let clickX = 100
-  let clickY = 80
-  if (event) {
-    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
-    clickX = event.clientX - rect.left
-    clickY = event.clientY - rect.top
-  } else {
-    // Center of the fish roughly
-    clickX = 85 + (Math.random() * 30 - 15)
-    clickY = 75 + (Math.random() * 20 - 10)
-  }
-
-  const id = floatId++
-  floatingTexts.value.push({
-    id,
-    text: config.value.customText || '功德 +1',
-    x: clickX,
-    y: clickY,
-  })
-
-  setTimeout(() => {
-    floatingTexts.value = floatingTexts.value.filter((t) => t.id !== id)
-  }, 800)
-}
-
-// --- Autoplay management ---
-function startAutoplay() {
-  stopAutoplay()
-  autoplayInterval = window.setInterval(() => {
-    thump()
-  }, config.value.autoplaySpeed)
-}
-
-function stopAutoplay() {
-  if (autoplayInterval) {
-    window.clearInterval(autoplayInterval)
-    autoplayInterval = undefined
-  }
-}
-
-watch(
-  () => config.value.autoplay,
-  (val) => {
-    if (val) {
-      startAutoplay()
-    } else {
-      stopAutoplay()
-    }
-  },
-)
-
-watch(
-  () => config.value.autoplaySpeed,
-  () => {
-    if (config.value.autoplay) {
-      startAutoplay()
-    }
-  },
-)
-
-// --- Statistics Helpers ---
-const last7DaysData = computed(() => {
-  const list = []
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date()
-    d.setDate(d.getDate() - i)
-    const year = d.getFullYear()
-    const month = String(d.getMonth() + 1).padStart(2, '0')
-    const date = String(d.getDate()).padStart(2, '0')
-    const key = `${year}-${month}-${date}`
-    const label = `${month}-${date}`
-    const val = history.value[key] || 0
-    list.push({ label, val })
-  }
-  return list
-})
-
-const maxValInHistory = computed(() => {
-  const max = Math.max(...last7DaysData.value.map((d) => d.val))
-  return max === 0 ? 10 : max
-})
-
-const zenTitle = computed(() => {
-  const count = totalCount.value
-  if (count < 100) return '初学行者'
-  if (count < 500) return '静心居士'
-  if (count < 2000) return '般若沙门'
-  if (count < 10000) return '破妄禅师'
-  return '妙觉大士'
-})
-
-const presetTexts = ['功德 +1', '烦恼 -1', '好运 +1', '暴富 +99', '工资 +10000']
-
-// --- Lifecycles ---
-onMounted(() => {
-  checkTodayReset()
-  if (config.value.autoplay) {
-    startAutoplay()
-  }
-  // Check reset every minute
-  const interval = setInterval(checkTodayReset, 60000)
-  onUnmounted(() => {
-    clearInterval(interval)
-    stopAutoplay()
-  })
-})
-
-function saveConfig() {
-  // config 是 useWidgetStorage 响应式 ref，此处无需手动操作，仅供模板声明使用
-}
+const {
+  config,
+  totalCount,
+  todayCount,
+  isThumping,
+  stickHit,
+  floatingTexts,
+  last7DaysData,
+  maxValInHistory,
+  zenTitle,
+  thump,
+} = useWoodenFishEngine(props.widgetId)
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" title="电子木鱼" :class="[`theme-${config.theme}`]" @click="thump($event)">
-    <article
-      class="woodenfish-widget"
-      :class="[`woodenfish-widget-${layoutSize}`]"
-    >
+  <WidgetShell
+    :layout-size="layoutSize"
+    title="电子木鱼"
+    :class="[`theme-${config.theme}`]"
+    @click="thump($event)"
+  >
+    <article class="woodenfish-widget" :class="[`woodenfish-widget-${layoutSize}`]">
       <!-- Click Ripple Floating Texts -->
       <div class="floating-texts-container">
         <TransitionGroup name="float">
@@ -274,7 +77,6 @@ function saveConfig() {
         <template #1x1>
           <div class="fish-tile-1x1">
             <div class="fish-container-wrapper" :class="{ thumping: isThumping }">
-              <!-- Small Wooden Fish SVG -->
               <svg viewBox="0 0 100 100" class="fish-svg">
                 <path
                   d="M 50,15 C 78,15 88,40 88,58 C 88,76 78,82 50,82 C 22,82 12,76 12,58 C 12,40 22,15 50,15 Z"
@@ -375,7 +177,6 @@ function saveConfig() {
             </div>
             <div class="fish-center-area">
               <div class="mallet-wrapper" :class="{ hitting: stickHit }">
-                <!-- Mallet SVG -->
                 <svg viewBox="0 0 100 100" class="mallet-svg">
                   <path
                     d="M 30,85 L 65,45 C 68,42 72,44 74,48 L 78,54 C 80,58 78,63 74,65 L 38,92 Z"
@@ -503,126 +304,11 @@ function saveConfig() {
       </WidgetLayout>
     </article>
 
-    <!-- Teleport Settings Modal -->
-    <Teleport to="body">
-      <Transition name="fade">
-        <div v-if="showSettings" class="settings-modal-overlay" @click.self="showSettings = false">
-          <div class="modal-content">
-            <div class="modal-header">
-              <h3>木鱼设置</h3>
-              <button class="close-btn" type="button" @click="showSettings = false">
-                <span class="material-symbols-outlined">close</span>
-              </button>
-            </div>
-
-            <div class="settings-form">
-              <!-- Custom Float Text -->
-              <div class="form-item">
-                <label>悬浮提示文字</label>
-                <div class="preset-texts-grid">
-                  <button
-                    v-for="text in presetTexts"
-                    :key="text"
-                    type="button"
-                    class="preset-text-btn"
-                    :class="{ active: config.customText === text }"
-                    @click="config.customText = text"
-                  >
-                    {{ text }}
-                  </button>
-                </div>
-                <input
-                  v-model="config.customText"
-                  type="text"
-                  class="custom-text-input"
-                  placeholder="自定义内容，如：烦恼 -1"
-                  @change="saveConfig"
-                />
-              </div>
-
-              <!-- Theme Style -->
-              <div class="form-item">
-                <label>外观主题</label>
-                <div class="themes-grid">
-                  <button
-                    v-for="themeName in ['classic', 'gold', 'jade', 'sakura', 'neon']"
-                    :key="themeName"
-                    type="button"
-                    class="theme-btn"
-                    :class="[themeName, { active: config.theme === themeName }]"
-                    @click="config.theme = themeName as any"
-                  >
-                    {{
-                      themeName === 'classic'
-                        ? '经典黑'
-                        : themeName === 'gold'
-                          ? '赛博金'
-                          : themeName === 'jade'
-                            ? '静心翠'
-                            : themeName === 'sakura'
-                              ? '桃花粉'
-                              : '霓虹紫'
-                    }}
-                  </button>
-                </div>
-              </div>
-
-              <!-- Autoplay Config -->
-              <div class="form-item">
-                <label>自动敲击间隔 ({{ (config.autoplaySpeed / 1000).toFixed(1) }}秒)</label>
-                <input
-                  v-model.number="config.autoplaySpeed"
-                  type="range"
-                  min="300"
-                  max="3000"
-                  step="100"
-                  class="range-slider"
-                  @change="saveConfig"
-                />
-              </div>
-
-              <!-- Volume Config -->
-              <div class="form-item">
-                <label>音效音量 ({{ Math.round(config.volume * 100) }}%)</label>
-                <input
-                  v-model.number="config.volume"
-                  type="range"
-                  min="0"
-                  max="1.0"
-                  step="0.1"
-                  class="range-slider"
-                  @change="saveConfig"
-                />
-              </div>
-
-              <!-- Pitch Config -->
-              <div class="form-item">
-                <label>音调高低 ({{ config.pitch.toFixed(1) }}x)</label>
-                <input
-                  v-model.number="config.pitch"
-                  type="range"
-                  min="0.5"
-                  max="2.0"
-                  step="0.1"
-                  class="range-slider"
-                  @change="saveConfig"
-                />
-              </div>
-            </div>
-
-            <div class="modal-footer">
-              <button class="confirm-btn" type="button" @click="showSettings = false">确定</button>
-            </div>
-          </div>
-        </div>
-      </Transition>
-    </Teleport>
+    <WoodenFishSettingsModal v-model:show="showSettings" :config="config" />
   </WidgetShell>
 </template>
 
 <style scoped>
-
-
 /* Theme definitions */
 .theme-classic {
   --bg-color: #121212;
@@ -643,7 +329,7 @@ function saveConfig() {
   --fish-color: #059669;
   --text-color: #064e3b;
   --accent-color: #10b981;
-  --border-color: rgba(16, 185, 129, 0.15);
+  --border-color: rgba(168, 185, 129, 0.15);
 }
 .theme-sakura {
   --bg-color: #fff1f2;
@@ -664,8 +350,6 @@ function saveConfig() {
   width: var(--tile-w) !important;
   height: var(--tile-h) !important;
   border-radius: var(--widget-radius) !important;
-  
-  
   background-color: var(--bg-color);
   color: var(--text-color);
   border: 1px solid var(--border-color);
@@ -682,19 +366,6 @@ function saveConfig() {
   transform: translateY(-2px);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
 }
-
-/* Sizing definitions */
-
-
-
-
-
-
-
-
-
-
-
 
 /* Floating +1 Text Animation */
 .floating-texts-container {
@@ -1052,161 +723,5 @@ function saveConfig() {
   line-height: 1.4;
   opacity: 0.75;
   margin-top: 4px;
-}
-
-/* Label below widget */
-
-
-/* Settings Modal Overlay */
-.settings-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(8px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
-}
-.modal-content {
-  background: #1e1e1e;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 20px;
-  width: 380px;
-  max-width: 90vw;
-  padding: 20px;
-  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
-  color: #f3f4f6;
-}
-.modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-}
-.modal-header h3 {
-  font-size: 16px;
-  font-weight: bold;
-  margin: 0;
-}
-.close-btn {
-  background: none;
-  border: none;
-  color: #9ca3af;
-  cursor: pointer;
-}
-.close-btn:hover {
-  color: #fff;
-}
-.settings-form {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.form-item {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.form-item label {
-  font-size: 12px;
-  color: #9ca3af;
-}
-.preset-texts-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.preset-text-btn {
-  background: #27272a;
-  border: 1px solid #3f3f46;
-  border-radius: 6px;
-  padding: 4px 8px;
-  font-size: 11px;
-  color: #e4e4e7;
-  cursor: pointer;
-}
-.preset-text-btn.active {
-  background: var(--accent-color, #fbbf24);
-  color: #121212;
-  border-color: transparent;
-}
-.custom-text-input {
-  background: #27272a;
-  border: 1px solid #3f3f46;
-  border-radius: 6px;
-  padding: 8px;
-  color: #fff;
-  font-size: 12px;
-}
-.custom-text-input:focus {
-  outline: none;
-  border-color: var(--accent-color, #fbbf24);
-}
-.themes-grid {
-  display: flex;
-  gap: 6px;
-}
-.theme-btn {
-  flex-grow: 1;
-  padding: 6px;
-  font-size: 11px;
-  border-radius: 6px;
-  border: 1px solid #3f3f46;
-  cursor: pointer;
-  background: #27272a;
-  color: #fff;
-}
-.theme-btn.active {
-  border-color: #fff;
-  font-weight: bold;
-}
-.theme-btn.classic {
-  border-left: 4px solid #854d0e;
-}
-.theme-btn.gold {
-  border-left: 4px solid #eab308;
-}
-.theme-btn.jade {
-  border-left: 4px solid #059669;
-}
-.theme-btn.sakura {
-  border-left: 4px solid #f43f5e;
-}
-.theme-btn.neon {
-  border-left: 4px solid #a855f7;
-}
-
-.range-slider {
-  width: 100%;
-  accent-color: var(--accent-color, #fbbf24);
-}
-
-.modal-footer {
-  margin-top: 18px;
-  display: flex;
-  justify-content: flex-end;
-}
-.confirm-btn {
-  background: var(--accent-color, #fbbf24);
-  color: #121212;
-  border: none;
-  border-radius: 8px;
-  padding: 8px 16px;
-  font-weight: bold;
-  cursor: pointer;
-}
-.confirm-btn:hover {
-  opacity: 0.9;
-}
-
-/* Modal Transition */
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.2s ease;
-}
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
 }
 </style>

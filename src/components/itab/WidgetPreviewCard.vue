@@ -51,11 +51,7 @@ function handleAdd() {
     </div>
 
     <div class="promo-card-preview-area">
-      <button
-        class="arrow-btn left-arrow"
-        type="button"
-        @click="handlePrevSize"
-      >
+      <button class="arrow-btn left-arrow" type="button" @click="handlePrevSize">
         <span class="material-symbols-outlined">chevron_left</span>
       </button>
 
@@ -65,19 +61,12 @@ function handleAdd() {
         </span>
         <div class="live-widget-wrapper">
           <div class="live-widget-inner" :style="getWidgetStyle(currentSize)">
-            <component
-              :is="widgetComponent"
-              :layout-size="currentSize"
-            />
+            <component :is="widgetComponent" :layout-size="currentSize" />
           </div>
         </div>
       </div>
 
-      <button
-        class="arrow-btn right-arrow"
-        type="button"
-        @click="handleNextSize"
-      >
+      <button class="arrow-btn right-arrow" type="button" @click="handleNextSize">
         <span class="material-symbols-outlined">chevron_right</span>
       </button>
     </div>
@@ -99,13 +88,7 @@ function handleAdd() {
         <span class="material-symbols-outlined fire-icon">local_fire_department</span>
         <span>{{ hotCount ?? '999+' }}</span>
       </span>
-      <button
-        class="add-widget-promo-btn"
-        type="button"
-        @click="handleAdd"
-      >
-        添加
-      </button>
+      <button class="add-widget-promo-btn" type="button" @click="handleAdd">添加</button>
     </div>
   </div>
 </template>
@@ -132,7 +115,7 @@ function handleAdd() {
   overflow: hidden;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.65),
-    0 8px 32px rgba(0, 0, 0, 0.10),
+    0 8px 32px rgba(0, 0, 0, 0.1),
     0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
@@ -218,7 +201,9 @@ function handleAdd() {
   border: 2px solid #fff;
   box-shadow: 0 2px 8px rgba(34, 197, 94, 0.4);
   cursor: pointer;
-  transition: transform 180ms ease, box-shadow 180ms ease;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .plus-overlay-badge:hover {
@@ -282,7 +267,9 @@ function handleAdd() {
   height: 7px;
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.15);
-  transition: background 200ms ease, transform 200ms ease;
+  transition:
+    background 200ms ease,
+    transform 200ms ease;
 }
 
 .dot.active {

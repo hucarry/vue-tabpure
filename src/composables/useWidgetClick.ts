@@ -3,7 +3,7 @@ import { ref } from 'vue'
 export function useWidgetClick(
   onClick: (event: PointerEvent) => void,
   onDblClick?: (event: PointerEvent) => void,
-  threshold = 6
+  threshold = 6,
 ) {
   const pointerStart = ref<{ x: number; y: number } | null>(null)
   const hasDragged = ref(false)
@@ -19,7 +19,7 @@ export function useWidgetClick(
     if (!pointerStart.value) return
     const dist = Math.hypot(
       event.clientX - pointerStart.value.x,
-      event.clientY - pointerStart.value.y
+      event.clientY - pointerStart.value.y,
     )
     if (dist > threshold) {
       hasDragged.value = true

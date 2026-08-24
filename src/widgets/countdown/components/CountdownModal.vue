@@ -37,7 +37,7 @@ watch(
   (val) => {
     formState.value = JSON.parse(JSON.stringify(val))
   },
-  { deep: true, immediate: true }
+  { deep: true, immediate: true },
 )
 
 const calendarData = computed(() => getCalendarData())
@@ -210,11 +210,7 @@ function handleAdd() {
           <div class="form-row">
             <label class="form-label">事件名称</label>
             <div class="input-with-dropdown">
-              <input
-                v-model="formState.eventName"
-                class="form-input"
-                placeholder="输入事件名称"
-              />
+              <input v-model="formState.eventName" class="form-input" placeholder="输入事件名称" />
               <button
                 class="common-events-btn"
                 type="button"
@@ -239,11 +235,7 @@ function handleAdd() {
           <div class="form-row">
             <label class="form-label">日期</label>
             <div class="date-picker-row">
-              <input
-                v-model="formState.targetDate"
-                type="date"
-                class="form-input date-input"
-              />
+              <input v-model="formState.targetDate" type="date" class="form-input date-input" />
               <select v-model="formState.repeat" class="form-select">
                 <option value="none">不重复</option>
                 <option value="yearly">每年</option>
@@ -266,11 +258,7 @@ function handleAdd() {
                 @click="formState.fontColor = color"
               ></button>
               <label class="color-dot custom-color-picker">
-                <input
-                  v-model="formState.fontColor"
-                  type="color"
-                  class="hidden-color-input"
-                />
+                <input v-model="formState.fontColor" type="color" class="hidden-color-input" />
                 <span class="material-symbols-outlined picker-icon">palette</span>
               </label>
             </div>
@@ -297,10 +285,7 @@ function handleAdd() {
               </button>
             </div>
 
-            <div
-              v-if="formState.backgroundType === 'color'"
-              class="color-picker-row bg-picker-row"
-            >
+            <div v-if="formState.backgroundType === 'color'" class="color-picker-row bg-picker-row">
               <button
                 v-for="color in bgColors"
                 :key="color"
@@ -347,9 +332,7 @@ function handleAdd() {
     </main>
 
     <template #footer>
-      <button class="footer-btn primary-btn" type="button" @click="handleSave">
-        修改完成
-      </button>
+      <button class="footer-btn primary-btn" type="button" @click="handleSave">修改完成</button>
       <button class="footer-btn secondary-btn" type="button" @click="handleAdd">
         添加为新组件
       </button>

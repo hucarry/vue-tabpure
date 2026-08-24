@@ -52,7 +52,9 @@ function onWidgetClick(event: MouseEvent) {
                 <span class="month-week"
                   >{{ todayInfo.year }}年{{ todayInfo.month }}月 {{ todayInfo.weekDay }}</span
                 >
-                <span class="lunar-text">农历 {{ todayInfo.lunarMonth }}{{ todayInfo.lunarDay }}</span>
+                <span class="lunar-text"
+                  >农历 {{ todayInfo.lunarMonth }}{{ todayInfo.lunarDay }}</span
+                >
               </div>
             </div>
             <div class="tile-event-block">
@@ -87,8 +89,8 @@ function onWidgetClick(event: MouseEvent) {
               <span class="lunar-tag">{{ todayInfo.lunarMonth }}{{ todayInfo.lunarDay }}</span>
             </div>
             <div class="mini-grid-weeks">
-              <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span
-              ><span>六</span>
+              <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span
+              ><span>五</span><span>六</span>
             </div>
             <div class="mini-grid-days">
               <div
@@ -156,11 +158,7 @@ function onWidgetClick(event: MouseEvent) {
     </article>
 
     <!-- Calendar Detail Modal -->
-    <CalendarModal
-      v-if="showDetailPanel"
-      v-model:show="showDetailPanel"
-      :engine="engine"
-    />
+    <CalendarModal v-if="showDetailPanel" v-model:show="showDetailPanel" :engine="engine" />
   </WidgetShell>
 </template>
 

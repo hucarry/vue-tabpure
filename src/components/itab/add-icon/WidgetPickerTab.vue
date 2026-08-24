@@ -82,9 +82,7 @@ const filteredWidgets = computed(() => {
   if (!props.searchQuery) return widgetDefinitions
   const query = props.searchQuery.toLowerCase()
   return widgetDefinitions.filter(
-    (w) =>
-      w.title.toLowerCase().includes(query) ||
-      w.description.toLowerCase().includes(query),
+    (w) => w.title.toLowerCase().includes(query) || w.description.toLowerCase().includes(query),
   )
 })
 

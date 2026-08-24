@@ -66,15 +66,8 @@ const {
           <h3>已保存短语 ({{ filteredItems.length }})</h3>
           <div class="list-items">
             <TransitionGroup name="widget-list">
-              <div
-                v-for="item in filteredItems"
-                :key="item.id"
-                class="modal-clip-row"
-              >
-                <div
-                  class="left-parts interactive-item"
-                  @click="copyText(item.text, item.id)"
-                >
+              <div v-for="item in filteredItems" :key="item.id" class="modal-clip-row">
+                <div class="left-parts interactive-item" @click="copyText(item.text, item.id)">
                   <span
                     class="material-symbols-outlined row-icon"
                     :class="{ 'copied-success': copiedItemId === item.id }"
@@ -83,18 +76,12 @@ const {
                   </span>
                   <div class="label-info">
                     <span v-if="item.label" class="row-label">{{ item.label }}</span>
-                    <span
-                      class="row-text"
-                      :class="{ 'no-label': !item.label }"
-                      >{{ item.text }}</span
-                    >
+                    <span class="row-text" :class="{ 'no-label': !item.label }">{{
+                      item.text
+                    }}</span>
                   </div>
                 </div>
-                <button
-                  class="del-btn"
-                  type="button"
-                  @click="deleteItem(item.id)"
-                >
+                <button class="del-btn" type="button" @click="deleteItem(item.id)">
                   <span class="material-symbols-outlined">delete</span>
                 </button>
               </div>

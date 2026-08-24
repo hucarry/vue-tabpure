@@ -46,10 +46,17 @@ function submitGlossary() {
     glossaryForm.value.sourceText,
     glossaryForm.value.targetText,
     glossaryForm.value.sourceLang,
-    glossaryForm.value.targetLang
+    glossaryForm.value.targetLang,
   )
   glossaryForm.value.sourceText = ''
   glossaryForm.value.targetText = ''
+}
+
+function loadHistoryItem(item: (typeof historyList.value)[number]) {
+  sourceText.value = item.sourceText
+  sourceLang.value = item.sourceLang
+  targetLang.value = item.targetLang
+  activeTab.value = 'translate'
 }
 </script>
 
@@ -157,12 +164,7 @@ function submitGlossary() {
 
           <!-- Swap column separator -->
           <div class="swap-col">
-            <button
-              class="circle-swap-btn"
-              type="button"
-              title="切换语言"
-              @click="swapLanguages"
-            >
+            <button class="circle-swap-btn" type="button" title="切换语言" @click="swapLanguages">
               <span class="material-symbols-outlined">swap_horiz</span>
             </button>
           </div>
@@ -238,9 +240,7 @@ function submitGlossary() {
             </option>
           </select>
 
-          <button class="glossary-add-btn" type="button" @click="submitGlossary">
-            添加词汇
-          </button>
+          <button class="glossary-add-btn" type="button" @click="submitGlossary">添加词汇</button>
         </div>
 
         <div class="glossary-list-container">
@@ -249,11 +249,7 @@ function submitGlossary() {
             <p>暂无自定义词汇。您可以添加自定义词汇对，离线状态下将优先采用它们！</p>
           </div>
           <div v-else class="glossary-items-grid">
-            <div
-              v-for="item in glossaryList"
-              :key="item.id"
-              class="glossary-item-card"
-            >
+            <div v-for="item in glossaryList" :key="item.id" class="glossary-item-card">
               <div class="glossary-card-words">
                 <span class="word-source">{{ item.sourceText }}</span>
                 <span class="word-arrow">➔</span>
@@ -263,11 +259,7 @@ function submitGlossary() {
                 <span class="meta-lang-tag"
                   >{{ item.sourceLang.toUpperCase() }} ➔ {{ item.targetLang.toUpperCase() }}</span
                 >
-                <button
-                  class="btn-delete"
-                  type="button"
-                  @click="deleteGlossaryItem(item.id)"
-                >
+                <button class="btn-delete" type="button" @click="deleteGlossaryItem(item.id)">
                   <span class="material-symbols-outlined icon-del">delete</span>
                 </button>
               </div>
@@ -300,12 +292,7 @@ function submitGlossary() {
               v-for="item in historyList"
               :key="item.id"
               class="history-list-item"
-              @click="
-                sourceText = item.sourceText;
-                sourceLang = item.sourceLang;
-                targetLang = item.targetLang;
-                activeTab = 'translate';
-              "
+              @click="loadHistoryItem(item)"
             >
               <div class="history-item-langs">
                 <span class="hist-lang-name">{{

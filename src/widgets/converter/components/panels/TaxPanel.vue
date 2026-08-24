@@ -8,7 +8,7 @@ const taxInsurance = ref(2000)
 const taxSpecialDeductions = ref(1500)
 
 const taxResult = computed(() =>
-  calculateTax(taxIncome.value, taxThreshold.value, taxInsurance.value, taxSpecialDeductions.value)
+  calculateTax(taxIncome.value, taxThreshold.value, taxInsurance.value, taxSpecialDeductions.value),
 )
 </script>
 

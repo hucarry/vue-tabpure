@@ -207,10 +207,7 @@ onUnmounted(() => {
 
 <template>
   <WidgetShell :layout-size="layoutSize" :title="title" @click="togglePlay">
-    <div
-      class="music-widget"
-      :class="[`music-widget-${layoutSize}`, { 'is-playing': isPlaying }]"
-    >
+    <div class="music-widget" :class="[`music-widget-${layoutSize}`, { 'is-playing': isPlaying }]">
       <WidgetLayout :layout-size="layoutSize">
         <!-- 1x1 极小尺寸：精细的唱片/播放状态 -->
         <template #1x1>
@@ -221,7 +218,9 @@ onUnmounted(() => {
                 <div class="vinyl-center-hole"></div>
               </div>
               <button class="mini-play-btn" @click.stop="togglePlay">
-                <span class="material-symbols-outlined">{{ isPlaying ? 'pause' : 'play_arrow' }}</span>
+                <span class="material-symbols-outlined">{{
+                  isPlaying ? 'pause' : 'play_arrow'
+                }}</span>
               </button>
             </div>
           </div>
@@ -274,7 +273,9 @@ onUnmounted(() => {
             </div>
             <div class="control-row">
               <button class="control-btn play-main" @click.stop="togglePlay">
-                <span class="material-symbols-outlined">{{ isPlaying ? 'pause' : 'play_arrow' }}</span>
+                <span class="material-symbols-outlined">{{
+                  isPlaying ? 'pause' : 'play_arrow'
+                }}</span>
               </button>
               <button class="control-btn" @click.stop="handleNext">
                 <span class="material-symbols-outlined">skip_next</span>
@@ -321,7 +322,9 @@ onUnmounted(() => {
                 <span class="material-symbols-outlined">skip_previous</span>
               </button>
               <button class="control-btn play-main" @click.stop="togglePlay">
-                <span class="material-symbols-outlined">{{ isPlaying ? 'pause' : 'play_arrow' }}</span>
+                <span class="material-symbols-outlined">{{
+                  isPlaying ? 'pause' : 'play_arrow'
+                }}</span>
               </button>
               <button class="control-btn" @click.stop="handleNext">
                 <span class="material-symbols-outlined">skip_next</span>
@@ -422,18 +425,6 @@ onUnmounted(() => {
 .music-widget {
   background: linear-gradient(135deg, #1e1e24, #121215);
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* Material symbols adjustments */
 .material-symbols-outlined {
@@ -876,6 +867,4 @@ onUnmounted(() => {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
-
 </style>

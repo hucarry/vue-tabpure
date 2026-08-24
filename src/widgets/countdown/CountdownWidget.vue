@@ -23,14 +23,10 @@ const props = defineProps<{
 const itabStore = useItabStore()
 const showDetailPanel = ref(false)
 
-const settings = useWidgetStorage<CountdownSettings>(
-  'itab-countdown-settings',
-  defaultSettings,
-  {
-    widgetId: props.widgetId,
-    scope: 'widget',
-  }
-)
+const settings = useWidgetStorage<CountdownSettings>('itab-countdown-settings', defaultSettings, {
+  widgetId: props.widgetId,
+  scope: 'widget',
+})
 
 const computedDays = computed(() => {
   return calculateDays(settings.value.targetDate, settings.value.repeat)
@@ -109,7 +105,9 @@ function handleAdd() {
             </div>
 
             <div class="countdown-main-content">
-              <span class="material-symbols-outlined theme-bg-icon">{{ getThemeIcon(settings) }}</span>
+              <span class="material-symbols-outlined theme-bg-icon">{{
+                getThemeIcon(settings)
+              }}</span>
               <h3 v-if="settings.themeType !== 'countdown'" class="countdown-event-name">
                 {{ settings.eventName }}
               </h3>
@@ -130,7 +128,9 @@ function handleAdd() {
                 {{ settings.eventName }}
               </div>
               <div class="countdown-main-content">
-                <span class="material-symbols-outlined theme-bg-icon">{{ getThemeIcon(settings) }}</span>
+                <span class="material-symbols-outlined theme-bg-icon">{{
+                  getThemeIcon(settings)
+                }}</span>
                 <h3 v-if="settings.themeType !== 'countdown'" class="countdown-event-name">
                   {{ settings.eventName }}
                 </h3>
@@ -147,7 +147,8 @@ function handleAdd() {
                 <span>{{ calendarData.year }}年{{ calendarData.month }}月</span>
               </header>
               <div class="calendar-week-labels">
-                <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+                <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span
+                ><span>五</span><span>六</span>
               </div>
               <div class="calendar-days-grid">
                 <span

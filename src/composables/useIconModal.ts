@@ -25,7 +25,7 @@ export function useIconModal(store: IconModalStore) {
 
   const activeTabChineseName = computed(() => {
     const matched = store.sidebarNavItems.find((item) => item.id === store.activeTab)
-    return matched ? matched.label : (tabDisplayNames[store.activeTab] || store.activeTab)
+    return matched ? matched.label : tabDisplayNames[store.activeTab] || store.activeTab
   })
 
   function openAddModal() {

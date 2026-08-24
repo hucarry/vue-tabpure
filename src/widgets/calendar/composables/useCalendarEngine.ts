@@ -86,15 +86,19 @@ export function getYiJi(year: number, month: number, day: number) {
 }
 
 export function useCalendarEngine() {
-  const schedules = useWidgetStorage<ScheduleData>('itab-calendar-events', {}, {
-    scope: 'global',
-  })
+  const schedules = useWidgetStorage<ScheduleData>(
+    'itab-calendar-events',
+    {},
+    {
+      scope: 'global',
+    },
+  )
 
   const today = new Date()
   const currentYear = ref(today.getFullYear())
   const currentMonth = ref(today.getMonth())
   const selectedDateStr = ref(
-    `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+    `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`,
   )
 
   const newEventTime = ref('09:00')

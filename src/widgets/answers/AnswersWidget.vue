@@ -75,7 +75,7 @@ const history = useWidgetStorage<{ question: string; answer: string; time: strin
   {
     widgetId: props.widgetId,
     debounce: 300,
-  }
+  },
 )
 
 // 预设问题启发
@@ -104,7 +104,7 @@ function askQuestion() {
   history.value.unshift({
     question: trimmed,
     answer: currentAnswer.value,
-    time: timeStr
+    time: timeStr,
   })
   if (history.value.length > 30) history.value.pop()
 }
@@ -134,10 +134,7 @@ function clearHistory() {
 
 <template>
   <WidgetShell :layout-size="layoutSize" :title="title" @dblclick="showDetailPanel = true">
-    <article
-      class="answers-widget"
-      :class="`answers-widget-${layoutSize}`"
-    >
+    <article class="answers-widget" :class="`answers-widget-${layoutSize}`">
       <WidgetLayout :layout-size="layoutSize">
         <template #1x1>
           <div class="answers-icon-tile" aria-label="答案之书">
@@ -172,11 +169,7 @@ function clearHistory() {
     </article>
 
     <!-- Interactive Answers Modal Panel -->
-    <WidgetPanel
-      v-model:show="showDetailPanel"
-      title="答案之书"
-      type="vertical"
-    >
+    <WidgetPanel v-model:show="showDetailPanel" title="答案之书" type="vertical">
       <div class="answers-modal-content">
         <div class="answers-widget answers-widget-2x2" :class="{ 'is-card-flipped': isFlipped }">
           <div class="card-inner">
@@ -272,12 +265,6 @@ function clearHistory() {
   position: relative;
 }
 
-
-
-
-
-
-
 .card-inner {
   position: relative;
   width: 100%;
@@ -318,17 +305,6 @@ function clearHistory() {
 }
 
 /* 尺寸适配 */
-
-
-
-
-
-
-
-
-
-
-
 
 /* ==================== 1x1 布局 ==================== */
 .tile-1x1 {
@@ -745,7 +721,6 @@ function clearHistory() {
 }
 
 /* Label at the bottom */
-
 
 @keyframes float {
   0%,
