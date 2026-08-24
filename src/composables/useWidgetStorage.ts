@@ -7,6 +7,7 @@ import {
   isWidgetIndexedDbSupported,
   setWidgetIndexedDbValue,
 } from '../utils/widgetIndexedDb'
+import { logError, logWarn } from '../utils/errorTracking'
 
 /**
  * Widget 存储选项
@@ -61,7 +62,7 @@ export function useWidgetStorage<T>(
         data.value = migrateFn ? migrateFn(rawValue) : rawValue
       })
       .catch((err) => {
-        console.warn(`[useWidgetStorage] IndexedDB read failed for key "${finalKey}", falling back to localStorage:`, err)
+        logWarn(`IndexedDB read failed for key "${finalKey}", falling back to localStorage`, { error: String(err) })
         isIDBSupported = false
         const rawValue = loadFromStorage(finalKey, defaultValue)
         data.value = migrateFn ? migrateFn(rawValue) : rawValue
@@ -108,7 +109,7 @@ function loadFromStorage<T>(
 
     return parsed
   } catch (e) {
-    console.warn(`[useWidgetStorage] Failed to load from key "${key}" via localStorage:`, e)
+    logWarn(`Failed to load from key "${key}" via localStorage`, { error: String(e) })
     return defaultValue
   }
 }
@@ -146,7 +147,7 @@ function saveData(key: string, value: unknown, driver?: 'localStorage' | 'indexe
     // 使用深拷贝断开 Vue Proxy 的关联，防止 structuredClone 克隆异常
     const pureVal = JSON.parse(JSON.stringify(value))
     setWidgetIndexedDbValue(key, pureVal).catch((e) => {
-      console.warn(`[useWidgetStorage] Failed to save to IndexedDB key "${key}", falling back to localStorage:`, e)
+      logWarn(`Failed to save to IndexedDB key "${key}", falling back to localStorage`, { error: String(e) })
       isIDBSupported = false
       saveToLocalStorage(key, value)
     })
@@ -162,6 +163,6 @@ function saveToLocalStorage(key: string, value: unknown): void {
   try {
     setJsonStorage(key, value)
   } catch (e) {
-    console.error(`[useWidgetStorage] Failed to save to localStorage key "${key}" (Memory fallback active):`, e)
+    logError(`Failed to save to localStorage key "${key}" (Memory fallback active)`, e instanceof Error ? e : new Error(String(e)))
   }
 }

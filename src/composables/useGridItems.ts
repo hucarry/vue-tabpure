@@ -10,6 +10,9 @@ interface GridItemsStore {
   linksByTab: Record<TabId, AppLink[]>
 }
 
+// 缓存fallback link对象，避免重复创建
+const fallbackLinkCache = new Map<string, AppLink>()
+
 export function useGridItems(store: GridItemsStore) {
   function getAppLink(itemId: string): AppLink | null {
     if (!itemId.startsWith('app:')) {
@@ -33,16 +36,24 @@ export function useGridItems(store: GridItemsStore) {
       }
     }
 
+    // 使用缓存的fallback对象
+    if (fallbackLinkCache.has(id)) {
+      return fallbackLinkCache.get(id)!
+    }
+
     // Fallback: Return a default safe link object so tile never receives null
-    return {
+    const fallbackLink: AppLink = {
       id,
       label: id.charAt(0).toUpperCase() + id.slice(1),
       className: 'icon-image',
       iconText: id.slice(0, 2).toUpperCase(),
     }
+
+    fallbackLinkCache.set(id, fallbackLink)
+    return fallbackLink
   }
 
-  function getWidgetComponent(itemId: string) {
+  function getWidgetComponent(itemId: string): Component | null {
     if (itemId.startsWith('component:')) {
       return (
         widgetComponentRegistry[
@@ -64,7 +75,14 @@ export function useGridItems(store: GridItemsStore) {
     }
   }
 
-  function getLayoutSize(item: Layout[number]) {
+  function getLayoutSize(item: Layout[number]): LayoutSize {
+    // 直接计算而非遍历，性能更好
+    const key = `${item.w}x${item.h}` as LayoutSize
+    if (key in layoutSizeMap) {
+      return key
+    }
+
+    // 只在不匹配时才遍历（极少情况）
     return (
       (Object.keys(layoutSizeMap) as LayoutSize[]).find((option) => {
         const size = layoutSizeMap[option]
