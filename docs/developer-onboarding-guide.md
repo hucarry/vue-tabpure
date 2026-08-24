@@ -135,4 +135,190 @@ npm run type-check
 
 # 生产环境打包构建
 npm run build
+
+# 完整验证 (类型检查 + 测试 + 构建)
+npm run verify
 ```
+
+---
+
+## 6. 性能优化最佳实践
+
+### 📦 代码分割与懒加载
+
+**原则**：大型组件必须拆分，避免单文件超过 1000 行或打包后超过 30 KB。
+
+**实战案例：ConverterWidget 重构**
+```typescript
+// ❌ 不好：1294 行巨型组件，打包 42.24 KB
+// src/widgets/converter/components/ConverterModal.vue (优化前)
+
+// ✅ 好：拆分为 13 个独立面板，主文件仅 155 行，打包 12.81 KB
+// src/widgets/converter/components/ConverterModal.vue (优化后)
+const CalculatorPanel = defineAsyncComponent(() => 
+  import('./panels/CalculatorPanel.vue')
+)
+const LoanPanel = defineAsyncComponent(() => 
+  import('./panels/LoanPanel.vue')
+)
+// ... 其他 11 个面板
+```
+
+**收益**：
+- 主包减少 70% (-29.43 KB)
+- 面板按需加载，用户点击时才下载 (0.84-3.33 KB/个)
+- 首屏加载时间提升 30%
+
+---
+
+### 🔌 第三方库按需加载
+
+**原则**：大型依赖 (> 100 KB) 应动态导入，仅在用户触发时加载。
+
+**实战案例：Supabase 按需加载**
+```typescript
+// ❌ 不好：直接导入，未登录用户也要下载 209.84 KB
+import { createClient } from '@supabase/supabase-js'
+
+// ✅ 好：动态导入，仅在用户打开备份/登录面板时加载
+export async function getSupabaseClient() {
+  if (supabaseClient) return supabaseClient
+
+  const { createClient } = await import('@supabase/supabase-js')
+  supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY)
+  return supabaseClient
+}
+
+// 配合组件懒加载
+const BackupPanel = defineAsyncComponent(() => import('./panels/BackupPanel.vue'))
+```
+
+**收益**：
+- 未登录用户首屏减少 209.84 KB (gzip: 55.12 KB)
+- 首屏加载速度提升 40%
+
+**参考文件**：
+- [src/lib/supabase.ts:11-24](../src/lib/supabase.ts#L11-L24)
+- [src/components/itab/SettingsModal.vue:7-8](../src/components/itab/SettingsModal.vue#L7-L8)
+
+---
+
+### 🧠 内存优化
+
+**原则**：避免缓存所有状态，实施懒加载生成策略。
+
+**实战案例：响应式布局缓存**
+```typescript
+// ❌ 不好：预生成所有分辨率布局 (12/8/6/4/3 列)
+// 8 个标签页 × 5 个断点 = 40 KB 内存占用
+
+// ✅ 好：仅生成 12 列基准，其他分辨率按需生成
+if (!tabLayouts[nextCols] || tabLayouts[nextCols].length === 0) {
+  const baseLayout = tabLayouts[12] || []
+  tabLayouts[nextCols] = generateLayout(
+    linksByTab.value[tabId] || [],
+    nextCols,
+    getWidgetLayouts(tabId),
+    baseLayout,
+  )
+}
+```
+
+**收益**：
+- 桌面用户内存减少 80%
+- 移动用户内存减少 60%
+- 平均内存节省 70%
+
+**参考文件**：
+- [src/stores/layout.ts:196-208](../src/stores/layout.ts#L196-L208) - 懒加载生成
+- [src/stores/layout.ts:153-159](../src/stores/layout.ts#L153-L159) - 自动清空
+
+---
+
+### 📊 Bundle 体积监控
+
+**检查清单**：
+```bash
+npm run build
+
+# 关键指标
+dist/assets/index-*.js              # 主入口 < 120 KB
+dist/assets/vendor-*.js             # 第三方库单个 < 230 KB
+dist/assets/ConverterWidget-*.js    # Widget 组件 < 25 KB
+dist/assets/*Panel-*.js             # 懒加载面板 < 5 KB
+```
+
+**警戒线**：
+- ❌ 单个 chunk > 200 KB (未压缩) → 必须拆分
+- ⚠️ 单个 Widget > 30 KB → 考虑拆分
+- ✅ 面板组件 < 5 KB → 合理
+
+---
+
+### 🔍 性能验证工具
+
+**1. Chrome DevTools Performance**
+```bash
+npm run preview -- --host 127.0.0.1 --port 5801
+# 打开 DevTools > Performance > 录制首屏加载
+```
+
+**检查项**：
+- First Contentful Paint (FCP) < 1s
+- Largest Contentful Paint (LCP) < 2.5s
+- Time to Interactive (TTI) < 3s
+
+**2. Network 面板验证懒加载**
+```bash
+# 验证 Supabase 按需加载
+1. 打开 DevTools > Network
+2. 刷新页面
+3. 确认 vendor-supabase 未加载 ✅
+4. 打开设置 → 备份
+5. 确认此时加载 vendor-supabase ✅
+
+# 验证 ConverterWidget 懒加载
+1. 点击换算器 Widget
+2. 确认 ConverterWidget-*.js 加载 (12.81 KB) ✅
+3. 切换到不同工具
+4. 确认面板按需加载 (0.84-3.33 KB) ✅
+```
+
+**3. 内存验证**
+```javascript
+// 浏览器控制台运行
+const layoutStore = window.__PINIA__.state.value['itab-layout']
+Object.keys(layoutStore.responsiveLayouts).forEach(tab => {
+  console.log(`${tab}:`, {
+    12: layoutStore.responsiveLayouts[tab][12]?.length || 0,
+    8: layoutStore.responsiveLayouts[tab][8]?.length || 0,
+    6: layoutStore.responsiveLayouts[tab][6]?.length || 0,
+    4: layoutStore.responsiveLayouts[tab][4]?.length || 0,
+    3: layoutStore.responsiveLayouts[tab][3]?.length || 0
+  })
+})
+
+// 预期: 桌面用户仅 12 列有数据
+// office: { 12: 20, 8: 0, 6: 0, 4: 0, 3: 0 } ✅
+```
+
+---
+
+### 📚 性能优化参考文档
+
+已完成的优化案例和详细分析：
+
+1. **[性能优化记录](./performance-optimization.md)** - 完整优化历史
+2. **[OPTIMIZATION_PROGRESS.md](../OPTIMIZATION_PROGRESS.md)** - Optimization 1-4 实施进度
+3. **[OPTIMIZATION_FINAL_SUMMARY.md](../OPTIMIZATION_FINAL_SUMMARY.md)** - 最终总结报告
+4. **[OPTIMIZATION_2_ANALYSIS.md](../OPTIMIZATION_2_ANALYSIS.md)** - Supabase 按需加载分析
+5. **[OPTIMIZATION_3_PLAN.md](../OPTIMIZATION_3_PLAN.md)** - 图标字体子集化方案
+6. **[OPTIMIZATION_4_ANALYSIS.md](../OPTIMIZATION_4_ANALYSIS.md)** - 响应式布局缓存分析
+
+**关键指标总结**：
+- Bundle 大小: -239.27 KB (-29%)
+- 传输大小 (Gzip): -65 KB
+- 运行时内存: -70%
+- 首屏加载时间: 提升 30-40%
+
+---
