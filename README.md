@@ -1,66 +1,195 @@
-# iTabLink Edge Extension
+# iTabLink
 
-iTabLink is a Vue 3 + Vite custom new tab page packaged as a Microsoft Edge extension.
+<div align="center">
 
-For handoff and long-term maintenance conventions, see [docs/maintenance-guide.md](docs/maintenance-guide.md).
+一个高度可定制的浏览器新标签页扩展，支持自定义图标、小组件和个性化配置。
 
-## Recommended IDE Setup
+[![Vue](https://img.shields.io/badge/Vue-3.5-4FC08D?logo=vue.js)](https://vuejs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-8.0-646CFF?logo=vite)](https://vitejs.dev/)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+</div>
 
-## Recommended Browser Setup
+## ✨ 特性
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+- 🎨 **自定义图标** - 支持多种图标样式和自定义快捷方式
+- 🧩 **丰富的小组件** - 22+ 实用小组件（天气、日历、番茄钟、翻译等）
+- 🎯 **多标签页管理** - 支持自定义标签分类管理图标
+- 🌈 **主题与壁纸** - 内置多种主题和壁纸配置
+- 💾 **云端同步** - 可选 Supabase 云端数据同步
+- ⚡ **高性能** - 优化后的构建体积和运行时性能
+- 🔧 **易于扩展** - 提供脚手架工具快速创建新组件
 
-## Type Support for `.vue` Imports in TS
+## 📦 快速开始
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+### 环境要求
 
-## Customize configuration
+- Node.js `^20.19.0 || >=22.12.0`
+- npm `>=9.0.0`
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+### 安装依赖
 
-## Project Setup
-
-```sh
+```bash
 npm install
 ```
 
-### Compile and Hot-Reload for Development
+### 开发模式
 
-```sh
+```bash
+# 启动开发服务器（在浏览器中预览）
 npm run dev
+
+# 构建扩展并监听文件变化（用于加载到浏览器扩展）
+npm run dev:ext
 ```
 
-### Build the Edge Extension
+### 生产构建
 
-```sh
+```bash
 npm run build
 ```
 
-The extension package is generated in `dist/`.
+构建产物位于 `dist/` 目录，可直接加载到 Edge/Chrome 浏览器。
 
-### Load in Microsoft Edge
+## 🔧 加载到浏览器
 
-1. Open `edge://extensions/`.
-2. Turn on Developer mode.
-3. Choose Load unpacked.
-4. Select this project's `dist` folder.
-5. Open a new tab to use iTabLink.
+### Microsoft Edge / Google Chrome
 
-### Run Unit Tests with [Vitest](https://vitest.dev/)
+1. 运行 `npm run build` 生成 `dist/` 目录
+2. 打开浏览器扩展管理页面
+   - Edge: `edge://extensions/`
+   - Chrome: `chrome://extensions/`
+3. 开启"开发者模式"
+4. 点击"加载已解压的扩展程序"
+5. 选择项目的 `dist/` 目录
 
-```sh
-npm run test:unit
+## 📖 文档
+
+- [开发指南](docs/development-guide.md) - 项目架构、技术栈和开发规范
+- [组件开发](docs/widget-development.md) - 如何创建新的小组件
+- [部署指南](docs/deployment.md) - 打包发布和版本管理
+- [配置说明](docs/configuration.md) - 环境变量和配置选项
+- [性能优化](docs/performance.md) - 性能优化最佳实践
+
+## 🎯 可用小组件
+
+项目内置 22+ 实用小组件：
+
+| 小组件 | 功能说明 |
+|--------|---------|
+| 天气 (weather) | 实时天气预报 |
+| 日历 (calendar) | 农历和节假日显示 |
+| 番茄钟 (pomodoro) | 专注计时工具 |
+| 待办 (todo) | 任务清单管理 |
+| 倒计时 (countdown) | 重要日期倒计时 |
+| 翻译 (translator) | 多语言翻译工具 |
+| 汇率 (converter) | 单位换算器 |
+| 书签 (bookmarks) | 书签管理 |
+| 剪贴板 (clipboard) | 剪贴板历史 |
+| 热榜 (hotlist) | 热门资讯聚合 |
+| 更多... | 查看 `src/widgets/` 目录 |
+
+## 🛠️ 技术栈
+
+- **框架**: Vue 3 (Composition API)
+- **语言**: TypeScript 6.0
+- **构建工具**: Vite 8.0
+- **状态管理**: Pinia 3.0
+- **CSS**: Tailwind CSS 4.0
+- **工具库**: VueUse, grid-layout-plus
+- **测试**: Vitest + Vue Test Utils
+- **云服务**: Supabase (可选)
+
+## 📂 项目结构
+
+```
+vue-itablink/
+├── public/              # 静态资源
+│   ├── manifest.json    # 浏览器扩展配置
+│   └── favicon.ico
+├── src/
+│   ├── components/      # 通用组件
+│   │   └── itab/       # 核心UI组件
+│   ├── composables/    # 组合式函数
+│   ├── stores/         # Pinia状态管理
+│   ├── widgets/        # 小组件目录
+│   ├── utils/          # 工具函数
+│   ├── types/          # TypeScript类型定义
+│   ├── styles/         # 全局样式
+│   ├── data/           # 静态数据
+│   ├── App.vue         # 根组件
+│   └── main.ts         # 入口文件
+├── scripts/            # 构建脚本
+│   └── create-widget.mjs  # 小组件脚手架
+├── docs/               # 项目文档
+├── vite.config.ts      # Vite配置
+├── tsconfig.json       # TypeScript配置
+└── package.json        # 项目依赖
 ```
 
-### Verify Before Handoff
+## 🚀 常用命令
 
-```sh
-npm run verify
+```bash
+# 开发
+npm run dev              # 启动开发服务器
+npm run dev:ext          # 构建扩展并监听变化
+
+# 构建
+npm run build            # 生产构建
+npm run preview          # 预览构建产物
+
+# 代码质量
+npm run type-check       # TypeScript类型检查
+npm run test:unit        # 运行单元测试
+npm run verify           # 完整验证（类型+测试+构建）
+npm run format           # 代码格式化
+
+# 工具
+npm run create-widget    # 创建新的小组件
 ```
+
+## 🔐 环境配置
+
+复制 `.env.example` 为 `.env` 并配置（可选）：
+
+```bash
+# Supabase 配置（用于云端同步功能）
+VITE_SUPABASE_URL=your_supabase_url
+VITE_SUPABASE_ANON_KEY=your_anon_key
+```
+
+> **注意**: 不配置 Supabase 不影响本地使用，所有数据会存储在浏览器本地。
+
+## 🤝 贡献指南
+
+欢迎贡献代码、报告问题或提出建议！
+
+1. Fork 本仓库
+2. 创建特性分支 (`git checkout -b feature/amazing-feature`)
+3. 提交更改 (`git commit -m 'feat: add amazing feature'`)
+4. 推送到分支 (`git push origin feature/amazing-feature`)
+5. 提交 Pull Request
+
+详见 [开发指南](docs/development-guide.md)。
+
+## 📝 许可证
+
+本项目采用 MIT 许可证 - 详见 [LICENSE](LICENSE) 文件。
+
+## 🙏 致谢
+
+- [Vue.js](https://vuejs.org/) - 渐进式 JavaScript 框架
+- [Vite](https://vitejs.dev/) - 下一代前端构建工具
+- [Tailwind CSS](https://tailwindcss.com/) - 实用优先的 CSS 框架
+- [grid-layout-plus](https://github.com/zcgzxg/grid-layout-plus) - 拖拽布局组件
+
+## 📮 联系方式
+
+如有问题或建议，欢迎提交 [Issue](../../issues)。
+
+---
+
+<div align="center">
+使用 ❤️ 和 Vue 构建
+</div>

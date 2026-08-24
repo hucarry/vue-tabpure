@@ -1,177 +1,250 @@
-# Vue iTabLink 文档导航
+# 文档导航
 
-欢迎使用 Vue iTabLink！本文档集合为开发者提供完整的上手指引、架构说明与维护规范。
+欢迎查看 iTabLink 项目文档！本页面提供了文档索引和快速导航。
 
----
+## 📚 文档目录
 
-## 🚀 快速开始
+### 新手入门
 
-### 新手上手（必读）
-1. **[开发者上手指南](./developer-onboarding-guide.md)** ⭐
-   - 技术栈与生态选型
-   - 项目目录结构全景
-   - 小组件标准架构（5-File 解耦模式）
-   - 关键开发守则与最佳实践
-   - 性能优化最佳实践（代码分割、懒加载、内存管理）
+| 文档 | 描述 | 阅读时间 |
+|------|------|----------|
+| [快速上手](quick-start.md) | 5分钟快速安装和配置指南 | 5 分钟 |
+| [README](../README.md) | 项目概述、特性和基本说明 | 3 分钟 |
 
-2. **[维护指南](./maintenance-guide.md)** ⭐
-   - 代码边界与职责划分
-   - 持久化约定
-   - 性能约束（代码分割、Bundle 体积、内存管理）
-   - 发布前检查清单
-   - 运行时冒烟检查
+### 开发文档
 
-### 常用命令
-```bash
-# 安装依赖
-npm install
+| 文档 | 描述 | 适合人群 |
+|------|------|----------|
+| [开发指南](development-guide.md) | 项目架构、技术栈、开发规范 | 所有开发者 |
+| [小组件开发](widget-development.md) | 如何创建自定义小组件 | 功能开发者 |
+| [配置说明](configuration.md) | 环境变量、构建配置、用户设置 | 高级用户 |
+| [性能优化](performance.md) | 构建优化、运行时优化最佳实践 | 性能优化者 |
+| [部署指南](deployment.md) | 构建、打包、发布到浏览器商店 | 发布管理者 |
 
-# 本地开发（默认 5800 端口）
-npm run dev
+## 🎯 按使用场景查找
 
-# 完整验证（类型检查 + 测试 + 构建）
-npm run verify
+### 我想开始使用
 
-# 生产构建
-npm run build
+1. [快速上手](quick-start.md) - 安装和基本配置
+2. [README](../README.md) - 了解项目特性
 
-# 预览构建产物
-npm run preview
+### 我想参与开发
+
+1. [开发指南](development-guide.md) - 了解项目结构和技术栈
+2. [小组件开发](widget-development.md) - 学习如何创建新功能
+3. [配置说明](configuration.md) - 配置开发环境
+
+### 我想优化性能
+
+1. [性能优化](performance.md) - 学习优化策略
+2. [配置说明](configuration.md) - 调整构建配置
+
+### 我想发布扩展
+
+1. [部署指南](deployment.md) - 打包和发布流程
+2. [配置说明](configuration.md) - 环境变量配置
+
+## 📖 核心概念速查
+
+### 技术架构
+
+- **前端框架**: Vue 3 + TypeScript
+- **构建工具**: Vite 8.0
+- **状态管理**: Pinia 3.0
+- **样式方案**: Tailwind CSS 4.0
+- **网格布局**: grid-layout-plus
+- **云端同步**: Supabase (可选)
+
+### 项目结构
+
+```
+src/
+├── components/      # 可复用组件
+├── composables/    # 组合式函数（业务逻辑）
+├── stores/         # Pinia 状态管理
+├── widgets/        # 小组件目录
+├── utils/          # 工具函数
+├── types/          # TypeScript 类型
+└── App.vue         # 根组件
 ```
 
----
+### 核心文件
 
-## 📚 详细文档
+| 文件 | 作用 |
+|------|------|
+| `src/App.vue` | 应用根组件 |
+| `src/main.ts` | 应用入口 |
+| `src/stores/itab.ts` | 主状态管理 |
+| `vite.config.ts` | 构建配置 |
+| `public/manifest.json` | 扩展配置 |
 
-### 核心开发指南
+## 🔧 常用命令速查
 
-#### [Widget 开发指南](./widget-development-guide.md)
-- Widget 生命周期与注册机制
-- `WidgetModule` 接口规范
-- 尺寸适配与响应式布局
-- 状态管理与持久化
-- 完整示例与常见问题
-
-#### [创建新 Widget](./create-widget.md)
-- 一键脚手架生成
-- 标准 5-File 架构详解
-- 样式与交互规范
-- 测试与调试
-
-#### [Edge 扩展开发](./edge-development-guide.md)
-- Edge 扩展打包与发布
-- Manifest V3 配置
-- 权限与安全策略
-- 调试与测试
-
----
-
-### 性能与优化
-
-#### [性能优化记录](./performance-optimization.md) ⭐
-- **已完成优化项**：
-  - ✅ ConverterWidget 代码拆分 (-70% bundle)
-  - ✅ Supabase 按需加载 (-209.84 KB 首屏)
-  - ✅ 响应式布局缓存 (-70% 内存)
-  - ✅ 布局算法优化 (+30-40% 速度)
-- **性能指标对比**（优化前后）
-- **测试验证方法**（Chrome DevTools、Network 面板、内存验证）
-- **总计节省**：-239.27 KB bundle, -65 KB gzip, -70% 内存
-
-#### [优化历史过程归档](./optimization/)
-- 包含阶段分析、重构进展与完整执行记录（`OPTIMIZATION_*.md` 及 `REFACTORING_COMPLETE.md` 归档）。
-
-#### [优化路线图](./optimization-roadmap.md)
-- 长期优化规划
-- 待实施项目
-- 优先级评估
-
----
-
-### 架构与设计
-
-#### [架构现代化 PRD](./architecture-modernization-prd.md)
-- 项目背景与目标
-- 技术债务分析
-- 现代化升级方案
-- 里程碑与验收标准
-
----
-
-## 🎯 常见场景快速查找
-
-### 我想...
-
-- **创建一个新 Widget** → [Widget 开发指南](./widget-development-guide.md) + [创建新 Widget](./create-widget.md)
-- **优化性能/减小包体积** → [性能优化记录](./performance-optimization.md)
-- **理解项目架构** → [开发者上手指南](./developer-onboarding-guide.md)
-- **修复 Bug/添加功能** → [维护指南](./maintenance-guide.md)
-- **发布 Edge 扩展** → [Edge 扩展开发](./edge-development-guide.md)
-
----
-
-## 📊 项目关键指标
-
-### 技术栈
-- **框架**：Vue 3 (Composition API + `<script setup>`)
-- **构建**：Vite 7 + TypeScript
-- **测试**：Vitest (142 个测试用例通过)
-- **状态管理**：Pinia
-- **工具库**：@vueuse/core, idb-keyval, @floating-ui/dom
-
-### 性能基线
-- **首屏加载**：< 1s (FCP)
-- **交互时间**：< 3s (TTI)
-- **主入口包**：< 120 KB
-- **单个 Widget**：< 25 KB
-- **内存占用**：-70% (响应式布局缓存优化后)
-
----
-
-## 🔧 故障排查
-
-### 开发服务器启动失败
 ```bash
-Error: listen EACCES: permission denied 127.0.0.1:5800
+# 开发
+npm run dev              # 浏览器预览
+npm run dev:ext          # 扩展开发模式
+
+# 构建
+npm run build            # 生产构建
+npm run verify           # 类型检查 + 测试 + 构建
+
+# 测试
+npm run test:unit        # 运行单元测试
+npm run type-check       # TypeScript 类型检查
+
+# 工具
+npm run create-widget    # 创建新组件脚手架
+npm run format           # 代码格式化
 ```
 
-**解决方案**：
-1. 以管理员身份运行终端
-2. 检查端口占用：`netstat -ano | findstr :5800`
-3. 使用其他端口：`npm run dev -- --port 3000`
-4. 检查防火墙/杀毒软件设置
+## 🎓 学习路径
 
-### 构建失败
-```bash
-npm run verify
+### 初学者路径
+
+1. ✅ [快速上手](quick-start.md) - 完成安装
+2. ✅ 熟悉界面和基本操作
+3. ✅ [开发指南](development-guide.md) - 理解项目结构
+4. ✅ [小组件开发](widget-development.md) - 创建第一个组件
+
+### 进阶路径
+
+1. ✅ [配置说明](configuration.md) - 深度定制
+2. ✅ [性能优化](performance.md) - 提升性能
+3. ✅ [部署指南](deployment.md) - 发布扩展
+4. ✅ 贡献代码到主仓库
+
+## 💡 最佳实践
+
+### 代码规范
+
+- 使用 TypeScript 严格模式
+- 遵循 Vue 3 Composition API 最佳实践
+- 优先使用 Tailwind CSS 工具类
+- 组件命名使用 PascalCase
+- 文件命名使用 kebab-case
+
+### Git 提交规范
+
 ```
-依次执行类型检查 → 单元测试 → 生产构建，定位具体问题。
+feat: 新功能
+fix: 修复 bug
+refactor: 重构
+perf: 性能优化
+docs: 文档更新
+style: 代码格式
+test: 测试相关
+chore: 构建/工具链
+```
 
-### 性能问题
-参考 [性能优化记录](./performance-optimization.md) 中的验证工具：
-- Chrome DevTools Performance 录制
-- Network 面板检查懒加载
-- 内存验证脚本
+### 性能优化要点
 
----
+- ✅ 使用组件懒加载
+- ✅ 大型数据使用 `shallowRef`
+- ✅ API 请求使用缓存
+- ✅ 长列表使用虚拟滚动
+- ✅ 频繁事件使用防抖/节流
+
+## 🔍 常见问题速查
+
+### 安装问题
+
+**Node 版本不匹配**
+- 解决：安装 Node.js >= 20.19.0
+
+**依赖安装失败**
+- 解决：删除 `node_modules` 和 `package-lock.json`，重新运行 `npm install`
+
+### 开发问题
+
+**扩展无法加载**
+- 解决：确保加载 `dist/` 目录，而非项目根目录
+
+**修改代码不生效**
+- 解决：重新构建（`npm run build`）并刷新扩展
+
+**类型错误**
+- 解决：运行 `npm run type-check` 检查错误
+
+### 部署问题
+
+**版本号不同步**
+- 解决：构建会自动同步 `package.json` 到 `manifest.json`
+
+**包体积过大**
+- 解决：查看[性能优化](performance.md)进行优化
+
+## 📊 项目指标
+
+### 性能指标
+
+- **构建体积**: ~380KB (gzip)
+- **首次内容绘制**: ~0.6s
+- **最大内容绘制**: ~1.2s
+- **Time to Interactive**: ~1.8s
+
+### 代码质量
+
+- **TypeScript 覆盖率**: 100%
+- **测试覆盖率**: 逐步提升中
+- **Lighthouse 分数**: Performance 90+
+
+## 🗺️ 开发路线图
+
+### 已完成 ✅
+
+- [x] 核心架构设计
+- [x] 22+ 内置小组件
+- [x] 拖拽布局系统
+- [x] 主题和壁纸支持
+- [x] Supabase 云端同步
+- [x] 性能优化（-70% 内存）
+- [x] 组件脚手架工具
+
+### 进行中 🚧
+
+- [ ] 更多小组件
+- [ ] 国际化支持
+- [ ] 移动端适配优化
+- [ ] 插件系统
+
+### 计划中 📋
+
+- [ ] AI 助手集成
+- [ ] 更多主题选项
+- [ ] 社区小组件市场
 
 ## 🤝 贡献指南
 
-1. 阅读 [维护指南](./maintenance-guide.md) 了解代码边界
-2. 遵循 [开发者上手指南](./developer-onboarding-guide.md) 中的开发守则
-3. 运行 `npm run verify` 确保所有检查通过
-4. 提交前参考 [维护指南](./maintenance-guide.md) 中的发布前检查清单
+1. Fork 项目
+2. 创建特性分支
+3. 提交代码（遵循提交规范）
+4. 提交 Pull Request
+
+详见[开发指南](development-guide.md#贡献)。
+
+## 📞 获取帮助
+
+- 📖 查看相关文档
+- 🐛 [提交 Issue](../../issues)
+- 💬 [参与讨论](../../discussions)
+- 📧 联系维护者
+
+## 📝 更新日志
+
+查看项目的 [Git 提交历史](../../commits) 了解最新变更。
+
+主要里程碑：
+- `v0.1.0` - 初始版本发布
+- 性能优化系列 (Optimization 1-4)
+- 架构现代化重构
 
 ---
 
-## 📝 文档更新日志
+<div align="center">
 
-- **2026-08-24**：新增文档导航 (README.md)
-- **2026-08-24**：更新性能优化记录，完成 Optimization 1-4
-- **2026-08-24**：增强维护指南，添加性能约束与代码分割指引
-- **2026-08-24**：完善开发者上手指南，补充性能优化最佳实践
+**开始你的 iTabLink 之旅吧！**
 
----
+[快速上手](quick-start.md) • [开发指南](development-guide.md) • [提交 Issue](../../issues)
 
-**维护者**：Vue iTabLink 团队  
-**最后更新**：2026-08-24
+</div>

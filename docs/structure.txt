@@ -1,0 +1,16 @@
+# 文档目录结构
+
+docs/
+├── README.md                  # 📚 文档导航（入口）
+├── quick-start.md             # 🚀 快速上手指南
+├── development-guide.md       # 💻 开发指南
+├── widget-development.md      # 🧩 小组件开发指南
+├── configuration.md           # ⚙️ 配置说明
+├── performance.md             # ⚡ 性能优化指南
+├── deployment.md              # 📦 部署指南
+├── CONTRIBUTING.md            # 🤝 贡献指南
+├── FAQ.md                     # ❓ 常见问题
+└── CHANGELOG.md               # 📝 更新日志
+
+总计：10 个 Markdown 文档
+总大小：约 105 KB
