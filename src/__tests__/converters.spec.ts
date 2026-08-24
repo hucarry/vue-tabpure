@@ -25,13 +25,22 @@ describe('Converter Calculation Modules', () => {
       expect(evaluateExpression('3×4')).toBe('12')
       expect(evaluateExpression('20÷4')).toBe('5')
       expect(evaluateExpression('100%')).toBe('1')
+      expect(evaluateExpression('50%')).toBe('0.5')
       expect(evaluateExpression('(2+3)×4')).toBe('20')
+      expect(evaluateExpression('2+3*4')).toBe('14')
+      expect(evaluateExpression('-5+8')).toBe('3')
+      expect(evaluateExpression('3.5*2')).toBe('7')
+      expect(evaluateExpression('100*20%')).toBe('20')
     })
 
     it('handles invalid or malicious expressions gracefully', () => {
       expect(evaluateExpression('1/0')).toBe('错误')
       expect(evaluateExpression('alert(1)')).toBe('错误')
       expect(evaluateExpression('abc+123')).toBe('错误')
+      expect(evaluateExpression('(1+2')).toBe('错误')
+      expect(evaluateExpression('1.2.3+4')).toBe('错误')
+      expect(evaluateExpression('1+*2')).toBe('错误')
+      expect(evaluateExpression('')).toBe('0')
     })
   })
 

@@ -219,6 +219,20 @@ export async function getBackupStatus(): Promise<BackupStatus | null> {
   return data ? { updatedAt: data.updated_at as string } : null
 }
 
+export async function deleteCloudBackup() {
+  const client = await requireSupabase()
+  const user = await getCurrentUser()
+  if (!user) {
+    throw new Error('请先登录')
+  }
+
+  const { error } = await client.from(backupTable).delete().eq('user_id', user.id)
+
+  if (error) {
+    throw error
+  }
+}
+
 export async function exportBackupFile() {
   const payload = await collectBackupData()
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })

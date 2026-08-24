@@ -21,3 +21,8 @@ create policy "users can update own backup"
 on user_backups for update
 using (auth.uid() = user_id)
 with check (auth.uid() = user_id);
+
+drop policy if exists "users can delete own backup" on user_backups;
+create policy "users can delete own backup"
+on user_backups for delete
+using (auth.uid() = user_id);

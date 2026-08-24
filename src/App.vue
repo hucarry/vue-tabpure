@@ -17,6 +17,7 @@ import { useWallpaper } from './composables/useWallpaper'
 import { useGlobalShortcuts } from './composables/useGlobalShortcuts'
 import { useTheme } from './composables/useTheme'
 import { useItabStore } from './stores/itab'
+import { safeOpenUrl } from './utils/url'
 import { GridItem, GridLayout, type Layout } from 'grid-layout-plus'
 import type { LayoutSize, TabId } from './types/itab'
 import type { WidgetId } from './types/itab'
@@ -139,7 +140,7 @@ function handleOpenTab() {
   if (!contextMenu.value) return
   const link = getAppLink(contextMenu.value.itemId)
   if (link && link.url) {
-    window.open(link.url, '_blank', 'noopener,noreferrer')
+    safeOpenUrl(link.url, '_blank')
   }
   closeLayoutMenu()
 }

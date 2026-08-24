@@ -2,6 +2,7 @@
 import { computed, shallowRef } from 'vue'
 import type { AppLink } from '../../types/itab'
 import { useItabStore } from '../../stores/itab'
+import { safeOpenUrl } from '../../utils/url'
 
 const itabStore = useItabStore()
 
@@ -110,11 +111,7 @@ function openLink(event: MouseEvent) {
     return
   }
 
-  window.open(
-    targetUrl.value,
-    itabStore.settings.newTabIcon ? '_blank' : '_self',
-    'noopener,noreferrer',
-  )
+  safeOpenUrl(targetUrl.value, itabStore.settings.newTabIcon ? '_blank' : '_self')
 }
 
 const emit = defineEmits<{

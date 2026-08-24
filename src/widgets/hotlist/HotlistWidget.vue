@@ -6,6 +6,7 @@ import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import { useHotlistEngine } from './composables/useHotlistEngine'
 import type { HotItem } from './types'
 import HotlistDrawer from './components/HotlistDrawer.vue'
+import { safeOpenUrl } from '../../utils/url'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -37,7 +38,7 @@ const popupItem = ref<HotItem | null>(null)
 function handleItemClick(index: number, url?: string) {
   selectedIndex.value = index
   if (props.layoutSize !== '2x4' && url) {
-    window.open(url, '_blank')
+    safeOpenUrl(url, '_blank')
   }
 }
 
@@ -48,7 +49,7 @@ function handleOpenPopup(item: HotItem) {
 
 function handleSearch(item: HotItem) {
   if (!item.url) return
-  window.open(item.url, '_blank')
+  safeOpenUrl(item.url, '_blank')
 }
 </script>
 

@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, onUnmounted, shallowRef } from 'vue'
 import solarLunar from 'solarlunar'
 import { useItabStore } from '../../stores/itab'
+import { safeOpenUrl } from '../../utils/url'
 import baiduLogo from '../../assets/search-engines/baidu.svg'
 import bingLogo from '../../assets/search-engines/bing.svg'
 import duckDuckGoLogo from '../../assets/search-engines/duckduckgo.svg'
@@ -152,7 +153,7 @@ function handleSearch() {
   isEngineMenuOpen.value = false
   const encodedQuery = encodeURIComponent(searchQuery.value.trim())
   const searchUrl = selectedSearchEngine.value.buildUrl(encodedQuery)
-  window.open(searchUrl, itabStore.settings.newTabSearch ? '_blank' : '_self')
+  safeOpenUrl(searchUrl, itabStore.settings.newTabSearch ? '_blank' : '_self')
 }
 
 function toggleEngineMenu() {

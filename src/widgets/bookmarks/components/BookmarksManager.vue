@@ -4,6 +4,7 @@ import WidgetPanel from '../../../components/itab/WidgetPanel.vue'
 import WidgetEmpty from '../../../components/itab/WidgetEmpty.vue'
 import { useItabStore } from '../../../stores/itab'
 import { createUniqueId } from '../../../utils/id'
+import { safeOpenUrl } from '../../../utils/url'
 
 interface BookmarkFolder {
   id: string
@@ -108,7 +109,7 @@ function getFavicon(url: string) {
 }
 
 function openBookmark(url: string) {
-  window.open(url, '_blank')
+  safeOpenUrl(url, '_blank')
 }
 
 // Add/Edit Bookmarks
