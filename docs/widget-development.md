@@ -46,48 +46,85 @@ src/widgets/myclock/
 ├── MyclockWidget.vue        # 主组件
 ├── types.ts                 # TypeScript 类型定义
 ├── composables/             # 组合式函数目录
-│   └── useMyclockData.ts   # 数据管理逻辑
-└── components/              # 子组件目录
-    └── MyclockModal.vue    # 弹窗组件（可选）
+│   └── useMyclockEngine.ts  # 数据引擎
+├── components/              # 子组件目录
+│   └── MyclockModal.vue     # 弹窗组件
+└── index.ts                 # 自动注册入口
 ```
 
 ## 小组件结构
 
 ### 1. 主组件 (`<Widget>Widget.vue`)
 
-小组件的主入口文件，负责渲染和交互逻辑。
+小组件的主入口文件，使用 `WidgetShell` 与 `WidgetLayout` 自动响应 5 种标准尺寸：
 
 ```vue
 <script setup lang="ts">
-import { useMyclockData } from './composables/useMyclockData'
-import type { MyclockSettings } from './types'
+import { ref } from 'vue'
+import type { LayoutSize } from '../../types/itab'
+import WidgetShell from '../../components/itab/WidgetShell.vue'
+import WidgetLayout from '../../components/itab/WidgetLayout.vue'
+import { useMyclockEngine } from './composables/useMyclockEngine'
+import MyclockModal from './components/MyclockModal.vue'
 
-// 接收设置 props
-interface Props {
-  settings?: MyclockSettings
+const props = defineProps<{
+  layoutSize: LayoutSize
+  widgetId?: string
+}>()
+
+const title = '我的时钟'
+const showDetail = ref(false)
+
+const engine = useMyclockEngine(props.widgetId)
+const { items, count } = engine
+
+function handleClick(size: LayoutSize) {
+  // 点击事件（WidgetShell 已自动过滤拖拽微小位移）
 }
-
-const props = withDefaults(defineProps<Props>(), {
-  settings: () => ({ enabled: true, themeColor: '#3B82F6' })
-})
-
-// 使用 composable 管理数据
-const { items, addItem, removeItem, isLoading } = useMyclockData()
 </script>
 
 <template>
-  <div class="myclock-widget">
-    <!-- 小组件内容 -->
-    <div v-if="isLoading">加载中...</div>
-    <div v-else>
-      <!-- 渲染逻辑 -->
+  <WidgetShell
+    :layout-size="layoutSize"
+    :title="title"
+    @click="handleClick(layoutSize)"
+    @dblclick="showDetail = true"
+  >
+    <div class="widget-content-body">
+      <WidgetLayout :layout-size="layoutSize">
+        <template #1x1>
+          <!-- 1x1 布局 -->
+        </template>
+        <template #1x2>
+          <!-- 1x2 布局 -->
+        </template>
+        <template #2x1>
+          <!-- 2x1 布局 -->
+        </template>
+        <template #2x2>
+          <!-- 2x2 布局 -->
+        </template>
+        <template #2x4>
+          <!-- 2x4 布局 -->
+        </template>
+      </WidgetLayout>
     </div>
-  </div>
+
+    <!-- 弹窗详情管理 -->
+    <MyclockModal
+      v-if="showDetail"
+      v-model:show="showDetail"
+      :engine="engine"
+    />
+  </WidgetShell>
 </template>
 
 <style scoped>
-.myclock-widget {
-  /* 样式 */
+.widget-content-body {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  box-sizing: border-box;
 }
 </style>
 ```
@@ -97,164 +134,98 @@ const { items, addItem, removeItem, isLoading } = useMyclockData()
 定义小组件相关的 TypeScript 类型：
 
 ```typescript
-// 数据项类型
 export interface MyclockItem {
   id: string
   title: string
   createdAt: number
 }
 
-// 设置类型
 export interface MyclockSettings {
   enabled: boolean
   themeColor: string
-  // 添加更多设置项
 }
 ```
 
-### 3. Composable (`composables/use<Widget>Data.ts`)
+### 3. Composable (`composables/use<Widget>Engine.ts`)
 
-封装业务逻辑和状态管理：
+使用 `useWidgetStorage` 自动实现持久化存储与多实例状态隔离：
 
 ```typescript
-import { ref, onMounted } from 'vue'
+import { computed } from 'vue'
+import { useWidgetStorage } from '../../../composables/useWidgetStorage'
 import type { MyclockItem } from '../types'
 
-const STORAGE_KEY = 'myclock_items'
+export function useMyclockEngine(widgetId?: string) {
+  const items = useWidgetStorage<MyclockItem[]>('itab-myclock-items', [], {
+    widgetId,
+    debounce: 300,
+  })
 
-export function useMyclockData() {
-  const items = ref<MyclockItem[]>([])
-  const isLoading = ref(true)
+  const count = computed(() => items.value.length)
 
-  // 加载数据
-  async function loadItems() {
-    try {
-      const result = await chrome.storage.local.get(STORAGE_KEY)
-      items.value = result[STORAGE_KEY] || []
-    } catch (error) {
-      console.error('Failed to load items:', error)
-    } finally {
-      isLoading.value = false
-    }
+  function addItem(title: string) {
+    if (!title.trim()) return
+    items.value.push({
+      id: String(Date.now()),
+      title: title.trim(),
+      createdAt: Date.now(),
+    })
   }
 
-  // 保存数据
-  async function saveItems() {
-    try {
-      await chrome.storage.local.set({ [STORAGE_KEY]: items.value })
-    } catch (error) {
-      console.error('Failed to save items:', error)
-    }
-  }
-
-  // 添加项目
-  function addItem(item: Omit<MyclockItem, 'id' | 'createdAt'>) {
-    const newItem: MyclockItem = {
-      ...item,
-      id: Date.now().toString(),
-      createdAt: Date.now()
-    }
-    items.value.push(newItem)
-    saveItems()
-  }
-
-  // 删除项目
   function removeItem(id: string) {
-    items.value = items.value.filter(item => item.id !== id)
-    saveItems()
+    items.value = items.value.filter((item) => item.id !== id)
   }
-
-  onMounted(loadItems)
 
   return {
     items,
-    isLoading,
+    count,
     addItem,
-    removeItem
+    removeItem,
   }
 }
 ```
 
-### 4. 子组件 (`components/`)
+### 4. 自动注册机制 (`index.ts`)
 
-可选的子组件，如弹窗、面板等：
+项目基于 Vite 的 `import.meta.glob` 实现了**零配置自动插件发现**。脚手架生成的 `index.ts` 会被系统自动扫描注册，无需手动修改任何核心路由或配置文件：
 
-```vue
-<!-- components/MyclockModal.vue -->
-<script setup lang="ts">
-interface Props {
-  isOpen: boolean
-}
+```typescript
+import { defineAsyncComponent } from 'vue'
+import type { WidgetModule } from '../types'
 
-interface Emits {
-  (e: 'close'): void
-  (e: 'submit', data: any): void
-}
+const MyclockWidget = defineAsyncComponent(() => import('./MyclockWidget.vue'))
 
-const props = defineProps<Props>()
-const emit = defineEmits<Emits>()
-</script>
-
-<template>
-  <div v-if="isOpen" class="modal-overlay" @click.self="emit('close')">
-    <div class="modal-content">
-      <!-- 弹窗内容 -->
-    </div>
-  </div>
-</template>
+export default {
+  id: 'component:myclock',
+  title: '我的时钟',
+  description: '快速开发生成的我的时钟小组件',
+  icon: 'schedule',
+  defaultSize: '2x2',
+  defaultTabs: ['office'],
+  component: MyclockWidget,
+} satisfies WidgetModule
 ```
 
 ## 开发流程
 
-### 步骤 1: 注册小组件
+### 步骤 1: 使用脚手架一键生成
 
-在 `src/data/itab.ts` 或相应的注册文件中添加小组件定义：
+运行脚手架命令生成完整规范代码：
 
-```typescript
-import type { WidgetDefinition } from '../types/itab'
-
-export const widgetDefinitions: WidgetDefinition[] = [
-  // ... 其他小组件
-  {
-    id: 'component:myclock',
-    title: '我的时钟',
-    description: '一个自定义的时钟小组件',
-    icon: 'schedule',
-    defaultSize: '1x1',
-    defaultTabs: ['office', 'favorite']
-  }
-]
+```bash
+npm run create-widget <widget-id> [title] [icon]
 ```
 
-### 步骤 2: 组件懒加载注册
-
-在 `src/composables/useGridItems.ts` 中添加懒加载映射：
-
-```typescript
-function getWidgetComponent(widgetId: WidgetId) {
-  const componentMap: Record<string, () => Promise<any>> = {
-    'component:weather': () => import('@/widgets/weather/WeatherWidget.vue'),
-    'component:calendar': () => import('@/widgets/calendar/CalendarWidget.vue'),
-    // 添加你的小组件
-    'component:myclock': () => import('@/widgets/myclock/MyclockWidget.vue'),
-  }
-  
-  return componentMap[widgetId] || null
-}
-```
-
-### 步骤 3: 开发和测试
+### 步骤 2: 启动开发与实时预览
 
 1. 启动开发服务器：
    ```bash
    npm run dev
    ```
 
-2. 在浏览器中访问 `http://localhost:3000`
+2. 打开新标签页，在抽屉的「添加小组件」中即可看到刚刚生成的组件。
 
-3. 在设置面板中启用你的小组件
-
-4. 测试各种尺寸和状态
+3. 测试 5 种布局尺寸（`1x1`、`1x2`、`2x1`、`2x2`、`2x4`）。
 
 ### 步骤 4: 编写单元测试
 

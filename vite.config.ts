@@ -33,7 +33,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     vue(),
     vueDevTools(),
-    removeConsolePlugin(),
+    removeConsolePlugin(mode === 'production'),
     syncManifestVersionPlugin(),
   ],
   server: {

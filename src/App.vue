@@ -270,6 +270,8 @@ function toggleSimpleMode() {
               '--grid-row-gap': `${itabStore.settings.syncSpacing ? itabStore.settings.iconSpacing : officeGridGap}px`,
               '--col-num': colNum,
               '--icon-unit-size': `${itabStore.settings.iconSize}px`,
+              '--app-icon-name-color': itabStore.settings.iconNameColor,
+              '--app-icon-text-size': `${itabStore.settings.iconTextSize}px`,
             }"
             :is-bounded="true"
             :is-draggable="true"

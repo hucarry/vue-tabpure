@@ -76,19 +76,12 @@ export function useGridItems(store: GridItemsStore) {
   }
 
   function getLayoutSize(item: Layout[number]): LayoutSize {
-    // 直接计算而非遍历，性能更好
-    const key = `${item.w}x${item.h}` as LayoutSize
-    if (key in layoutSizeMap) {
-      return key
+    for (const [key, size] of Object.entries(layoutSizeMap) as [LayoutSize, { w: number; h: number }][]) {
+      if (size.w === item.w && size.h === item.h) {
+        return key
+      }
     }
-
-    // 只在不匹配时才遍历（极少情况）
-    return (
-      (Object.keys(layoutSizeMap) as LayoutSize[]).find((option) => {
-        const size = layoutSizeMap[option]
-        return size.w === item.w && size.h === item.h
-      }) ?? '1x1'
-    )
+    return '1x1'
   }
 
   return {

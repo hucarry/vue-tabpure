@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { isSafeUrl, safeOpenUrl } from '../utils/url'
+import { isSafeUrl, normalizeSafeUrl, safeOpenUrl } from '../utils/url'
 
 describe('url utility', () => {
   beforeEach(() => {
@@ -27,7 +27,14 @@ describe('url utility', () => {
   it('opens safe url with window.open and noopener,noreferrer', () => {
     const openSpy = vi.spyOn(window, 'open').mockReturnValue({} as Window)
     safeOpenUrl('https://example.com', '_blank')
-    expect(openSpy).toHaveBeenCalledWith('https://example.com', '_blank', 'noopener,noreferrer')
+    expect(openSpy).toHaveBeenCalledWith('https://example.com/', '_blank', 'noopener,noreferrer')
+  })
+
+  it('opens protocol-relative URLs with a normalized https URL', () => {
+    expect(normalizeSafeUrl('//example.com/path')).toBe('https://example.com/path')
+    const openSpy = vi.spyOn(window, 'open').mockReturnValue({} as Window)
+    safeOpenUrl('//example.com/path')
+    expect(openSpy).toHaveBeenCalledWith('https://example.com/path', '_blank', 'noopener,noreferrer')
   })
 
   it('blocks opening dangerous url and does not call window.open', () => {

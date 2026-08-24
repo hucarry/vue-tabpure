@@ -115,4 +115,31 @@ describe('storageAdapter', () => {
       'itab-sync-meta:itab-settings': { updatedAt: localUpdatedAt },
     })
   })
+
+  it('preserves pre-sync local data when local metadata is missing', async () => {
+    const set = vi.fn().mockResolvedValue(undefined)
+    localStorage.setItem('itab-settings', '{"showSearch":true}')
+    Object.defineProperty(globalThis, 'chrome', {
+      configurable: true,
+      value: {
+        storage: {
+          local: {
+            get: vi.fn().mockResolvedValue({
+              'itab-settings': '{"showSearch":false}',
+              'itab-sync-meta:itab-settings': { updatedAt: Date.now() + 1000 },
+            }),
+            set,
+          },
+        },
+      },
+    })
+
+    await hydrateStorageFromExtension()
+
+    expect(getStorageItem('itab-settings')).toBe('{"showSearch":true}')
+    expect(set).toHaveBeenCalledWith({
+      'itab-settings': '{"showSearch":true}',
+      'itab-sync-meta:itab-settings': { updatedAt: Date.now() },
+    })
+  })
 })

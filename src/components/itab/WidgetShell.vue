@@ -142,12 +142,13 @@ const {
   bottom: auto !important;
   right: auto !important;
   text-align: center !important;
-  font-size: 11px !important;
-  font-weight: bold !important;
-  color: var(--app-text-secondary) !important;
+  font-size: var(--app-icon-text-size, 11.2px) !important;
+  font-weight: 700 !important;
+  color: var(--app-icon-name-color, rgba(255, 255, 255, 0.92)) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6) !important;
   white-space: nowrap !important;
   pointer-events: none !important;
-  line-height: 16px !important;
+  line-height: 17.6px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;

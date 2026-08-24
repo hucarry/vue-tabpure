@@ -34,14 +34,14 @@ function readLocalUpdatedAt(key: string) {
   try {
     const raw = localStorage.getItem(getSyncMetaKey(key))
     if (!raw) {
-      return 0
+      return null
     }
     const parsed = JSON.parse(raw) as { updatedAt?: unknown }
     return typeof parsed.updatedAt === 'number' && Number.isFinite(parsed.updatedAt)
       ? parsed.updatedAt
-      : 0
+      : null
   } catch {
-    return 0
+    return null
   }
 }
 
@@ -55,10 +55,10 @@ function writeLocalUpdatedAt(key: string, updatedAt: number) {
 
 function readRemoteUpdatedAt(value: unknown) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    return 0
+    return null
   }
   const updatedAt = (value as { updatedAt?: unknown }).updatedAt
-  return typeof updatedAt === 'number' && Number.isFinite(updatedAt) ? updatedAt : 0
+  return typeof updatedAt === 'number' && Number.isFinite(updatedAt) ? updatedAt : null
 }
 
 export function getStorageItem(key: string): string | null {
@@ -172,19 +172,29 @@ export async function hydrateStorageFromExtension() {
       const localValue = getStorageItem(key)
       const localUpdatedAt = readLocalUpdatedAt(key)
 
-      if (localValue !== null && localUpdatedAt > remoteUpdatedAt) {
+      // A pre-sync local value has no reliable timestamp. Preserve it instead
+      // of silently replacing user data with an unknown-age extension value.
+      const shouldKeepLocal =
+        localValue !== null &&
+        (localUpdatedAt === null || remoteUpdatedAt === null || localUpdatedAt > remoteUpdatedAt)
+
+      if (shouldKeepLocal) {
+        const updatedAt = localUpdatedAt ?? Date.now()
         void extensionStorage
           .set({
             [key]: localValue,
-            [getSyncMetaKey(key)]: { updatedAt: localUpdatedAt },
+            [getSyncMetaKey(key)]: { updatedAt },
           })
           .catch(() => undefined)
+        if (localUpdatedAt === null) {
+          writeLocalUpdatedAt(key, updatedAt)
+        }
         return
       }
 
       try {
         localStorage.setItem(key, value)
-        if (remoteUpdatedAt > 0) {
+        if (remoteUpdatedAt !== null) {
           writeLocalUpdatedAt(key, remoteUpdatedAt)
         }
       } catch {

@@ -139,11 +139,23 @@ const showDetail = ref(false)
 
 const engine = use${pascalCase}Engine(props.widgetId)
 const { items, count } = engine
+
+function handleClick(size: LayoutSize) {
+  // 可根据尺寸处理主磁贴点击事件
+  if (size === '1x1') {
+    // 1x1 触发轻量动作
+  }
+}
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="title" @dblclick="showDetail = true">
-    <div class="w-full h-full p-3 select-none flex items-center justify-center text-slate-100">
+  <WidgetShell
+    :layout-size="layoutSize"
+    :title="title"
+    @click="handleClick(layoutSize)"
+    @dblclick="showDetail = true"
+  >
+    <div class="widget-content-body w-full h-full p-3 select-none flex items-center justify-center text-slate-100">
       <WidgetLayout :layout-size="layoutSize">
         <!-- 1x1 布局 -->
         <template #1x1>
@@ -184,6 +196,7 @@ const { items, count } = engine
               <button
                 class="bg-transparent border-0 text-slate-400 hover:text-white cursor-pointer"
                 type="button"
+                title="设置详情"
                 @click.stop="showDetail = true"
               >
                 <span class="material-symbols-outlined text-base">settings</span>
@@ -216,6 +229,10 @@ const { items, count } = engine
 </template>
 
 <style scoped>
+.widget-content-body {
+  border-radius: inherit;
+  box-sizing: border-box;
+}
 .w-full { width: 100%; }
 .h-full { height: 100%; }
 .select-none { user-select: none; }
