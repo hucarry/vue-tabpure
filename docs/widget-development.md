@@ -21,6 +21,8 @@
 npm run create-widget <widget-id> [title] [icon]
 ```
 
+组件 ID 使用小写 kebab-case，例如 `my-clock`。必须以小写字母开头，只包含小写字母、数字和单个连字符。该 ID 会用于目录名、组件注册 ID 和默认存储键，发布后应保持稳定。组件注册 ID 的格式为 `component:<widget-id>`。
+
 **参数说明**:
 
 - `widget-id` (必需): 小组件的唯一标识符，使用 kebab-case（如 `my-widget`）
@@ -264,45 +266,41 @@ npm run test:unit
 
 ```typescript
 interface WidgetProps {
-  settings?: WidgetSettings  // 用户配置的设置
-  size?: LayoutSize          // 当前布局尺寸
+  layoutSize: LayoutSize     // 当前布局尺寸
+  widgetId?: string          // 当前组件实例 ID
 }
 ```
 
 ### 数据持久化
 
-#### Chrome Storage API
+#### 项目存储封装
+
+普通小组件优先使用 `useWidgetStorage`。它提供响应式数据、自动持久化、按实例隔离和 schema 迁移，并在 IndexedDB 不可用时回退到本地存储。默认使用 `localStorage`。大数据可显式选择 IndexedDB 驱动。
 
 ```typescript
-// 保存数据
-await chrome.storage.local.set({ key: value })
+import { useWidgetStorage } from '@/composables/useWidgetStorage'
 
-// 读取数据
-const result = await chrome.storage.local.get('key')
-const value = result.key
+const settings = useWidgetStorage('itab-my-widget-settings', { theme: 'system' }, {
+  widgetId,
+  debounce: 300,
+})
 
-// 监听变化
-chrome.storage.onChanged.addListener((changes, namespace) => {
-  if (namespace === 'local' && changes.key) {
-    console.log('Value changed:', changes.key.newValue)
-  }
+const largeHistory = useWidgetStorage('itab-my-widget-history', [], {
+  widgetId,
+  driver: 'indexedDB',
+  debounce: 500,
 })
 ```
 
+`widgetId` 默认会把数据按组件实例隔离。若配置 `scope: 'global'`，同一存储键会被该组件的所有实例共享。只有需要直接监听扩展存储变化等底层能力时才使用 `chrome.storage.local`，并提供非扩展环境下的回退处理。
+
+存储键应以 `itab-`、`itab:` 或 `pomodoro-` 开头，才能纳入项目的备份和扩展存储同步范围。需要数据迁移时，在 `src/utils/schemaRegistry.ts` 使用 `useWidgetStorage` 的基础键注册迁移函数。当前 `version` 字段是登记信息，代码尚未持久化每个键已执行的迁移版本，迁移函数会在读取数据时运行，因此应保持幂等，并同时兼容旧数据和已迁移数据。迁移必须避免把无效或旧格式数据静默替换成默认值。
+
 #### IndexedDB (大数据存储)
 
-```typescript
-import { get, set, del } from 'idb-keyval'
+通常通过 `useWidgetStorage` 的 `driver: 'indexedDB'` 使用 IndexedDB。直接使用 `idb-keyval` 时，数据不会自动进入项目的 IndexedDB 备份流程，应先确认该数据是否需要导出、恢复或跨设备同步。
 
-// 保存
-await set('myclock:data', largeData)
-
-// 读取
-const data = await get('myclock:data')
-
-// 删除
-await del('myclock:data')
-```
+项目的备份和恢复会扫描专用 IndexedDB object store。直接操作其他 `idb-keyval` store 的数据不会被这套流程收集。
 
 ### 网络请求
 
@@ -414,7 +412,25 @@ async function loadData() {
 }
 ```
 
-### 3. 类型安全
+### 3. 资源生命周期
+
+定时器、DOM 事件监听和可取消的网络请求应在组件卸载时清理。组合式函数可使用 Vue 生命周期钩子，或使用 VueUse 中自动绑定当前组件生命周期的工具。
+
+```typescript
+import { onBeforeUnmount } from 'vue'
+
+const controller = new AbortController()
+const timerId = window.setInterval(refresh, 60_000)
+
+onBeforeUnmount(() => {
+  window.clearInterval(timerId)
+  controller.abort()
+})
+```
+
+页面中可能同时存在多个小组件实例。请求应设置合理超时，避免组件卸载后仍更新状态，并在组件隐藏期间暂停非必要的轮询。
+
+### 4. 类型安全
 
 ```typescript
 // 使用泛型
@@ -436,7 +452,7 @@ function isValidItem(item: unknown): item is MyclockItem {
 }
 ```
 
-### 4. 响应式设计
+### 5. 响应式设计
 
 ```typescript
 // 使用 Tailwind 响应式类
@@ -448,7 +464,7 @@ function isValidItem(item: unknown): item is MyclockItem {
 const isMobile = useMediaQuery('(max-width: 768px)')
 ```
 
-### 5. 可访问性
+### 6. 可访问性
 
 ```html
 <!-- 语义化 HTML -->
@@ -467,7 +483,7 @@ const isMobile = useMediaQuery('(max-width: 768px)')
 </div>
 ```
 
-### 6. 主题支持
+### 7. 主题支持
 
 ```css
 /* 使用 CSS 变量 */

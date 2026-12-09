@@ -18,6 +18,11 @@ const idName = args[0].toLowerCase()
 const title = args[1] || `${idName.charAt(0).toUpperCase()}${idName.slice(1)}`
 const icon = args[2] || 'widgets'
 
+if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(idName)) {
+  console.error('\n❌ 错误: widget-id 必须以小写字母开头，只能包含小写字母、数字和单个连字符。\n')
+  process.exit(1)
+}
+
 const pascalCase = idName
   .split('-')
   .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
@@ -286,12 +291,12 @@ fs.writeFileSync(path.join(widgetDir, 'types.ts'), typesTemplate, 'utf-8')
 fs.writeFileSync(
   path.join(widgetDir, 'composables', `use${pascalCase}Engine.ts`),
   composableTemplate,
-  'utf-8'
+  'utf-8',
 )
 fs.writeFileSync(
   path.join(widgetDir, 'components', `${pascalCase}Modal.vue`),
   modalTemplate,
-  'utf-8'
+  'utf-8',
 )
 fs.writeFileSync(path.join(widgetDir, `${componentName}.vue`), vueTemplate, 'utf-8')
 fs.writeFileSync(path.join(widgetDir, 'index.ts'), indexTemplate, 'utf-8')

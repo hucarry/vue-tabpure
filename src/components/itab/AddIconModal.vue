@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, onUnmounted } from 'vue'
+import { ref, watch, onUnmounted, toRef } from 'vue'
 import type { AppLink, WidgetId, TabId } from '../../types/itab'
 import type { LinkPayload } from '../../composables/useCustomIconForm'
 import { useItabStore } from '../../stores/itab'
@@ -7,6 +7,7 @@ import WebsitePickerTab from './add-icon/WebsitePickerTab.vue'
 import CustomIconTab from './add-icon/CustomIconTab.vue'
 import WidgetPickerTab from './add-icon/WidgetPickerTab.vue'
 import type { RecommendedWebsite } from './addIconModalData'
+import { useDialogFocus } from './useDialogFocus'
 
 const props = defineProps<{
   isOpen: boolean
@@ -25,6 +26,7 @@ const itabStore = useItabStore()
 const isDestDropdownOpen = ref(false)
 const activeSidebarTab = ref<'widget' | 'nav' | 'custom'>('widget')
 const searchQuery = ref('')
+const { dialogRef, handleDialogKeydown } = useDialogFocus(toRef(props, 'isOpen'))
 
 function changeDestTab(tabId: TabId) {
   itabStore.activeTab = tabId
@@ -97,8 +99,20 @@ function handleAddWidget(widgetId: WidgetId) {
 
 <template>
   <Transition name="fade">
-    <div v-if="isOpen" class="modal-overlay" @click.self="emit('close')">
-      <div class="modal-container" role="dialog" aria-modal="true" aria-label="添加内容">
+    <div
+      v-if="isOpen"
+      class="modal-overlay"
+      @click.self="emit('close')"
+      @keydown="handleDialogKeydown"
+    >
+      <div
+        ref="dialogRef"
+        class="modal-container"
+        role="dialog"
+        aria-modal="true"
+        aria-label="添加内容"
+        tabindex="-1"
+      >
         <div class="modal-body-layout">
           <!-- Left Sidebar Navigation -->
           <aside class="modal-sidebar">
@@ -142,6 +156,7 @@ function handleAddWidget(widgetId: WidgetId) {
                   type="text"
                   placeholder="输入并搜索"
                   class="modal-search-input"
+                  data-dialog-initial-focus
                 />
               </div>
 

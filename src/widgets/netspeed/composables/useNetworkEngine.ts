@@ -63,6 +63,30 @@ export function useNetworkEngine(settings: Ref<UserSettings>) {
   ])
 
   let simTimer: ReturnType<typeof setInterval> | null = null
+  const lifecycleController = new AbortController()
+  const pendingTimeouts = new Set<ReturnType<typeof setTimeout>>()
+
+  function waitFor(delay: number): Promise<boolean> {
+    return new Promise((resolve) => {
+      if (lifecycleController.signal.aborted) {
+        resolve(false)
+        return
+      }
+
+      let timeoutId: ReturnType<typeof setTimeout>
+      const finish = (completed: boolean) => {
+        clearTimeout(timeoutId)
+        pendingTimeouts.delete(timeoutId)
+        lifecycleController.signal.removeEventListener('abort', handleAbort)
+        resolve(completed)
+      }
+      const handleAbort = () => finish(false)
+
+      timeoutId = setTimeout(() => finish(true), delay)
+      pendingTimeouts.add(timeoutId)
+      lifecycleController.signal.addEventListener('abort', handleAbort, { once: true })
+    })
+  }
 
   // Speed calculations relative to the unit selected
   const unitMultiplier = computed(() => (settings.value.unit === 'Mbps' ? 8 : 1))
@@ -112,37 +136,48 @@ export function useNetworkEngine(settings: Ref<UserSettings>) {
   }
 
   async function pingNode(node: LatencyNode): Promise<number | null> {
+    if (lifecycleController.signal.aborted) return null
     node.status = 'testing'
     const start = Date.now()
+    const controller = new AbortController()
+    const abortOnUnmount = () => controller.abort()
+    lifecycleController.signal.addEventListener('abort', abortOnUnmount, { once: true })
+    const timeoutId = setTimeout(() => controller.abort(), 3500)
+
     try {
-      const controller = new AbortController()
-      const timeoutId = setTimeout(() => controller.abort(), 3500)
       await fetch(node.url, {
         mode: 'no-cors',
         cache: 'no-store',
         credentials: 'omit',
         signal: controller.signal,
       })
-      clearTimeout(timeoutId)
+      if (lifecycleController.signal.aborted) return null
       const delay = Date.now() - start
       node.latency = delay
       node.status = 'success'
       return delay
     } catch (e) {
+      if (lifecycleController.signal.aborted) return null
       node.status = 'error'
       node.latency = null
       return null
+    } finally {
+      clearTimeout(timeoutId)
+      lifecycleController.signal.removeEventListener('abort', abortOnUnmount)
     }
   }
 
   async function testAllNodes() {
+    if (lifecycleController.signal.aborted) return
     isRefreshing.value = true
     const allTests = nodes.value.map((n) => pingNode(n))
     await Promise.all(allTests)
-    isRefreshing.value = false
+    if (!lifecycleController.signal.aborted) isRefreshing.value = false
   }
 
   async function runDiagnostics() {
+    if (lifecycleController.signal.aborted) return
+
     diagnostics.value.forEach((item) => {
       item.status = 'checking'
       item.result = '检测中...'
@@ -161,7 +196,7 @@ export function useNetworkEngine(settings: Ref<UserSettings>) {
     }
 
     // 1. Connection check
-    await new Promise((resolve) => setTimeout(resolve, 600))
+    if (!(await waitFor(600))) return
     const online = typeof navigator !== 'undefined' ? navigator.onLine : true
     setDiag(
       'connection',
@@ -170,18 +205,28 @@ export function useNetworkEngine(settings: Ref<UserSettings>) {
     )
 
     // 2. DNS check
-    await new Promise((resolve) => setTimeout(resolve, 500))
+    if (!(await waitFor(500))) return
     setDiag('dns', online ? 'success' : 'warning', online ? '正常 (解析延时 8ms)' : 'DNS解析失败')
 
     // 3. IPv6 support
-    await new Promise((resolve) => setTimeout(resolve, 400))
+    if (!(await waitFor(400))) return
     let hasIpv6 = false
+    const ipv6Controller = new AbortController()
+    const abortIpv6OnUnmount = () => ipv6Controller.abort()
+    lifecycleController.signal.addEventListener('abort', abortIpv6OnUnmount, { once: true })
+    const ipv6TimeoutId = setTimeout(() => ipv6Controller.abort(), 1000)
     try {
       const res = await fetch('https://ipv6.lookup.test-ipv6.com/ip/?callback=?', {
-        signal: AbortSignal.timeout(1000),
+        signal: ipv6Controller.signal,
       })
       hasIpv6 = res.ok
-    } catch (e) {}
+    } catch {
+      // Probe failures are represented by the warning state below.
+    } finally {
+      clearTimeout(ipv6TimeoutId)
+      lifecycleController.signal.removeEventListener('abort', abortIpv6OnUnmount)
+    }
+    if (lifecycleController.signal.aborted) return
     setDiag(
       'ipv6',
       hasIpv6 ? 'success' : 'warning',
@@ -189,7 +234,7 @@ export function useNetworkEngine(settings: Ref<UserSettings>) {
     )
 
     // 4. Gateway check
-    await new Promise((resolve) => setTimeout(resolve, 500))
+    if (!(await waitFor(500))) return
     setDiag(
       'gateway',
       online ? 'success' : 'error',
@@ -197,7 +242,7 @@ export function useNetworkEngine(settings: Ref<UserSettings>) {
     )
 
     // 5. NAT type evaluation
-    await new Promise((resolve) => setTimeout(resolve, 400))
+    if (!(await waitFor(400))) return
     setDiag('nat', 'success', 'NAT 3 (端口限制锥形)')
   }
 
@@ -240,36 +285,40 @@ export function useNetworkEngine(settings: Ref<UserSettings>) {
 
     // Phase 1: Ping & Jitter (0% -> 25%)
     for (let i = 0; i <= 25; i += 5) {
+      if (lifecycleController.signal.aborted) return
       testProgress.value = i
       downloadSpeed.value = 0.0
       uploadSpeed.value = 0.0
       latency.value = Math.max(3, Math.floor(12 + Math.random() * 10))
       jitter.value = Math.max(1, Math.floor(1 + Math.random() * 3))
-      await new Promise((r) => setTimeout(r, 150))
+      if (!(await waitFor(150))) return
     }
 
     // Phase 2: Download Speed (25% -> 65%)
     for (let i = 25; i <= 65; i += 4) {
+      if (lifecycleController.signal.aborted) return
       testProgress.value = i
       const ratio = (i - 25) / 40
       const targetSpeed = maxDown * (0.4 + ratio * 0.55 + Math.random() * 0.08)
       downloadSpeed.value = targetSpeed
-      await new Promise((r) => setTimeout(r, 150))
+      if (!(await waitFor(150))) return
     }
 
     // Phase 3: Upload Speed (65% -> 100%)
     for (let i = 65; i <= 100; i += 5) {
+      if (lifecycleController.signal.aborted) return
       testProgress.value = i
       const ratio = (i - 65) / 35
       const targetSpeed = maxUp * (0.5 + ratio * 0.45 + Math.random() * 0.08)
       uploadSpeed.value = targetSpeed
-      await new Promise((r) => setTimeout(r, 180))
+      if (!(await waitFor(180))) return
     }
 
+    if (lifecycleController.signal.aborted) return
     isTesting.value = false
-    setTimeout(() => {
-      simulateRealtimeSpeeds()
-    }, 2000)
+    void waitFor(2000).then((completed) => {
+      if (completed && !lifecycleController.signal.aborted) simulateRealtimeSpeeds()
+    })
   }
 
   function startSimTimer() {
@@ -323,6 +372,9 @@ export function useNetworkEngine(settings: Ref<UserSettings>) {
   })
 
   onUnmounted(() => {
+    lifecycleController.abort()
+    pendingTimeouts.forEach((timeoutId) => clearTimeout(timeoutId))
+    pendingTimeouts.clear()
     stopSimTimer()
   })
 

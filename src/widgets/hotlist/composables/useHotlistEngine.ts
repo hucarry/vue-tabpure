@@ -9,6 +9,7 @@ export function useHotlistEngine() {
   const isRefreshing = ref(false)
   const tickerIndex = ref(0)
   let tickerInterval: number | null = null
+  let refreshTimeout: ReturnType<typeof setTimeout> | null = null
 
   const activeItems = computed(() => mockData.value[currentSource.value] || [])
 
@@ -83,7 +84,8 @@ export function useHotlistEngine() {
   function handleRefresh() {
     if (isRefreshing.value) return
     isRefreshing.value = true
-    setTimeout(() => {
+    refreshTimeout = setTimeout(() => {
+      refreshTimeout = null
       const currentList = mockData.value[currentSource.value]
       if (currentList && currentList.length > 0) {
         const [first, ...rest] = currentList
@@ -135,6 +137,10 @@ export function useHotlistEngine() {
 
   onUnmounted(() => {
     stopTicker()
+    if (refreshTimeout !== null) {
+      clearTimeout(refreshTimeout)
+      refreshTimeout = null
+    }
   })
 
   return {

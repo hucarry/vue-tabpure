@@ -1,5 +1,7 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
+import { defineComponent, h } from 'vue'
+import { mount } from '@vue/test-utils'
 import {
   getTodayStr,
   useWoodenFishEngine,
@@ -16,6 +18,10 @@ describe('woodenFishEngine', () => {
     setActivePinia(createPinia())
     localStorage.clear()
     vi.clearAllMocks()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
   })
 
   it('formats today date string properly', () => {
@@ -50,5 +56,26 @@ describe('woodenFishEngine', () => {
     expect(engine.zenTitle.value).toBe('破妄禅师')
     engine.stats.value.total = 15000
     expect(engine.zenTitle.value).toBe('妙觉大士')
+  })
+
+  it('clears pending thump animations when the widget unmounts', () => {
+    vi.useFakeTimers()
+    let engine: ReturnType<typeof useWoodenFishEngine> | undefined
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          engine = useWoodenFishEngine('test-wf-unmount')
+          return () => h('div')
+        },
+      }),
+    )
+
+    engine!.thump()
+    wrapper.unmount()
+    vi.advanceTimersByTime(1000)
+
+    expect(engine!.isThumping.value).toBe(true)
+    expect(engine!.stickHit.value).toBe(true)
+    expect(engine!.floatingTexts.value).toHaveLength(1)
   })
 })

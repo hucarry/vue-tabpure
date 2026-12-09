@@ -240,17 +240,20 @@ export function useResponsive() {
 
 ### 5. 数据持久化
 
-- **本地存储**: 使用 `chrome.storage.local` API
-- **云端同步**: 可选的 Supabase 集成
-- **IndexedDB**: 大数据存储（如剪贴板历史）
+- **本地存储**: `storageAdapter` 以 `localStorage` 作为同步读写基础，并在浏览器扩展环境中使用 `chrome.storage.local` 做数据补充与同步。
+- **IndexedDB**: `useWidgetStorage` 支持将较大的小组件数据存放在 IndexedDB，并在不可用或读写失败时回退到本地存储。
+- **云端备份**: 可选 Supabase 集成，提供手动上传、下载和恢复备份，不会自动持续同步。
 
 ```typescript
-// 保存到本地
-await chrome.storage.local.set({ key: value })
+import { useWidgetStorage } from '@/composables/useWidgetStorage'
+import { collectBackupData, restoreBackupData } from '@/utils/backupSync'
 
-// 云端同步（需配置 Supabase）
-const client = await getSupabaseClient()
-await client.from('table').insert(data)
+// 小组件通过共享 composable 管理响应式存储和自动保存
+const notes = useWidgetStorage('itab-notes', [], { driver: 'indexedDB' })
+
+// 数据备份和恢复由 src/utils/backupSync.ts 提供
+const payload = await collectBackupData()
+await restoreBackupData(payload)
 ```
 
 ## 开发工作流

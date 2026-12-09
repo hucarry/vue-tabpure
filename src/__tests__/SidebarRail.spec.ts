@@ -30,4 +30,24 @@ describe('SidebarRail', () => {
     expect(sidebar.attributes('style')).toContain('order: 1')
     expect(sidebar.attributes('style')).toContain('--sidebar-opacity: 0.4')
   })
+
+  it('supports roving keyboard navigation between tabs', async () => {
+    const wrapper = mount(SidebarRail, {
+      attachTo: document.body,
+      props: {
+        activeTab: 'office',
+        items,
+      },
+    })
+    const tabs = wrapper.findAll('[role="tab"]')
+
+    expect(tabs[0]?.attributes('tabindex')).toBe('0')
+    expect(tabs[1]?.attributes('tabindex')).toBe('-1')
+
+    await tabs[0]?.trigger('keydown', { key: 'ArrowDown' })
+
+    expect(wrapper.emitted('selectTab')).toEqual([['search']])
+    expect(document.activeElement).toBe(tabs[1]?.element)
+    wrapper.unmount()
+  })
 })

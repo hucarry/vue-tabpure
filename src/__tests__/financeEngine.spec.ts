@@ -1,4 +1,6 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, afterEach, vi } from 'vitest'
+import { defineComponent, h, nextTick } from 'vue'
+import { mount } from '@vue/test-utils'
 import {
   getTencentSymbol,
   getSinaSymbol,
@@ -7,6 +9,11 @@ import {
 } from '../widgets/finance/composables/useFinanceEngine'
 
 describe('Finance Engine Tests', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
   it('converts stock codes to Tencent symbols correctly', () => {
     expect(getTencentSymbol('AAPL')).toBe('usAAPL')
     expect(getTencentSymbol('00700')).toBe('hk00700')
@@ -49,5 +56,61 @@ describe('Finance Engine Tests', () => {
       engine.removeItem(added.id)
       expect(engine.watchlist.value.some((item) => item.id === added.id)).toBe(false)
     }
+  })
+
+  it('clears a pending suggestion search when the widget unmounts', async () => {
+    vi.useFakeTimers()
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+
+    let engine: ReturnType<typeof useFinanceEngine> | undefined
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          engine = useFinanceEngine('test-finance-unmount')
+          return () => h('div')
+        },
+      }),
+    )
+
+    engine!.newItemName.value = '测试股票'
+    await nextTick()
+    wrapper.unmount()
+    vi.advanceTimersByTime(300)
+
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('aborts an active suggestion request when the widget unmounts', async () => {
+    vi.useFakeTimers()
+    let requestSignal: AbortSignal | undefined
+    const fetchMock = vi.fn((_url: string, options?: RequestInit) => {
+      requestSignal = options?.signal as AbortSignal
+      return new Promise<Response>((_resolve, reject) => {
+        requestSignal?.addEventListener('abort', () => {
+          reject(new DOMException('Aborted', 'AbortError'))
+        })
+      })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    let engine: ReturnType<typeof useFinanceEngine> | undefined
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          engine = useFinanceEngine('test-finance-request-unmount')
+          return () => h('div')
+        },
+      }),
+    )
+
+    engine!.newItemName.value = '测试股票'
+    await nextTick()
+    await vi.advanceTimersByTimeAsync(300)
+    expect(fetchMock).toHaveBeenCalledOnce()
+
+    wrapper.unmount()
+
+    expect(requestSignal?.aborted).toBe(true)
   })
 })

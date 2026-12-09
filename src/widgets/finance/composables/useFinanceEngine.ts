@@ -51,6 +51,7 @@ export function getSvgPath(history: number[]): string {
 
 export function useFinanceEngine(widgetId?: string) {
   const { isPageVisible } = usePageVisibility()
+  const lifecycleController = new AbortController()
 
   const watchlist = useWidgetStorage<FinanceItem[]>('itab-finance-watchlist', defaultFinanceList, {
     widgetId,
@@ -64,6 +65,8 @@ export function useFinanceEngine(widgetId?: string) {
 
   let updateInterval: number | undefined
   let updateInFlight = false
+  let debounceTimer: number | undefined
+  let suggestionBlurTimeout: number | undefined
 
   function simulateMarketDynamics() {
     watchlist.value = watchlist.value.map((item) => {
@@ -86,7 +89,9 @@ export function useFinanceEngine(widgetId?: string) {
     if (watchlistItems.length === 0) return
     const symbols = watchlistItems.map((item) => getTencentSymbol(item.code))
     try {
-      const response = await fetch(`https://qt.gtimg.cn/q=${symbols.join(',')}`)
+      const response = await fetch(`https://qt.gtimg.cn/q=${symbols.join(',')}`, {
+        signal: lifecycleController.signal,
+      })
       const text = await response.text()
       const lines = text.split('\n').filter(Boolean)
       const dataMap: Record<string, { price: number; changePercent: number }> = {}
@@ -125,7 +130,9 @@ export function useFinanceEngine(widgetId?: string) {
         return item
       })
     } catch (error) {
-      console.error('Failed to fetch Tencent data:', error)
+      if (!lifecycleController.signal.aborted) {
+        console.error('Failed to fetch Tencent data:', error)
+      }
     }
   }
 
@@ -133,7 +140,9 @@ export function useFinanceEngine(widgetId?: string) {
     if (watchlistItems.length === 0) return
     const symbols = watchlistItems.map((item) => getSinaSymbol(item.code))
     try {
-      const response = await fetch(`https://hq.sinajs.cn/list=${symbols.join(',')}`)
+      const response = await fetch(`https://hq.sinajs.cn/list=${symbols.join(',')}`, {
+        signal: lifecycleController.signal,
+      })
       const text = await response.text()
       const lines = text.split('\n').filter(Boolean)
       const dataMap: Record<string, { price: number; changePercent: number }> = {}
@@ -184,7 +193,9 @@ export function useFinanceEngine(widgetId?: string) {
         return item
       })
     } catch (error) {
-      console.error('Failed to fetch Sina data:', error)
+      if (!lifecycleController.signal.aborted) {
+        console.error('Failed to fetch Sina data:', error)
+      }
     }
   }
 
@@ -234,8 +245,11 @@ export function useFinanceEngine(widgetId?: string) {
     })
 
     onUnmounted(() => {
+      lifecycleController.abort()
       if (updateInterval) window.clearInterval(updateInterval)
       if (rotationInterval) window.clearInterval(rotationInterval)
+      if (debounceTimer !== undefined) window.clearTimeout(debounceTimer)
+      if (suggestionBlurTimeout !== undefined) window.clearTimeout(suggestionBlurTimeout)
     })
   }
 
@@ -252,7 +266,6 @@ export function useFinanceEngine(widgetId?: string) {
   const suggestions = ref<StockSuggestion[]>([])
   const showSuggestions = ref(false)
   const isSelectingSuggestion = ref(false)
-  let debounceTimer: number | undefined
 
   function decodeUnicode(str: string): string {
     return str.replace(/\\u([0-9a-fA-F]{4})/g, (_, grp) => {
@@ -268,6 +281,7 @@ export function useFinanceEngine(widgetId?: string) {
     try {
       const response = await fetch(
         `https://smartbox.gtimg.cn/s3/?q=${encodeURIComponent(query)}&t=all`,
+        { signal: lifecycleController.signal },
       )
       const text = await response.text()
       const match = text.match(/v_hint="([\s\S]*?)"/)
@@ -301,13 +315,17 @@ export function useFinanceEngine(widgetId?: string) {
         suggestions.value = []
       }
     } catch (error) {
-      console.error('Failed to fetch suggestions:', error)
+      if (!lifecycleController.signal.aborted) {
+        console.error('Failed to fetch suggestions:', error)
+      }
     }
   }
 
   async function fetchSingleStockPrice(item: StockSuggestion) {
     try {
-      const response = await fetch(`https://qt.gtimg.cn/q=${item.symbol.toLowerCase()}`)
+      const response = await fetch(`https://qt.gtimg.cn/q=${item.symbol.toLowerCase()}`, {
+        signal: lifecycleController.signal,
+      })
       const text = await response.text()
       const match = text.match(/v_[a-zA-Z0-9_]+="([^"]+)"/)
       if (match && match[1]) {
@@ -318,7 +336,9 @@ export function useFinanceEngine(widgetId?: string) {
         }
       }
     } catch (e) {
-      console.error('Failed to fetch default price:', e)
+      if (!lifecycleController.signal.aborted) {
+        console.error('Failed to fetch default price:', e)
+      }
     }
   }
 
@@ -335,18 +355,23 @@ export function useFinanceEngine(widgetId?: string) {
   }
 
   function handleBlur() {
-    setTimeout(() => {
+    if (suggestionBlurTimeout !== undefined) {
+      window.clearTimeout(suggestionBlurTimeout)
+    }
+    suggestionBlurTimeout = window.setTimeout(() => {
+      suggestionBlurTimeout = undefined
       showSuggestions.value = false
     }, 200)
   }
 
   watch(newItemName, (newVal) => {
-    if (debounceTimer) window.clearTimeout(debounceTimer)
+    if (debounceTimer !== undefined) window.clearTimeout(debounceTimer)
     if (isSelectingSuggestion.value) {
       isSelectingSuggestion.value = false
       return
     }
     debounceTimer = window.setTimeout(() => {
+      debounceTimer = undefined
       querySuggestions(newVal)
     }, 300)
   })

@@ -58,6 +58,33 @@ function openEditor(item: NavItem) {
   closeContextMenu()
 }
 
+function handleTabKeydown(event: KeyboardEvent) {
+  const tabs = Array.from(
+    (event.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>('[role="tab"]'),
+  )
+  const currentIndex = tabs.indexOf(event.target as HTMLButtonElement)
+  if (currentIndex < 0 || tabs.length === 0) return
+
+  let nextIndex: number | null = null
+  if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+    nextIndex = (currentIndex + 1) % tabs.length
+  } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+    nextIndex = (currentIndex - 1 + tabs.length) % tabs.length
+  } else if (event.key === 'Home') {
+    nextIndex = 0
+  } else if (event.key === 'End') {
+    nextIndex = tabs.length - 1
+  }
+
+  if (nextIndex === null) return
+
+  event.preventDefault()
+  const nextTab = tabs[nextIndex]
+  nextTab?.focus()
+  const item = props.items[nextIndex]
+  if (item) emit('selectTab', item.id)
+}
+
 function handleSaveEditor(data: { icon: string; label: string }) {
   if (editingItem.value) {
     emit('updateItem', editingItem.value.id, data)
@@ -107,7 +134,13 @@ onBeforeUnmount(() => {
       <span class="avatar-screen"></span>
     </button>
 
-    <nav class="nav-list" aria-label="内容区导航" role="tablist">
+    <nav
+      class="nav-list"
+      aria-label="内容区导航"
+      aria-orientation="vertical"
+      role="tablist"
+      @keydown="handleTabKeydown"
+    >
       <button
         v-for="item in items"
         :key="item.id"
@@ -115,6 +148,7 @@ onBeforeUnmount(() => {
         :class="{ 'nav-button-active': item.id === activeTab }"
         :aria-label="`切换到 ${item.label} 内容区`"
         :aria-selected="item.id === activeTab"
+        :tabindex="item.id === activeTab ? 0 : -1"
         role="tab"
         type="button"
         @click="emit('selectTab', item.id)"

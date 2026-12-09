@@ -47,6 +47,17 @@ export function useWoodenFishEngine(widgetId?: string) {
   const floatingTexts = ref<ClickRecord[]>([])
   let floatId = 0
   let autoplayInterval: number | undefined
+  let resetInterval: number | undefined
+  const pendingTimeouts = new Set<ReturnType<typeof setTimeout>>()
+
+  function scheduleTimeout(callback: () => void, delay: number) {
+    let timeoutId: ReturnType<typeof setTimeout>
+    timeoutId = setTimeout(() => {
+      pendingTimeouts.delete(timeoutId)
+      callback()
+    }, delay)
+    pendingTimeouts.add(timeoutId)
+  }
 
   function checkTodayReset() {
     const today = getTodayStr()
@@ -58,10 +69,10 @@ export function useWoodenFishEngine(widgetId?: string) {
   function thump(event?: PointerEvent) {
     isThumping.value = true
     stickHit.value = true
-    setTimeout(() => {
+    scheduleTimeout(() => {
       isThumping.value = false
     }, 100)
-    setTimeout(() => {
+    scheduleTimeout(() => {
       stickHit.value = false
     }, 150)
 
@@ -93,7 +104,7 @@ export function useWoodenFishEngine(widgetId?: string) {
       y: clickY,
     })
 
-    setTimeout(() => {
+    scheduleTimeout(() => {
       floatingTexts.value = floatingTexts.value.filter((t) => t.id !== id)
     }, 800)
   }
@@ -106,7 +117,7 @@ export function useWoodenFishEngine(widgetId?: string) {
   }
 
   function stopAutoplay() {
-    if (autoplayInterval) {
+    if (autoplayInterval !== undefined) {
       window.clearInterval(autoplayInterval)
       autoplayInterval = undefined
     }
@@ -168,11 +179,16 @@ export function useWoodenFishEngine(widgetId?: string) {
       if (config.value.autoplay) {
         startAutoplay()
       }
-      const interval = setInterval(checkTodayReset, 60000)
-      onUnmounted(() => {
-        clearInterval(interval)
-        stopAutoplay()
-      })
+      resetInterval = window.setInterval(checkTodayReset, 60000)
+    })
+
+    onUnmounted(() => {
+      if (resetInterval !== undefined) {
+        window.clearInterval(resetInterval)
+      }
+      stopAutoplay()
+      pendingTimeouts.forEach((timeoutId) => clearTimeout(timeoutId))
+      pendingTimeouts.clear()
     })
   } else {
     checkTodayReset()

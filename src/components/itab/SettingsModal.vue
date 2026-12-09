@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { defineAsyncComponent, ref, computed, watch } from 'vue'
+import { defineAsyncComponent, ref, computed, watch, toRef } from 'vue'
 import { settingsTabMetaMap, type SettingsTab } from './settingsTabs'
 import SettingsSidebar from './SettingsSidebar.vue'
 import ClearChannelsPanel from './ClearChannelsPanel.vue'
+import { useDialogFocus } from './useDialogFocus'
 
 const UserProfilePanel = defineAsyncComponent(() => import('./UserProfilePanel.vue'))
 const BackupPanel = defineAsyncComponent(() => import('./BackupPanel.vue'))
@@ -31,6 +32,7 @@ const emit = defineEmits<{
 
 const activeSidebarTab = ref<SettingsTab>('subscribe')
 const clearChannelsPanelRef = ref<ClearChannelsPanelExpose | null>(null)
+const { dialogRef, handleDialogKeydown } = useDialogFocus(toRef(props, 'isOpen'))
 
 const currentTabMeta = computed(() => settingsTabMetaMap[activeSidebarTab.value])
 
@@ -66,17 +68,30 @@ function openClearPanel() {
 
 <template>
   <Transition name="drawer">
-    <div v-if="isOpen" class="modal-overlay" @click.self="handleClose">
+    <div
+      v-if="isOpen"
+      class="modal-overlay"
+      @click.self="handleClose"
+      @keydown="handleDialogKeydown"
+    >
       <!-- Left overlay close button -->
-      <button class="overlay-close-btn" type="button" @click="handleClose" aria-label="关闭设置">
+      <button
+        class="overlay-close-btn"
+        type="button"
+        aria-label="关闭设置"
+        data-dialog-initial-focus
+        @click="handleClose"
+      >
         <span class="material-symbols-outlined">close</span>
       </button>
 
       <div
+        ref="dialogRef"
         class="modal-container"
         role="dialog"
         aria-modal="true"
         aria-labelledby="settings-panel-title"
+        tabindex="-1"
       >
         <SettingsSidebar :active-tab="activeSidebarTab" @select="selectSettingsTab" />
 
