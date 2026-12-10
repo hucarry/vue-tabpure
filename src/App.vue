@@ -628,19 +628,19 @@ function handleDesktopOpenSettings() {
 .tab-slide-enter-active,
 .tab-slide-leave-active {
   transition:
-    opacity 320ms ease,
-    transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 150ms ease,
+    transform 150ms ease;
   will-change: transform, opacity;
 }
 
 .tab-slide-enter-from {
   opacity: 0;
-  transform: translateY(20px);
+  transform: translateY(8px);
 }
 
 .tab-slide-leave-to {
   opacity: 0;
-  transform: translateY(-20px);
+  transform: translateY(-8px);
 }
 
 /* Edit homepage mode and delete overlay styles */

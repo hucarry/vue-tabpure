@@ -20,7 +20,7 @@ export function useTabBanner(navItems: MaybeRef<NavItem[]>) {
     }
     bannerTimeoutId = window.setTimeout(() => {
       showTabBanner.value = false
-    }, 900)
+    }, 550)
   }
 
   onUnmounted(() => {

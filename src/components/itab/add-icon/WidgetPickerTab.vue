@@ -182,8 +182,8 @@ function handleAdd(widgetId: WidgetId) {
 .categories-bar {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 32px 16px;
+  gap: 8px;
+  padding: 6px 32px 12px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -193,12 +193,13 @@ function handleAdd(widgetId: WidgetId) {
 }
 
 .category-btn {
-  padding: 6px 16px;
+  padding: 3px 11px;
   background: rgba(255, 255, 255, 0.55);
   border: 1px solid rgba(0, 0, 0, 0.04);
   border-radius: 999px;
   color: #374151;
-  font-size: 13px;
+  font-size: 12px;
+  line-height: 1.45;
   cursor: pointer;
   white-space: nowrap;
   transition:

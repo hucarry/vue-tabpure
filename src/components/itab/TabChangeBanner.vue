@@ -28,24 +28,22 @@ defineProps<{
   gap: 12px;
   padding: 24px 44px;
   border-radius: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(18, 18, 18, 0.76);
-  backdrop-filter: blur(30px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 20px 50px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(22px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
   pointer-events: none;
 }
 
 .banner-icon {
   font-size: 48px;
-  color: #a0d0cb;
+  color: rgba(255, 255, 255, 0.88);
 }
 
 .banner-text {
   font-size: 18px;
   font-weight: 600;
-  color: #fff;
+  color: rgba(255, 255, 255, 0.92);
   letter-spacing: 1px;
 }
 
@@ -53,17 +51,13 @@ defineProps<{
 .banner-fade-enter-active,
 .banner-fade-leave-active {
   transition:
-    opacity 250ms ease,
-    transform 250ms cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 180ms ease,
+    transform 180ms ease;
 }
 
-.banner-fade-enter-from {
-  opacity: 0;
-  transform: translate(-50%, -40%) scale(0.92);
-}
-
+.banner-fade-enter-from,
 .banner-fade-leave-to {
   opacity: 0;
-  transform: translate(-50%, -60%) scale(0.92);
+  transform: translate(-50%, -50%) scale(0.97);
 }
 </style>
