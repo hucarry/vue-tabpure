@@ -16,6 +16,7 @@
 | 文档 | 描述 | 适合人群 |
 |------|------|----------|
 | [开发指南](development-guide.md) | 项目架构、技术栈、开发规范 | 所有开发者 |
+| [Edge 插件开发规范](edge-extension-standards.md) | MV3 合规、安全、小组件与提交门禁规范 | 所有开发者 / AI |
 | [小组件开发](widget-development.md) | 如何创建自定义小组件 | 功能开发者 |
 | [配置说明](configuration.md) | 环境变量、构建配置、用户设置 | 高级用户 |
 | [性能优化](performance.md) | 构建优化、运行时优化最佳实践 | 性能优化者 |
