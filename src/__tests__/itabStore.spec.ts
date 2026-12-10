@@ -38,7 +38,7 @@ describe('useItabStore', () => {
     expect(store.settings.showQuote).toBe(false)
     expect(store.settings.iconStyle).toBe('default')
     expect(store.settings.timeFields).toEqual(['date', 'seconds'])
-    expect(store.settings.sidebarWidth).toBe(42)
+    expect(store.settings.sidebarWidth).toBe(64)
   })
 
   it('clamps unsafe numeric settings and rejects unknown search engines', () => {

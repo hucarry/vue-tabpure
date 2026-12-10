@@ -92,7 +92,7 @@ export const useSettingsStore = defineStore('itab-settings', () => {
     sidebarRememberGroup: false,
     sidebarScrollGroup: true,
     sidebarOpacity: 0.13,
-    sidebarWidth: 42,
+    sidebarWidth: 64,
   }
 
   function cloneDefaultSettings(): ItabSettings {

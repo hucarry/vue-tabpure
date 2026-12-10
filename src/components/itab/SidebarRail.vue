@@ -222,8 +222,8 @@ onBeforeUnmount(() => {
   box-sizing: border-box;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
-  padding: 22px 0;
+  gap: 16px;
+  padding: 18px 0;
   border-right: var(--sidebar-border-right, 1px solid var(--app-border));
   border-left: var(--sidebar-border-left, 0);
   background: rgba(255, 255, 255, var(--sidebar-opacity, 0.13));
@@ -247,8 +247,8 @@ onBeforeUnmount(() => {
 
 .avatar-button {
   display: grid;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   place-items: center;
   overflow: hidden;
   border-radius: 999px;
@@ -258,8 +258,8 @@ onBeforeUnmount(() => {
 }
 
 .avatar-screen {
-  width: 20px;
-  height: 26px;
+  width: 22px;
+  height: 28px;
   border-radius: 5px;
   background:
     linear-gradient(90deg, rgba(160, 208, 203, 0.25) 1px, transparent 1px) 0 0 / 7px 7px,
@@ -273,8 +273,8 @@ onBeforeUnmount(() => {
   display: flex;
   width: 100%;
   flex-direction: column;
-  align-items: stretch;
-  gap: 14px;
+  align-items: center;
+  gap: 8px;
 }
 
 .bottom-actions {
@@ -284,11 +284,11 @@ onBeforeUnmount(() => {
 .nav-button {
   position: relative;
   display: grid;
-  width: 36px;
-  height: 34px;
+  width: 42px;
+  height: 40px;
   box-sizing: border-box;
   place-items: center;
-  opacity: 0.68;
+  opacity: 0.78;
   border: 1px solid transparent;
   border-radius: 10px;
   transition:
@@ -300,14 +300,18 @@ onBeforeUnmount(() => {
     box-shadow 240ms ease;
 }
 
+.nav-button .material-symbols-outlined {
+  font-size: 22px;
+}
+
 .nav-button-with-label {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 4px;
   width: 100% !important;
-  height: 48px;
+  height: 54px;
   border-radius: 0 !important;
   border: none !important;
 }
@@ -315,10 +319,10 @@ onBeforeUnmount(() => {
 .nav-label {
   position: relative;
   z-index: 1;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
-  line-height: 1.1;
-  opacity: 0.82;
+  line-height: 1.2;
+  opacity: 0.9;
 }
 
 .nav-button:hover,
