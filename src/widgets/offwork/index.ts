@@ -10,7 +10,8 @@ export default {
   icon: 'celebrate',
   defaultSize: '2x2',
   defaultTabs: ['office', 'search'],
-  status: 'unreleased',
+  dialogSize: 'lg',
+  status: 'published',
 
   component: OffworkWidget,
 } satisfies WidgetModule
