@@ -4,6 +4,7 @@ import LazyWidgetHost from './components/itab/LazyWidgetHost.vue'
 import SidebarRail from './components/itab/SidebarRail.vue'
 import StatusButton from './components/itab/StatusButton.vue'
 import ContextMenu from './components/itab/ContextMenu.vue'
+import DesktopContextMenu from './components/itab/DesktopContextMenu.vue'
 import WallpaperLayer from './components/itab/WallpaperLayer.vue'
 import TabChangeBanner from './components/itab/TabChangeBanner.vue'
 import { useResponsive } from './composables/useResponsive'
@@ -34,7 +35,8 @@ const hasLoadedSettingsModal = shallowRef(false)
 const itabStore = useItabStore()
 useTheme(itabStore)
 const { colNum, officeGridGap } = useResponsive()
-const { contextMenu, openLayoutMenu, closeLayoutMenu } = useContextMenu()
+const { contextMenu, desktopMenu, openLayoutMenu, openDesktopMenu, closeLayoutMenu } =
+  useContextMenu()
 const { getAppLink, getWidgetComponent, getWidgetProps, getLayoutSize } = useGridItems(itabStore)
 const {
   isAddModalOpen,
@@ -168,6 +170,40 @@ function handleAddComponent(widgetId: WidgetId) {
 function toggleSimpleMode() {
   itabStore.settings.layoutMode = itabStore.settings.layoutMode === 'simple' ? 'widget' : 'simple'
 }
+
+function handleDesktopContextMenu(event: MouseEvent) {
+  const target = event.target as HTMLElement | null
+  if (target?.closest('input, textarea, select, [contenteditable="true"]')) {
+    return
+  }
+  event.preventDefault()
+  openDesktopMenu(event)
+}
+
+function handleDesktopAddItem() {
+  openAddModal()
+  closeLayoutMenu()
+}
+
+function handleDesktopSwitchWallpaper() {
+  switchOnlineWallpaper()
+  closeLayoutMenu()
+}
+
+function handleDesktopToggleEdit() {
+  itabStore.isEditingHomepage = !itabStore.isEditingHomepage
+  closeLayoutMenu()
+}
+
+function handleDesktopToggleSimpleMode() {
+  toggleSimpleMode()
+  closeLayoutMenu()
+}
+
+function handleDesktopOpenSettings() {
+  isSettingsModalOpen.value = true
+  closeLayoutMenu()
+}
 </script>
 
 <template>
@@ -223,7 +259,10 @@ function toggleSimpleMode() {
       }"
     />
 
-    <main class="main-canvas relative grid min-h-0 overflow-hidden">
+    <main
+      class="main-canvas relative grid min-h-0 overflow-hidden"
+      @contextmenu="handleDesktopContextMenu"
+    >
       <div class="top-action-cluster">
         <StatusButton
           :is-simple-mode="itabStore.settings.layoutMode === 'simple'"
@@ -345,6 +384,20 @@ function toggleSimpleMode() {
           「 努力的意义从来不在于它一定要带来什么结果，而在于那个主动自发地发挥与实践潜能的过程。 」
         </p>
       </footer>
+
+      <DesktopContextMenu
+        v-if="desktopMenu"
+        :x="desktopMenu.x"
+        :y="desktopMenu.y"
+        :is-editing-homepage="itabStore.isEditingHomepage"
+        :is-simple-mode="itabStore.settings.layoutMode === 'simple'"
+        :is-switching-wallpaper="isSwitchingWallpaper"
+        @add-item="handleDesktopAddItem"
+        @switch-wallpaper="handleDesktopSwitchWallpaper"
+        @toggle-edit-homepage="handleDesktopToggleEdit"
+        @toggle-simple-mode="handleDesktopToggleSimpleMode"
+        @open-settings="handleDesktopOpenSettings"
+      />
     </main>
 
     <!-- Glassmorphic Add/Edit Website/Widget Modal -->

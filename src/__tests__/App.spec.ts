@@ -80,4 +80,39 @@ describe('App', () => {
 
     expect(wrapper.find('.wallpaper-switch-btn').exists()).toBe(false)
   })
+
+  it('opens desktop context menu on canvas right-click while preserving input native menu', async () => {
+    const wrapper = mount(App, {
+      global: {
+        plugins: [createPinia()],
+      },
+    })
+    await vi.dynamicImportSettled()
+    await flushPromises()
+
+    const searchInput = wrapper.find('input[type="search"]')
+    const inputContextMenu = new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+    })
+    searchInput.element.dispatchEvent(inputContextMenu)
+    await flushPromises()
+    expect(inputContextMenu.defaultPrevented).toBe(false)
+    expect(wrapper.find('.itab-context-menu').exists()).toBe(false)
+
+    const canvas = wrapper.find('main.main-canvas')
+    const canvasContextMenu = new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+      clientX: 120,
+      clientY: 160,
+    })
+    canvas.element.dispatchEvent(canvasContextMenu)
+    await flushPromises()
+
+    expect(canvasContextMenu.defaultPrevented).toBe(true)
+    expect(wrapper.text()).toContain('添加图标 / 组件')
+    expect(wrapper.text()).toContain('切换在线壁纸')
+    expect(wrapper.text()).toContain('打开设置')
+  })
 })
