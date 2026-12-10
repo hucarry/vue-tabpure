@@ -199,7 +199,7 @@ const {
 .detail-calendar-panel .panel-header h2 {
   font-size: 20px;
   font-weight: 800;
-  color: #8e44ad;
+  color: #c0392b;
   margin: 0;
 }
 .month-switcher {
@@ -250,15 +250,16 @@ const {
   font-size: 13px;
   font-weight: bold;
   color: #7f8c8d;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
 .calendar-table-body {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   grid-template-rows: repeat(6, 1fr);
-  gap: 6px;
+  gap: 5px;
   flex: 1;
+  min-height: 0;
 }
 
 .calendar-table-cell {
@@ -320,18 +321,32 @@ const {
   display: flex;
   flex-direction: column;
   position: relative;
+  min-height: 0;
 }
 .close-window-btn {
   position: absolute;
-  top: 16px;
-  right: 16px;
-  background: none;
-  border: none;
+  top: 22px;
+  right: 24px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #f3f4f6;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  color: #95a5a6;
+  color: #64748b;
+  transition:
+    background 0.2s,
+    color 0.2s;
 }
 .close-window-btn:hover {
-  color: #2c3e50;
+  background: #e5e7eb;
+  color: #1e293b;
+}
+.close-window-btn .material-symbols-outlined {
+  font-size: 18px;
 }
 
 .schedule-header {
@@ -477,10 +492,16 @@ const {
   padding-right: 4px;
 }
 .empty-events-tip {
-  text-align: center;
-  color: #bdc3c7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 120px;
+  border: 1px dashed #e2e8f0;
+  border-radius: 12px;
+  background: #fafafa;
+  color: #94a3b8;
   font-size: 13px;
-  margin-top: 32px;
 }
 .event-list-item {
   display: flex;

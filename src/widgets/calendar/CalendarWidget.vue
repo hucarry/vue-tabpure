@@ -48,18 +48,14 @@ function onWidgetClick(event: MouseEvent) {
           <div class="calendar-tile-1x2">
             <div class="tile-date-block">
               <span class="day-num">{{ todayInfo.day }}</span>
-              <div class="tile-date-meta">
-                <span class="month-week"
-                  >{{ todayInfo.year }}年{{ todayInfo.month }}月 {{ todayInfo.weekDay }}</span
-                >
-                <span class="lunar-text"
-                  >农历 {{ todayInfo.lunarMonth }}{{ todayInfo.lunarDay }}</span
-                >
-              </div>
             </div>
-            <div class="tile-event-block">
-              <span class="event-title">下个日程</span>
-              <span class="event-desc">{{ nextSchedule }}</span>
+            <div class="tile-date-meta">
+              <span class="month-week"
+                >{{ todayInfo.year }}年{{ todayInfo.month }}月 · {{ todayInfo.weekDay }}</span
+              >
+              <span class="lunar-text"
+                >农历 {{ todayInfo.lunarMonth }}{{ todayInfo.lunarDay }}</span
+              >
             </div>
           </div>
         </template>
@@ -75,9 +71,6 @@ function onWidgetClick(event: MouseEvent) {
               <span class="day-num">{{ todayInfo.day }}</span>
               <span class="lunar-text">{{ todayInfo.lunarMonth }}{{ todayInfo.lunarDay }}</span>
             </div>
-            <footer class="tile-footer">
-              <span class="event-desc">{{ nextSchedule }}</span>
-            </footer>
           </div>
         </template>
 
@@ -175,7 +168,14 @@ function onWidgetClick(event: MouseEvent) {
   padding: 12px;
 }
 .calendar-widget-1x2 {
-  padding: 6px 8px !important;
+  padding: 8px 14px !important;
+}
+.calendar-widget-2x1 {
+  padding: 4px 8px !important;
+}
+.calendar-widget-2x2,
+.calendar-widget-2x4 {
+  padding: 0 !important;
 }
 
 /* 1x1 */
@@ -201,61 +201,40 @@ function onWidgetClick(event: MouseEvent) {
 .calendar-tile-1x2 {
   display: flex;
   align-items: center;
+  justify-content: center;
   width: 100%;
   height: 100%;
-  gap: 8px;
+  gap: 12px;
 }
 .tile-date-block {
   display: flex;
   align-items: center;
-  gap: 6px;
   border-right: 1px solid rgba(74, 55, 40, 0.15);
-  padding-right: 8px;
+  padding-right: 12px;
   flex-shrink: 0;
 }
 .tile-date-block .day-num {
-  font-size: 30px;
-  font-weight: 800;
+  font-size: 32px;
+  font-weight: 900;
   color: #c0392b;
   line-height: 1;
 }
 .tile-date-meta {
   display: flex;
   flex-direction: column;
+  gap: 3px;
+  min-width: 0;
 }
 .tile-date-meta .month-week {
-  font-size: 10px;
-  font-weight: bold;
+  font-size: 12px;
+  font-weight: 700;
   white-space: nowrap;
   line-height: 1.2;
 }
 .tile-date-meta .lunar-text {
-  font-size: 9px;
+  font-size: 11px;
   color: #7f8c8d;
   white-space: nowrap;
-  line-height: 1.2;
-}
-.tile-event-block {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  min-width: 0;
-  flex: 1;
-}
-.tile-event-block .event-title {
-  font-size: 9px;
-  color: #95a5a6;
-  font-weight: bold;
-  white-space: nowrap;
-  line-height: 1.2;
-}
-.tile-event-block .event-desc {
-  font-size: 11px;
-  color: #2c3e50;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  margin-top: 2px;
   line-height: 1.2;
 }
 
@@ -263,43 +242,52 @@ function onWidgetClick(event: MouseEvent) {
 .calendar-tile-2x1 {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
   height: 100%;
+  width: 100%;
+  text-align: center;
 }
 .calendar-tile-2x1 .tile-header {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
   border-bottom: 1px solid rgba(74, 55, 40, 0.12);
-  padding-bottom: 4px;
+  padding-bottom: 8px;
 }
 .calendar-tile-2x1 .tile-header .month-label {
-  font-weight: bold;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 .calendar-tile-2x1 .tile-header .week-label {
+  font-size: 11px;
+  line-height: 1.2;
   color: #7f8c8d;
+  white-space: nowrap;
 }
 .calendar-tile-2x1 .tile-body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 8px 0;
+  justify-content: center;
+  gap: 4px;
 }
 .calendar-tile-2x1 .tile-body .day-num {
-  font-size: 38px;
+  font-size: 36px;
   font-weight: 900;
+  line-height: 1.05;
   color: #c0392b;
 }
 .calendar-tile-2x1 .tile-body .lunar-text {
-  font-size: 11px;
+  font-size: 10px;
+  line-height: 1.2;
   color: #7f8c8d;
-}
-.calendar-tile-2x1 .tile-footer {
-  border-top: 1px solid rgba(74, 55, 40, 0.12);
-  padding-top: 4px;
-  font-size: 11px;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* 2x2 */
@@ -312,18 +300,24 @@ function onWidgetClick(event: MouseEvent) {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 6px;
+  gap: 6px;
+  margin-bottom: 5px;
   border-bottom: 1px solid rgba(74, 55, 40, 0.15);
   padding-bottom: 4px;
 }
 .tile-header-bar .date-label {
   font-weight: 800;
-  font-size: 14px;
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 .tile-header-bar .lunar-tag {
   font-size: 11px;
+  line-height: 1.2;
   color: #c0392b;
-  font-weight: bold;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .mini-grid-weeks {
   display: grid;
@@ -356,9 +350,17 @@ function onWidgetClick(event: MouseEvent) {
   opacity: 0.35;
 }
 .mini-day-cell.is-today {
-  background: #c0392b;
+  background: transparent;
   color: #fff;
+}
+.mini-day-cell.is-today .solar-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
+  background: #c0392b;
 }
 .mini-day-cell.has-events::after {
   content: '';
@@ -374,38 +376,49 @@ function onWidgetClick(event: MouseEvent) {
 .calendar-tile-2x4 {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  width: 100%;
   height: 100%;
+  min-height: 0;
   gap: 16px;
 }
 .grid-left-side {
   display: flex;
   flex-direction: column;
+  height: 100%;
+  min-height: 0;
 }
 .grid-right-side {
   border-left: 1px dashed rgba(74, 55, 40, 0.2);
   padding-left: 16px;
   display: flex;
   flex-direction: column;
+  height: 100%;
+  min-height: 0;
   overflow: hidden;
 }
 .side-title {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
-  margin: 0 0 8px 0;
+  line-height: 1.2;
+  margin: 0 0 6px 0;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(74, 55, 40, 0.15);
   color: #c0392b;
+  flex-shrink: 0;
 }
 .side-event-list {
   display: flex;
   flex-direction: column;
   gap: 6px;
   flex: 1;
+  min-height: 0;
   overflow: hidden;
 }
 .empty-tip {
   font-size: 11px;
   color: #7f8c8d;
   text-align: center;
-  margin-top: 16px;
+  margin: auto 0;
 }
 .side-event-item {
   display: flex;
