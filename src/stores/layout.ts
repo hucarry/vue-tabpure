@@ -3,7 +3,7 @@ import { ref, watch } from 'vue'
 import type { Layout } from 'grid-layout-plus'
 import type { AppLink, LayoutSize, TabId, WidgetId } from '../types/itab'
 import { layoutSizeMap } from '../constants/itab'
-import { generateLayout } from '../utils/layout'
+import { compactLayoutFlow, generateLayout } from '../utils/layout'
 import { loadLayoutsByTab, saveLayoutsByTab } from '../utils/layoutStorage'
 import { loadWidgetsByTab, saveWidgetsByTab } from '../utils/widgetStorage'
 import { getJsonStorage, setJsonStorage } from '../utils/storageAdapter'
@@ -254,26 +254,32 @@ export const useLayoutStore = defineStore('itab-layout', () => {
       saveWidgetsByTab(widgetsByTab.value)
     }
 
-    // 2. 从一维 layouts 中移除
+    // 2. 从一维 layouts 中移除并按流式顺序自动补位
     const preservedLayout = (layouts.value[tabId] ?? []).filter((item) => item.i !== itemId)
-    layouts.value[tabId] = generateLayout(
-      linksByTab.value[tabId] || [],
+    layouts.value[tabId] = compactLayoutFlow(
+      generateLayout(
+        linksByTab.value[tabId] || [],
+        currentCols.value,
+        getWidgetLayouts(tabId),
+        preservedLayout,
+      ),
       currentCols.value,
-      getWidgetLayouts(tabId),
-      preservedLayout,
     )
 
-    // 3. 从其他已缓存的分辨率中同步移除
+    // 3. 从其他已缓存的分辨率中同步移除并补位
     const tabLayouts = responsiveLayouts.value[tabId]
     if (tabLayouts) {
       layoutBreakpoints.forEach((c) => {
-        if (c !== currentCols.value && tabLayouts[c]) {
+        if (c !== currentCols.value && tabLayouts[c] && tabLayouts[c].length > 0) {
           const innerPreserved = tabLayouts[c].filter((item) => item.i !== itemId)
-          tabLayouts[c] = generateLayout(
-            linksByTab.value[tabId] || [],
+          tabLayouts[c] = compactLayoutFlow(
+            generateLayout(
+              linksByTab.value[tabId] || [],
+              c,
+              getWidgetLayouts(tabId),
+              innerPreserved,
+            ),
             c,
-            getWidgetLayouts(tabId),
-            innerPreserved,
           )
         }
       })

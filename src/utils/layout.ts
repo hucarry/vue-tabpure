@@ -242,3 +242,51 @@ export function generateLayout(
 
   return layoutItems
 }
+
+/**
+ * 流式顺序补位：按视觉阅读顺序（先上后下、先左后右，app:add 始终置于末尾）
+ * 重新紧凑排布网格，消除删除图标或小组件后留下的空洞。
+ */
+export function compactLayoutFlow(layout: Layout, cols: number): Layout {
+  if (layout.length === 0 || cols <= 0) {
+    return []
+  }
+
+  const ordered = [...layout].sort((a, b) => {
+    const aIsAdd = a.i === 'app:add'
+    const bIsAdd = b.i === 'app:add'
+    if (aIsAdd !== bIsAdd) {
+      return aIsAdd ? 1 : -1
+    }
+    return a.y - b.y || a.x - b.x
+  })
+
+  const occupied = new OccupancyGrid(cols)
+  const compacted: Layout = []
+
+  ordered.forEach((item) => {
+    const w = Math.max(1, Math.min(cols, item.w))
+    const h = Math.max(1, item.h)
+
+    let targetX = 0
+    let targetY = 0
+    while (occupied.isAreaOccupied(targetX, targetY, w, h)) {
+      targetX++
+      if (targetX + w > cols) {
+        targetX = 0
+        targetY++
+      }
+    }
+
+    occupied.occupyArea(targetX, targetY, w, h)
+    compacted.push({
+      ...item,
+      x: targetX,
+      y: targetY,
+      w,
+      h,
+    })
+  })
+
+  return compacted
+}

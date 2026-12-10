@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Layout } from 'grid-layout-plus'
 import type { AppLink } from '../types/itab'
-import { generateLayout, type WidgetLayoutDefinition } from '../utils/layout'
+import { compactLayoutFlow, generateLayout, type WidgetLayoutDefinition } from '../utils/layout'
 
 const links: AppLink[] = [
   { id: 'alpha', label: 'Alpha', className: 'icon-image' },
@@ -74,5 +74,48 @@ describe('generateLayout', () => {
       x: 2,
       y: 2,
     })
+  })
+})
+
+describe('compactLayoutFlow', () => {
+  it('shifts following items left and up into removed gaps while keeping app:add last', () => {
+    const remaining: Layout = [
+      { i: 'app:a', x: 0, y: 0, w: 1, h: 1 },
+      // 模拟删除了 (1, 0) 的图标
+      { i: 'app:c', x: 2, y: 0, w: 1, h: 1 },
+      { i: 'app:d', x: 3, y: 0, w: 1, h: 1 },
+      { i: 'app:e', x: 0, y: 1, w: 1, h: 1 },
+      { i: 'app:add', x: 1, y: 1, w: 1, h: 1 },
+    ]
+
+    const compacted = compactLayoutFlow(remaining, 4)
+
+    expect(compacted.find((item) => item.i === 'app:a')).toMatchObject({ x: 0, y: 0 })
+    expect(compacted.find((item) => item.i === 'app:c')).toMatchObject({ x: 1, y: 0 })
+    expect(compacted.find((item) => item.i === 'app:d')).toMatchObject({ x: 2, y: 0 })
+    expect(compacted.find((item) => item.i === 'app:e')).toMatchObject({ x: 3, y: 0 })
+    expect(compacted.find((item) => item.i === 'app:add')).toMatchObject({ x: 0, y: 1 })
+  })
+
+  it('compacts items cleanly around multi-cell widgets without overlap', () => {
+    const remaining: Layout = [
+      { i: 'component:calendar', x: 0, y: 0, w: 2, h: 2 },
+      // 模拟删除了 (2, 0) 的图标
+      { i: 'app:b', x: 3, y: 0, w: 1, h: 1 },
+      { i: 'app:c', x: 2, y: 1, w: 1, h: 1 },
+      { i: 'app:d', x: 3, y: 1, w: 1, h: 1 },
+    ]
+
+    const compacted = compactLayoutFlow(remaining, 4)
+
+    expect(compacted.find((item) => item.i === 'component:calendar')).toMatchObject({
+      x: 0,
+      y: 0,
+      w: 2,
+      h: 2,
+    })
+    expect(compacted.find((item) => item.i === 'app:b')).toMatchObject({ x: 2, y: 0 })
+    expect(compacted.find((item) => item.i === 'app:c')).toMatchObject({ x: 3, y: 0 })
+    expect(compacted.find((item) => item.i === 'app:d')).toMatchObject({ x: 2, y: 1 })
   })
 })
