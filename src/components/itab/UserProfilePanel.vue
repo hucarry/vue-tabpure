@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import type { User } from '@supabase/supabase-js'
 import { useAccountProfile } from '../../composables/useAccountProfile'
+import { useAuthSession } from '../../composables/useAuthSession'
 import { useBackupSettings } from '../../composables/useBackupSettings'
 
 const props = defineProps<{
@@ -26,15 +27,33 @@ const {
   handleImportBackupFile,
   formatBackupTime,
 } = useBackupSettings()
+const hasPreviewUser = computed(() =>
+  Object.prototype.hasOwnProperty.call(props, 'previewUser'),
+)
 const profileUser = computed(() =>
-  Object.prototype.hasOwnProperty.call(props, 'previewUser')
-    ? (props.previewUser ?? null)
-    : currentUser.value,
+  hasPreviewUser.value ? (props.previewUser ?? null) : currentUser.value,
 )
 const visibleBackupLastUpdatedAt = computed(
   () => props.previewBackupLastUpdatedAt ?? backupLastUpdatedAt.value,
 )
 const { email, displayName, initials, statusLabel, syncLabel } = useAccountProfile(profileUser)
+const { activeSession } = useAuthSession()
+
+const resolvedDisplayName = computed(() =>
+  !hasPreviewUser.value && !profileUser.value && activeSession.value.mode !== 'guest'
+    ? activeSession.value.displayName
+    : displayName.value,
+)
+const resolvedInitials = computed(() =>
+  !hasPreviewUser.value && !profileUser.value && activeSession.value.mode !== 'guest'
+    ? activeSession.value.initials
+    : initials.value,
+)
+const resolvedStatusLabel = computed(() =>
+  !hasPreviewUser.value && !profileUser.value && activeSession.value.mode !== 'guest'
+    ? activeSession.value.badge
+    : statusLabel.value,
+)
 
 onMounted(() => {
   void refreshBackupStatus()
@@ -46,15 +65,17 @@ onMounted(() => {
     <div class="settings-card user-info-card">
       <div class="user-avatar-row">
         <div class="avatar-large-wrap">
-          <span>{{ initials }}</span>
+          <span>{{ resolvedInitials }}</span>
         </div>
-        <span class="user-status-pill">{{ statusLabel }}</span>
+        <span class="user-status-pill">{{ resolvedStatusLabel }}</span>
       </div>
 
       <div class="info-row">
         <span class="info-label">身份</span>
-        <span class="info-value">{{ displayName }}</span>
-        <span class="info-action action-dim">{{ profileUser ? '账号' : '本地' }}</span>
+        <span class="info-value">{{ resolvedDisplayName }}</span>
+        <span class="info-action action-dim">{{
+          profileUser || (!hasPreviewUser && activeSession.mode === 'web') ? '账号' : '本地'
+        }}</span>
       </div>
       <div class="info-row">
         <span class="info-label">邮箱</span>

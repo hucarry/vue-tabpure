@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, shallowRef, useAttrs } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, shallowRef, useAttrs } from 'vue'
 import type { NavItem, TabId } from '../../types/itab'
+import { useAuthSession } from '../../composables/useAuthSession'
 import SidebarRailContextMenu from './sidebar/SidebarRailContextMenu.vue'
 import SidebarGroupEditorModal from './sidebar/SidebarGroupEditorModal.vue'
 import SidebarDonationModal from './sidebar/SidebarDonationModal.vue'
+
+const AuthModal = defineAsyncComponent(() => import('./AuthModal.vue'))
 
 defineOptions({
   inheritAttrs: false,
@@ -27,6 +30,14 @@ const contextMenu = shallowRef<{ x: number; y: number; item: NavItem } | null>(n
 const editingItem = shallowRef<NavItem | null>(null)
 const isAddPanelOpen = shallowRef(false)
 const isDonationPanelOpen = shallowRef(false)
+const isAuthModalOpen = shallowRef(false)
+const hasLoadedAuthModal = shallowRef(false)
+const { activeSession } = useAuthSession()
+
+function openAuthModal() {
+  hasLoadedAuthModal.value = true
+  isAuthModalOpen.value = true
+}
 
 const canDelete = computed(() => props.items.length > 1)
 
@@ -130,8 +141,16 @@ onBeforeUnmount(() => {
 
 <template>
   <aside class="sidebar-rail" v-bind="attrs" @click="closeContextMenu">
-    <button class="avatar-button" aria-label="用户资料" type="button">
-      <span class="avatar-screen"></span>
+    <button
+      class="avatar-button"
+      :aria-label="activeSession.mode === 'guest' ? '登录账号' : `当前账号：${activeSession.displayName}`"
+      :title="activeSession.mode === 'guest' ? '点击登录（支持本地/网页登录）' : `${activeSession.displayName}（${activeSession.badge}）`"
+      type="button"
+      @click="openAuthModal"
+    >
+      <span v-if="activeSession.mode === 'guest'" class="avatar-screen"></span>
+      <span v-else class="avatar-initials">{{ activeSession.initials }}</span>
+      <span v-if="activeSession.mode !== 'guest'" class="avatar-online-dot"></span>
     </button>
 
     <nav
@@ -210,6 +229,9 @@ onBeforeUnmount(() => {
 
   <!-- Donation Modal -->
   <SidebarDonationModal v-model:show="isDonationPanelOpen" />
+
+  <!-- Auth Modal -->
+  <AuthModal v-if="hasLoadedAuthModal" v-model:show="isAuthModalOpen" />
 </template>
 
 <style scoped>
@@ -246,15 +268,33 @@ onBeforeUnmount(() => {
 }
 
 .avatar-button {
+  position: relative;
   display: grid;
   width: 40px;
   height: 40px;
   place-items: center;
-  overflow: hidden;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.24);
   background: #07111b;
   transition: transform 260ms ease;
+}
+
+.avatar-initials {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+}
+
+.avatar-online-dot {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #22c55e;
+  border: 2px solid #07111b;
 }
 
 .avatar-screen {
