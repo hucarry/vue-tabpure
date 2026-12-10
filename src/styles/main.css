@@ -83,6 +83,42 @@
   box-sizing: border-box;
 }
 
+/* 全局统一美化滚动条：默认隐藏，鼠标移入可滚动区域时才优雅显现 */
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 999px;
+  transition: background 0.2s ease;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+*:hover::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.36);
+}
+
+*:hover::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.62);
+}
+
+:root[data-theme='light'] *:hover::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.22);
+}
+
+:root[data-theme='light'] *:hover::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 23, 42, 0.42);
+}
+
 html,
 body,
 #app {
@@ -131,10 +167,6 @@ textarea {
 
 ::selection {
   background: rgb(var(--theme-accent-rgb) / 0.28);
-}
-
-* {
-  scrollbar-color: rgb(var(--theme-accent-rgb) / 0.45) transparent;
 }
 
 @media (max-width: 1120px) {

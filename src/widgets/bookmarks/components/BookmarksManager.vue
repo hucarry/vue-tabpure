@@ -772,15 +772,6 @@ watch(
   padding-right: 4px;
 }
 
-.bookmarks-scroll-list::-webkit-scrollbar {
-  width: 5px;
-}
-
-.bookmarks-scroll-list::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 99px;
-}
-
 /* Table rows */
 .bookmark-table-row {
   display: flex;

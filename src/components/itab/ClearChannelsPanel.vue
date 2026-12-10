@@ -140,23 +140,6 @@ defineExpose({
   padding-right: 6px;
 }
 
-.clear-panel-list::-webkit-scrollbar {
-  width: 5px;
-}
-
-.clear-panel-list::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.clear-panel-list::-webkit-scrollbar-thumb {
-  border-radius: 10px;
-  background: rgba(0, 0, 0, 0.12);
-}
-
-.clear-panel-list::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.22);
-}
-
 .clear-panel-item {
   display: flex;
   align-items: center;

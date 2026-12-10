@@ -151,15 +151,6 @@ const filteredTools = computed(() => {
   padding-right: 4px;
 }
 
-.sidebar-list::-webkit-scrollbar {
-  width: 4px;
-}
-
-.sidebar-list::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.15);
-  border-radius: 99px;
-}
-
 .sidebar-item {
   display: flex;
   align-items: center;

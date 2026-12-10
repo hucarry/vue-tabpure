@@ -420,15 +420,6 @@ function handleSearch(item: HotItem) {
 
 .scrollable-container {
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
-}
-.scrollable-container::-webkit-scrollbar {
-  width: 3px;
-}
-.scrollable-container::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 99px;
 }
 
 /* 1x1 styles */

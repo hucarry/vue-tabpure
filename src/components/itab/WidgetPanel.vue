@@ -233,27 +233,6 @@ function handleKeydown(event: KeyboardEvent) {
   min-height: 0;
   overflow-y: auto;
   position: relative;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
-}
-
-/* 自定义优雅的滚动条样式 */
-.widget-panel-body::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-.widget-panel-body::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.15);
-  border-radius: 99px;
-}
-
-.widget-panel-body::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.3);
-}
-
-.widget-panel-body::-webkit-scrollbar-track {
-  background: transparent;
 }
 
 /* 统一底部区域 */

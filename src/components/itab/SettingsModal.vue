@@ -303,23 +303,6 @@ function openClearPanel() {
   background: rgba(235, 237, 241, 0.45);
 }
 
-.modal-content-area::-webkit-scrollbar {
-  width: 5px;
-}
-
-.modal-content-area::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.modal-content-area::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.1);
-  border-radius: 10px;
-}
-
-.modal-content-area::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.2);
-}
-
 .fallback-card {
   border: 1px solid rgba(0, 0, 0, 0.04);
   border-radius: 16px;

@@ -1,4 +1,5 @@
 import { computed, ref } from 'vue'
+import { findCuratedSiteByKeyword } from '../data/curatedSiteIcons'
 import type { AppLink } from '../types/itab'
 import { normalizeWebsiteUrl, resolveWebsiteIcon } from '../utils/iconResolver'
 
@@ -89,6 +90,9 @@ export function useCustomIconForm() {
 
       if (iconResult.iconUrl) {
         officialIconUrl.value = iconResult.iconUrl
+        if (iconResult.backgroundColor) {
+          selectedColor.value = iconResult.backgroundColor
+        }
         iconType.value = 'official'
         uploadError.value = ''
       } else {
@@ -141,9 +145,16 @@ export function useCustomIconForm() {
   function buildPayload(): LinkPayload | null {
     if (!customName.value || !customUrl.value) return null
 
+    const keywordMatch = findCuratedSiteByKeyword(customUrl.value)
+    const normalizedHref = keywordMatch?.domains[0]
+      ? `https://${keywordMatch.domains[0]}/`
+      : customUrl.value.startsWith('http')
+        ? customUrl.value
+        : `https://${customUrl.value}`
+
     const payload: LinkPayload = {
       label: customName.value,
-      url: customUrl.value.startsWith('http') ? customUrl.value : `https://${customUrl.value}`,
+      url: normalizedHref,
     }
 
     if (iconType.value === 'text') {

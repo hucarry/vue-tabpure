@@ -42,6 +42,9 @@ describe('iconResolver', () => {
 
   it('normalizes domains into https URLs', () => {
     expect(normalizeWebsiteUrl('www.speedtest.cn').href).toBe('https://www.speedtest.cn/')
+    expect(normalizeWebsiteUrl('github').href).toBe('https://github.com/')
+    expect(normalizeWebsiteUrl('baidu').href).toBe('https://baidu.com/')
+    expect(normalizeWebsiteUrl('知乎').href).toBe('https://zhihu.com/')
   })
 
   it('loads the root favicon.ico before trying fallback providers', async () => {
@@ -84,6 +87,18 @@ describe('iconResolver', () => {
       'https://www.google.com/s2/favicons?sz=128&domain=provider.example',
     )
     expect(result.iconUrl).toBe(favIconSnapUrl)
+
+    vi.stubGlobal('Image', originalImage)
+  })
+
+  it('uses curated site icon, displayName and brand backgroundColor when matched', async () => {
+    const { originalImage } = mockImageLoader(() => 'load')
+
+    const result = await resolveWebsiteIcon('https://github.com/openai')
+
+    expect(result.displayName).toBe('GitHub')
+    expect(result.backgroundColor).toBe('#181717')
+    expect(result.iconUrl).toBe('https://cdn.simpleicons.org/github/ffffff')
 
     vi.stubGlobal('Image', originalImage)
   })

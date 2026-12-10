@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onUnmounted } from 'vue'
 import type { AppLink } from '../../../types/itab'
 import { iconColors } from '../addIconModalData'
 import { useCustomIconForm, type LinkPayload } from '../../../composables/useCustomIconForm'
@@ -33,6 +33,75 @@ const {
 } = useCustomIconForm()
 
 const uploadInputRef = ref<HTMLInputElement | null>(null)
+const isWaitingAutoFetch = ref(false)
+const autoFetchDone = ref(false)
+let autoFetchTimer: number | null = null
+let autoFetchDoneTimer: number | null = null
+let lastAutoFetchedUrl = ''
+
+function clearAutoFetchTimer() {
+  isWaitingAutoFetch.value = false
+  if (autoFetchTimer !== null) {
+    window.clearTimeout(autoFetchTimer)
+    autoFetchTimer = null
+  }
+}
+
+function clearDoneTimer() {
+  if (autoFetchDoneTimer !== null) {
+    window.clearTimeout(autoFetchDoneTimer)
+    autoFetchDoneTimer = null
+  }
+}
+
+async function runIconFetch() {
+  clearDoneTimer()
+  autoFetchDone.value = false
+  await fetchIcon()
+  autoFetchDone.value = true
+  autoFetchDoneTimer = window.setTimeout(() => {
+    autoFetchDone.value = false
+    autoFetchDoneTimer = null
+  }, 800)
+}
+
+function handleManualFetch() {
+  clearAutoFetchTimer()
+  lastAutoFetchedUrl = customUrl.value.trim()
+  void runIconFetch()
+}
+
+function scheduleAutoFetch() {
+  clearAutoFetchTimer()
+  clearDoneTimer()
+  autoFetchDone.value = false
+  const raw = customUrl.value.trim()
+  if (raw.length < 2 || raw === lastAutoFetchedUrl) {
+    return
+  }
+  isWaitingAutoFetch.value = true
+  autoFetchTimer = window.setTimeout(() => {
+    autoFetchTimer = null
+    isWaitingAutoFetch.value = false
+    const latest = customUrl.value.trim()
+    if (latest.length >= 2 && latest !== lastAutoFetchedUrl) {
+      lastAutoFetchedUrl = latest
+      void runIconFetch()
+    }
+  }, 550)
+}
+
+const autoFetchProgressClass = computed(() => {
+  if (isFetchingIcon.value) return 'is-fetching'
+  if (isWaitingAutoFetch.value) return 'is-waiting'
+  if (autoFetchDone.value) return 'is-done'
+  return ''
+})
+
+onUnmounted(() => {
+  clearAutoFetchTimer()
+  clearDoneTimer()
+})
 const isCustomSubmitDisabled = computed(
   () =>
     !customName.value || !customUrl.value || (iconType.value === 'image' && !uploadedIconUrl.value),
@@ -63,11 +132,14 @@ watch(
   () => props.isOpen,
   (newVal) => {
     if (newVal) {
+      lastAutoFetchedUrl = ''
       if (props.editingLink) {
         resetForEdit(props.editingLink)
       } else {
         resetForAdd()
       }
+    } else {
+      clearAutoFetchTimer()
     }
   },
   { immediate: true },
@@ -101,24 +173,58 @@ function handleSubmit(keepOpen = false) {
         <label class="row-label">地址</label>
         <div class="input-with-action">
           <span class="material-symbols-outlined input-prefix-icon">link</span>
-          <input v-model="customUrl" type="text" placeholder="https://" class="designer-input" />
-          <button class="fetch-btn" type="button" @click="fetchIcon" :disabled="isFetchingIcon">
+          <input
+            v-model="customUrl"
+            type="text"
+            placeholder="输入网址或关键词（如 github、baidu）"
+            class="designer-input"
+            @input="scheduleAutoFetch"
+            @keydown.enter.prevent="handleManualFetch"
+          />
+          <button
+            class="fetch-btn"
+            type="button"
+            @click="handleManualFetch"
+            :disabled="isFetchingIcon"
+          >
             {{ isFetchingIcon ? '获取中' : '获取图标' }}
           </button>
+          <div class="auto-fetch-progress-track" aria-hidden="true">
+            <div class="auto-fetch-progress-bar" :class="autoFetchProgressClass"></div>
+          </div>
         </div>
       </div>
 
       <div class="designer-row">
         <label class="row-label">名称</label>
-        <div class="input-container">
-          <span class="material-symbols-outlined input-prefix-icon">edit</span>
-          <input v-model="customName" type="text" placeholder="网站名称" class="designer-input" />
+        <div class="name-text-pair">
+          <div class="input-container">
+            <span class="material-symbols-outlined input-prefix-icon">edit</span>
+            <input v-model="customName" type="text" placeholder="网站名称" class="designer-input" />
+          </div>
+          <div class="input-container icon-text-input-wrap" title="文字图标显示字符（最多 4 字）">
+            <span class="material-symbols-outlined input-prefix-icon">edit_note</span>
+            <input
+              v-model="customIconText"
+              type="text"
+              placeholder="文字"
+              class="designer-input"
+              maxlength="4"
+            />
+          </div>
         </div>
       </div>
 
       <div class="designer-row">
         <label class="row-label">图标颜色</label>
         <div class="color-palette">
+          <button
+            v-if="!iconColors.includes(selectedColor)"
+            class="color-swatch active"
+            :style="{ background: selectedColor }"
+            type="button"
+            title="当前品牌色"
+          />
           <button
             v-for="color in iconColors"
             :key="color"
@@ -127,20 +233,6 @@ function handleSubmit(keepOpen = false) {
             :class="{ active: selectedColor === color }"
             type="button"
             @click="selectedColor = color"
-          />
-        </div>
-      </div>
-
-      <div class="designer-row">
-        <label class="row-label">图标文字</label>
-        <div class="input-container icon-text-input-wrap">
-          <span class="material-symbols-outlined input-prefix-icon">edit_note</span>
-          <input
-            v-model="customIconText"
-            type="text"
-            placeholder="A"
-            class="designer-input"
-            maxlength="4"
           />
         </div>
       </div>
@@ -250,11 +342,14 @@ function handleSubmit(keepOpen = false) {
 
 <style scoped>
 .custom-icon-designer {
-  max-width: 680px;
-  margin: 20px auto 0;
+  max-width: 720px;
+  margin: 12px auto 0;
   display: flex;
   flex-direction: column;
-  padding: 0 32px 32px;
+  padding: 28px 32px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
 }
 
 .designer-form {
@@ -270,11 +365,18 @@ function handleSubmit(keepOpen = false) {
 }
 
 .row-label {
-  width: 80px;
+  width: 72px;
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(255, 255, 255, 0.7);
   font-weight: 500;
   flex-shrink: 0;
+}
+
+.name-text-pair {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .input-container,
@@ -296,6 +398,11 @@ function handleSubmit(keepOpen = false) {
   margin-right: 10px;
 }
 
+.input-container:focus-within,
+.input-with-action:focus-within {
+  border-color: rgba(59, 130, 246, 0.7);
+}
+
 .designer-input {
   flex: 1;
   background: transparent;
@@ -306,12 +413,68 @@ function handleSubmit(keepOpen = false) {
   height: 100%;
 }
 
+.designer-input:focus-visible {
+  outline: none;
+}
+
 .designer-input::placeholder {
   color: rgba(255, 255, 255, 0.3);
 }
 
 .input-with-action {
   padding-right: 6px;
+  overflow: hidden;
+}
+
+.auto-fetch-progress-track {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: transparent;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.auto-fetch-progress-bar {
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  opacity: 0;
+  transition:
+    width 0.55s ease-out,
+    opacity 0.2s ease;
+}
+
+.auto-fetch-progress-bar.is-waiting {
+  width: 55%;
+  opacity: 0.85;
+  background: linear-gradient(90deg, #3b82f6, #60a5fa);
+}
+
+.auto-fetch-progress-bar.is-fetching {
+  width: 45%;
+  opacity: 1;
+  background: linear-gradient(90deg, transparent, #3b82f6, #93c5fd, transparent);
+  animation: auto-fetch-indeterminate 1s ease-in-out infinite;
+}
+
+.auto-fetch-progress-bar.is-done {
+  width: 100%;
+  opacity: 0.9;
+  background: linear-gradient(90deg, #3b82f6, #10b981);
+  transition: width 0.2s ease-out, opacity 0.25s ease;
+}
+
+@keyframes auto-fetch-indeterminate {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(240%);
+  }
 }
 
 .fetch-btn {
@@ -362,13 +525,13 @@ function handleSubmit(keepOpen = false) {
 }
 
 .icon-text-input-wrap {
-  max-width: 180px;
+  flex: 0 0 148px;
 }
 
 /* Preview Area */
 .select-preview-row {
-  margin-top: 10px;
-  padding-left: 96px;
+  margin-top: 6px;
+  padding-left: 88px;
 }
 
 .previews-group {
@@ -385,8 +548,8 @@ function handleSubmit(keepOpen = false) {
 
 .squircle-preview-box {
   position: relative;
-  width: 72px;
-  height: 72px;
+  width: 76px;
+  height: 76px;
   border-radius: 20px;
   display: flex;
   align-items: center;
@@ -489,16 +652,16 @@ function handleSubmit(keepOpen = false) {
 
 /* Actions */
 .submit-actions-row {
-  margin-top: 20px;
-  padding-left: 96px;
-  gap: 16px;
+  margin-top: 12px;
+  padding-left: 88px;
+  gap: 14px;
 }
 
 .designer-btn {
   height: 40px;
   padding: 0 28px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 11px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -508,7 +671,7 @@ function handleSubmit(keepOpen = false) {
 .save-btn {
   background: #3b82f6;
   color: #fff;
-  box-shadow: 0 4px 10px rgba(59, 130, 246, 0.25);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
 }
 
 .save-btn:hover:not(:disabled) {
@@ -516,13 +679,13 @@ function handleSubmit(keepOpen = false) {
 }
 
 .continue-btn {
-  background: #fff;
-  color: #1f2937;
-  box-shadow: 0 4px 10px rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .continue-btn:hover:not(:disabled) {
-  transform: scale(1.02);
+  background: rgba(255, 255, 255, 0.16);
 }
 
 .designer-btn:disabled {

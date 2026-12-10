@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, onUnmounted, toRef } from 'vue'
+import { findCuratedSiteIcon } from '../../data/curatedSiteIcons'
 import type { AppLink, WidgetId, TabId } from '../../types/itab'
 import type { LinkPayload } from '../../composables/useCustomIconForm'
 import { useItabStore } from '../../stores/itab'
@@ -71,11 +72,27 @@ onUnmounted(() => {
 
 function handleAddWebsite(item: RecommendedWebsite) {
   if (!item.url) return
+  let curatedIconUrl: string | undefined
+  let curatedBg: string | undefined
+  if (/^https?:\/\//i.test(item.url)) {
+    try {
+      const curated = findCuratedSiteIcon(new URL(item.url).hostname)
+      if (curated) {
+        curatedIconUrl = curated.iconUrl
+        curatedBg = curated.backgroundColor
+      }
+    } catch {
+      // Ignore invalid URL
+    }
+  }
   emit('add-link', {
     label: item.name,
     url: item.url,
     iconText: item.iconText,
     symbol: item.symbol,
+    image: curatedIconUrl,
+    imageBgColor: curatedBg,
+    imageFit: curatedIconUrl ? 'contain' : undefined,
   })
 }
 
@@ -149,7 +166,7 @@ function handleAddWidget(widgetId: WidgetId) {
           <div class="modal-right-layout">
             <!-- Header -->
             <header class="modal-top-header">
-              <div class="search-box-wrapper">
+              <div v-if="activeSidebarTab !== 'custom'" class="search-box-wrapper">
                 <span class="material-symbols-outlined search-icon">search</span>
                 <input
                   v-model="searchQuery"
@@ -158,6 +175,9 @@ function handleAddWidget(widgetId: WidgetId) {
                   class="modal-search-input"
                   data-dialog-initial-focus
                 />
+              </div>
+              <div v-else class="text-[15px] font-semibold text-white/90 tracking-wide">
+                {{ editingLink ? '编辑图标' : '自定义图标' }}
               </div>
 
               <div class="dest-selector">

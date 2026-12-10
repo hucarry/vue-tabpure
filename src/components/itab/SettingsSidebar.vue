@@ -129,23 +129,6 @@ const sidebarItems: { tab: SettingsTab; icon: string; label: string }[] = [
   gap: 4px;
 }
 
-.sidebar-menu-list::-webkit-scrollbar {
-  width: 4px;
-}
-
-.sidebar-menu-list::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.sidebar-menu-list::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.06);
-  border-radius: 10px;
-}
-
-.sidebar-menu-list::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.15);
-}
-
 .sidebar-item {
   display: flex;
   align-items: center;

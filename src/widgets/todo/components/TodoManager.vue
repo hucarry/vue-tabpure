@@ -143,14 +143,6 @@ function clearCompleted() {
   padding-right: 4px;
 }
 
-.modal-list-wrapper::-webkit-scrollbar {
-  width: 4px;
-}
-.modal-list-wrapper::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 99px;
-}
-
 .list-section h3 {
   font-size: 13px;
   color: #94a3b8;

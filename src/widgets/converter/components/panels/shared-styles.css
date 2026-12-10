@@ -174,15 +174,6 @@
   padding-right: 4px;
 }
 
-.unit-results::-webkit-scrollbar {
-  width: 4px;
-}
-
-.unit-results::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.15);
-  border-radius: 99px;
-}
-
 .unit-result-item {
   background: #f8fafc;
   border: 1px solid #e2e8f0;

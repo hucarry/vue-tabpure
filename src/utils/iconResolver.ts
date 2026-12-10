@@ -1,8 +1,11 @@
+import { findCuratedSiteByKeyword, findCuratedSiteIcon } from '../data/curatedSiteIcons'
+
 export interface WebsiteIconResult {
   domain: string
   displayName: string
   fallbackText: string
   iconUrl?: string
+  backgroundColor?: string
   normalizedUrl: string
 }
 
@@ -19,6 +22,10 @@ const defaultImageTimeoutMs = 2500
 
 export function normalizeWebsiteUrl(input: string) {
   const trimmed = input.trim()
+  const keywordMatch = findCuratedSiteByKeyword(trimmed)
+  if (keywordMatch && keywordMatch.domains[0]) {
+    return new URL(`https://${keywordMatch.domains[0]}`)
+  }
   const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
   return new URL(withProtocol)
 }
@@ -121,6 +128,25 @@ async function resolveWebsiteIconUncached(
   const domain = pageUrl.hostname
   const fallbackDisplayName = getDomainName(domain)
   const imageTimeoutMs = options.imageTimeoutMs ?? defaultImageTimeoutMs
+  const curated = findCuratedSiteIcon(domain)
+
+  if (curated) {
+    const curatedUrl = await loadFirstAvailableIcon(
+      [{ source: 'curated', url: curated.iconUrl }],
+      imageTimeoutMs,
+    )
+    if (curatedUrl) {
+      return {
+        domain,
+        displayName: curated.name,
+        fallbackText: getFallbackText(curated.name),
+        iconUrl: curatedUrl,
+        backgroundColor: curated.backgroundColor,
+        normalizedUrl: pageUrl.href,
+      }
+    }
+  }
+
   const rootIcons = getRootIconCandidates(pageUrl)
 
   const rootFaviconUrl = await loadFirstAvailableIcon(rootIcons.slice(0, 1), imageTimeoutMs)
