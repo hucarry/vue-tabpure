@@ -11,7 +11,7 @@
 [![Vite](https://img.shields.io/badge/Vite-8.0-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.1-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-0078D7?style=flat-square&logo=microsoftedge&logoColor=white)](public/manifest.json)
-[![Vitest](https://img.shields.io/badge/Tests-43_files_passed-6E9F18?style=flat-square&logo=vitest&logoColor=white)](vitest.config.ts)
+[![Vitest](https://img.shields.io/badge/Tests-49_files_passed-6E9F18?style=flat-square&logo=vitest&logoColor=white)](vitest.config.ts)
 
 [快速开始](#-快速开始) · [小组件一览](#-内置小组件) · [文档中心](docs/README.md) · [常见问题](docs/FAQ.md) · [提交反馈](https://github.com/hucarry/vue-itablink/issues)
 
@@ -25,7 +25,7 @@
 - **22 款内置小组件**：覆盖天气、日历、番茄钟、待办、倒计时与纪念日、翻译、换算、行情、网速诊断、白噪音与答案之书等高频场景。
 - **多标签工作区**：侧边栏支持自定义分类标签、快捷键与滚轮切换，工作与生活互不干扰。
 - **外观与壁纸定制**：支持浅色 / 深色 / 跟随系统主题、在线壁纸切换、本地壁纸与遮罩透明度调节。
-- **本地优先 + 可选云同步**：默认通过 `localStorage` 与 IndexedDB 离线持久化，可选接入 Supabase 手动/自动备份恢复。
+- **本地优先 + 可选云同步**：默认通过 `localStorage` 与 IndexedDB 离线持久化，支持 `.itablink` 加密备份导入导出及 WebDAV（坚果云等）手动/自动云同步。
 - **工程化与扩展性**：内置 `create-widget` 脚手架、小组件懒加载（`LazyWidgetHost`）与完善的单测保障。
 
 ---
@@ -87,7 +87,7 @@ npm run build
 | **样式方案** | Tailwind CSS 4.1 | `@tailwindcss/postcss` 按需样式生成 |
 | **布局与工具** | `grid-layout-plus` · `@vueuse/core` · `idb-keyval` | 网格拖拽、组合式工具与本地持久化 |
 | **测试框架** | Vitest 4 + `@vue/test-utils` | 单元测试与组件交互测试 |
-| **云端同步** | Supabase（可选） | 可选的用户配置云端备份与恢复 |
+| **云端同步** | WebDAV + `.itablink`（可选） | 支持坚果云等 WebDAV 网盘同步，内置 gzip + AES-GCM 加密备份容器 |
 
 ---
 
@@ -119,7 +119,6 @@ vue-itablink/
 │   ├── composables/        # 组合式逻辑封装
 │   ├── constants/          # 常量与默认配置
 │   ├── data/               # 静态数据源
-│   ├── lib/                # 第三方客户端封装 (Supabase 等)
 │   ├── stores/             # Pinia 状态管理
 │   ├── styles/             # 全局样式
 │   ├── types/              # TypeScript 类型定义
@@ -147,14 +146,9 @@ vue-itablink/
 
 ---
 
-## 🔐 环境变量（可选）
+## 🔐 云同步与环境变量
 
-不配置环境变量即可完整使用本地功能。如需启用 Supabase 云端备份，可复制 `.env.example` 为 `.env`：
-
-```bash
-VITE_SUPABASE_URL=your_supabase_url
-VITE_SUPABASE_ANON_KEY=your_anon_key
-```
+项目采用纯本地存储与 WebDAV 网盘同步，**无需配置任何服务端环境变量即可开箱即用**。如需开启云同步，可在「设置 → 备份恢复」中配置 WebDAV 地址、账号与可选加密口令（`.itablink` 容器支持 gzip 压缩与 PBKDF2-SHA256 + AES-GCM 加密）。
 
 ---
 

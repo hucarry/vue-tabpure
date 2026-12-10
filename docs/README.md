@@ -54,7 +54,7 @@
 - **状态管理**: Pinia 3.0
 - **样式方案**: Tailwind CSS 4.0
 - **网格布局**: grid-layout-plus
-- **云端同步**: Supabase (可选)
+- **云端同步**: WebDAV + `.itablink` 加密备份 (可选)
 
 ### 项目结构
 
@@ -198,7 +198,7 @@ chore: 构建/工具链
 - [x] 22+ 内置小组件
 - [x] 拖拽布局系统
 - [x] 主题和壁纸支持
-- [x] Supabase 云端同步
+- [x] WebDAV 云端同步与 `.itablink` 加密备份
 - [x] 性能优化（-70% 内存）
 - [x] 组件脚手架工具
 
