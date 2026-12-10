@@ -1,10 +1,10 @@
 <div align="center">
 
-# iTabLink
+# TabPure
 
-**高度可定制的现代浏览器新标签页扩展（Manifest V3）**
+**完全免费、无广告、无内购的现代浏览器新标签页扩展（Manifest V3）**
 
-支持自由拖拽网格布局、22 款内置小组件、多标签工作区、个性化壁纸与可选云端备份，为 Microsoft Edge 与 Chromium 内核浏览器打造。
+支持自由拖拽网格布局、23 款内置小组件（含壁纸库）、多标签工作区、个性化壁纸与 WebDAV 加密云备份，为 Microsoft Edge 与 Chromium 内核浏览器打造。
 
 [![Vue](https://img.shields.io/badge/Vue-3.5-4FC08D?style=flat-square&logo=vuedotjs&logoColor=white)](https://vuejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -13,7 +13,7 @@
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-0078D7?style=flat-square&logo=microsoftedge&logoColor=white)](public/manifest.json)
 [![Vitest](https://img.shields.io/badge/Tests-49_files_passed-6E9F18?style=flat-square&logo=vitest&logoColor=white)](vitest.config.ts)
 
-[快速开始](#-快速开始) · [小组件一览](#-内置小组件) · [文档中心](docs/README.md) · [常见问题](docs/FAQ.md) · [提交反馈](https://github.com/hucarry/vue-itablink/issues)
+[快速开始](#-快速开始) · [小组件一览](#-内置小组件) · [文档中心](docs/README.md) · [常见问题](docs/FAQ.md) · [提交反馈](https://github.com/hucarry/vue-tabpure/issues)
 
 </div>
 
@@ -55,8 +55,8 @@
 
 ```bash
 # 1. 克隆仓库
-git clone https://github.com/hucarry/vue-itablink.git
-cd vue-itablink
+git clone https://github.com/hucarry/vue-tabpure.git
+cd vue-tabpure
 
 # 2. 安装依赖
 npm install
@@ -109,7 +109,7 @@ npm run build
 ## 📂 目录结构
 
 ```text
-vue-itablink/
+vue-tabpure/
 ├── public/                 # 扩展清单 (manifest.json) 与静态图标
 ├── scripts/                # 脚手架脚本 (create-widget.mjs)
 ├── docs/                   # 完整项目文档

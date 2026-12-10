@@ -5,18 +5,18 @@
         <span class="material-symbols-outlined text-white text-[36px]">rocket_launch</span>
       </div>
       <div class="flex flex-col gap-1">
-        <span class="font-bold text-[18px] text-gray-800">iTabLink</span>
+        <span class="font-bold text-[18px] text-gray-800">TabPure</span>
         <span class="text-xs text-gray-400">Version 0.1.0</span>
       </div>
       <p class="text-xs text-gray-500 leading-relaxed max-w-[260px]">
-        一个轻量、高效、极简的主页扩展，支持多端数据同步、小组件布局及高自由度的外观定制。
+        完全免费、无广告、无内购订阅的轻量级主页扩展，支持自由网格布局、实用小组件、壁纸库与 WebDAV 加密备份。
       </p>
     </div>
 
     <div class="settings-card p-5 flex flex-col gap-4">
       <div class="meta-row">
         <span class="text-gray-500 font-medium">项目名称</span>
-        <span class="text-gray-700 font-semibold">vue-itablink</span>
+        <span class="text-gray-700 font-semibold">vue-tabpure</span>
       </div>
       <div class="card-inner-divider"></div>
       <div class="meta-row">

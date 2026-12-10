@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "iTabLink",
-  "description": "A custom Edge new tab page built with Vue.",
+  "name": "TabPure · 纯净新标签页",
+  "description": "免费、无广告、无内购的轻量级新标签页扩展：支持自由拖拽网格、23款实用小组件、壁纸库与WebDAV加密云备份。",
   "version": "0.1.0",
   "chrome_url_overrides": {
     "newtab": "index.html"
