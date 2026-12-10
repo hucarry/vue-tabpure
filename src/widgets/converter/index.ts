@@ -10,5 +10,7 @@ export default {
   icon: 'calculate',
   defaultSize: '2x2',
   defaultTabs: ['office'],
+  status: 'unreleased',
+
   component: ConverterWidget,
 } satisfies WidgetModule

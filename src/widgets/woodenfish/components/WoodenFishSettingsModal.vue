@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import WidgetDialog from '../../../components/itab/WidgetDialog.vue'
 import type { WoodenFishConfig } from '../types'
 import { PRESET_TEXTS, THEME_OPTIONS } from '../types'
 
@@ -18,18 +19,15 @@ function close() {
 </script>
 
 <template>
-  <Teleport to="body">
-    <Transition name="fade">
-      <div v-if="show" class="settings-modal-overlay" @click.self="close">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h3>木鱼设置</h3>
-            <button class="close-btn" type="button" @click="close">
-              <span class="material-symbols-outlined">close</span>
-            </button>
-          </div>
-
-          <div class="settings-form">
+  <WidgetDialog
+    :model-value="show"
+    size="sm"
+    title="木鱼设置"
+    panel-class="woodenfish-settings-dialog"
+    @update:model-value="emit('update:show', $event)"
+  >
+    <div class="settings-form-wrap">
+      <div class="settings-form">
             <!-- Custom Float Text -->
             <div class="form-item">
               <label>悬浮提示文字</label>
@@ -109,56 +107,19 @@ function close() {
               />
             </div>
           </div>
+    </div>
 
-          <div class="modal-footer">
-            <button class="confirm-btn" type="button" @click="close">确定</button>
-          </div>
-        </div>
+    <template #footer>
+      <div class="modal-footer">
+        <button class="confirm-btn" type="button" @click="close">确定</button>
       </div>
-    </Transition>
-  </Teleport>
+    </template>
+  </WidgetDialog>
 </template>
 
 <style scoped>
-.settings-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(8px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
-}
-.modal-content {
-  background: #1e1e1e;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 20px;
-  width: 380px;
-  max-width: 90vw;
-  padding: 20px;
-  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
-  color: #f3f4f6;
-}
-.modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-}
-.modal-header h3 {
-  font-size: 16px;
-  font-weight: bold;
-  margin: 0;
-}
-.close-btn {
-  background: none;
-  border: none;
-  color: #9ca3af;
-  cursor: pointer;
-}
-.close-btn:hover {
-  color: #fff;
+.settings-form-wrap {
+  padding: 18px 20px 8px;
 }
 .settings-form {
   display: flex;

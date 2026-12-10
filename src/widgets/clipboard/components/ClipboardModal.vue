@@ -28,7 +28,7 @@ const {
   <WidgetPanel
     :show="props.show"
     title="剪贴板短语管理"
-    type="vertical"
+    size="md"
     @update:show="emit('update:show', $event)"
   >
     <div style="padding: 24px">

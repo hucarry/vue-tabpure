@@ -10,5 +10,7 @@ export default {
   icon: 'trending_up',
   defaultSize: '2x2',
   defaultTabs: ['favorite', 'search'],
+  status: 'unreleased',
+
   component: HotlistWidget,
 } satisfies WidgetModule

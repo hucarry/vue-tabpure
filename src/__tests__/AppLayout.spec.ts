@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 
 vi.mock('grid-layout-plus', () => ({
@@ -15,13 +15,38 @@ vi.mock('grid-layout-plus', () => ({
 
 import App from '../App.vue'
 
+const mockSinaGoldResponse =
+  'var hq_str_gds_AU9999="550.80,0,0.35%";var hq_str_gds_AUTD="549.50,0,0.28%";var hq_str_hf_XAU="2328.45,0,0,0,0,0,2331.95";'
+
 describe('App layout controls', () => {
+  let wrapper: VueWrapper | null = null
+
   beforeEach(() => {
     localStorage.clear()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) => {
+        const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+        if (url.includes('hq.sinajs.cn')) {
+          return Promise.resolve(new Response(mockSinaGoldResponse, { status: 200 }))
+        }
+        return Promise.resolve(new Response('{}', { status: 200 }))
+      }),
+    )
+  })
+
+  afterEach(() => {
+    wrapper?.unmount()
+    wrapper = null
+    vi.unstubAllGlobals()
   })
 
   it('lets the note widget use the same 1x1 layout as app icons', async () => {
-    const wrapper = mount(App, {
+    localStorage.setItem(
+      'itab-widgets-by-tab',
+      JSON.stringify({ office: ['component:notes'] }),
+    )
+    wrapper = mount(App, {
       global: {
         plugins: [createPinia()],
       },

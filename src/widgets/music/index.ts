@@ -10,5 +10,7 @@ export default {
   icon: 'music_note',
   defaultSize: '2x2',
   defaultTabs: ['office'],
+  status: 'unreleased',
+
   component: MusicWidget,
 } satisfies WidgetModule

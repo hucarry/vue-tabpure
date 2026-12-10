@@ -1,17 +1,23 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { LayoutSize, WidgetId } from '../../types/itab'
+import type { LayoutSize, WidgetId, WidgetReleaseStatus } from '../../types/itab'
 
-const props = defineProps<{
-  widgetId: WidgetId
-  title: string
-  description: string
-  widgetComponent: any
-  sizes: LayoutSize[]
-  initialSizeIndex?: number
-  hotCount?: string
-  getWidgetStyle: (size: LayoutSize) => Record<string, string>
-}>()
+const props = withDefaults(
+  defineProps<{
+    widgetId: WidgetId
+    title: string
+    description: string
+    widgetComponent: any
+    sizes: LayoutSize[]
+    status?: WidgetReleaseStatus
+    initialSizeIndex?: number
+    hotCount?: string
+    getWidgetStyle: (size: LayoutSize) => Record<string, string>
+  }>(),
+  {
+    status: 'published',
+  },
+)
 
 const emit = defineEmits<{
   add: [widgetId: WidgetId]
@@ -19,6 +25,7 @@ const emit = defineEmits<{
 
 const sizeIndex = ref(props.initialSizeIndex ?? 3)
 
+const isUnreleased = computed(() => props.status === 'unreleased')
 const currentSize = computed(() => props.sizes[sizeIndex.value] as LayoutSize)
 
 function cycleSize(currentIndex: number, direction: number): number {
@@ -39,14 +46,18 @@ function handleDotClick(index: number) {
 }
 
 function handleAdd() {
+  if (isUnreleased.value) return
   emit('add', props.widgetId)
 }
 </script>
 
 <template>
-  <div class="widget-promo-card">
+  <div class="widget-promo-card" :class="{ 'is-unreleased': isUnreleased }">
     <div class="promo-card-info">
-      <h4 class="promo-title">{{ title }}</h4>
+      <div class="promo-title-row">
+        <h4 class="promo-title">{{ title }}</h4>
+        <span v-if="isUnreleased" class="unreleased-badge">未发布</span>
+      </div>
       <p class="promo-desc">{{ description }}</p>
     </div>
 
@@ -56,12 +67,20 @@ function handleAdd() {
       </button>
 
       <div class="preview-device-mock live-widget-preview">
-        <span class="plus-overlay-badge">
+        <span v-if="!isUnreleased" class="plus-overlay-badge">
           <span class="material-symbols-outlined">add</span>
         </span>
         <div class="live-widget-wrapper">
-          <div class="live-widget-inner" :style="getWidgetStyle(currentSize)">
+          <div
+            v-if="widgetComponent"
+            class="live-widget-inner"
+            :style="getWidgetStyle(currentSize)"
+          >
             <component :is="widgetComponent" :layout-size="currentSize" />
+          </div>
+          <div v-else class="unreleased-placeholder">
+            <span class="material-symbols-outlined">construction</span>
+            <span>开发中，敬请期待</span>
           </div>
         </div>
       </div>
@@ -88,7 +107,14 @@ function handleAdd() {
         <span class="material-symbols-outlined fire-icon">local_fire_department</span>
         <span>{{ hotCount ?? '999+' }}</span>
       </span>
-      <button class="add-widget-promo-btn" type="button" @click="handleAdd">添加</button>
+      <button
+        class="add-widget-promo-btn"
+        type="button"
+        :disabled="isUnreleased"
+        @click="handleAdd"
+      >
+        {{ isUnreleased ? '未发布' : '添加' }}
+      </button>
     </div>
   </div>
 </template>
@@ -402,5 +428,46 @@ function handleAdd() {
 /* Hide desktop labels below widgets in preview */
 .live-widget-inner :deep(.widget-shell-label) {
   display: none !important;
+}
+
+.promo-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.unreleased-badge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.widget-promo-card.is-unreleased {
+  opacity: 0.88;
+}
+
+.add-widget-promo-btn:disabled {
+  background: rgba(148, 163, 184, 0.35);
+  color: rgba(51, 65, 85, 0.8);
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.unreleased-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: rgba(71, 85, 105, 0.85);
+  font-size: 12px;
+  font-weight: 500;
 }
 </style>

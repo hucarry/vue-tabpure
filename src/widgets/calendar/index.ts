@@ -10,5 +10,7 @@ export default {
   icon: 'calendar_month',
   defaultSize: '2x2',
   defaultTabs: ['office', 'search'],
+  status: 'published',
+
   component: CalendarWidget,
 } satisfies WidgetModule

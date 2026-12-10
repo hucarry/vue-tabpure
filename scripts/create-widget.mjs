@@ -301,6 +301,8 @@ export default {
   icon: ${iconLiteral},
   defaultSize: '2x2',
   defaultTabs: ['office'],
+  // 开发中默认标记为未发布（面板仅展示状态不可添加）；开发完成后改为 'published' 或删除此行即可添加
+  status: 'unreleased',
   component: ${componentName},
 } satisfies WidgetModule
 `

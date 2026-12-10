@@ -38,6 +38,9 @@ export interface PlaceholderTab {
   description: string
 }
 
+export type WidgetDialogSize = 'sm' | 'md' | 'lg' | 'xl'
+export type WidgetReleaseStatus = 'published' | 'unreleased'
+
 export interface WidgetDefinition {
   id: WidgetId
   title: string
@@ -45,6 +48,8 @@ export interface WidgetDefinition {
   icon: string
   defaultSize: LayoutSize
   defaultTabs?: TabId[]
+  dialogSize?: WidgetDialogSize
+  status?: WidgetReleaseStatus
 }
 
 export interface ItabSettings {

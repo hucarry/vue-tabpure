@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
+import WidgetDialog from '../../components/itab/WidgetDialog.vue'
 import WidgetCardHeader from '../../components/itab/WidgetCardHeader.vue'
 import WidgetEmpty from '../../components/itab/WidgetEmpty.vue'
 import WidgetLayout from '../../components/itab/WidgetLayout.vue'
@@ -345,11 +346,16 @@ function deleteNote(noteId: string) {
 
     <!-- 磁贴下方在桌面上显示的组件名称标签 -->
 
-    <!-- 详情弹出面板 (使用 Teleport 渲染至 body，规避 grid 裁切) -->
-    <Teleport to="body">
-      <Transition name="modal-fade">
-        <div v-if="showDetailPanel" class="note-detail-overlay" @click.self="closeDetailPanel">
-          <div class="note-detail-window">
+    <!-- 详情弹出面板 (使用统一 xl 挡位 WidgetDialog，规避 grid 裁切) -->
+    <WidgetDialog
+      v-model="showDetailPanel"
+      size="xl"
+      :show-header="false"
+      aria-label="备忘录"
+      panel-class="note-dialog-panel"
+      @close="closeDetailPanel"
+    >
+      <div class="note-detail-window">
             <aside class="note-detail-sidebar">
               <header class="note-sidebar-header">
                 <h2>备忘录</h2>
@@ -446,9 +452,7 @@ function deleteNote(noteId: string) {
               </footer>
             </main>
           </div>
-        </div>
-      </Transition>
-    </Teleport>
+    </WidgetDialog>
   </WidgetShell>
 </template>
 
@@ -572,30 +576,25 @@ function deleteNote(noteId: string) {
   height: 80px;
 }
 
-/* ================= 截图风格的备忘录详情面板 ================= */
-.note-detail-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(4, 10, 18, 0.9);
-  animation: modalFadeIn 220ms ease-out;
+/* ================= 备忘录详情面板 (由 WidgetDialog xl 挡位统一控制外框尺寸) ================= */
+:global(.note-dialog-panel) {
+  border-radius: 28px;
+  background: #fff;
+  color: #111827;
+  border: 0;
 }
 
 .note-detail-window {
   position: relative;
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr);
-  width: min(1120px, calc(100vw - 96px));
-  height: min(680px, calc(100vh - 96px));
+  width: 100%;
+  height: 100%;
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
-  border-radius: 28px;
   background: #fff;
-  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
   color: #111827;
-  animation: modalZoomIn 250ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .note-detail-sidebar {

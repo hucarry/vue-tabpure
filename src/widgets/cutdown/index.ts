@@ -10,5 +10,7 @@ export default {
   icon: 'event',
   defaultSize: '2x2',
   defaultTabs: ['office', 'favorite'],
+  status: 'unreleased',
+
   component: CutdownWidget,
 } satisfies WidgetModule

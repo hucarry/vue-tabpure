@@ -16,6 +16,8 @@ export const widgetDefinitions: WidgetDefinition[] = Object.values(modules).map(
     icon: def.icon,
     defaultSize: def.defaultSize,
     defaultTabs: def.defaultTabs,
+    dialogSize: def.dialogSize,
+    status: def.status ?? 'published',
   }
 })
 
@@ -41,6 +43,8 @@ export function registerWidgetPlugin(plugin: WidgetPluginManifest) {
     icon: plugin.icon,
     defaultSize: plugin.defaultSize,
     defaultTabs: plugin.defaultTabs,
+    dialogSize: plugin.dialogSize,
+    status: plugin.status ?? 'published',
   }
   if (!widgetDefinitions.some((w) => w.id === plugin.id)) {
     widgetDefinitions.push(widgetDefinitionsById[plugin.id as WidgetId]!)
@@ -75,6 +79,7 @@ export function getDefaultWidgetsByTab() {
   } as Record<TabId, WidgetId[]>
 
   widgetDefinitions.forEach((widget) => {
+    if (widget.status === 'unreleased') return
     widget.defaultTabs?.forEach((tabId) => {
       widgetsByTab[tabId] ??= []
       widgetsByTab[tabId].push(widget.id)

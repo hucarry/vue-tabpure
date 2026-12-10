@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import WidgetDialog from '../../../components/itab/WidgetDialog.vue'
 import type { useCalendarEngine } from '../composables/useCalendarEngine'
 
 const props = defineProps<{
@@ -30,14 +31,15 @@ const {
 </script>
 
 <template>
-  <Teleport to="body">
-    <Transition name="modal-fade">
-      <div
-        v-if="props.show"
-        class="calendar-detail-overlay"
-        @click.self="emit('update:show', false)"
-      >
-        <div class="calendar-detail-window">
+  <WidgetDialog
+    :model-value="props.show"
+    size="lg"
+    :show-header="false"
+    aria-label="万年历"
+    panel-class="calendar-dialog-panel"
+    @update:model-value="emit('update:show', $event)"
+  >
+    <div class="calendar-detail-window">
           <!-- Left: Calendar -->
           <div class="detail-calendar-panel">
             <header class="panel-header">
@@ -158,34 +160,26 @@ const {
               </div>
             </main>
           </div>
-        </div>
-      </div>
-    </Transition>
-  </Teleport>
+    </div>
+  </WidgetDialog>
 </template>
 
 <style scoped>
-.calendar-detail-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+:global(.calendar-dialog-panel) {
+  background: #fff;
+  color: #2c3e50;
+  border: 0;
 }
 
 .calendar-detail-window {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
-  width: min(920px, calc(100vw - 48px));
-  height: min(600px, calc(100vh - 48px));
-  border-radius: 24px;
+  width: 100%;
+  height: 100%;
+  flex: 1;
+  min-height: 0;
   background: #fff;
   overflow: hidden;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
   color: #2c3e50;
 }
 

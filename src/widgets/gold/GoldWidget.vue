@@ -165,7 +165,9 @@ async function fetchSinaGoldPrices() {
     consecutiveFailures = 0
     return true
   } catch (error: unknown) {
-    if (error instanceof DOMException && error.name === 'AbortError') return false
+    if (error && typeof error === 'object' && 'name' in error && error.name === 'AbortError') {
+      return false
+    }
     consecutiveFailures += 1
     const now = Date.now()
     if (now - lastFailureLogAt > 300000) {

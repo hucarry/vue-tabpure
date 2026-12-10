@@ -42,6 +42,16 @@
   --search-placeholder: rgba(23, 33, 43, 0.62);
   --wallpaper-mask-rgb: 0 0 0;
 
+  /* 统一小组件双击弹窗 4 挡位尺寸规范 */
+  --widget-dialog-sm-width: min(440px, calc(100vw - 32px));
+  --widget-dialog-sm-max-height: 82vh;
+  --widget-dialog-md-width: min(680px, calc(100vw - 48px));
+  --widget-dialog-md-height: min(560px, calc(100vh - 64px));
+  --widget-dialog-lg-width: min(920px, calc(100vw - 64px));
+  --widget-dialog-lg-height: min(640px, calc(100vh - 64px));
+  --widget-dialog-xl-width: min(1120px, calc(100vw - 80px));
+  --widget-dialog-xl-height: min(700px, calc(100vh - 80px));
+
   color-scheme: dark;
   background: var(--app-background);
   color: var(--app-text-primary);

@@ -10,5 +10,7 @@ export default {
   icon: 'wb_sunny',
   defaultSize: '2x2',
   defaultTabs: ['office', 'search'],
+  status: 'unreleased',
+
   component: WeatherWidget,
 } satisfies WidgetModule

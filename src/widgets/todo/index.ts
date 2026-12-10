@@ -10,5 +10,7 @@ export default {
   icon: 'fact_check',
   defaultSize: '2x2',
   defaultTabs: ['office', 'search'],
+  status: 'unreleased',
+
   component: TodoWidget,
 } satisfies WidgetModule

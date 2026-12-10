@@ -10,5 +10,7 @@ export default {
   icon: 'speed',
   defaultSize: '2x2',
   defaultTabs: ['office'],
+  status: 'unreleased',
+
   component: NetSpeedWidget,
 } satisfies WidgetModule

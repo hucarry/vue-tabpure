@@ -204,9 +204,30 @@ export default {
   icon: 'schedule',
   defaultSize: '2x2',
   defaultTabs: ['office'],
+  // 开发中默认标记为未发布（面板仅展示状态不可添加）；开发完成后改为 'published' 即可添加
+  status: 'unreleased',
   component: MyclockWidget,
 } satisfies WidgetModule
 ```
+
+#### 发布状态说明 (`status`)
+
+- `status: 'unreleased'`（**脚手架默认值**）：小组件在添加面板中会显示 **“未发布”** 徽标且按钮禁用不可添加，同时不会自动挂载到默认桌面。
+- `status: 'published'`（或省略该字段）：开发测试完成后切换为此状态，即可在添加面板中点击 **“添加”** 放入桌面。
+
+### 5. 双击详情弹窗规范 (`WidgetDialog` 4 挡位)
+
+双击小组件打开详情弹窗时，统一使用 `WidgetDialog`（或 `WidgetPanel` 传入 `size`），按内容密度选择以下 4 个标准挡位之一：
+
+| 挡位 | 适用场景 | 桌面端尺寸 |
+| :--- | :--- | :--- |
+| `sm` | 轻量设置、单卡确认 | `min(440px, calc(100vw - 32px))` × 自适应（`max-height: 82vh`） |
+| `md` | 列表管理、常规工具（默认） | `min(680px, calc(100vw - 48px))` × `min(560px, calc(100vh - 64px))` |
+| `lg` | 复合面板、月历/多视图 | `min(920px, calc(100vw - 64px))` × `min(640px, calc(100vh - 64px))` |
+| `xl` | 双栏编辑器、高密度工作台 | `min(1120px, calc(100vw - 80px))` × `min(700px, calc(100vh - 80px))` |
+
+- 窄屏（`<= 760px`）下，`WidgetDialog` 会自动收口为全宽自适应。
+- 若弹窗内部有完全自定义的多栏结构（如备忘录、万年历），可设置 `:show-header="false"` 并传入 `aria-label` 与 `panel-class`，由外壳统一管理尺寸、焦点锁定、`ESC` 与遮罩关闭。
 
 ## 开发流程
 
@@ -225,7 +246,7 @@ npm run create-widget <widget-id> [title] [icon]
    npm run dev
    ```
 
-2. 打开新标签页，在抽屉的「添加小组件」中即可看到刚刚生成的组件。
+2. 打开新标签页，在「添加组件」面板中即可看到刚刚生成的组件（默认显示为「未发布」占位，将 `index.ts` 中的 `status` 改为 `'published'` 后即可添加到桌面测试）。
 
 3. 测试 5 种布局尺寸（`1x1`、`1x2`、`2x1`、`2x2`、`2x4`）。
 

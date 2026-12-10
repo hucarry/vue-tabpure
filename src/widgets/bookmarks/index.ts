@@ -10,5 +10,7 @@ export default {
   icon: 'bookmark',
   defaultSize: '2x2',
   defaultTabs: ['office'],
+  status: 'unreleased',
+
   component: BookmarksWidget,
 } satisfies WidgetModule

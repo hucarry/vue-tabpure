@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { toRef, useId, useSlots } from 'vue'
+import type { WidgetDialogSize } from '../../types/itab'
 import { useDialogFocus } from './useDialogFocus'
 
 const props = withDefaults(
@@ -7,6 +8,7 @@ const props = withDefaults(
     show: boolean
     title?: string
     type?: 'horizontal' | 'vertical' | 'compact'
+    size?: WidgetDialogSize
   }>(),
   {
     type: 'horizontal',
@@ -50,7 +52,7 @@ function handleKeydown(event: KeyboardEvent) {
         <div
           ref="dialogRef"
           class="widget-panel-container"
-          :class="`widget-panel-${type}`"
+          :class="props.size ? `widget-panel-size-${props.size}` : `widget-panel-${type}`"
           role="dialog"
           aria-modal="true"
           :aria-labelledby="titleId"
@@ -144,7 +146,7 @@ function handleKeydown(event: KeyboardEvent) {
   transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* 固定尺寸选项 */
+/* 固定尺寸选项（兼容旧 type）与统一 4 挡位尺寸 */
 .widget-panel-horizontal {
   width: min(900px, 94vw);
   height: min(600px, 88vh);
@@ -158,6 +160,35 @@ function handleKeydown(event: KeyboardEvent) {
 .widget-panel-compact {
   width: min(400px, 90vw);
   height: min(320px, 80vh);
+}
+
+.widget-panel-size-sm {
+  width: var(--widget-dialog-sm-width);
+  max-height: var(--widget-dialog-sm-max-height);
+}
+
+.widget-panel-size-md {
+  width: var(--widget-dialog-md-width);
+  height: var(--widget-dialog-md-height);
+}
+
+.widget-panel-size-lg {
+  width: var(--widget-dialog-lg-width);
+  height: var(--widget-dialog-lg-height);
+}
+
+.widget-panel-size-xl {
+  width: var(--widget-dialog-xl-width);
+  height: var(--widget-dialog-xl-height);
+}
+
+@media (max-width: 760px) {
+  .widget-panel-container[class*='widget-panel-size-'] {
+    width: calc(100vw - 24px);
+    height: auto;
+    max-height: calc(100vh - 32px);
+    border-radius: 20px;
+  }
 }
 
 /* 统一头部样式 */

@@ -10,5 +10,7 @@ export default {
   icon: 'auto_stories',
   defaultSize: '2x2',
   defaultTabs: ['office', 'search'],
+  status: 'unreleased',
+
   component: AnswerbookWidget,
 } satisfies WidgetModule

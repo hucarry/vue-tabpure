@@ -11,5 +11,7 @@ export default {
   icon: 'waves',
   defaultSize: '2x2',
   defaultTabs: ['office', 'search'],
+  status: 'unreleased',
+
   component: SoundscapeWidget,
 } satisfies WidgetModule

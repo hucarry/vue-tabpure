@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import type { LayoutSize, WidgetId } from '../../../types/itab'
-import { widgetDefinitions, widgetComponentRegistry } from '../../../widgets/registry'
+import {
+  widgetDefinitions,
+  widgetDefinitionsById,
+  widgetComponentRegistry,
+} from '../../../widgets/registry'
 import WidgetPreviewCard from '../WidgetPreviewCard.vue'
 
 const props = defineProps<{
@@ -116,6 +120,7 @@ function getWidgetStyle(size: LayoutSize) {
 }
 
 function handleAdd(widgetId: WidgetId) {
+  if (widgetDefinitionsById[widgetId]?.status === 'unreleased') return
   emit('add-widget', widgetId)
 }
 </script>
@@ -158,6 +163,7 @@ function handleAdd(widgetId: WidgetId) {
           :description="widget.description"
           :widget-component="widgetComponentRegistry[widget.id]"
           :sizes="sizes"
+          :status="widget.status"
           :get-widget-style="getWidgetStyle"
           @add="handleAdd"
         />

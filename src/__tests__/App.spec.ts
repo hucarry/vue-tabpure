@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 
 vi.mock('grid-layout-plus', () => ({
@@ -15,13 +15,34 @@ vi.mock('grid-layout-plus', () => ({
 
 import App from '../App.vue'
 
+const mockSinaGoldResponse =
+  'var hq_str_gds_AU9999="550.80,0,0.35%";var hq_str_gds_AUTD="549.50,0,0.28%";var hq_str_hf_XAU="2328.45,0,0,0,0,0,2331.95";'
+
 describe('App', () => {
+  let wrapper: VueWrapper | null = null
+
   beforeEach(() => {
     localStorage.clear()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) => {
+        const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+        if (url.includes('hq.sinajs.cn')) {
+          return Promise.resolve(new Response(mockSinaGoldResponse, { status: 200 }))
+        }
+        return Promise.resolve(new Response('{}', { status: 200 }))
+      }),
+    )
+  })
+
+  afterEach(() => {
+    wrapper?.unmount()
+    wrapper = null
+    vi.unstubAllGlobals()
   })
 
   it('renders the iTab new-tab dashboard', async () => {
-    const wrapper = mount(App, {
+    wrapper = mount(App, {
       global: {
         plugins: [createPinia()],
       },
@@ -29,13 +50,13 @@ describe('App', () => {
     await vi.dynamicImportSettled()
     await flushPromises()
 
-    expect(wrapper.text()).toContain('备忘录')
+    expect(wrapper.text()).toContain('万年历')
     expect(wrapper.text()).toContain('Bilibili')
     expect(wrapper.find('input[type="search"]').attributes('placeholder')).toBe('输入搜索内容')
   })
 
   it('shows the wallpaper switch by default', async () => {
-    const wrapper = mount(App, {
+    wrapper = mount(App, {
       global: {
         plugins: [createPinia()],
       },
@@ -47,7 +68,7 @@ describe('App', () => {
   })
 
   it('toggles simple mode from the first top action button', async () => {
-    const wrapper = mount(App, {
+    wrapper = mount(App, {
       global: {
         plugins: [createPinia()],
       },
@@ -70,7 +91,7 @@ describe('App', () => {
     localStorage.setItem('itab-wallpaper-switch-default-enabled', '1')
     localStorage.setItem('itab-settings', JSON.stringify({ showWallpaperSwitch: false }))
 
-    const wrapper = mount(App, {
+    wrapper = mount(App, {
       global: {
         plugins: [createPinia()],
       },
@@ -82,7 +103,7 @@ describe('App', () => {
   })
 
   it('opens desktop context menu on canvas right-click while preserving input native menu', async () => {
-    const wrapper = mount(App, {
+    wrapper = mount(App, {
       global: {
         plugins: [createPinia()],
       },
