@@ -1,4 +1,4 @@
-import { nextTick, ref, watch, type Ref } from 'vue'
+import { nextTick, onScopeDispose, ref, watch, type Ref } from 'vue'
 
 const focusableSelector =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -27,6 +27,11 @@ export function useDialogFocus(isOpen: Readonly<Ref<boolean>>) {
     },
     { flush: 'post', immediate: true },
   )
+
+  onScopeDispose(() => {
+    if (previouslyFocused?.isConnected) previouslyFocused.focus()
+    previouslyFocused = null
+  })
 
   function handleDialogKeydown(event: KeyboardEvent) {
     if (event.key !== 'Tab') return

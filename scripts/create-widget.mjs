@@ -23,6 +23,25 @@ if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(idName)) {
   process.exit(1)
 }
 
+function toStringLiteral(value) {
+  return JSON.stringify(value)
+}
+
+function escapeHtml(value) {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
+}
+
+const titleLiteral = toStringLiteral(title)
+const iconLiteral = toStringLiteral(icon)
+const descriptionLiteral = toStringLiteral(`快速开发生成的 ${title} 小组件`)
+const titleText = escapeHtml(title)
+const iconText = escapeHtml(icon)
+
 const pascalCase = idName
   .split('-')
   .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
@@ -107,12 +126,12 @@ const emit = defineEmits<{
 <template>
   <WidgetPanel
     :show="props.show"
-    title="${title}详情管理"
+    title="${titleText}详情管理"
     type="horizontal"
     @update:show="emit('update:show', $event)"
   >
     <div class="p-6">
-      <h3 class="text-lg font-bold mb-4">${title}面板内容</h3>
+      <h3 class="text-lg font-bold mb-4">${titleText}面板内容</h3>
       <p class="text-sm text-slate-500">可以在此处扩展完整的编辑表单与数据看板。</p>
     </div>
   </WidgetPanel>
@@ -139,7 +158,7 @@ const props = defineProps<{
   widgetId?: string
 }>()
 
-const title = '${title}'
+const title = ${titleLiteral}
 const showDetail = ref(false)
 
 const engine = use${pascalCase}Engine(props.widgetId)
@@ -165,7 +184,7 @@ function handleClick(size: LayoutSize) {
         <!-- 1x1 布局 -->
         <template #1x1>
           <div class="flex flex-col items-center justify-center h-full gap-1">
-            <span class="material-symbols-outlined text-2xl">${icon}</span>
+            <span class="material-symbols-outlined text-2xl">${iconText}</span>
             <span class="text-xs font-bold">{{ count }}</span>
           </div>
         </template>
@@ -174,8 +193,8 @@ function handleClick(size: LayoutSize) {
         <template #1x2>
           <div class="flex items-center justify-between h-full px-4 gap-2">
             <div class="flex items-center gap-2">
-              <span class="material-symbols-outlined">${icon}</span>
-              <span class="text-sm font-medium">${title}</span>
+              <span class="material-symbols-outlined">${iconText}</span>
+              <span class="text-sm font-medium">${titleText}</span>
             </div>
             <span class="text-xs opacity-75">共 {{ count }} 项</span>
           </div>
@@ -184,8 +203,8 @@ function handleClick(size: LayoutSize) {
         <!-- 2x1 布局 -->
         <template #2x1>
           <div class="flex flex-col items-center justify-around h-full py-2">
-            <span class="material-symbols-outlined text-3xl">${icon}</span>
-            <span class="text-xs opacity-80">${title}</span>
+            <span class="material-symbols-outlined text-3xl">${iconText}</span>
+            <span class="text-xs opacity-80">${titleText}</span>
             <span class="text-sm font-bold">{{ count }}</span>
           </div>
         </template>
@@ -195,8 +214,8 @@ function handleClick(size: LayoutSize) {
           <div class="flex flex-col h-full justify-between p-3">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-xl text-blue-400">${icon}</span>
-                <span class="font-medium">${title}</span>
+                <span class="material-symbols-outlined text-xl text-blue-400">${iconText}</span>
+                <span class="font-medium">${titleText}</span>
               </div>
               <button
                 class="bg-transparent border-0 text-slate-400 hover:text-white cursor-pointer"
@@ -215,10 +234,10 @@ function handleClick(size: LayoutSize) {
         <template #2x4>
           <div class="flex items-center justify-around h-full p-4">
             <div class="flex flex-col justify-center">
-              <h3 class="text-lg font-medium text-slate-100">${title}</h3>
+              <h3 class="text-lg font-medium text-slate-100">${titleText}</h3>
               <p class="text-sm text-slate-400 mt-1">这里展示宽幅详细看板信息，当前共有 {{ count }} 项数据</p>
             </div>
-            <span class="material-symbols-outlined text-5xl text-blue-400">${icon}</span>
+            <span class="material-symbols-outlined text-5xl text-blue-400">${iconText}</span>
           </div>
         </template>
       </WidgetLayout>
@@ -277,9 +296,9 @@ const ${componentName} = defineAsyncComponent(() => import('./${componentName}.v
 
 export default {
   id: 'component:${idName}',
-  title: '${title}',
-  description: '快速开发生成的 ${title} 小组件',
-  icon: '${icon}',
+  title: ${titleLiteral},
+  description: ${descriptionLiteral},
+  icon: ${iconLiteral},
   defaultSize: '2x2',
   defaultTabs: ['office'],
   component: ${componentName},

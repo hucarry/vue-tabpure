@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { useSlots } from 'vue'
+import { toRef, useId, useSlots } from 'vue'
+import { useDialogFocus } from './useDialogFocus'
 
 const props = withDefaults(
   defineProps<{
@@ -18,26 +19,57 @@ const emit = defineEmits<{
 }>()
 
 const slots = useSlots()
+const titleId = useId()
+const { dialogRef, handleDialogKeydown } = useDialogFocus(toRef(props, 'show'))
 
 function handleClose() {
   emit('update:show', false)
   emit('close')
+}
+
+function handleKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') {
+    event.stopPropagation()
+    handleClose()
+    return
+  }
+
+  handleDialogKeydown(event)
 }
 </script>
 
 <template>
   <Teleport to="body">
     <Transition name="widget-panel-fade">
-      <div v-if="show" class="widget-panel-overlay" @click.self="handleClose">
-        <div class="widget-panel-container" :class="`widget-panel-${type}`">
+      <div
+        v-if="show"
+        class="widget-panel-overlay"
+        @click.self="handleClose"
+        @keydown="handleKeydown"
+      >
+        <div
+          ref="dialogRef"
+          class="widget-panel-container"
+          :class="`widget-panel-${type}`"
+          role="dialog"
+          aria-modal="true"
+          :aria-labelledby="titleId"
+          tabindex="-1"
+        >
           <!-- Header -->
           <header class="widget-panel-header">
             <slot name="header">
               <div class="widget-panel-header-title">
-                <span class="widget-panel-title-text">{{ title }}</span>
+                <span :id="titleId" class="widget-panel-title-text">{{ title }}</span>
               </div>
             </slot>
-            <button class="widget-panel-close-btn" type="button" @click="handleClose">
+            <button
+              class="widget-panel-close-btn"
+              type="button"
+              aria-label="关闭对话框"
+              data-dialog-initial-focus
+              @click="handleClose"
+            >
               <span class="material-symbols-outlined">close</span>
             </button>
           </header>
