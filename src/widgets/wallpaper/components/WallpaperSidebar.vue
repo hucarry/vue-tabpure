@@ -14,7 +14,7 @@ defineEmits<{
 
 const categories: { id: WallpaperCategory; label: string; icon: string }[] = [
   { id: 'solid', label: '纯色壁纸', icon: 'palette' },
-  { id: 'official', label: '官方壁纸', icon: 'photo_library' },
+  { id: 'official', label: '精选壁纸', icon: 'photo_library' },
   { id: 'bing', label: '必应壁纸', icon: 'public' },
   { id: 'custom', label: '自定义壁纸', icon: 'add_photo_alternate' },
   { id: 'favorites', label: '我的收藏', icon: 'favorite' },

@@ -12,7 +12,7 @@ import { solidWallpapers, type WallpaperItem } from '../types'
 
 export const WALLPAPER_FAVORITES_STORAGE_KEY = 'itab-wallpaper-favorites'
 export const WALLPAPER_CUSTOM_STORAGE_KEY = 'itab-wallpaper-custom-items'
-const BING_CACHE_KEY = 'itab-bing-wallpapers-cache'
+const BING_CACHE_KEY = 'itab-bing-wallpapers-cache-v2'
 const BING_CACHE_TTL_MS = 60 * 60 * 1000
 
 interface BingImageEntry {
@@ -25,6 +25,7 @@ interface BingImageEntry {
 
 interface BingApiResponse {
   images?: BingImageEntry[]
+  data?: BingImageEntry[]
 }
 
 interface BingCachePayload {
@@ -58,8 +59,13 @@ export function toggleWallpaperFavorite(
 }
 
 export function parseBingImages(data: BingApiResponse): WallpaperItem[] {
-  const images = Array.isArray(data?.images) ? data.images : []
+  const images = Array.isArray(data?.images)
+    ? data.images
+    : Array.isArray(data?.data)
+      ? data.data
+      : []
   return images
+    .slice(0, 120)
     .filter((img): img is BingImageEntry & { url: string } => typeof img.url === 'string' && !!img.url)
     .map((img, index) => {
       const fullUrl = img.url.startsWith('http') ? img.url : `https://cn.bing.com${img.url}`
@@ -432,11 +438,27 @@ export function useWallpaperLibrary() {
     isLoadingBing.value = true
     bingError.value = ''
     try {
-      const data = await fetchWithRetry<BingApiResponse>(
-        'https://cn.bing.com/HPImageArchive.aspx?format=js&idx=0&n=8&mkt=zh-CN',
-        undefined,
-        { retries: 1, timeout: 8000 },
-      )
+      const isDevWeb =
+        import.meta.env.DEV &&
+        typeof window !== 'undefined' &&
+        !window.location.protocol.includes('extension')
+      const bingEndpoint = isDevWeb
+        ? '/api/bing/HPImageArchive.aspx?format=js&idx=0&n=8&mkt=zh-CN'
+        : 'https://cn.bing.com/HPImageArchive.aspx?format=js&idx=0&n=8&mkt=zh-CN'
+
+      let data: BingApiResponse
+      try {
+        data = await fetchWithRetry<BingApiResponse>(bingEndpoint, undefined, {
+          retries: 0,
+          timeout: 5000,
+        })
+      } catch {
+        data = await fetchWithRetry<BingApiResponse>(
+          'https://raw.onmicrosoft.cn/Bing-Wallpaper-Action/main/data/zh-CN_all.json',
+          undefined,
+          { retries: 1, timeout: 8000 },
+        )
+      }
       const parsed = parseBingImages(data)
       bingItems.value = parsed
       if (parsed.length > 0) {

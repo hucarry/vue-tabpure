@@ -63,8 +63,9 @@ const filteredOfficialItems = computed(() => {
 
 const hasMoreOfficial = computed(
   () =>
-    props.category === 'official' &&
-    officialPageSize.value < filteredOfficialItems.value.length,
+    (props.category === 'official' || props.category === 'bing') &&
+    officialPageSize.value <
+      (props.category === 'official' ? filteredOfficialItems.value.length : props.items.length),
 )
 
 const displayItems = computed(() => {
@@ -77,17 +78,20 @@ const displayItems = computed(() => {
     return filteredOfficialItems.value.slice(0, officialPageSize.value)
   }
 
+  if (props.category === 'bing') {
+    return props.items.slice(0, officialPageSize.value)
+  }
+
   return props.items
 })
 
 function loadMoreOfficial() {
   if (!hasMoreOfficial.value || isLoadingMoreOfficial.value) return
   isLoadingMoreOfficial.value = true
+  const total =
+    props.category === 'official' ? filteredOfficialItems.value.length : props.items.length
   window.setTimeout(() => {
-    officialPageSize.value = Math.min(
-      filteredOfficialItems.value.length,
-      officialPageSize.value + 8,
-    )
+    officialPageSize.value = Math.min(total, officialPageSize.value + 12)
     isLoadingMoreOfficial.value = false
   }, 180)
 }
@@ -175,7 +179,7 @@ function submitCustomUrl() {
 
 <template>
   <div class="wp-grid-pane">
-    <!-- 官方壁纸顶部：分类标签 + 最新/最热/换一批 -->
+    <!-- 精选壁纸顶部：分类标签 + 最新/最热/换一批 -->
     <div v-if="category === 'official'" class="wp-official-toolbar">
       <div class="wp-official-tags">
         <button
@@ -391,7 +395,11 @@ function submitCustomUrl() {
     </div>
 
     <!-- 向下滑动加载更多哨兵 -->
-    <div v-if="category === 'official' && displayItems.length > 0" ref="loadMoreSentinelRef" class="wp-load-more-footer">
+    <div
+      v-if="(category === 'official' || category === 'bing') && displayItems.length > 0"
+      ref="loadMoreSentinelRef"
+      class="wp-load-more-footer"
+    >
       <template v-if="isLoadingMoreOfficial">
         <span class="material-symbols-outlined wp-spin-sm">autorenew</span>
         <span>正在加载更多壁纸...</span>
@@ -399,7 +407,9 @@ function submitCustomUrl() {
       <span v-else-if="hasMoreOfficial" class="wp-load-more-hint" @click="loadMoreOfficial">
         向下滑动或点击加载更多壁纸
       </span>
-      <span v-else class="wp-load-more-hint">已展示全部精选壁纸</span>
+      <span v-else class="wp-load-more-hint">
+        {{ category === 'bing' ? '已展示全部必应壁纸' : '已展示全部精选壁纸' }}
+      </span>
     </div>
   </div>
 </template>

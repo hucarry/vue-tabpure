@@ -26,7 +26,7 @@ export const onlineWallpapers: readonly OnlineWallpaper[] = [
     authorUrl: 'https://unsplash.com',
   },
   {
-    url: 'https://images.unsplash.com/photo-1472214222541-d510753a4707?auto=format&fit=crop&w=1920&q=80',
+    url: 'https://images.unsplash.com/photo-1506748686214-e9df14d4d9d0?auto=format&fit=crop&w=1920&q=80',
     author: 'Unsplash',
     authorUrl: 'https://unsplash.com',
   },

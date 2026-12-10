@@ -39,6 +39,13 @@ export default defineConfig(({ mode }) => ({
   server: {
     host: '0.0.0.0',
     port: 3000,
+    proxy: {
+      '/api/bing': {
+        target: 'https://cn.bing.com',
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/api\/bing/, ''),
+      },
+    },
   },
   build: {
     outDir: 'dist',
