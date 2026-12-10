@@ -50,4 +50,29 @@ describe('SidebarRail', () => {
     expect(document.activeElement).toBe(tabs[1]?.element)
     wrapper.unmount()
   })
+
+  it('reveals and hides automatically when autoHide is enabled', async () => {
+    const wrapper = mount(SidebarRail, {
+      props: {
+        activeTab: 'office',
+        items,
+        autoHide: true,
+        position: 'left',
+      },
+    })
+
+    const sidebar = wrapper.find('.sidebar-rail')
+    const hotspot = wrapper.find('.sidebar-edge-hotspot')
+
+    expect(hotspot.exists()).toBe(true)
+    expect(sidebar.classes()).toContain('sidebar-auto-hide')
+    expect(sidebar.classes()).not.toContain('is-revealed')
+
+    await hotspot.trigger('mouseenter')
+    expect(sidebar.classes()).toContain('is-revealed')
+
+    await sidebar.trigger('mouseleave')
+    expect(sidebar.classes()).not.toContain('is-revealed')
+    wrapper.unmount()
+  })
 })

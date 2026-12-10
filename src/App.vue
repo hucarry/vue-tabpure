@@ -211,9 +211,11 @@ function handleDesktopOpenSettings() {
     class="itab-page grid h-dvh w-screen overflow-hidden relative z-10"
     :style="{
       gridTemplateColumns:
-        itabStore.settings.sidebarPosition === 'right'
-          ? 'minmax(0, 1fr) var(--app-sidebar-width)'
-          : 'var(--app-sidebar-width) minmax(0, 1fr)',
+        itabStore.settings.sidebarAutoHide
+          ? 'minmax(0, 1fr)'
+          : itabStore.settings.sidebarPosition === 'right'
+            ? 'minmax(0, 1fr) var(--app-sidebar-width)'
+            : 'var(--app-sidebar-width) minmax(0, 1fr)',
       '--app-sidebar-width': `${itabStore.settings.sidebarWidth}px`,
       '--widget-radius-1x1':
         itabStore.settings.iconStyle === 'circle' ? '50%' : `${itabStore.settings.iconRadius}px`,
@@ -244,6 +246,8 @@ function handleDesktopOpenSettings() {
     <SidebarRail
       :active-tab="itabStore.activeTab"
       :items="sidebarNavItems"
+      :auto-hide="itabStore.settings.sidebarAutoHide"
+      :position="itabStore.settings.sidebarPosition"
       @select-tab="selectTab"
       @update-item="itabStore.updateSidebarNavItem"
       @delete-item="itabStore.deleteSidebarNavItem"

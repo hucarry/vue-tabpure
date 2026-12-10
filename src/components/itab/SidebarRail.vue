@@ -12,10 +12,18 @@ defineOptions({
   inheritAttrs: false,
 })
 
-const props = defineProps<{
-  activeTab: TabId
-  items: NavItem[]
-}>()
+const props = withDefaults(
+  defineProps<{
+    activeTab: TabId
+    items: NavItem[]
+    autoHide?: boolean
+    position?: 'left' | 'right'
+  }>(),
+  {
+    autoHide: false,
+    position: 'left',
+  },
+)
 
 const emit = defineEmits<{
   selectTab: [tabId: TabId]
@@ -33,6 +41,33 @@ const isDonationPanelOpen = shallowRef(false)
 const isAuthModalOpen = shallowRef(false)
 const hasLoadedAuthModal = shallowRef(false)
 const { activeSession } = useAuthSession()
+
+const isHovered = shallowRef(false)
+const isFocusedInside = shallowRef(false)
+
+const isAutoHideRevealed = computed(() => {
+  if (!props.autoHide) return true
+  return (
+    isHovered.value ||
+    isFocusedInside.value ||
+    Boolean(
+      contextMenu.value ||
+        editingItem.value ||
+        isAddPanelOpen.value ||
+        isDonationPanelOpen.value ||
+        isAuthModalOpen.value,
+    )
+  )
+})
+
+function handleSidebarFocusOut(event: FocusEvent) {
+  const currentTarget = event.currentTarget as HTMLElement | null
+  const nextTarget = event.relatedTarget as Node | null
+  if (currentTarget && nextTarget && currentTarget.contains(nextTarget)) {
+    return
+  }
+  isFocusedInside.value = false
+}
 
 function openAuthModal() {
   hasLoadedAuthModal.value = true
@@ -140,7 +175,29 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <aside class="sidebar-rail" v-bind="attrs" @click="closeContextMenu">
+  <div
+    v-if="autoHide"
+    class="sidebar-edge-hotspot"
+    :class="position === 'right' ? 'is-right' : 'is-left'"
+    aria-hidden="true"
+    @mouseenter="isHovered = true"
+  />
+  <aside
+    class="sidebar-rail"
+    :class="[
+      {
+        'sidebar-auto-hide': autoHide,
+        'is-revealed': isAutoHideRevealed,
+      },
+      position === 'right' ? 'sidebar-side-right' : 'sidebar-side-left',
+    ]"
+    v-bind="attrs"
+    @click="closeContextMenu"
+    @mouseenter="isHovered = true"
+    @mouseleave="isHovered = false"
+    @focusin="isFocusedInside = true"
+    @focusout="handleSidebarFocusOut"
+  >
     <button
       class="avatar-button"
       :aria-label="activeSession.mode === 'guest' ? '登录账号' : `当前账号：${activeSession.displayName}`"
@@ -253,6 +310,47 @@ onBeforeUnmount(() => {
   overflow-y: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
+  transition:
+    transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 200ms ease;
+}
+
+.sidebar-edge-hotspot {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  z-index: 24;
+  background: transparent;
+}
+.sidebar-edge-hotspot.is-left {
+  left: 0;
+}
+.sidebar-edge-hotspot.is-right {
+  right: 0;
+}
+
+.sidebar-rail.sidebar-auto-hide {
+  position: fixed;
+  top: 0;
+  z-index: 25;
+}
+.sidebar-rail.sidebar-auto-hide.sidebar-side-left {
+  left: 0;
+  transform: translateX(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+.sidebar-rail.sidebar-auto-hide.sidebar-side-right {
+  right: 0;
+  transform: translateX(100%);
+  opacity: 0;
+  pointer-events: none;
+}
+.sidebar-rail.sidebar-auto-hide.is-revealed {
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .sidebar-rail::-webkit-scrollbar {
