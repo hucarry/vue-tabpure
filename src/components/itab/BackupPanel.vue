@@ -1,44 +1,47 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { ref } from 'vue'
 import { useBackupSettings } from '../../composables/useBackupSettings'
 
 const backupFileInputRef = ref<HTMLInputElement | null>(null)
 const {
-  backupEmail,
-  backupPassword,
-  authMode,
-  currentUser,
+  webdavConfig,
+  isWebDavConfigured,
   backupStatusText,
+  backupStatusType,
   backupLastUpdatedAt,
   isBackupBusy,
   exportBackupFile,
-  refreshBackupStatus,
-  handleAuthAction,
-  handleLogout,
+  saveCurrentWebDavConfig,
+  handleTestWebDav,
   handleUploadBackup,
   handleRestoreCloudBackup,
-  handleSyncToLocal,
   handleImportBackupFile,
   formatBackupTime,
 } = useBackupSettings()
 
-onMounted(() => {
-  void refreshBackupStatus()
-})
+function handleSaveOnly() {
+  saveCurrentWebDavConfig()
+  backupStatusText.value = 'WebDAV 配置已保存到本地浏览器'
+  backupStatusType.value = 'success'
+}
 </script>
 
 <template>
   <div class="settings-group-stack">
     <div class="settings-section-block">
-      <span class="card-section-title px-1">云端同步管理</span>
+      <span class="card-section-title px-1">WebDAV 网盘同步</span>
       <div class="settings-card p-5 flex flex-col gap-4">
         <div class="flex items-start gap-3">
           <span class="material-symbols-outlined text-[22px] text-blue-500 mt-0.5"
-            >cloud_queue</span
+            >cloud_sync</span
           >
           <div class="flex flex-col gap-0.5 flex-1">
-            <span class="font-semibold text-[14px] text-gray-800">Supabase 账号云同步</span>
-            <span class="text-xs text-gray-400">使用账号和密码进行安全云同步</span>
+            <span class="font-semibold text-[14px] text-gray-800"
+              >WebDAV 云同步（坚果云 / NAS / Alist）</span
+            >
+            <span class="text-xs text-gray-400"
+              >坚果云请在桌面客户端「设置 → 第三方应用管理」生成应用密码使用</span
+            >
           </div>
         </div>
 
@@ -46,81 +49,77 @@ onMounted(() => {
           v-if="backupStatusText"
           class="backup-status-banner"
           :class="{
-            'banner-error':
-              backupStatusText.includes('失败') ||
-              backupStatusText.includes('输入') ||
-              backupStatusText.includes('至少'),
+            'banner-error': backupStatusType === 'error',
+            'banner-success': backupStatusType === 'success',
           }"
         >
           <span class="material-symbols-outlined text-[16px]">{{
-            backupStatusText.includes('失败') ||
-            backupStatusText.includes('输入') ||
-            backupStatusText.includes('至少')
+            backupStatusType === 'error'
               ? 'error'
-              : 'info'
+              : backupStatusType === 'success'
+                ? 'check_circle'
+                : 'info'
           }}</span>
           <span>{{ backupStatusText }}</span>
         </div>
 
-        <div v-if="!currentUser" class="flex flex-col gap-3">
+        <div class="flex flex-col gap-2.5">
           <div class="backup-input-wrapper">
-            <span class="material-symbols-outlined backup-input-icon">mail</span>
+            <span class="material-symbols-outlined backup-input-icon">dns</span>
             <input
-              v-model="backupEmail"
+              v-model="webdavConfig.serverUrl"
               class="backup-email-input"
-              type="email"
-              placeholder="请输入电子邮箱"
+              type="url"
+              placeholder="服务器地址，如 https://dav.jianguoyun.com/dav/"
             />
           </div>
 
           <div class="backup-input-wrapper">
-            <span class="material-symbols-outlined backup-input-icon">lock</span>
+            <span class="material-symbols-outlined backup-input-icon">person</span>
             <input
-              v-model="backupPassword"
+              v-model="webdavConfig.username"
+              class="backup-email-input"
+              type="text"
+              placeholder="请输入 WebDAV 账号（坚果云填登录邮箱）"
+            />
+          </div>
+
+          <div class="backup-input-wrapper">
+            <span class="material-symbols-outlined backup-input-icon">key</span>
+            <input
+              v-model="webdavConfig.password"
               class="backup-email-input"
               type="password"
-              placeholder="请输入密码（至少6位）"
+              placeholder="请输入应用专用密码（非登录主密码）"
             />
           </div>
 
-          <div class="flex items-center justify-between gap-4 mt-1">
+          <div class="backup-input-wrapper">
+            <span class="material-symbols-outlined backup-input-icon">description</span>
+            <input
+              v-model="webdavConfig.remotePath"
+              class="backup-email-input"
+              type="text"
+              placeholder="备份文件路径，默认 我的坚果云/AppBackups/iTabLink/itablink-backup.json"
+            />
+          </div>
+
+          <div class="flex items-center justify-end gap-2 mt-1">
             <button
-              class="text-xs text-blue-500 hover:underline"
+              class="backup-row-btn btn-outline"
               type="button"
-              @click="authMode = authMode === 'login' ? 'register' : 'login'"
+              :disabled="isBackupBusy"
+              @click="handleSaveOnly"
             >
-              {{ authMode === 'login' ? '没有账号？立即注册' : '已有账号？去登录' }}
+              保存配置
             </button>
             <button
               class="settings-btn-primary"
               type="button"
               :disabled="isBackupBusy"
-              @click="handleAuthAction"
+              @click="handleTestWebDav"
             >
-              {{ authMode === 'login' ? '登录' : '注册并登录' }}
-            </button>
-          </div>
-        </div>
-
-        <div v-else class="flex flex-col gap-3">
-          <div
-            class="flex justify-between items-center bg-gray-50 p-3 rounded-xl border border-gray-100 gap-3"
-          >
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="material-symbols-outlined text-[18px] text-green-500 shrink-0"
-                >account_circle</span
-              >
-              <span class="text-xs font-semibold text-gray-700 truncate" :title="currentUser.email">
-                {{ currentUser.email }}
-              </span>
-            </div>
-            <button
-              class="text-xs text-red-500 hover:underline flex items-center gap-0.5 shrink-0 whitespace-nowrap"
-              type="button"
-              @click="handleLogout"
-            >
-              <span class="material-symbols-outlined text-[14px] shrink-0">logout</span>
-              <span>退出登录</span>
+              测试连接
             </button>
           </div>
         </div>
@@ -130,13 +129,15 @@ onMounted(() => {
         <div class="flex flex-col gap-3">
           <div class="backup-action-row">
             <div class="backup-row-info">
-              <span class="backup-row-title">备份本地数据至云端</span>
-              <span class="backup-row-desc">将当前配置、小组件及图标布局安全备份到云数据库</span>
+              <span class="backup-row-title">备份本地数据至 WebDAV</span>
+              <span class="backup-row-desc"
+                >将当前配置、小组件及图标布局上传到你的 WebDAV 网盘</span
+              >
             </div>
             <button
               class="backup-row-btn"
               type="button"
-              :disabled="isBackupBusy"
+              :disabled="isBackupBusy || !isWebDavConfigured"
               @click="handleUploadBackup"
             >
               立即备份
@@ -145,13 +146,13 @@ onMounted(() => {
 
           <div class="backup-action-row">
             <div class="backup-row-info">
-              <span class="backup-row-title">从云端恢复历史数据</span>
-              <span class="backup-row-desc">拉取云端最新的同步快照并应用到当前设备</span>
+              <span class="backup-row-title">从 WebDAV 恢复历史数据</span>
+              <span class="backup-row-desc">拉取网盘中的最新备份快照并覆盖当前设备</span>
             </div>
             <button
               class="backup-row-btn btn-outline"
               type="button"
-              :disabled="isBackupBusy"
+              :disabled="isBackupBusy || !isWebDavConfigured"
               @click="handleRestoreCloudBackup"
             >
               恢复数据
@@ -206,16 +207,8 @@ onMounted(() => {
     <div class="settings-card p-5 flex justify-between items-center">
       <span class="text-xs text-gray-500 flex items-center gap-1.5">
         <span class="material-symbols-outlined text-[16px] text-gray-400">history</span>
-        上次备份时间：{{ formatBackupTime(backupLastUpdatedAt) || '暂无备份' }}
+        上次同步时间：{{ formatBackupTime(backupLastUpdatedAt) }}
       </span>
-      <button
-        class="text-xs text-blue-500 font-semibold hover:underline"
-        type="button"
-        :disabled="isBackupBusy"
-        @click="handleSyncToLocal"
-      >
-        强制同步到本地
-      </button>
     </div>
   </div>
 </template>
@@ -266,6 +259,12 @@ onMounted(() => {
   border-color: rgba(239, 68, 68, 0.15);
   background: rgba(239, 68, 68, 0.08);
   color: #ef4444;
+}
+
+.backup-status-banner.banner-success {
+  border-color: rgba(34, 197, 94, 0.2);
+  background: rgba(34, 197, 94, 0.08);
+  color: #16a34a;
 }
 
 .backup-input-wrapper {

@@ -13,24 +13,24 @@ describe('UserProfilePanel', () => {
 
     expect(wrapper.text()).toContain('本地用户')
     expect(wrapper.text()).toContain('未登录')
-    expect(wrapper.text()).toContain('登录后可使用云同步')
+    expect(wrapper.text()).toContain('可在备份页配置 WebDAV 云同步')
   })
 
-  it('uses Supabase user metadata when logged in', () => {
+  it('uses active web account preview metadata when logged in', () => {
     const wrapper = mount(UserProfilePanel, {
       props: {
         previewUser: {
-          id: 'user_a',
-          email: 'alex@example.com',
-          user_metadata: { full_name: 'Alex Chen' },
-        } as any,
+          mode: 'web',
+          displayName: 'Alex Chen',
+          account: 'alex@example.com',
+        },
         previewBackupLastUpdatedAt: '2026-06-26 12:00:00',
       },
     })
 
     expect(wrapper.text()).toContain('Alex Chen')
     expect(wrapper.text()).toContain('alex@example.com')
-    expect(wrapper.text()).toContain('Supabase 云同步可用')
+    expect(wrapper.text()).toContain('网页账号')
   })
 
   it('emits backup navigation and local backup actions', async () => {

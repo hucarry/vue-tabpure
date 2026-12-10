@@ -1,10 +1,4 @@
 import { computed, getCurrentScope, onScopeDispose, ref } from 'vue'
-import { isSupabaseConfigured } from '../lib/supabase'
-import {
-  signInWithEmailAndPassword,
-  signOut,
-  signUpWithEmailAndPassword,
-} from '../utils/backupSync'
 import { getJsonStorage, setJsonStorage } from '../utils/storageAdapter'
 
 export type WebAuthTab = 'qrcode' | 'phone' | 'password'
@@ -232,21 +226,7 @@ export function useAuthSession() {
 
     isSubmitting.value = true
     try {
-      if (isSupabaseConfigured && account.includes('@')) {
-        const user = isRegisterMode.value
-          ? await signUpWithEmailAndPassword(account, password)
-          : await signInWithEmailAndPassword(account, password)
-        saveWebSession({
-          provider: 'password',
-          account,
-          displayName: user?.email?.split('@')[0] || account.split('@')[0] || account,
-          loggedInAt: new Date().toISOString(),
-        })
-        authNotice.value = isRegisterMode.value ? '注册并登录成功' : '网页账号登录成功'
-        return true
-      }
-
-      // 未配置 Supabase 时的网页登录逻辑兜底（预留标准接口契约）
+      // 预留标准网页账号登录/注册接口契约
       saveWebSession({
         provider: 'password',
         account,
@@ -265,13 +245,6 @@ export function useAuthSession() {
 
   async function logout() {
     clearFeedback()
-    if (webSession.value && isSupabaseConfigured) {
-      try {
-        await signOut()
-      } catch {
-        // 离线或会话已失效时继续清理本地会话态
-      }
-    }
     webSession.value = null
     localProfile.value = null
     setJsonStorage(webSessionStorageKey, null)

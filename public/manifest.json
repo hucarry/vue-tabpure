@@ -10,7 +10,7 @@
     "declarativeNetRequest"
   ],
   "host_permissions": [
-    "https://*.supabase.co/*",
+    "https://dav.jianguoyun.com/*",
     "https://faviconsnap.com/*",
     "https://icons.duckduckgo.com/*",
     "https://favicon.duckduckgo.com/*",
@@ -23,5 +23,9 @@
     "https://v1.jinrishici.com/*",
     "https://*.gtimg.cn/*",
     "https://*.sinajs.cn/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
   ]
 }

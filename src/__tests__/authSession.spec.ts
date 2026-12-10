@@ -1,18 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
-
-vi.mock('../utils/backupSync', () => ({
-  signInWithEmailAndPassword: vi.fn(async (email: string) => ({
-    id: 'mock-user-1',
-    email,
-  })),
-  signUpWithEmailAndPassword: vi.fn(async (email: string) => ({
-    id: 'mock-user-1',
-    email,
-  })),
-  signOut: vi.fn(async () => undefined),
-}))
-
 import { resetAuthSessionForTest, useAuthSession } from '../composables/useAuthSession'
 import AuthModal from '../components/itab/AuthModal.vue'
 

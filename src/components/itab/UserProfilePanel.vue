@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import type { User } from '@supabase/supabase-js'
-import { useAccountProfile } from '../../composables/useAccountProfile'
+import { computed, ref } from 'vue'
+import { useAccountProfile, type AccountPreviewUser } from '../../composables/useAccountProfile'
 import { useAuthSession } from '../../composables/useAuthSession'
 import { useBackupSettings } from '../../composables/useBackupSettings'
 
 const props = defineProps<{
-  previewUser?: User | null
+  previewUser?: AccountPreviewUser | null
   previewBackupLastUpdatedAt?: string
 }>()
 
@@ -16,48 +15,34 @@ const emit = defineEmits<{
 
 const backupFileInputRef = ref<HTMLInputElement | null>(null)
 const {
-  currentUser,
+  isWebDavConfigured,
   backupLastUpdatedAt,
   isBackupBusy,
   exportBackupFile,
-  refreshBackupStatus,
-  handleLogout,
   handleUploadBackup,
   handleRestoreCloudBackup,
   handleImportBackupFile,
   formatBackupTime,
 } = useBackupSettings()
+const { activeSession, logout } = useAuthSession()
+
 const hasPreviewUser = computed(() =>
   Object.prototype.hasOwnProperty.call(props, 'previewUser'),
 )
-const profileUser = computed(() =>
-  hasPreviewUser.value ? (props.previewUser ?? null) : currentUser.value,
+const profileUser = computed<AccountPreviewUser | null>(() =>
+  hasPreviewUser.value
+    ? (props.previewUser ?? null)
+    : activeSession.value.mode === 'guest'
+      ? null
+      : activeSession.value,
 )
 const visibleBackupLastUpdatedAt = computed(
   () => props.previewBackupLastUpdatedAt ?? backupLastUpdatedAt.value,
 )
-const { email, displayName, initials, statusLabel, syncLabel } = useAccountProfile(profileUser)
-const { activeSession } = useAuthSession()
-
-const resolvedDisplayName = computed(() =>
-  !hasPreviewUser.value && !profileUser.value && activeSession.value.mode !== 'guest'
-    ? activeSession.value.displayName
-    : displayName.value,
+const { account, displayName, initials, statusLabel, syncLabel } = useAccountProfile(
+  profileUser,
+  isWebDavConfigured,
 )
-const resolvedInitials = computed(() =>
-  !hasPreviewUser.value && !profileUser.value && activeSession.value.mode !== 'guest'
-    ? activeSession.value.initials
-    : initials.value,
-)
-const resolvedStatusLabel = computed(() =>
-  !hasPreviewUser.value && !profileUser.value && activeSession.value.mode !== 'guest'
-    ? activeSession.value.badge
-    : statusLabel.value,
-)
-
-onMounted(() => {
-  void refreshBackupStatus()
-})
 </script>
 
 <template>
@@ -65,24 +50,24 @@ onMounted(() => {
     <div class="settings-card user-info-card">
       <div class="user-avatar-row">
         <div class="avatar-large-wrap">
-          <span>{{ resolvedInitials }}</span>
+          <span>{{ initials }}</span>
         </div>
-        <span class="user-status-pill">{{ resolvedStatusLabel }}</span>
+        <span class="user-status-pill">{{ statusLabel }}</span>
       </div>
 
       <div class="info-row">
         <span class="info-label">身份</span>
-        <span class="info-value">{{ resolvedDisplayName }}</span>
+        <span class="info-value">{{ displayName }}</span>
         <span class="info-action action-dim">{{
-          profileUser || (!hasPreviewUser && activeSession.mode === 'web') ? '账号' : '本地'
+          profileUser?.mode === 'web' ? '账号' : '本地'
         }}</span>
       </div>
       <div class="info-row">
-        <span class="info-label">邮箱</span>
-        <span class="info-value" :class="{ 'value-dim': !email }">
-          {{ email || '未绑定' }}
+        <span class="info-label">账号</span>
+        <span class="info-value" :class="{ 'value-dim': !account }">
+          {{ account || '未绑定' }}
         </span>
-        <span class="info-action action-dim">云同步</span>
+        <span class="info-action action-dim">WebDAV</span>
       </div>
       <div class="info-row">
         <span class="info-label">数据</span>
@@ -91,7 +76,7 @@ onMounted(() => {
       </div>
       <div class="info-row">
         <span class="info-label">同步</span>
-        <span class="info-value" :class="{ 'value-dim': !profileUser }">
+        <span class="info-value" :class="{ 'value-dim': !isWebDavConfigured }">
           {{ syncLabel }}
         </span>
         <button class="info-action info-action-button" type="button" @click="emit('openBackup')">
@@ -114,7 +99,7 @@ onMounted(() => {
       <button
         class="action-list-button"
         type="button"
-        :disabled="isBackupBusy || !profileUser"
+        :disabled="isBackupBusy || !isWebDavConfigured"
         @click="handleUploadBackup"
       >
         立即备份
@@ -123,7 +108,7 @@ onMounted(() => {
       <button
         class="action-list-button"
         type="button"
-        :disabled="isBackupBusy || !profileUser"
+        :disabled="isBackupBusy || !isWebDavConfigured"
         @click="handleRestoreCloudBackup"
       >
         恢复云端数据
@@ -150,7 +135,7 @@ onMounted(() => {
       class="settings-card action-single-card text-red-500"
       type="button"
       :disabled="isBackupBusy"
-      @click="handleLogout"
+      @click="logout"
     >
       退出登录
     </button>

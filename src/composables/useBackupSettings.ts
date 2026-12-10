@@ -1,18 +1,13 @@
-import { ref } from 'vue'
-import type { User } from '@supabase/supabase-js'
-import { isSupabaseConfigured } from '../lib/supabase'
+import { computed, reactive, ref } from 'vue'
+import { exportBackupFile, importBackupFile } from '../utils/backupSync'
 import {
-  downloadBackup,
-  exportBackupFile,
-  getBackupStatus,
-  getCurrentUser,
-  importBackupFile,
-  restoreCloudBackup,
-  signInWithEmailAndPassword,
-  signOut,
-  signUpWithEmailAndPassword,
-  uploadBackup,
-} from '../utils/backupSync'
+  loadWebDavConfig,
+  restoreWebDavBackup,
+  saveWebDavConfig,
+  testWebDavConnection,
+  uploadWebDavBackup,
+  type WebDavConfig,
+} from '../utils/webdavSync'
 
 function getErrorMessage(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback
@@ -25,119 +20,73 @@ function reloadAfterRestore() {
 }
 
 export function useBackupSettings() {
-  const backupEmail = ref('')
-  const backupPassword = ref('')
-  const authMode = ref<'login' | 'register'>('login')
-  const currentUser = ref<User | null>(null)
+  const webdavConfig = reactive<WebDavConfig>(loadWebDavConfig())
   const backupStatusText = ref('')
-  const backupLastUpdatedAt = ref('')
+  const backupStatusType = ref<'info' | 'success' | 'error'>('info')
+  const backupLastUpdatedAt = ref(webdavConfig.lastSyncedAt || '')
   const isBackupBusy = ref(false)
 
-  async function refreshBackupStatus() {
-    if (!isSupabaseConfigured) {
-      backupStatusText.value = '请先配置 Supabase'
-      return
-    }
+  const isWebDavConfigured = computed(() =>
+    Boolean(webdavConfig.serverUrl.trim() && webdavConfig.username.trim() && webdavConfig.password),
+  )
 
-    try {
-      const user = await getCurrentUser()
-      currentUser.value = user
-      if (!user) {
-        backupStatusText.value = '请先登录'
-        return
-      }
-
-      backupEmail.value = user.email || backupEmail.value
-      const status = await getBackupStatus()
-      backupLastUpdatedAt.value = status?.updatedAt || ''
-      backupStatusText.value = status ? '云端备份已连接' : '云端暂无备份'
-    } catch {
-      currentUser.value = null
-      backupStatusText.value = '备份状态获取失败'
-    }
+  function setStatus(text: string, type: 'info' | 'success' | 'error' = 'info') {
+    backupStatusText.value = text
+    backupStatusType.value = type
   }
 
-  async function handleAuthAction() {
-    const email = backupEmail.value.trim()
-    const password = backupPassword.value.trim()
-
-    if (!email) {
-      backupStatusText.value = '请输入邮箱'
-      return
-    }
-    if (!password || password.length < 6) {
-      backupStatusText.value = '请输入至少6位密码'
-      return
-    }
-
-    isBackupBusy.value = true
-    try {
-      if (authMode.value === 'register') {
-        await signUpWithEmailAndPassword(email, password)
-        backupStatusText.value = '注册成功，正在登录...'
-      }
-
-      const user = await signInWithEmailAndPassword(email, password)
-      currentUser.value = user
-      backupPassword.value = ''
-      await refreshBackupStatus()
-    } catch (error) {
-      backupStatusText.value = getErrorMessage(error, '操作失败，请检查账号密码或 Supabase 配置')
-    } finally {
-      isBackupBusy.value = false
-    }
+  function saveCurrentWebDavConfig() {
+    saveWebDavConfig({
+      serverUrl: webdavConfig.serverUrl.trim(),
+      username: webdavConfig.username.trim(),
+      password: webdavConfig.password,
+      remotePath: webdavConfig.remotePath.trim() || 'itablink-backup.json',
+      lastSyncedAt: webdavConfig.lastSyncedAt,
+    })
   }
 
-  async function handleLogout() {
+  async function handleTestWebDav() {
+    saveCurrentWebDavConfig()
     isBackupBusy.value = true
+    setStatus('正在测试 WebDAV 连接...', 'info')
     try {
-      await signOut()
-      currentUser.value = null
-      backupEmail.value = ''
-      backupPassword.value = ''
-      backupStatusText.value = '已成功退出登录'
+      await testWebDavConnection({ ...webdavConfig })
+      setStatus('WebDAV 连接成功，账号认证通过', 'success')
     } catch (error) {
-      backupStatusText.value = getErrorMessage(error, '退出登录失败')
+      setStatus(getErrorMessage(error, 'WebDAV 连接测试失败'), 'error')
     } finally {
       isBackupBusy.value = false
     }
   }
 
   async function handleUploadBackup() {
+    saveCurrentWebDavConfig()
     isBackupBusy.value = true
+    setStatus('正在打包并上传备份至 WebDAV...', 'info')
     try {
-      const result = await uploadBackup()
+      const result = await uploadWebDavBackup({ ...webdavConfig })
+      webdavConfig.lastSyncedAt = result.updatedAt
       backupLastUpdatedAt.value = result.updatedAt
-      backupStatusText.value = '备份成功'
+      setStatus('已成功备份到 WebDAV 网盘', 'success')
     } catch (error) {
-      backupStatusText.value = getErrorMessage(error, '备份失败')
+      setStatus(getErrorMessage(error, 'WebDAV 上传备份失败'), 'error')
     } finally {
       isBackupBusy.value = false
     }
   }
 
   async function handleRestoreCloudBackup() {
+    saveCurrentWebDavConfig()
     isBackupBusy.value = true
+    setStatus('正在从 WebDAV 拉取并恢复数据...', 'info')
     try {
-      const result = await restoreCloudBackup()
+      const result = await restoreWebDavBackup({ ...webdavConfig })
+      webdavConfig.lastSyncedAt = result.updatedAt
       backupLastUpdatedAt.value = result.updatedAt
-      backupStatusText.value = '已恢复云端数据，正在刷新页面'
+      setStatus('WebDAV 备份已恢复，正在刷新页面...', 'success')
       reloadAfterRestore()
     } catch (error) {
-      backupStatusText.value = getErrorMessage(error, '恢复失败')
-    } finally {
-      isBackupBusy.value = false
-    }
-  }
-
-  async function handleSyncToLocal() {
-    isBackupBusy.value = true
-    try {
-      const result = await downloadBackup()
-      backupLastUpdatedAt.value = result.updatedAt
-      backupStatusText.value = '云端数据已下载，可点击恢复历史数据应用'
-    } catch (error) {
-      backupStatusText.value = getErrorMessage(error, '同步失败')
+      setStatus(getErrorMessage(error, '从 WebDAV 恢复失败'), 'error')
     } finally {
       isBackupBusy.value = false
     }
@@ -146,41 +95,48 @@ export function useBackupSettings() {
   async function handleImportBackupFile(event: Event) {
     const input = event.target as HTMLInputElement
     const file = input.files?.[0]
-    if (!file) return
+    if (!file) {
+      return
+    }
 
     isBackupBusy.value = true
     try {
       await importBackupFile(file)
-      backupStatusText.value = '已导入本地备份，正在刷新页面'
-      input.value = ''
+      setStatus('本地备份文件已导入，正在刷新页面...', 'success')
       reloadAfterRestore()
-    } catch {
-      backupStatusText.value = '导入失败，文件格式不正确'
+    } catch (error) {
+      setStatus(getErrorMessage(error, '导入备份文件失败，请确认文件格式'), 'error')
     } finally {
+      input.value = ''
       isBackupBusy.value = false
     }
   }
 
-  function formatBackupTime(value: string) {
-    if (!value) return '暂无备份'
-    return new Date(value).toLocaleString()
+  function formatBackupTime(timestamp: string) {
+    if (!timestamp) {
+      return '暂无同步记录'
+    }
+
+    const parsed = new Date(timestamp)
+    if (Number.isNaN(parsed.getTime())) {
+      return timestamp
+    }
+
+    return parsed.toLocaleString('zh-CN', { hour12: false })
   }
 
   return {
-    backupEmail,
-    backupPassword,
-    authMode,
-    currentUser,
+    webdavConfig,
+    isWebDavConfigured,
     backupStatusText,
+    backupStatusType,
     backupLastUpdatedAt,
     isBackupBusy,
     exportBackupFile,
-    refreshBackupStatus,
-    handleAuthAction,
-    handleLogout,
+    saveCurrentWebDavConfig,
+    handleTestWebDav,
     handleUploadBackup,
     handleRestoreCloudBackup,
-    handleSyncToLocal,
     handleImportBackupFile,
     formatBackupTime,
   }
