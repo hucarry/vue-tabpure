@@ -7,7 +7,6 @@ import { useDialogFocus } from './useDialogFocus'
 
 const UserProfilePanel = defineAsyncComponent(() => import('./UserProfilePanel.vue'))
 const BackupPanel = defineAsyncComponent(() => import('./BackupPanel.vue'))
-const SubscribePanel = defineAsyncComponent(() => import('./SubscribePanel.vue'))
 const OpenMethodPanel = defineAsyncComponent(() => import('./OpenMethodPanel.vue'))
 const SearchBarPanel = defineAsyncComponent(() => import('./SearchBarPanel.vue'))
 const IconSettingsPanel = defineAsyncComponent(() => import('./IconSettingsPanel.vue'))
@@ -30,7 +29,7 @@ const emit = defineEmits<{
   close: []
 }>()
 
-const activeSidebarTab = ref<SettingsTab>('subscribe')
+const activeSidebarTab = ref<SettingsTab>('openMethod')
 const clearChannelsPanelRef = ref<ClearChannelsPanelExpose | null>(null)
 const { dialogRef, handleDialogKeydown } = useDialogFocus(toRef(props, 'isOpen'))
 
@@ -126,8 +125,6 @@ function openClearPanel() {
             />
 
             <BackupPanel v-else-if="activeSidebarTab === 'backup'" />
-
-            <SubscribePanel v-else-if="activeSidebarTab === 'subscribe'" />
 
             <OpenMethodPanel v-else-if="activeSidebarTab === 'openMethod'" />
 

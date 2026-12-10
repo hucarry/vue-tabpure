@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { packBackupContainer } from '../utils/backupCrypto'
 import {
   collectBackupData,
+  importBackupFile,
   parseBackupPayload,
   restoreBackupData,
   type ItabBackupPayload,
@@ -128,5 +130,26 @@ describe('backupSync', () => {
       'itab-settings': '{"showSearch":true}',
       'itab-sync-meta:itab-settings': { updatedAt: expect.any(Number) },
     })
+  })
+
+  it('imports encrypted .itablink backup files', async () => {
+    const container = await packBackupContainer(
+      {
+        version: 2,
+        exportedAt: '2026-12-10T00:00:00.000Z',
+        localStorage: {
+          'itab-settings': '{"theme":"dark"}',
+        },
+        indexedDB: {},
+      },
+      'local-secret',
+    )
+
+    const fakeFile = {
+      arrayBuffer: async () => container.buffer.slice(0),
+    } as unknown as File
+
+    await importBackupFile(fakeFile, 'local-secret')
+    expect(localStorage.getItem('itab-settings')).toBe('{"theme":"dark"}')
   })
 })

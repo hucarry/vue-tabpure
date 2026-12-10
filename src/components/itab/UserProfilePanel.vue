@@ -18,7 +18,7 @@ const {
   isWebDavConfigured,
   backupLastUpdatedAt,
   isBackupBusy,
-  exportBackupFile,
+  handleExportBackupFile,
   handleUploadBackup,
   handleRestoreCloudBackup,
   handleImportBackupFile,
@@ -116,7 +116,7 @@ const { account, displayName, initials, statusLabel, syncLabel } = useAccountPro
     </div>
 
     <div class="settings-card action-list-card">
-      <button class="action-list-button" type="button" @click="exportBackupFile">
+      <button class="action-list-button" type="button" @click="handleExportBackupFile">
         导出本地数据
       </button>
       <div class="card-inner-divider"></div>
@@ -143,7 +143,7 @@ const { account, displayName, initials, statusLabel, syncLabel } = useAccountPro
     <input
       ref="backupFileInputRef"
       type="file"
-      accept="application/json,.json"
+      accept=".itablink,application/octet-stream"
       class="hidden"
       @change="handleImportBackupFile"
     />

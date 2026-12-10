@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { packBackupContainer, unpackBackupContainer } from '../utils/backupCrypto'
 import {
   buildBasicAuthHeader,
   buildWebDavFileUrl,
@@ -66,30 +67,41 @@ describe('webdavSync', () => {
     await expect(testWebDavConnection(sampleConfig)).rejects.toThrow('认证失败')
   })
 
-  it('uploads backup JSON via PUT while excluding WebDAV credentials', async () => {
+  it('uploads encrypted .itablink container via PUT while excluding WebDAV credentials', async () => {
     localStorage.setItem('itab-settings', '{"theme":"dark"}')
     localStorage.setItem(webdavConfigStorageKey, JSON.stringify(sampleConfig))
 
-    let uploadedBody = ''
+    let uploadedBody: Uint8Array | null = null
     const fetchMock = vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
-      uploadedBody = String(init?.body ?? '')
+      uploadedBody = init?.body as Uint8Array
       return new Response('', { status: 201 })
     })
     vi.stubGlobal('fetch', fetchMock)
 
-    const result = await uploadWebDavBackup(sampleConfig)
+    const result = await uploadWebDavBackup({
+      ...sampleConfig,
+      encryptionPassphrase: 'pass-123',
+    })
     expect(result.updatedAt).toBeTruthy()
+    expect(uploadedBody).toBeInstanceOf(Uint8Array)
 
-    const parsed = JSON.parse(uploadedBody) as { localStorage: Record<string, string> }
+    const parsed = (await unpackBackupContainer(uploadedBody!, 'pass-123')) as {
+      localStorage: Record<string, string>
+    }
     expect(parsed.localStorage['itab-settings']).toBe('{"theme":"dark"}')
     expect(parsed.localStorage[webdavConfigStorageKey]).toBeUndefined()
   })
 
-  it('creates nested WebDAV directories via MKCOL only when missing before uploading backup', async () => {
+  it('creates nested WebDAV directories via MKCOL only when PUT returns 404', async () => {
     const calls: Array<{ url: string; method?: string }> = []
+    let putCount = 0
     const fetchMock = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
       const target = String(url)
       calls.push({ url: target, method: init?.method })
+      if (init?.method === 'PUT') {
+        putCount += 1
+        return new Response('', { status: putCount === 1 ? 404 : 201 })
+      }
       if (init?.method === 'PROPFIND') {
         return new Response('', {
           status: target.endsWith('/AppBackups/') ? 207 : 404,
@@ -101,21 +113,25 @@ describe('webdavSync', () => {
 
     await uploadWebDavBackup({
       ...sampleConfig,
-      remotePath: 'AppBackups/iTabLink/itablink-backup.json',
+      remotePath: 'AppBackups/iTabLink/itablink-backup.itablink',
     })
 
     expect(calls).toEqual([
+      {
+        url: 'https://dav.jianguoyun.com/dav/AppBackups/iTabLink/itablink-backup.itablink',
+        method: 'PUT',
+      },
       { url: 'https://dav.jianguoyun.com/dav/AppBackups/', method: 'PROPFIND' },
       { url: 'https://dav.jianguoyun.com/dav/AppBackups/iTabLink/', method: 'PROPFIND' },
       { url: 'https://dav.jianguoyun.com/dav/AppBackups/iTabLink/', method: 'MKCOL' },
       {
-        url: 'https://dav.jianguoyun.com/dav/AppBackups/iTabLink/itablink-backup.json',
+        url: 'https://dav.jianguoyun.com/dav/AppBackups/iTabLink/itablink-backup.itablink',
         method: 'PUT',
       },
     ])
   })
 
-  it('downloads and restores validated backup JSON via GET', async () => {
+  it('downloads and restores validated .itablink container via GET', async () => {
     const remotePayload = {
       version: 2,
       exportedAt: '2026-12-10T10:00:00.000Z',
@@ -126,13 +142,17 @@ describe('webdavSync', () => {
         'itab-notes': [{ id: 'n1' }],
       },
     }
+    const container = await packBackupContainer(remotePayload, 'pass-123')
 
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue(new Response(JSON.stringify(remotePayload), { status: 200 })),
+      vi.fn().mockResolvedValue(new Response(container as BodyInit, { status: 200 })),
     )
 
-    await restoreWebDavBackup(sampleConfig)
+    await restoreWebDavBackup({
+      ...sampleConfig,
+      encryptionPassphrase: 'pass-123',
+    })
 
     expect(localStorage.getItem('itab-settings')).toBe('{"theme":"light"}')
     expect(indexedDbMocks.restore).toHaveBeenCalledWith({ 'itab-notes': [{ id: 'n1' }] })

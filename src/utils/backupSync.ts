@@ -1,5 +1,8 @@
+import { packBackupContainer, unpackBackupContainer } from './backupCrypto'
 import { collectAppStorage, isAppStorageKey, setStorageItem } from './storageAdapter'
 import { collectWidgetIndexedDbData, restoreWidgetIndexedDbData } from './widgetIndexedDb'
+
+const WEBDAV_CONFIG_STORAGE_KEY = 'itab-webdav-config'
 
 export interface ItabBackupPayload {
   version: 2
@@ -63,20 +66,28 @@ export async function restoreBackupData(payload: unknown) {
   await restoreWidgetIndexedDbData(safePayload.indexedDB)
 }
 
-export async function exportBackupFile() {
+export async function exportBackupFile(passphrase = '') {
   const payload = await collectBackupData()
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
+  const sanitizedLocalStorage = { ...payload.localStorage }
+  delete sanitizedLocalStorage[WEBDAV_CONFIG_STORAGE_KEY]
+  const safePayload = {
+    ...payload,
+    localStorage: sanitizedLocalStorage,
+  }
+  const packed = await packBackupContainer(safePayload, passphrase)
+  const blob = new Blob([packed as BlobPart], { type: 'application/octet-stream' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
-  link.download = `itab-backup-${new Date().toISOString().slice(0, 10)}.json`
+  link.download = `itablink-backup-${new Date().toISOString().slice(0, 10)}.itablink`
   document.body.appendChild(link)
   link.click()
   link.remove()
   URL.revokeObjectURL(url)
 }
 
-export async function importBackupFile(file: File) {
-  const text = await file.text()
-  await restoreBackupData(JSON.parse(text))
+export async function importBackupFile(file: File, passphrase = '') {
+  const buffer = await file.arrayBuffer()
+  const parsed = await unpackBackupContainer(buffer, passphrase)
+  await restoreBackupData(parsed)
 }

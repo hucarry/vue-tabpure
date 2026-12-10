@@ -1,3 +1,4 @@
+import { packBackupContainer, unpackBackupContainer } from './backupCrypto'
 import { collectBackupData, restoreBackupData } from './backupSync'
 import { getJsonStorage, setJsonStorage } from './storageAdapter'
 
@@ -6,6 +7,7 @@ export interface WebDavConfig {
   username: string
   password: string
   remotePath: string
+  encryptionPassphrase?: string
   lastSyncedAt: string
 }
 
@@ -15,7 +17,8 @@ export const defaultWebDavConfig: WebDavConfig = {
   serverUrl: 'https://dav.jianguoyun.com/dav/',
   username: '',
   password: '',
-  remotePath: '我的坚果云/AppBackups/iTabLink/itablink-backup.json',
+  remotePath: '我的坚果云/AppBackups/iTabLink/itablink-backup.itablink',
+  encryptionPassphrase: '',
   lastSyncedAt: '',
 }
 
@@ -37,6 +40,8 @@ export function loadWebDavConfig(): WebDavConfig {
       typeof saved.remotePath === 'string' && saved.remotePath.trim()
         ? saved.remotePath.trim()
         : defaultWebDavConfig.remotePath,
+    encryptionPassphrase:
+      typeof saved.encryptionPassphrase === 'string' ? saved.encryptionPassphrase : '',
     lastSyncedAt: typeof saved.lastSyncedAt === 'string' ? saved.lastSyncedAt : '',
   }
 }
@@ -271,8 +276,6 @@ export async function uploadWebDavBackup(config: WebDavConfig): Promise<{ update
   const permissionGranted = await ensureHostPermission(fileUrl)
   const authHeader = buildBasicAuthHeader(config.username.trim(), config.password)
 
-  await ensureWebDavDirectories(config.serverUrl, config.remotePath, authHeader, permissionGranted)
-
   const payload = await collectBackupData()
   // 安全隔离：不将 WebDAV 明文应用密码随备份上传
   const sanitizedLocalStorage = { ...payload.localStorage }
@@ -282,18 +285,28 @@ export async function uploadWebDavBackup(config: WebDavConfig): Promise<{ update
     localStorage: sanitizedLocalStorage,
   }
 
-  const response = await fetchWebDav(
-    fileUrl,
-    {
-      method: 'PUT',
-      headers: {
-        Authorization: authHeader,
-        'Content-Type': 'application/json; charset=utf-8',
+  const packed = await packBackupContainer(safePayload, config.encryptionPassphrase)
+
+  const putBackup = () =>
+    fetchWebDav(
+      fileUrl,
+      {
+        method: 'PUT',
+        headers: {
+          Authorization: authHeader,
+          'Content-Type': 'application/octet-stream',
+        },
+        body: packed as BodyInit,
       },
-      body: JSON.stringify(safePayload, null, 2),
-    },
-    permissionGranted,
-  )
+      permissionGranted,
+    )
+
+  // 优先直接 PUT，减少 3 次目录探测往返；仅在目录不存在 (404/409) 时按级创建后重试
+  let response = await putBackup()
+  if (response.status === 404 || response.status === 409) {
+    await ensureWebDavDirectories(config.serverUrl, config.remotePath, authHeader, permissionGranted)
+    response = await putBackup()
+  }
   assertWebDavOk(response, '上传备份')
 
   const updatedAt = safePayload.exportedAt
@@ -322,13 +335,8 @@ export async function restoreWebDavBackup(config: WebDavConfig): Promise<{ updat
   )
   assertWebDavOk(response, '拉取备份')
 
-  const text = await response.text()
-  let parsed: unknown
-  try {
-    parsed = JSON.parse(text)
-  } catch {
-    throw new Error('云端备份文件不是有效的 JSON 格式')
-  }
+  const buffer = await response.arrayBuffer()
+  const parsed = await unpackBackupContainer(buffer, config.encryptionPassphrase)
 
   await restoreBackupData(parsed)
   const updatedAt = new Date().toISOString()

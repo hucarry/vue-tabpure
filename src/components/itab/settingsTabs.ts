@@ -1,6 +1,5 @@
 export type SettingsTab =
   | 'user'
-  | 'subscribe'
   | 'openMethod'
   | 'searchBar'
   | 'icon'
@@ -14,7 +13,6 @@ export type SettingsTab =
 
 export const settingsTabMetaMap: Record<SettingsTab, { title: string; subtitle: string }> = {
   user: { title: '账户', subtitle: '登录、同步和账号状态' },
-  subscribe: { title: '订阅', subtitle: '升级权益与获取更新' },
   openMethod: { title: '打开方式', subtitle: '控制新标签与跳转行为' },
   searchBar: { title: '搜索栏', subtitle: '调整搜索框外观与交互' },
   icon: { title: '图标', subtitle: '配置图标样式、尺寸和间距' },

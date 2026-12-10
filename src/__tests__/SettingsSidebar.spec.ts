@@ -18,7 +18,7 @@ describe('SettingsSidebar', () => {
   it('emits select when a settings tab is clicked', async () => {
     const wrapper = mount(SettingsSidebar, {
       props: {
-        activeTab: 'subscribe',
+        activeTab: 'openMethod',
       },
     })
 
@@ -33,7 +33,7 @@ describe('SettingsSidebar', () => {
   it('emits select when the user profile entry is clicked', async () => {
     const wrapper = mount(SettingsSidebar, {
       props: {
-        activeTab: 'subscribe',
+        activeTab: 'openMethod',
       },
     })
 

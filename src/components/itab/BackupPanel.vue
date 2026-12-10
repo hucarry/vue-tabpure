@@ -10,7 +10,7 @@ const {
   backupStatusType,
   backupLastUpdatedAt,
   isBackupBusy,
-  exportBackupFile,
+  handleExportBackupFile,
   saveCurrentWebDavConfig,
   handleTestWebDav,
   handleUploadBackup,
@@ -100,9 +100,23 @@ function handleSaveOnly() {
               v-model="webdavConfig.remotePath"
               class="backup-email-input"
               type="text"
-              placeholder="备份文件路径，默认 我的坚果云/AppBackups/iTabLink/itablink-backup.json"
+              placeholder="备份文件路径，默认 我的坚果云/AppBackups/iTabLink/itablink-backup.itablink"
             />
           </div>
+
+          <div class="backup-input-wrapper">
+            <span class="material-symbols-outlined backup-input-icon">lock</span>
+            <input
+              v-model="webdavConfig.encryptionPassphrase"
+              class="backup-email-input"
+              type="password"
+              placeholder="备份加密口令（可选，留空仅压缩封装；填写将启用端到端加密）"
+            />
+          </div>
+
+          <span class="text-[11px] text-gray-400 px-1">
+            云端备份采用 .itablink 压缩封装；设置加密口令后将使用 AES-256-GCM 加密（口令仅存本地）
+          </span>
 
           <div class="flex items-center justify-end gap-2 mt-1">
             <button
@@ -167,12 +181,17 @@ function handleSaveOnly() {
       <div class="settings-card p-5 flex flex-col gap-4">
         <div class="backup-action-row">
           <div class="backup-row-info">
-            <span class="backup-row-title">导出本地数据 (.json)</span>
+            <span class="backup-row-title">导出本地数据 (.itablink)</span>
             <span class="backup-row-desc"
-              >下载当前浏览器中的所有配置、图标与小组件数据为备份文件</span
+              >将配置、图标与小组件数据打包为 .itablink 备份文件（已填加密口令时同步加密）</span
             >
           </div>
-          <button class="backup-row-btn btn-outline" type="button" @click="exportBackupFile">
+          <button
+            class="backup-row-btn btn-outline"
+            type="button"
+            :disabled="isBackupBusy"
+            @click="handleExportBackupFile"
+          >
             导出
           </button>
         </div>
@@ -181,8 +200,8 @@ function handleSaveOnly() {
 
         <div class="backup-action-row">
           <div class="backup-row-info">
-            <span class="backup-row-title">导入备份数据 (.json)</span>
-            <span class="backup-row-desc">选择之前导出的本地数据文件以覆盖当前浏览器的配置</span>
+            <span class="backup-row-title">导入备份数据 (.itablink)</span>
+            <span class="backup-row-desc">选择之前导出的 .itablink 备份文件以覆盖当前浏览器的配置</span>
           </div>
           <button
             class="backup-row-btn btn-outline"
@@ -197,7 +216,7 @@ function handleSaveOnly() {
         <input
           ref="backupFileInputRef"
           type="file"
-          accept="application/json,.json"
+          accept=".itablink,application/octet-stream"
           class="hidden"
           @change="handleImportBackupFile"
         />

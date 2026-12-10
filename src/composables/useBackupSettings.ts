@@ -1,6 +1,7 @@
 import { computed, reactive, ref } from 'vue'
 import { exportBackupFile, importBackupFile } from '../utils/backupSync'
 import {
+  defaultWebDavConfig,
   loadWebDavConfig,
   restoreWebDavBackup,
   saveWebDavConfig,
@@ -40,7 +41,8 @@ export function useBackupSettings() {
       serverUrl: webdavConfig.serverUrl.trim(),
       username: webdavConfig.username.trim(),
       password: webdavConfig.password,
-      remotePath: webdavConfig.remotePath.trim() || 'itablink-backup.json',
+      remotePath: webdavConfig.remotePath.trim() || defaultWebDavConfig.remotePath,
+      encryptionPassphrase: webdavConfig.encryptionPassphrase ?? '',
       lastSyncedAt: webdavConfig.lastSyncedAt,
     })
   }
@@ -92,6 +94,18 @@ export function useBackupSettings() {
     }
   }
 
+  async function handleExportBackupFile() {
+    isBackupBusy.value = true
+    try {
+      await exportBackupFile(webdavConfig.encryptionPassphrase ?? '')
+      setStatus('已导出本地 .itablink 备份文件', 'success')
+    } catch (error) {
+      setStatus(getErrorMessage(error, '导出本地备份失败'), 'error')
+    } finally {
+      isBackupBusy.value = false
+    }
+  }
+
   async function handleImportBackupFile(event: Event) {
     const input = event.target as HTMLInputElement
     const file = input.files?.[0]
@@ -101,7 +115,7 @@ export function useBackupSettings() {
 
     isBackupBusy.value = true
     try {
-      await importBackupFile(file)
+      await importBackupFile(file, webdavConfig.encryptionPassphrase ?? '')
       setStatus('本地备份文件已导入，正在刷新页面...', 'success')
       reloadAfterRestore()
     } catch (error) {
@@ -132,7 +146,7 @@ export function useBackupSettings() {
     backupStatusType,
     backupLastUpdatedAt,
     isBackupBusy,
-    exportBackupFile,
+    handleExportBackupFile,
     saveCurrentWebDavConfig,
     handleTestWebDav,
     handleUploadBackup,

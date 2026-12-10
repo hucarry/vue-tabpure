@@ -10,7 +10,6 @@ const emit = defineEmits<{
 }>()
 
 const sidebarItems: { tab: SettingsTab; icon: string; label: string }[] = [
-  { tab: 'subscribe', icon: 'stars', label: '订阅中心' },
   { tab: 'openMethod', icon: 'open_in_new', label: '打开方式' },
   { tab: 'searchBar', icon: 'search', label: '搜索栏' },
   { tab: 'icon', icon: 'crop_square', label: '图标' },
