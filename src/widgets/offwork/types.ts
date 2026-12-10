@@ -1,7 +1,12 @@
+export type OffworkTimeFormat = 'colon' | 'chinese'
+export type OffworkTimePrecision = 'hms' | 'hm' | 'h'
+
 export interface OffworkConfig {
   workdays: number[] // 1-7 对应周一到周日
   workTimeStart: string // "09:00"
   workTimeEnd: string // "18:00"
+  timeFormat: OffworkTimeFormat
+  timePrecision: OffworkTimePrecision
   dailyIncome: number // 每天收入（元）
   payday: number // 发薪日 (1-31)
   fontColor: string
@@ -19,6 +24,8 @@ export const defaultOffworkConfig: OffworkConfig = {
   workdays: [1, 2, 3, 4, 5],
   workTimeStart: '09:00',
   workTimeEnd: '18:00',
+  timeFormat: 'colon',
+  timePrecision: 'hms',
   dailyIncome: 1000,
   payday: 10,
   fontColor: '#595959',

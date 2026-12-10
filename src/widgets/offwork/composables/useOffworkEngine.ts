@@ -1,6 +1,11 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useWidgetStorage } from '../../../composables/useWidgetStorage'
-import { defaultOffworkConfig, type OffworkConfig } from '../types'
+import {
+  defaultOffworkConfig,
+  type OffworkConfig,
+  type OffworkTimeFormat,
+  type OffworkTimePrecision,
+} from '../types'
 
 interface HolidayTarget {
   name: string
@@ -43,6 +48,9 @@ function sanitizeOffworkConfig(raw: unknown): OffworkConfig {
         ? saved.payday
         : defaultOffworkConfig.payday,
     bgType: saved.bgType === 'image' ? 'image' : 'color',
+    timeFormat: saved.timeFormat === 'chinese' ? 'chinese' : 'colon',
+    timePrecision:
+      saved.timePrecision === 'hm' || saved.timePrecision === 'h' ? saved.timePrecision : 'hms',
     fontColor:
       typeof saved.fontColor === 'string' &&
       saved.fontColor.trim() &&
@@ -90,7 +98,29 @@ export function computeDaysToFriday(now: Date): number {
   return 5 - day
 }
 
-export function computeCountdown(now: Date, start: string, end: string) {
+function formatCountdownText(
+  hours: string,
+  mins: string,
+  secs: string,
+  format: OffworkTimeFormat,
+  precision: OffworkTimePrecision,
+) {
+  if (precision === 'h') {
+    return format === 'chinese' ? `${hours}时` : hours
+  }
+  if (precision === 'hm') {
+    return format === 'chinese' ? `${hours}时${mins}分` : `${hours}:${mins}`
+  }
+  return format === 'chinese' ? `${hours}时${mins}分${secs}秒` : `${hours}:${mins}:${secs}`
+}
+
+export function computeCountdown(
+  now: Date,
+  start: string,
+  end: string,
+  format: OffworkTimeFormat = 'colon',
+  precision: OffworkTimePrecision = 'hms',
+) {
   const [startH, startM] = start.split(':').map(Number)
   const [endH, endM] = end.split(':').map(Number)
   if (
@@ -101,7 +131,13 @@ export function computeCountdown(now: Date, start: string, end: string) {
     Number.isNaN(startH) ||
     Number.isNaN(endH)
   ) {
-    return { text: '00:00:00', hours: '00', mins: '00', secs: '00', status: 'working' as const }
+    return {
+      text: formatCountdownText('00', '00', '00', format, precision),
+      hours: '00',
+      mins: '00',
+      secs: '00',
+      status: 'working' as const,
+    }
   }
 
   const workStart = new Date(now)
@@ -123,7 +159,7 @@ export function computeCountdown(now: Date, start: string, end: string) {
   const secs = String(diffSecs % 60).padStart(2, '0')
 
   return {
-    text: `${hours}:${mins}:${secs}`,
+    text: formatCountdownText(hours, mins, secs, format, precision),
     hours,
     mins,
     secs,
@@ -188,7 +224,13 @@ export function useOffworkEngine(widgetId?: string, autoTick = true) {
   }
 
   const countdown = computed(() =>
-    computeCountdown(now.value, config.value.workTimeStart, config.value.workTimeEnd),
+    computeCountdown(
+      now.value,
+      config.value.workTimeStart,
+      config.value.workTimeEnd,
+      config.value.timeFormat,
+      config.value.timePrecision,
+    ),
   )
   const daysToFriday = computed(() => computeDaysToFriday(now.value))
   const daysToPayday = computed(() => computeDaysToPayday(now.value, config.value.payday))

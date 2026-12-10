@@ -10,7 +10,7 @@ export default {
   icon: 'celebrate',
   defaultSize: '2x2',
   defaultTabs: ['office', 'search'],
-  dialogSize: 'lg',
+  dialogSize: 'xl',
   status: 'published',
 
   component: OffworkWidget,

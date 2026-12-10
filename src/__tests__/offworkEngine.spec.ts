@@ -9,7 +9,7 @@ import {
 import { defaultOffworkConfig } from '../widgets/offwork/types'
 
 describe('offworkEngine', () => {
-  it('computes countdown HH:MM:SS during working hours', () => {
+  it('computes countdown HH:MM:SS and chinese format during working hours', () => {
     const now = new Date(2026, 11, 10, 12, 49, 21) // 12:49:21, 距离 18:00 还有 05:10:39
     const result = computeCountdown(now, '09:00', '18:00')
     expect(result).toEqual({
@@ -19,6 +19,14 @@ describe('offworkEngine', () => {
       secs: '39',
       status: 'working',
     })
+
+    const chinese = computeCountdown(now, '09:00', '18:00', 'chinese')
+    expect(chinese.text).toBe('05时10分39秒')
+
+    expect(computeCountdown(now, '09:00', '18:00', 'colon', 'hm').text).toBe('05:10')
+    expect(computeCountdown(now, '09:00', '18:00', 'chinese', 'hm').text).toBe('05时10分')
+    expect(computeCountdown(now, '09:00', '18:00', 'colon', 'h').text).toBe('05')
+    expect(computeCountdown(now, '09:00', '18:00', 'chinese', 'h').text).toBe('05时')
   })
 
   it('computes off-work and before-work states', () => {

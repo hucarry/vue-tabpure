@@ -31,12 +31,12 @@ const previewIndex = ref(4) // 默认展示 2x4 完整效果
 const currentPreviewSize = computed(() => previewSizes[previewIndex.value] ?? '2x4')
 
 const previewBoxStyle = computed(() => {
-  const map: Record<LayoutSize, { width: string; height: string; borderRadius: string }> = {
+  const map: Record<LayoutSize, { width: string; height: string; borderRadius: string; transform?: string }> = {
     '1x1': { width: '92px', height: '92px', borderRadius: '20px' },
     '1x2': { width: '216px', height: '92px', borderRadius: '24px' },
     '2x1': { width: '92px', height: '206px', borderRadius: '46px' },
     '2x2': { width: '198px', height: '198px', borderRadius: '28px' },
-    '2x4': { width: '360px', height: '176px', borderRadius: '26px' },
+    '2x4': { width: '430px', height: '196px', borderRadius: '28px', transform: 'scale(0.84)' },
   }
   return map[currentPreviewSize.value]
 })
@@ -58,6 +58,18 @@ const isStandardWorkdays = computed(() => {
   return sorted.length === 5 && sorted.every((v, i) => v === i + 1)
 })
 
+const colonFormatLabel = computed(() => {
+  if (props.config.timePrecision === 'h') return '00'
+  if (props.config.timePrecision === 'hm') return '00:00'
+  return '00:00:00'
+})
+
+const chineseFormatLabel = computed(() => {
+  if (props.config.timePrecision === 'h') return '00时'
+  if (props.config.timePrecision === 'hm') return '00时00分'
+  return '00时00分00秒'
+})
+
 function close() {
   emit('update:show', false)
 }
@@ -66,7 +78,7 @@ function close() {
 <template>
   <WidgetDialog
     :model-value="show"
-    size="lg"
+    size="xl"
     :show-header="false"
     aria-label="下班倒计时设置"
     panel-class="offwork-dialog-panel"
@@ -173,6 +185,60 @@ function close() {
               <input v-model="config.workTimeStart" type="time" class="time-input" />
               <span class="time-sep">至</span>
               <input v-model="config.workTimeEnd" type="time" class="time-input" />
+            </div>
+          </div>
+
+          <!-- 显示粒度 -->
+          <div class="pill-row">
+            <span class="row-label">显示粒度</span>
+            <div class="day-chips">
+              <button
+                type="button"
+                class="chip-btn"
+                :class="{ active: config.timePrecision === 'h' }"
+                @click="config.timePrecision = 'h'"
+              >
+                仅小时
+              </button>
+              <button
+                type="button"
+                class="chip-btn"
+                :class="{ active: config.timePrecision === 'hm' }"
+                @click="config.timePrecision = 'hm'"
+              >
+                时分
+              </button>
+              <button
+                type="button"
+                class="chip-btn"
+                :class="{ active: config.timePrecision === 'hms' }"
+                @click="config.timePrecision = 'hms'"
+              >
+                时分秒
+              </button>
+            </div>
+          </div>
+
+          <!-- 倒计时格式 -->
+          <div class="pill-row">
+            <span class="row-label">倒计时格式</span>
+            <div class="day-chips">
+              <button
+                type="button"
+                class="chip-btn"
+                :class="{ active: config.timeFormat === 'colon' }"
+                @click="config.timeFormat = 'colon'"
+              >
+                {{ colonFormatLabel }}
+              </button>
+              <button
+                type="button"
+                class="chip-btn"
+                :class="{ active: config.timeFormat === 'chinese' }"
+                @click="config.timeFormat = 'chinese'"
+              >
+                {{ chineseFormatLabel }}
+              </button>
             </div>
           </div>
 
@@ -329,7 +395,7 @@ function close() {
 
 .offwork-modal-grid {
   display: grid;
-  grid-template-columns: 1fr 1.35fr;
+  grid-template-columns: 0.95fr 1.25fr;
   width: 100%;
   height: 100%;
   flex: 1;
@@ -372,9 +438,10 @@ function close() {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 8px;
   width: 100%;
-  min-height: 215px;
+  min-height: 220px;
+  position: relative;
 }
 
 .preview-arrow {
@@ -502,7 +569,7 @@ function close() {
 
 .day-chips {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 5px;
   justify-content: flex-end;
 }
@@ -512,8 +579,9 @@ function close() {
   background: #f8fafc;
   color: #64748b;
   border-radius: 6px;
-  padding: 3px 8px;
+  padding: 4px 8px;
   font-size: 11px;
+  white-space: nowrap;
   cursor: pointer;
 }
 .chip-btn.active {
@@ -541,6 +609,11 @@ function close() {
   font-size: 12px;
   color: #334155;
   outline: none;
+  width: 58px;
+  text-align: center;
+}
+.time-input::-webkit-calendar-picker-indicator {
+  display: none;
 }
 .time-sep {
   font-size: 12px;
@@ -569,6 +642,7 @@ function close() {
 .swatch-row {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
 }
@@ -580,7 +654,7 @@ function close() {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  border: 1px solid rgba(0, 0, 0, 0.12);
+  border: 1px solid #cbd5e1;
   cursor: pointer;
   padding: 0;
 }
@@ -668,6 +742,12 @@ function close() {
   font-size: 12px;
   color: #334155;
   outline: none;
+  -moz-appearance: textfield;
+}
+.stepper-input::-webkit-outer-spin-button,
+.stepper-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .done-btn {
