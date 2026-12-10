@@ -7,7 +7,6 @@
     "newtab": "index.html"
   },
   "permissions": [
-    "storage",
     "declarativeNetRequest"
   ],
   "host_permissions": [
@@ -22,7 +21,7 @@
     "https://ipv6.lookup.test-ipv6.com/*",
     "https://v1.hitokoto.cn/*",
     "https://v1.jinrishici.com/*",
-    "*://*.gtimg.cn/*",
-    "*://*.sinajs.cn/*"
+    "https://*.gtimg.cn/*",
+    "https://*.sinajs.cn/*"
   ]
 }

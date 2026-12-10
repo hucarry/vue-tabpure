@@ -147,25 +147,26 @@ npm version major
 
 #### 2. 打包扩展
 
+**Windows (PowerShell)**:
+
+```powershell
+# 构建生产版本
+npm run build
+
+# 创建 zip 包（用于上传 Edge Add-ons）
+$version = node -p "require('./package.json').version"
+Compress-Archive -Path dist\* -DestinationPath "iTabLink-v$version.zip" -Force
+```
+
+**macOS / Linux (Bash)**:
+
 ```bash
 # 构建生产版本
 npm run build
 
 # 创建 zip 包
-cd dist
-zip -r ../iTabLink-v1.2.3.zip .
-cd ..
-```
-
-或使用脚本自动化：
-
-```bash
-# 创建 scripts/package.sh
-#!/bin/bash
 VERSION=$(node -p "require('./package.json').version")
-npm run build
 cd dist && zip -r "../iTabLink-v${VERSION}.zip" . && cd ..
-echo "Package created: iTabLink-v${VERSION}.zip"
 ```
 
 #### 3. 提交审核

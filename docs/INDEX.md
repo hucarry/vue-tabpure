@@ -21,7 +21,7 @@
 
 ### 参考文档
 - [更新日志](CHANGELOG.md) - 版本历史
-- [文档总结](../DOCUMENTATION_SUMMARY.md) - 文档体系说明
+- [文档导航中心](README.md) - 完整目录与学习路径
 
 ## 🔍 按角色查找
 
@@ -44,11 +44,13 @@
 2. [配置说明](configuration.md)
 3. [性能优化](performance.md)
 
-## 📊 文档统计
+## 🎯 按场景阅读路径
 
-- **文档总数**: 11 个
-- **总大小**: 137 KB
-- **总行数**: 4,793 行
+- **首次使用**（15-20 分钟）：[README](../README.md) → [快速上手](quick-start.md) → [常见问题](FAQ.md)
+- **参与开发**（45-60 分钟）：[开发指南](development-guide.md) → [配置说明](configuration.md) → [贡献指南](CONTRIBUTING.md)
+- **开发小组件**（60-90 分钟）：[小组件开发](widget-development.md) → [开发指南 - 核心概念](development-guide.md#核心概念) → [性能优化](performance.md)
+- **性能优化**（30-45 分钟）：[性能优化](performance.md) → [配置说明 - 构建配置](configuration.md#构建配置)
+- **打包发布**（30-45 分钟）：[部署指南](deployment.md) → [配置说明 - 扩展配置](configuration.md#扩展配置) → [更新日志](CHANGELOG.md)
 
 ---
 

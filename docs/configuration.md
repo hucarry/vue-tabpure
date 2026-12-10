@@ -86,19 +86,26 @@ VITE_DEBUG=true
   "name": "iTabLink",
   "description": "A custom Edge new tab page built with Vue.",
   "version": "0.1.0",
-  
   "chrome_url_overrides": {
     "newtab": "index.html"
   },
-  
   "permissions": [
-    "storage",
     "declarativeNetRequest"
   ],
-  
   "host_permissions": [
     "https://*.supabase.co/*",
-    "https://api.example.com/*"
+    "https://faviconsnap.com/*",
+    "https://icons.duckduckgo.com/*",
+    "https://favicon.duckduckgo.com/*",
+    "https://images.unsplash.com/*",
+    "https://api.ip.sb/*",
+    "https://api.ipify.org/*",
+    "https://1.1.1.1/*",
+    "https://ipv6.lookup.test-ipv6.com/*",
+    "https://v1.hitokoto.cn/*",
+    "https://v1.jinrishici.com/*",
+    "https://*.gtimg.cn/*",
+    "https://*.sinajs.cn/*"
   ]
 }
 ```
@@ -109,24 +116,16 @@ VITE_DEBUG=true
 |------|------|------|
 | `manifest_version` | Manifest 版本，使用 v3 | `3` |
 | `name` | 扩展名称 | `"iTabLink"` |
-| `version` | 扩展版本号 | `"0.1.0"` |
+| `version` | 扩展版本号（构建时自动与 `package.json` 同步） | `"0.1.0"` |
 | `chrome_url_overrides.newtab` | 覆盖新标签页 | `"index.html"` |
-| `permissions` | 所需权限 | `["storage"]` |
-| `host_permissions` | 允许访问的域名 | `["https://*.example.com/*"]` |
+| `permissions` | 所需最小权限 | `["declarativeNetRequest"]` |
+| `host_permissions` | 允许访问的 HTTPS 域名 | `["https://*.supabase.co/*"]` |
 
 #### 权限说明
 
-**`storage`**: 使用 `chrome.storage` API 存储数据
-
-```typescript
-// 保存数据
-await chrome.storage.local.set({ key: value })
-
-// 读取数据
-const result = await chrome.storage.local.get('key')
-```
-
-**`declarativeNetRequest`**: 修改网络请求（如果需要）
+- **`declarativeNetRequest`**: 仅用于在黄金行情小组件中动态注入 `Referer` 请求头规则（`https://*.sinajs.cn/*`），以兼容第三方行情接口访问。
+- **本地存储策略**: 应用数据主要通过 `localStorage` 与 IndexedDB（`idb-keyval`）持久化，未声明多余的 `storage` 权限，以减少 Edge 商店审核风险。
+- **`host_permissions` 最小化原则**: 所有外部接口均限定为 `https://` 协议与具体域名，避免使用 `*://*/*` 等宽泛通配符。
 
 #### 添加新的 API 域名
 
@@ -145,22 +144,21 @@ const result = await chrome.storage.local.get('key')
 
 ### 图标配置
 
-扩展图标位于 `public/` 目录：
+当前仓库 `public/` 目录包含：
 
 ```
 public/
-├── favicon.ico       # 16x16, 32x32, 48x48
-├── icon-128.png      # 128x128 (商店展示)
-└── icon-512.png      # 512x512 (高分辨率)
+├── favicon.ico       # 页面图标
+└── manifest.json     # 扩展清单
 ```
 
-在 `manifest.json` 中引用：
+> ⚠️ **上架 Edge Add-ons 提示**: 发布到 Edge 扩展商店前，需在 `public/` 补充 `16x16`、`48x48`、`128x128` PNG 图标，并在 `public/manifest.json` 中显式配置 `icons` 字段：
 
 ```json
 {
   "icons": {
-    "16": "favicon.ico",
-    "48": "favicon.ico",
+    "16": "icon-16.png",
+    "48": "icon-48.png",
     "128": "icon-128.png"
   }
 }
@@ -304,32 +302,23 @@ function syncManifestVersionPlugin(): Plugin {
 
 ### Tailwind CSS 配置
 
-配置文件：`tailwind.config.js`（如果存在）
+项目使用 **Tailwind CSS v4**（通过 `@tailwindcss/postcss` 与 `postcss.config.mjs` 驱动），无需传统 `tailwind.config.js`：
 
 ```javascript
+// postcss.config.mjs
 export default {
-  content: [
-    './index.html',
-    './src/**/*.{vue,js,ts,jsx,tsx}'
-  ],
-  theme: {
-    extend: {
-      colors: {
-        primary: '#3B82F6',
-        secondary: '#6B7280'
-      }
-    }
+  plugins: {
+    '@tailwindcss/postcss': {},
   },
-  plugins: []
 }
 ```
 
-### PostCSS 配置
+### PostCSS 入口
 
-导入 Tailwind：
+在主样式中直接导入 Tailwind：
 
 ```css
-/* src/styles/main.css */
+/* src/assets/main.css */
 @import "tailwindcss";
 ```
 
@@ -356,9 +345,6 @@ export default {
 {
   "editor.formatOnSave": true,
   "editor.defaultFormatter": "esbenp.prettier-vscode",
-  "editor.codeActionsOnSave": {
-    "source.fixAll.eslint": true
-  },
   "[vue]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   }

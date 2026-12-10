@@ -99,13 +99,14 @@ build: {
 
 ### 5. CSS 优化
 
-使用 Tailwind CSS 的 JIT 模式：
+使用 Tailwind CSS v4（`@tailwindcss/postcss`）按需生成样式，无需维护 `tailwind.config.js`：
 
 ```javascript
-// tailwind.config.js
+// postcss.config.mjs
 export default {
-  content: ['./index.html', './src/**/*.{vue,js,ts}'],
-  // JIT 模式只生成使用的类
+  plugins: {
+    '@tailwindcss/postcss': {},
+  },
 }
 ```
 
