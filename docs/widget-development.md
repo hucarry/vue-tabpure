@@ -1,6 +1,6 @@
 # 小组件开发指南
 
-本文档详细介绍如何为 iTabLink 创建新的小组件。
+本文档详细介绍如何为 iTabLink 创建新的小组件。**专职小组件开发者无需阅读或修改主项目源码**，只需在 `src/widgets/<widget-id>/` 目录内独立开发即可（`WidgetId` 已支持任意 `component:<id>` 格式，主系统会自动扫描注册）。
 
 ## 目录
 
@@ -246,9 +246,11 @@ npm run create-widget <widget-id> [title] [icon]
    npm run dev
    ```
 
-2. 打开新标签页，在「添加组件」面板中即可看到刚刚生成的组件（默认显示为「未发布」占位，将 `index.ts` 中的 `status` 改为 `'published'` 后即可添加到桌面测试）。
+2. **本地调试上桌**：脚手架默认生成 `status: 'unreleased'`（面板中按钮禁用，防止未完成组件被误添加）。本地开发调试时，请先临时将 `src/widgets/<widget-id>/index.ts` 中的 `status` 改为 `'published'`，即可在「添加组件」面板点击 **“添加”** 放入桌面调试。
 
-3. 测试 5 种布局尺寸（`1x1`、`1x2`、`2x1`、`2x2`、`2x4`）。
+3. 测试 5 种布局尺寸（`1x1`、`1x2`、`2x1`、`2x2`、`2x4`）以及双击打开的 `WidgetDialog` 弹窗效果。
+
+4. **提交前状态确认**：提交代码前，若组件尚未开发完成，请将 `status` 改回 `'unreleased'`；已可上线则保留 `'published'`。
 
 ### 步骤 4: 编写单元测试
 
@@ -323,7 +325,9 @@ const largeHistory = useWidgetStorage('itab-my-widget-history', [], {
 
 项目的备份和恢复会扫描专用 IndexedDB object store。直接操作其他 `idb-keyval` store 的数据不会被这套流程收集。
 
-### 网络请求
+### 网络请求与扩展权限
+
+> **扩展域名白名单提醒（Manifest V3）**：在 `npm run dev` 本地网页模式下可直接调试第三方接口；但打包为浏览器扩展后，所有外部请求域名必须在 `public/manifest.json` 的 `host_permissions` 白名单中。若你的小组件需要请求新的外部域名，请在交付时告知主项目维护者补充白名单。
 
 #### 基础 Fetch
 
@@ -346,7 +350,7 @@ import { useCachedFetch } from '@/composables/useCachedFetch'
 
 const { data, isLoading, error, refresh } = useCachedFetch(
   'https://api.example.com/data',
-  'myclock:api-cache',
+  'itab:myclock:api-cache',
   60 * 60 * 1000  // 缓存 1 小时
 )
 ```
@@ -362,8 +366,8 @@ import {
   useClipboard       // 剪贴板
 } from '@vueuse/core'
 
-// 响应式本地存储
-const count = useStorage('myclock:count', 0)
+// 响应式本地存储（注意使用 itab- 前缀以纳入备份范围）
+const count = useStorage('itab-myclock-count', 0)
 
 // 定时任务
 const { pause, resume } = useIntervalFn(() => {
@@ -392,13 +396,18 @@ const largeData = shallowRef({
 const items = shallowReactive([])
 ```
 
-#### 懒加载重量级依赖
+#### 懒加载重量级逻辑与原生文件导出
 
 ```typescript
-// 按需导入
-async function handleExport() {
-  const { saveAs } = await import('file-saver')
-  saveAs(blob, 'export.json')
+// 按需导出 JSON 文件（使用浏览器原生能力，无需额外第三方依赖）
+function handleExport(data: unknown) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = 'export.json'
+  link.click()
+  URL.revokeObjectURL(url)
 }
 ```
 
