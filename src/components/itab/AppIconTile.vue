@@ -146,6 +146,13 @@ const emit = defineEmits<{
         <img
           v-if="safeLink.image"
           class="app-item-img mask-100"
+          :class="{
+            'app-item-img-padded': Boolean(
+              safeLink.imageBgColor &&
+                safeLink.imageBgColor !== 'transparent' &&
+                (safeLink.imageFit ?? 'contain') === 'contain',
+            ),
+          }"
           :alt="safeLink.label"
           :src="safeLink.image"
           draggable="false"
@@ -252,6 +259,11 @@ const emit = defineEmits<{
   object-fit: var(--icon-fit);
   pointer-events: none;
   user-select: none;
+}
+
+.app-item-img-padded {
+  padding: 18%;
+  box-sizing: border-box;
 }
 
 .mask-100 {

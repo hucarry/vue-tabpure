@@ -52,7 +52,7 @@ export const useSettingsStore = defineStore('itab-settings', () => {
     iconStyle: 'default',
     iconSize: 72,
     iconRadius: 23,
-    iconOpacity: 0.47,
+    iconOpacity: 1,
     syncSpacing: true,
     iconSpacing: 30,
     showIconName: true,
