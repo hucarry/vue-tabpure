@@ -42,6 +42,7 @@ const {
   isAddModalOpen,
   activeTabChineseName,
   editingLink,
+  initialModalTab,
   openAddModal,
   openEditModal,
   closeModal,
@@ -362,8 +363,8 @@ function handleDesktopOpenSettings() {
                 :style="{ '--icon-unit-size': `${itabStore.settings.iconSize}px` }"
                 :layout-size="getLayoutSize(item)"
                 v-bind="getWidgetProps(item)"
-                @add-url="openAddModal"
-                @add-component="openAddModal"
+                @add-url="openAddModal('custom')"
+                @add-component="openAddModal('widget')"
               />
             </GridItem>
           </GridLayout>
@@ -410,6 +411,7 @@ function handleDesktopOpenSettings() {
       :is-open="isAddModalOpen"
       :active-tab-name="activeTabChineseName"
       :editing-link="editingLink"
+      :initial-tab="initialModalTab"
       @close="closeModal"
       @add-link="handleAddLink"
       @update-link="handleUpdateLink"

@@ -14,6 +14,7 @@ const props = defineProps<{
   isOpen: boolean
   activeTabName: string
   editingLink?: AppLink | null
+  initialTab?: 'widget' | 'nav' | 'custom'
 }>()
 
 const emit = defineEmits<{
@@ -57,7 +58,7 @@ watch(
       if (props.editingLink) {
         activeSidebarTab.value = 'custom'
       } else {
-        activeSidebarTab.value = 'widget'
+        activeSidebarTab.value = props.initialTab ?? 'widget'
       }
     } else {
       isDestDropdownOpen.value = false
@@ -176,7 +177,7 @@ function handleAddWidget(widgetId: WidgetId) {
                   data-dialog-initial-focus
                 />
               </div>
-              <div v-else class="text-[15px] font-semibold text-white/90 tracking-wide">
+              <div v-else class="text-[15px] font-semibold text-gray-800 tracking-wide">
                 {{ editingLink ? '编辑图标' : '自定义图标' }}
               </div>
 
@@ -256,8 +257,8 @@ function handleAddWidget(widgetId: WidgetId) {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(20px);
+  background: rgba(0, 0, 0, 0.16);
+  backdrop-filter: blur(8px);
   z-index: 9999;
   display: flex;
   justify-content: center;
@@ -268,14 +269,14 @@ function handleAddWidget(widgetId: WidgetId) {
   position: relative;
   width: min(1100px, 96vw);
   height: min(720px, 90vh);
-  background: rgba(30, 35, 45, 0.65);
-  backdrop-filter: blur(50px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(236, 239, 244, 0.72);
+  backdrop-filter: blur(44px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
   border-radius: 28px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.15),
-    0 30px 70px rgba(0, 0, 0, 0.55);
-  color: #f3f4f6;
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 28px 64px rgba(0, 0, 0, 0.22);
+  color: #1f2937;
   overflow: hidden;
 }
 
@@ -295,8 +296,8 @@ function handleAddWidget(widgetId: WidgetId) {
 
 .modal-sidebar {
   width: 160px;
-  background: rgba(255, 255, 255, 0.02);
-  border-right: 1px solid rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.22);
+  border-right: 1px solid rgba(0, 0, 0, 0.06);
   padding: 24px 12px;
   display: flex;
   flex-direction: column;
@@ -312,7 +313,7 @@ function handleAddWidget(widgetId: WidgetId) {
   background: transparent;
   border: 0;
   border-radius: 12px;
-  color: rgba(255, 255, 255, 0.65);
+  color: #4b5563;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
@@ -323,14 +324,14 @@ function handleAddWidget(widgetId: WidgetId) {
 }
 
 .sidebar-item:hover {
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.9);
+  background: rgba(0, 0, 0, 0.05);
+  color: #111827;
 }
 
 .sidebar-item.active {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  background: rgba(0, 0, 0, 0.08);
+  color: #111827;
+  font-weight: 600;
 }
 
 /* Header styling */
@@ -352,7 +353,7 @@ function handleAddWidget(widgetId: WidgetId) {
   left: 14px;
   top: 50%;
   transform: translateY(-50%);
-  color: rgba(255, 255, 255, 0.4);
+  color: #6b7280;
   font-size: 20px;
 }
 
@@ -360,10 +361,10 @@ function handleAddWidget(widgetId: WidgetId) {
   width: 100%;
   height: 42px;
   padding: 8px 12px 8px 42px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(0, 0, 0, 0.06);
   border-radius: 999px;
-  color: #fff;
+  color: #111827;
   outline: none;
   font-size: 14px;
   transition:
@@ -371,9 +372,13 @@ function handleAddWidget(widgetId: WidgetId) {
     border-color 180ms ease;
 }
 
+.modal-search-input::placeholder {
+  color: #6b7280;
+}
+
 .modal-search-input:focus {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(0, 0, 0, 0.14);
 }
 
 .dest-selector {
@@ -381,7 +386,7 @@ function handleAddWidget(widgetId: WidgetId) {
   align-items: center;
   gap: 8px;
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.6);
+  color: #4b5563;
   position: relative;
 }
 
@@ -389,25 +394,25 @@ function handleAddWidget(widgetId: WidgetId) {
   display: flex;
   align-items: center;
   gap: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(0, 0, 0, 0.06);
   padding: 6px 14px;
   border-radius: 10px;
-  color: #fff;
+  color: #111827;
   cursor: pointer;
   font: inherit;
 }
 
 .expand-icon {
   font-size: 18px;
-  color: rgba(255, 255, 255, 0.5);
+  color: #6b7280;
 }
 
 .modal-close-btn {
   margin-left: auto;
-  background: transparent;
+  background: rgba(255, 255, 255, 0.45);
   border: 0;
-  color: rgba(255, 255, 255, 0.45);
+  color: #4b5563;
   cursor: pointer;
   border-radius: 50%;
   width: 32px;
@@ -421,23 +426,23 @@ function handleAddWidget(widgetId: WidgetId) {
 }
 
 .modal-close-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  background: rgba(255, 255, 255, 0.8);
+  color: #111827;
 }
 
 .dest-dropdown-menu {
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
-  background: rgba(30, 35, 45, 0.95);
+  background: rgba(248, 250, 252, 0.94);
   backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 12px;
   padding: 6px;
   min-width: 140px;
   list-style: none;
   z-index: 100;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.14);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -453,7 +458,7 @@ function handleAddWidget(widgetId: WidgetId) {
   gap: 8px;
   padding: 8px 12px;
   border-radius: 8px;
-  color: rgba(255, 255, 255, 0.7);
+  color: #374151;
   font-size: 13px;
   cursor: pointer;
   width: 100%;
@@ -467,13 +472,13 @@ function handleAddWidget(widgetId: WidgetId) {
 }
 
 .dest-dropdown-item:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  background: rgba(0, 0, 0, 0.06);
+  color: #111827;
 }
 
 .dest-dropdown-item.active {
-  background: rgba(59, 130, 246, 0.15);
-  color: #60a5fa;
+  background: rgba(59, 130, 246, 0.14);
+  color: #2563eb;
   font-weight: 500;
 }
 

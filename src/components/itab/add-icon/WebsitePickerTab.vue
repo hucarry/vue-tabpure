@@ -105,10 +105,10 @@ function handleAddWebsite(item: RecommendedWebsite) {
 
 .category-btn {
   padding: 6px 16px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.03);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(0, 0, 0, 0.04);
   border-radius: 999px;
-  color: rgba(255, 255, 255, 0.75);
+  color: #374151;
   font-size: 13px;
   cursor: pointer;
   white-space: nowrap;
@@ -116,8 +116,8 @@ function handleAddWebsite(item: RecommendedWebsite) {
 }
 
 .category-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  background: rgba(255, 255, 255, 0.85);
+  color: #111827;
 }
 
 .category-btn.active {
@@ -143,20 +143,20 @@ function handleAddWebsite(item: RecommendedWebsite) {
 .nav-website-card {
   display: flex;
   align-items: center;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.7);
   border-radius: 24px;
   padding: 16px;
   gap: 16px;
   min-height: 120px;
   transition: all 200ms ease;
   position: relative;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
 }
 
 .nav-website-card:hover {
-  background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.82);
+  border-color: #fff;
   transform: translateY(-2px);
 }
 
@@ -199,7 +199,7 @@ function handleAddWebsite(item: RecommendedWebsite) {
 .nav-card-title {
   font-size: 15px;
   font-weight: 600;
-  color: #fff;
+  color: #111827;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -207,18 +207,18 @@ function handleAddWebsite(item: RecommendedWebsite) {
 
 .nav-card-link-icon {
   font-size: 16px !important;
-  color: rgba(255, 255, 255, 0.4);
+  color: #9ca3af;
   cursor: pointer;
   transition: color 150ms;
 }
 
 .nav-card-link-icon:hover {
-  color: #fff;
+  color: #374151;
 }
 
 .nav-card-desc {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.45);
+  color: #6b7280;
   margin-top: 4px;
   line-height: 1.4;
   overflow: hidden;
@@ -234,10 +234,10 @@ function handleAddWebsite(item: RecommendedWebsite) {
 
 .nav-card-add-btn {
   padding: 4px 14px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(0, 0, 0, 0.06);
+  border: 1px solid transparent;
   border-radius: 999px;
-  color: rgba(255, 255, 255, 0.85);
+  color: #374151;
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;

@@ -2,6 +2,8 @@ import { computed, shallowRef } from 'vue'
 import { tabDisplayNames } from '../constants/itab'
 import type { AppLink, TabId } from '../types/itab'
 
+export type AddIconModalTab = 'widget' | 'nav' | 'custom'
+
 export type LinkPayload = {
   label: string
   url?: string
@@ -22,14 +24,16 @@ interface IconModalStore {
 export function useIconModal(store: IconModalStore) {
   const isAddModalOpen = shallowRef(false)
   const editingLink = shallowRef<AppLink | null>(null)
+  const initialModalTab = shallowRef<AddIconModalTab>('widget')
 
   const activeTabChineseName = computed(() => {
     const matched = store.sidebarNavItems.find((item) => item.id === store.activeTab)
     return matched ? matched.label : tabDisplayNames[store.activeTab] || store.activeTab
   })
 
-  function openAddModal() {
+  function openAddModal(tab: AddIconModalTab = 'widget') {
     editingLink.value = null
+    initialModalTab.value = tab
     isAddModalOpen.value = true
   }
 
@@ -57,6 +61,7 @@ export function useIconModal(store: IconModalStore) {
     isAddModalOpen,
     activeTabChineseName,
     editingLink,
+    initialModalTab,
     openAddModal,
     openEditModal,
     closeModal,

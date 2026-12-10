@@ -144,7 +144,7 @@ textarea {
   caret-color: var(--theme-accent);
 }
 
-:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+:where(button, a, select, [tabindex]):focus-visible {
   outline: 2px solid var(--app-focus-ring) !important;
   outline-offset: 3px;
 }

@@ -194,10 +194,10 @@ function handleAdd(widgetId: WidgetId) {
 
 .category-btn {
   padding: 6px 16px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.03);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(0, 0, 0, 0.04);
   border-radius: 999px;
-  color: rgba(255, 255, 255, 0.75);
+  color: #374151;
   font-size: 13px;
   cursor: pointer;
   white-space: nowrap;
@@ -208,8 +208,8 @@ function handleAdd(widgetId: WidgetId) {
 }
 
 .category-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  background: rgba(255, 255, 255, 0.85);
+  color: #111827;
 }
 
 .category-btn.active {
@@ -224,24 +224,24 @@ function handleAdd(widgetId: WidgetId) {
   align-items: center;
   gap: 20px;
   padding: 8px 32px 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
 }
 
 .title-primary {
   font-size: 18px;
   font-weight: 600;
-  color: #fff;
+  color: #111827;
 }
 
 .title-secondary {
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.45);
+  color: #6b7280;
   cursor: pointer;
   transition: color 150ms ease;
 }
 
 .title-secondary:hover {
-  color: rgba(255, 255, 255, 0.85);
+  color: #1f2937;
 }
 
 .refresh-btn {
@@ -251,14 +251,14 @@ function handleAdd(widgetId: WidgetId) {
   gap: 6px;
   background: transparent;
   border: 0;
-  color: rgba(255, 255, 255, 0.6);
+  color: #4b5563;
   font-size: 13px;
   cursor: pointer;
   transition: color 150ms;
 }
 
 .refresh-btn:hover {
-  color: #fff;
+  color: #111827;
 }
 
 .refresh-icon {

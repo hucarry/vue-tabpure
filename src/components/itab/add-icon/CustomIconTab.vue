@@ -178,6 +178,7 @@ function handleSubmit(keepOpen = false) {
             type="text"
             placeholder="输入网址或关键词（如 github、baidu）"
             class="designer-input"
+            data-dialog-initial-focus
             @input="scheduleAutoFetch"
             @keydown.enter.prevent="handleManualFetch"
           />
@@ -347,8 +348,8 @@ function handleSubmit(keepOpen = false) {
   display: flex;
   flex-direction: column;
   padding: 28px 32px;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.7);
   border-radius: 20px;
 }
 
@@ -367,7 +368,7 @@ function handleSubmit(keepOpen = false) {
 .row-label {
   width: 72px;
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.7);
+  color: #374151;
   font-weight: 500;
   flex-shrink: 0;
 }
@@ -385,8 +386,8 @@ function handleSubmit(keepOpen = false) {
   flex: 1;
   display: flex;
   align-items: center;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(0, 0, 0, 0.06);
   border-radius: 14px;
   padding: 0 16px;
   height: 44px;
@@ -394,20 +395,21 @@ function handleSubmit(keepOpen = false) {
 
 .input-prefix-icon {
   font-size: 20px;
-  color: rgba(255, 255, 255, 0.35);
+  color: #6b7280;
   margin-right: 10px;
 }
 
 .input-container:focus-within,
 .input-with-action:focus-within {
-  border-color: rgba(59, 130, 246, 0.7);
+  border-color: rgba(0, 0, 0, 0.16);
+  background: rgba(255, 255, 255, 0.92);
 }
 
 .designer-input {
   flex: 1;
   background: transparent;
   border: 0;
-  color: #fff;
+  color: #111827;
   outline: none;
   font-size: 14px;
   height: 100%;
@@ -418,7 +420,7 @@ function handleSubmit(keepOpen = false) {
 }
 
 .designer-input::placeholder {
-  color: rgba(255, 255, 255, 0.3);
+  color: #9ca3af;
 }
 
 .input-with-action {
@@ -478,9 +480,9 @@ function handleSubmit(keepOpen = false) {
 }
 
 .fetch-btn {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.07);
   border: 0;
-  color: #fff;
+  color: #1f2937;
   padding: 6px 14px;
   border-radius: 10px;
   font-size: 13px;
@@ -491,7 +493,7 @@ function handleSubmit(keepOpen = false) {
 }
 
 .fetch-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(0, 0, 0, 0.12);
 }
 
 .color-palette {
@@ -564,20 +566,20 @@ function handleSubmit(keepOpen = false) {
 }
 
 .preview-option-card.selected .squircle-preview-box {
-  outline: 2.5px solid #fff;
+  outline: 2.5px solid #3b82f6;
   outline-offset: 3px;
 }
 
 .upload-box {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1.5px dashed rgba(255, 255, 255, 0.15);
-  color: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1.5px dashed rgba(0, 0, 0, 0.18);
+  color: #6b7280;
 }
 
 .upload-box:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.7);
-  border-color: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.85);
+  color: #374151;
+  border-color: rgba(0, 0, 0, 0.28);
 }
 
 .upload-box.has-uploaded-image {
@@ -628,7 +630,7 @@ function handleSubmit(keepOpen = false) {
 
 .preview-label {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.6);
+  color: #4b5563;
   text-align: center;
 }
 
@@ -679,13 +681,13 @@ function handleSubmit(keepOpen = false) {
 }
 
 .continue-btn {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.72);
+  color: #1f2937;
+  border: 1px solid rgba(0, 0, 0, 0.08);
 }
 
 .continue-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.16);
+  background: #fff;
 }
 
 .designer-btn:disabled {

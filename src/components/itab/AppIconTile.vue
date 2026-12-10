@@ -489,15 +489,15 @@ const emit = defineEmits<{
   transform: translateY(-50%) translateX(-10px);
   display: flex;
   flex-direction: column;
-  background: rgba(30, 41, 59, 0.85);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(246, 247, 250, 0.9);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.75);
   border-radius: 12px;
   padding: 6px;
   min-width: 120px;
   box-shadow:
-    0 10px 25px -5px rgba(0, 0, 0, 0.3),
-    0 8px 10px -6px rgba(0, 0, 0, 0.3);
+    0 10px 25px -5px rgba(0, 0, 0, 0.16),
+    0 8px 10px -6px rgba(0, 0, 0, 0.12);
   z-index: 99;
   opacity: 0;
   pointer-events: none;
@@ -545,7 +545,7 @@ const emit = defineEmits<{
   background: transparent;
   border: 0;
   border-radius: 8px;
-  color: rgba(255, 255, 255, 0.85);
+  color: #1f2937;
   font-size: 13px;
   font-weight: 500;
   text-align: left;
@@ -557,17 +557,17 @@ const emit = defineEmits<{
 }
 
 .add-menu-item:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  background: rgba(0, 0, 0, 0.06);
+  color: #111827;
 }
 
 .menu-item-icon {
   font-size: 18px !important;
-  color: rgba(255, 255, 255, 0.6);
+  color: #374151;
 }
 
 .add-menu-item:hover .menu-item-icon {
-  color: #a0d0cb;
+  color: #2563eb;
 }
 
 @media (max-width: 720px) {
