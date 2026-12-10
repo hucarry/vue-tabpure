@@ -27,15 +27,26 @@ function applyOnlineWallpaper(settings: ItabSettings) {
 export function useWallpaper(store: WallpaperStore) {
   const isSwitchingWallpaper = shallowRef(false)
 
-  const wallpaperBackgroundStyle = computed(() => ({
-    backgroundImage: store.settings.wallpaperUrl
-      ? `url("${store.settings.wallpaperUrl}")`
-      : undefined,
-    backgroundSize: store.settings.wallpaperUrl ? 'cover' : undefined,
-    backgroundPosition: store.settings.wallpaperUrl ? 'center' : undefined,
-    filter: `blur(${store.settings.wallpaperBlur}px)`,
-    transform: `scale(${1 + store.settings.wallpaperBlur / 150})`,
-  }))
+  const wallpaperBackgroundStyle = computed(() => {
+    const raw = store.settings.wallpaperUrl.trim()
+    const isGradient = /^(linear|radial|conic)-gradient\(/i.test(raw)
+    const isSolidColor = /^(#[0-9a-f]{3,8}|rgba?\(|hsla?\()/i.test(raw)
+
+    return {
+      background: isSolidColor ? raw : undefined,
+      backgroundImage: !raw
+        ? undefined
+        : isSolidColor
+          ? 'none'
+          : isGradient
+            ? raw
+            : `url("${raw}")`,
+      backgroundSize: raw && !isGradient && !isSolidColor ? 'cover' : undefined,
+      backgroundPosition: raw && !isGradient && !isSolidColor ? 'center' : undefined,
+      filter: `blur(${store.settings.wallpaperBlur}px)`,
+      transform: `scale(${1 + store.settings.wallpaperBlur / 150})`,
+    }
+  })
 
   async function switchOnlineWallpaper() {
     if (isSwitchingWallpaper.value) {
