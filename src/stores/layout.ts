@@ -44,7 +44,7 @@ export const useLayoutStore = defineStore('itab-layout', () => {
   const archiveKey = 'itab-removed-organizers'
   const archived = getJsonStorage<unknown>(archiveKey, [])
   const isOrganizer = (id: unknown): id is WidgetId =>
-    typeof id === 'string' && /^component:(todo|notes)(#.+)?$/.test(id)
+    typeof id === 'string' && /^component:(todo|notes|cutdown|pomodoro)(#.+)?$/.test(id)
   const activeOrganizers = () => Object.values(widgetsByTab.value).flat().filter(isOrganizer)
   const removedWidgets = ref<WidgetId[]>(
     Array.isArray(archived)

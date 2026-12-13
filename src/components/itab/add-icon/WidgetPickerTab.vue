@@ -169,7 +169,7 @@ function handleAdd(widgetId: WidgetId) {
     <!-- Scrollable widgets grid -->
     <main class="modal-content-area">
       <details v-if="store.removedWidgets.length" class="detached">
-        <summary>恢复已移除的待办或备忘录（{{ store.removedWidgets.length }}）</summary>
+        <summary>恢复已移除的效率组件（{{ store.removedWidgets.length }}）</summary>
         <button
           v-for="(id, index) of store.removedWidgets"
           :key="id"

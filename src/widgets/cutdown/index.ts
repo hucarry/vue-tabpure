@@ -6,11 +6,11 @@ const CutdownWidget = defineAsyncComponent(() => import('./CutdownWidget.vue'))
 export default {
   id: 'component:cutdown',
   title: '倒计时与纪念日',
-  description: '精美倒计时与纪念日小组件，记录恋爱天数、考试倒计时与特殊纪念日',
+  description: '记录生日、考试与纪念日，支持农历年重复、自定义背景和轮播',
   icon: 'event',
   defaultSize: '2x2',
-  defaultTabs: ['office', 'favorite'],
-  status: 'unreleased',
+  defaultTabs: [],
+  status: 'published',
 
   component: CutdownWidget,
 } satisfies WidgetModule

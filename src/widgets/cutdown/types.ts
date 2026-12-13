@@ -1,8 +1,8 @@
-export type CutdownCategory = 'love' | 'exam' | 'special' | 'custom'
+export type CutdownCategory = 'love' | 'exam' | 'special' | 'custom' | 'birthday' | 'holiday'
 
 export type CountMode = 'countdown' | 'countup' | 'auto'
 
-export type RepeatType = 'none' | 'yearly' | 'monthly'
+export type RepeatType = 'none' | 'yearly' | 'monthly' | 'weekly'
 
 export type ThemeType =
   | 'rose'
@@ -45,13 +45,19 @@ export interface CutdownItem {
   theme: ThemeType
   illustration: IllustrationType
   notes?: string
+  includeToday?: boolean
+  lunar?: boolean
+  icon?: string
+  color?: string
+  photo?: string
   isPinned?: boolean
   createdAt: number
 }
 
 export interface CutdownSettings {
   activeId?: string
-  cardStyle?: 'glass' | 'gradient' | 'minimal'
+  cardStyle?: 'glass' | 'gradient' | 'minimal' | 'illustration'
+  rotateSeconds?: number
 }
 
 export interface MilestoneItem {

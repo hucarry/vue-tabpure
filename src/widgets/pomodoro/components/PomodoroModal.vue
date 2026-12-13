@@ -1,204 +1,279 @@
 <script setup lang="ts">
-import WidgetPanel from '../../../components/itab/WidgetPanel.vue'
-import type { usePomodoroEngine } from '../composables/usePomodoroEngine'
-
-const props = defineProps<{
-  show: boolean
-  engine: ReturnType<typeof usePomodoroEngine>
-}>()
-
-const emit = defineEmits<{
-  (e: 'update:show', val: boolean): void
-}>()
-
-const { history, todayCompletedCount, inputFocusTime, inputRestTime, saveSettingsAction } =
-  props.engine
+import { computed, ref } from 'vue'
+import WidgetDialog from '../../../components/itab/WidgetDialog.vue'
+import { modeNames } from '../types'
+import type { PomodoroEngine } from '../composables/usePomodoroEngine'
+const props = defineProps<{ engine: PomodoroEngine }>()
+const open = defineModel<boolean>({ required: true })
+const {
+  mode,
+  status,
+  timeDisplay,
+  settings,
+  saveSettings,
+  saveStatus,
+  flush,
+  history,
+  stats,
+  audio,
+  startTimer,
+  pauseTimer,
+  switchMode,
+  resetTimer,
+  clearHistory,
+} = props.engine
+const { playing, toggle, error } = audio
+const draft = ref({ ...settings.value })
+const range = ref(7)
+const days = computed(() => stats.value.days.slice(-range.value))
+const max = computed(() => Math.max(1, ...days.value.map((d) => d.minutes)))
+const sum = computed(() => days.value.reduce((n, d) => n + d.minutes, 0))
+const saved = ref(false)
+function save() {
+  saveSettings({ ...draft.value, volume: settings.value.volume })
+  saved.value = true
+}
+function clear() {
+  if (window.confirm('清空该时钟的全部专注记录及轮次？当前计时不会中断。')) clearHistory()
+}
 </script>
-
 <template>
-  <WidgetPanel
-    :show="props.show"
-    title="番茄时钟设置与统计"
-    type="horizontal"
-    @update:show="emit('update:show', $event)"
-  >
-    <main class="modal-layout">
-      <!-- Left pane: Settings -->
-      <section class="modal-left-pane">
-        <h3 class="pane-title">时长设置</h3>
-        <div class="form-group">
-          <label class="form-label">专注时长 (分钟)</label>
-          <input
-            v-model.number="inputFocusTime"
-            type="number"
-            min="1"
-            max="120"
-            class="form-input"
+  <WidgetDialog v-model="open" size="lg" title="番茄时钟">
+    <div class="organizer tomato-panel">
+      <section class="controls">
+        <nav>
+          <button
+            v-for="(label, id) in modeNames"
+            :key="id"
+            :aria-pressed="mode === id"
+            @click="mode !== id && switchMode(id)"
+          >
+            {{ label }}
+          </button>
+        </nav>
+        <strong class="clock">{{ timeDisplay }}</strong>
+        <nav>
+          <button class="primary" @click="status === 'running' ? pauseTimer() : startTimer()">
+            {{ status === 'running' ? '暂停' : status === 'paused' ? '继续' : '开始' }}</button
+          ><button @click="resetTimer">重置</button
+          ><button v-if="mode !== 'focus'" @click="switchMode('focus')">跳过休息</button>
+        </nav>
+        <form @submit.prevent="save" @input="saved = false">
+          <label v-for="(label, id) in modeNames" :key="id"
+            >{{ label }}时长（分钟）<input
+              type="number"
+              required
+              min="1"
+              step="1"
+              :max="id === 'focus' ? 120 : id === 'rest' ? 60 : 90"
+              v-model.number="draft[id]"
+          /></label>
+          <small>每完成 4 轮专注进入长休息。修改时长从下一阶段生效。</small>
+          <label>自动开始下一阶段<input type="checkbox" v-model="draft.autoStart" /></label>
+          <label>结束提示音<input type="checkbox" v-model="draft.alert" /></label>
+          <button class="primary">保存设置</button
+          ><small aria-live="polite">{{
+            saveStatus === '保存失败' ? saveStatus : saved ? '设置已保存' : ''
+          }}</small>
+          <button v-if="saveStatus === '保存失败'" type="button" @click="flush">重试</button>
+        </form>
+        <nav class="noise">
+          <button @click="toggle">{{ playing ? '停止白噪音' : '播放白噪音' }}</button
+          ><input
+            aria-label="白噪音音量"
+            type="range"
+            min="0"
+            max="1"
+            step="0.05"
+            v-model.number="settings.volume"
           />
-        </div>
-        <div class="form-group">
-          <label class="form-label">休息时长 (分钟)</label>
-          <input v-model.number="inputRestTime" type="number" min="1" max="60" class="form-input" />
-        </div>
-        <button class="save-btn" type="button" @click="saveSettingsAction">保存配置</button>
+        </nav>
+        <small v-if="error" role="alert">{{ error }}</small>
       </section>
-
-      <!-- Right pane: Stats & History -->
-      <section class="modal-right-pane">
-        <div class="stats-overview">
-          <div class="stat-card">
-            <span class="stat-num">{{ todayCompletedCount }}</span>
-            <span class="stat-lbl">今日完成 (个)</span>
+      <section class="report">
+        <div class="metrics">
+          <div>
+            <b>{{ stats.todayCount }} 次</b>今日完成
           </div>
-          <div class="stat-card">
-            <span class="stat-num">{{ history.length }}</span>
-            <span class="stat-lbl">历史总计 (个)</span>
+          <div>
+            <b>{{ stats.todayMinutes }} 分</b>今日专注
+          </div>
+          <div>
+            <b>{{ stats.totalMinutes }} 分</b>累计专注
+          </div>
+          <div>
+            <b>{{ stats.streak }} 天</b>连续专注
           </div>
         </div>
-
-        <h3 class="pane-title history-title">专注历史记录</h3>
-        <div class="history-list">
-          <div v-for="record in history.slice(0, 15)" :key="record.id" class="history-row">
-            <div class="record-meta">
-              <span class="record-date">{{ record.date }}</span>
-              <span class="record-time">{{ record.time }}</span>
-            </div>
-            <span class="record-duration">+{{ record.duration }} 分钟</span>
+        <nav>
+          <strong>近 {{ range }} 天 · {{ sum }} 分钟</strong
+          ><button v-for="n in [7, 30]" :key="n" :aria-pressed="range === n" @click="range = n">
+            {{ n }} 天
+          </button>
+        </nav>
+        <div class="bars" role="list" aria-label="每日专注时长">
+          <div
+            v-for="d in days"
+            :key="d.date"
+            role="listitem"
+            :aria-label="`${d.date} ${d.minutes} 分钟`"
+            :title="`${d.date} · ${d.minutes} 分钟`"
+          >
+            <i :style="{ height: `${(d.minutes / max) * 100}%` }"></i>
           </div>
-          <div v-if="history.length === 0" class="empty-history">
-            暂无历史专注记录，开始您的第一个番茄钟吧！
+        </div>
+        <div class="dates">
+          <small>{{ days[0]?.date }}</small
+          ><small>{{ days[days.length - 1]?.date }}</small>
+        </div>
+        <nav>
+          <strong>专注记录 · {{ history.length }}</strong
+          ><button :disabled="!history.length" @click="clear">清空记录</button>
+        </nav>
+        <p v-if="!history.length" class="empty">完成一次专注后，这里会显示记录。</p>
+        <div class="history">
+          <div v-for="record in history" :key="record.id">
+            <span>{{ record.date }}　{{ record.time }}</span
+            ><b>{{ record.duration }} 分钟</b>
           </div>
         </div>
       </section>
-    </main>
-  </WidgetPanel>
+    </div>
+  </WidgetDialog>
 </template>
-
+<style scoped src="../../organizer.css"></style>
 <style scoped>
-.modal-layout {
+.tomato-panel {
   display: grid;
-  grid-template-columns: 1.1fr 1.3fr;
-  height: 100%;
-  box-sizing: border-box;
-}
-
-.modal-left-pane {
-  border-right: 1px solid #e2e8f0;
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  overflow-y: auto;
-}
-
-.modal-right-pane {
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-}
-
-.pane-title {
-  font-size: 14px;
-  font-weight: 700;
-  color: #334155;
-  margin: 0 0 12px 0;
-}
-.history-title {
-  margin-top: 16px;
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.form-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: #64748b;
-}
-.form-input {
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  padding: 8px 12px;
-  font-size: 13px;
-  outline: none;
-}
-.form-input:focus {
-  border-color: #ef4444;
-}
-
-.save-btn {
-  background: #ef4444;
-  color: #fff;
-  border: 0;
-  border-radius: 8px;
-  padding: 10px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  margin-top: 8px;
-}
-.save-btn:hover {
-  background: #dc2626;
-}
-
-.stats-overview {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-.stat-card {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-.stat-num {
-  font-size: 24px;
-  font-weight: 800;
-  color: #ef4444;
-}
-.stat-lbl {
-  font-size: 11px;
-  color: #64748b;
-}
-
-.history-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  grid-template-columns: minmax(265px, 39%) minmax(0, 1fr);
   flex: 1;
-  overflow-y: auto;
+  min-height: 0;
 }
-.history-row {
+.controls,
+.report {
+  padding: 20px;
+  min-width: 0;
+  overflow: auto;
+}
+.controls {
+  border-right: 1px solid var(--app-border);
+}
+nav,
+label,
+.dates,
+.history div {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 8px 12px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  font-size: 12px;
+  gap: 6px;
+  justify-content: space-between;
 }
-.record-meta {
-  display: flex;
-  gap: 8px;
-  color: #64748b;
+.controls nav {
+  justify-content: center;
+  flex-wrap: wrap;
 }
-.record-duration {
-  font-weight: 700;
-  color: #10b981;
-}
-.empty-history {
+.clock {
+  display: block;
   text-align: center;
-  color: #94a3b8;
+  font-size: 46px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+form button + small {
+  margin-left: 8px;
+}
+form,
+.noise {
+  border-top: 1px solid var(--app-border);
+  padding-top: 12px;
+  margin-top: 14px;
+}
+form label {
+  margin: 5px 0;
+}
+input[type='number'] {
+  width: 80px;
+}
+input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+}
+input[type='range'] {
+  min-width: 80px;
+  flex: 1;
+  max-width: 145px;
+}
+.tomato-panel button {
+  font-size: 13px;
+  padding: 7px 10px;
+}
+.tomato-panel small {
   font-size: 12px;
-  padding: 30px 0;
+  color: var(--app-text-secondary);
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.metrics div {
+  background: var(--app-surface-soft);
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: grid;
+  font-size: 12px;
+  color: var(--app-text-secondary);
+}
+.metrics b {
+  font-size: 22px;
+  color: var(--app-text-primary);
+}
+.report nav {
+  margin-top: 18px;
+}
+.report nav strong {
+  margin-right: auto;
+}
+.bars {
+  display: flex;
+  gap: 4px;
+  height: 102px;
+  align-items: end;
+  margin: 12px 0 4px;
+  border-bottom: 1px solid var(--app-border);
+}
+.bars div {
+  height: 100%;
+  flex: 1;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+}
+.bars i {
+  display: block;
+  width: 100%;
+  max-width: 32px;
+  border-radius: 5px 5px 0 0;
+  background: #eb695a;
+}
+.history div {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--app-border);
+  font-size: 13px;
+}
+@media (max-width: 760px) {
+  .tomato-panel {
+    display: block;
+    overflow: auto;
+  }
+  .controls,
+  .report {
+    padding: 14px;
+  }
+  .controls {
+    border: none;
+  }
+  .clock {
+    font-size: 36px;
+  }
 }
 </style>

@@ -1,504 +1,226 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
-import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import { usePomodoroEngine } from './composables/usePomodoroEngine'
+import { modeNames } from './types'
 import PomodoroModal from './components/PomodoroModal.vue'
-
-const props = defineProps<{
-  layoutSize: LayoutSize
-  widgetId?: string
-}>()
-
-const title = '番茄时钟'
-const showDetail = ref(false)
-
-const engine = usePomodoroEngine(props.widgetId)
+const props = defineProps<{ layoutSize: LayoutSize; widgetId?: string; preview?: boolean }>()
+const engine = usePomodoroEngine(props.widgetId, props.preview)
 const {
   mode,
   status,
-  todayCompletedCount,
-  strokeDashoffset,
   timeDisplay,
-  isWhiteNoisePlaying,
-  whiteNoiseVolume,
+  progress,
+  stats,
+  round,
   startTimer,
   pauseTimer,
   resetTimer,
   switchMode,
-  toggleWhiteNoise,
 } = engine
+const open = ref(false)
+const large = computed(() => props.layoutSize === '2x2' || props.layoutSize === '2x4')
+function show() {
+  if (!props.preview) open.value = true
+}
 </script>
-
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="title" @dblclick="showDetail = true">
-    <article class="pomodoro-widget" :class="[`pomodoro-widget-${layoutSize}`, `mode-${mode}`]">
-      <WidgetLayout :layout-size="layoutSize">
-        <!-- 1x1 Minimal Layout -->
-        <template #1x1>
-          <div
-            class="pomodoro-tile-1x1"
-            :title="`点击管理番茄钟\n当前: ${mode === 'focus' ? '专注' : '休息'}`"
+  <WidgetShell :layout-size="layoutSize" title="番茄时钟" @click="show" @dblclick="show">
+    <article
+      class="pomodoro-widget"
+      :class="['timer-' + layoutSize, mode]"
+      :tabindex="preview ? -1 : 0"
+      aria-label="打开番茄时钟"
+      @keydown.enter.self.prevent="show"
+      @keydown.space.self.prevent="show"
+    >
+      <div class="clock">
+        <div class="ring" :style="{ '--remaining': `${progress * 100}%` }">
+          <div class="face">
+            <small>{{ modeNames[mode] }}</small
+            ><strong>{{ timeDisplay }}</strong
+            ><small v-if="large">第 {{ round + 1 }} 轮</small>
+          </div>
+        </div>
+        <div v-if="layoutSize !== '1x1'" class="controls">
+          <button v-if="large" class="widget-action" aria-label="重置计时" @click.stop="resetTimer">
+            <span class="material-symbols-outlined">replay</span>
+          </button>
+          <button
+            class="widget-action play"
+            :aria-label="status === 'running' ? '暂停' : '开始'"
+            @click.stop="status === 'running' ? pauseTimer() : startTimer()"
           >
-            <span class="mini-time">{{ timeDisplay }}</span>
-            <button
-              class="mini-play-btn"
-              type="button"
-              @click.stop="status === 'running' ? pauseTimer() : startTimer()"
-            >
-              <span class="material-symbols-outlined">{{
-                status === 'running' ? 'pause' : 'play_arrow'
-              }}</span>
-            </button>
-          </div>
-        </template>
-
-        <!-- 1x2 Horizontal Layout -->
-        <template #1x2>
-          <div class="pomodoro-tile-1x2">
-            <div class="time-block">
-              <span class="time-text">{{ timeDisplay }}</span>
-              <span class="mode-tag">{{ mode === 'focus' ? '专注时间' : '休息时间' }}</span>
-            </div>
-            <div class="controls-block">
-              <button
-                class="control-btn play"
-                type="button"
-                @click.stop="status === 'running' ? pauseTimer() : startTimer()"
-              >
-                <span class="material-symbols-outlined">{{
-                  status === 'running' ? 'pause' : 'play_arrow'
-                }}</span>
-              </button>
-              <button class="control-btn reset" type="button" @click.stop="resetTimer">
-                <span class="material-symbols-outlined">replay</span>
-              </button>
-            </div>
-          </div>
-        </template>
-
-        <!-- 2x1 Vertical Layout -->
-        <template #2x1>
-          <div class="pomodoro-tile-2x1">
-            <div class="time-display-row">
-              <span class="mode-tag">{{ mode === 'focus' ? '专注' : '休息' }}</span>
-              <span class="time-text">{{ timeDisplay }}</span>
-            </div>
-            <div class="controls-col">
-              <button
-                class="control-btn play"
-                type="button"
-                @click.stop="status === 'running' ? pauseTimer() : startTimer()"
-              >
-                <span class="material-symbols-outlined">{{
-                  status === 'running' ? 'pause' : 'play_arrow'
-                }}</span>
-              </button>
-              <button class="control-btn reset" type="button" @click.stop="resetTimer">
-                <span class="material-symbols-outlined">replay</span>
-              </button>
-            </div>
-          </div>
-        </template>
-
-        <!-- 2x2 Standard Layout -->
-        <template #2x2>
-          <div class="pomodoro-tile-2x2">
-            <div class="circle-progress-container">
-              <svg viewBox="0 0 100 100" class="progress-svg">
-                <circle cx="50" cy="50" r="45" class="bg-circle" />
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="45"
-                  class="active-circle"
-                  :style="{ strokeDashoffset: strokeDashoffset }"
-                />
-              </svg>
-              <div class="inner-time-info">
-                <span class="time-large">{{ timeDisplay }}</span>
-                <span class="status-lbl">{{ mode === 'focus' ? '专注中' : '休息中' }}</span>
-              </div>
-            </div>
-            <div class="panel-controls">
-              <button
-                class="panel-btn"
-                type="button"
-                @click.stop="switchMode(mode === 'focus' ? 'rest' : 'focus')"
-              >
-                <span class="material-symbols-outlined">swap_horiz</span>
-              </button>
-              <button
-                class="panel-btn play-main"
-                type="button"
-                @click.stop="status === 'running' ? pauseTimer() : startTimer()"
-              >
-                <span class="material-symbols-outlined">{{
-                  status === 'running' ? 'pause' : 'play_arrow'
-                }}</span>
-              </button>
-              <button class="panel-btn" type="button" @click.stop="resetTimer">
-                <span class="material-symbols-outlined">replay</span>
-              </button>
-            </div>
-          </div>
-        </template>
-
-        <!-- 2x4 Wide Layout -->
-        <template #2x4>
-          <div class="pomodoro-tile-2x4">
-            <div class="tile-left">
-              <div class="circle-progress-container">
-                <svg viewBox="0 0 100 100" class="progress-svg">
-                  <circle cx="50" cy="50" r="45" class="bg-circle" />
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="45"
-                    class="active-circle"
-                    :style="{ strokeDashoffset: strokeDashoffset }"
-                  />
-                </svg>
-                <div class="inner-time-info">
-                  <span class="time-large">{{ timeDisplay }}</span>
-                  <span class="status-lbl">{{ mode === 'focus' ? '专注中' : '休息中' }}</span>
-                </div>
-              </div>
-              <div class="panel-controls">
-                <button
-                  class="panel-btn"
-                  type="button"
-                  @click.stop="switchMode(mode === 'focus' ? 'rest' : 'focus')"
-                >
-                  <span class="material-symbols-outlined">swap_horiz</span>
-                </button>
-                <button
-                  class="panel-btn play-main"
-                  type="button"
-                  @click.stop="status === 'running' ? pauseTimer() : startTimer()"
-                >
-                  <span class="material-symbols-outlined">{{
-                    status === 'running' ? 'pause' : 'play_arrow'
-                  }}</span>
-                </button>
-                <button class="panel-btn" type="button" @click.stop="resetTimer">
-                  <span class="material-symbols-outlined">replay</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="tile-right">
-              <div class="stats-card">
-                <span class="stats-label">今日已专注</span>
-                <span class="stats-number"
-                  >{{ todayCompletedCount }} <span class="unit">个番茄</span></span
-                >
-              </div>
-
-              <div class="noise-card">
-                <div class="noise-header">
-                  <span class="noise-title">
-                    <span class="material-symbols-outlined noise-icon">water_drop</span>
-                    <span>环境雨声</span>
-                  </span>
-                  <button
-                    class="noise-toggle-btn"
-                    :class="{ active: isWhiteNoisePlaying }"
-                    type="button"
-                    @click.stop="toggleWhiteNoise"
-                  >
-                    {{ isWhiteNoisePlaying ? '开启中' : '已关闭' }}
-                  </button>
-                </div>
-                <div v-if="isWhiteNoisePlaying" class="noise-slider-row">
-                  <span class="material-symbols-outlined vol-icon">volume_down</span>
-                  <input
-                    v-model.number="whiteNoiseVolume"
-                    type="range"
-                    min="0"
-                    max="1"
-                    step="0.05"
-                    class="volume-slider"
-                    @click.stop
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </template>
-      </WidgetLayout>
+            <span class="material-symbols-outlined">{{
+              status === 'running' ? 'pause' : 'play_arrow'
+            }}</span>
+          </button>
+          <button
+            v-if="large"
+            class="widget-action"
+            :aria-label="mode === 'focus' ? '切换短休息' : '跳过休息'"
+            @click.stop="switchMode(mode === 'focus' ? 'rest' : 'focus')"
+          >
+            <span class="material-symbols-outlined">skip_next</span>
+          </button>
+        </div>
+      </div>
+      <div v-if="layoutSize === '2x4'" class="report">
+        <small>今日专注</small><strong>{{ stats.todayMinutes }} <small>分钟</small></strong
+        ><span>已完成 {{ stats.todayCount }} 次</span><span>连续 {{ stats.streak }} 天</span
+        ><button class="widget-action" @click.stop="show">统计与设置</button>
+      </div>
     </article>
-
-    <!-- Pomodoro Modal -->
-    <PomodoroModal v-if="showDetail" v-model:show="showDetail" :engine="engine" />
+    <PomodoroModal v-if="open" v-model="open" :engine="engine" />
   </WidgetShell>
 </template>
-
 <style scoped>
-.pomodoro-widget {
-  width: 100%;
-  height: 100%;
-  transition: background-color 0.3s;
-  box-sizing: border-box;
+.widget-shell .pomodoro-widget {
+  --accent: #eb695a;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  background: var(--app-surface-strong);
+  color: var(--app-text-primary);
+  container-type: size;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
 }
-
-.mode-focus {
-  background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
-  color: #fff;
+.pomodoro-widget.rest {
+  --accent: #10ae8c;
 }
-.mode-rest {
-  background: linear-gradient(135deg, #10b981 0%, #047857 100%);
-  color: #fff;
+.pomodoro-widget.longRest {
+  --accent: #6687ea;
 }
-
-/* 1x1 */
-.pomodoro-tile-1x1 {
+.clock,
+.face,
+.report {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 100%;
   gap: 6px;
 }
-.mini-time {
-  font-size: 16px;
-  font-weight: 800;
-  font-family: monospace;
+.clock {
+  flex: 1;
+  min-width: 0;
 }
-.mini-play-btn {
-  background: rgba(255, 255, 255, 0.2);
-  border: 0;
-  color: #fff;
+.ring {
+  width: min(74cqh, 88cqw, 128px);
+  aspect-ratio: 1;
   border-radius: 50%;
-  width: 28px;
-  height: 28px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-/* 1x2 */
-.pomodoro-tile-1x2 {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 100%;
-  padding: 0 16px;
-}
-.time-block {
-  display: flex;
-  flex-direction: column;
-}
-.time-text {
-  font-size: 18px;
-  font-weight: 800;
-  font-family: monospace;
-}
-.mode-tag {
-  font-size: 10px;
-  opacity: 0.8;
-}
-.controls-block {
-  display: flex;
-  gap: 6px;
-}
-.control-btn {
-  background: rgba(255, 255, 255, 0.2);
-  border: 0;
-  color: #fff;
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-/* 2x1 */
-.pomodoro-tile-2x1 {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
-  align-items: center;
-  height: 100%;
-  padding: 12px 0;
-}
-.time-display-row {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.controls-col {
-  display: flex;
-  gap: 8px;
-}
-
-/* 2x2 */
-.pomodoro-tile-2x2 {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  height: 100%;
-  padding: 14px;
+  padding: 5px;
+  background: conic-gradient(var(--accent) var(--remaining), var(--app-surface-soft) 0);
   box-sizing: border-box;
 }
-.circle-progress-container {
-  position: relative;
-  width: 100px;
-  height: 100px;
-}
-.progress-svg {
+.face {
+  background: var(--app-background);
   width: 100%;
   height: 100%;
-  transform: rotate(-90deg);
-}
-.bg-circle {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.2);
-  stroke-width: 6;
-}
-.active-circle {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 6;
-  stroke-dasharray: 282.74;
-  stroke-linecap: round;
-  transition: stroke-dashoffset 0.5s;
-}
-.inner-time-info {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-.time-large {
-  font-size: 20px;
-  font-weight: 800;
-  font-family: monospace;
-}
-.status-lbl {
-  font-size: 10px;
-  opacity: 0.8;
-}
-.panel-controls {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.panel-btn {
-  background: rgba(255, 255, 255, 0.2);
-  border: 0;
-  color: #fff;
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-.panel-btn.play-main {
-  width: 40px;
-  height: 40px;
-  background: #fff;
-  color: #ef4444;
-}
-.mode-rest .panel-btn.play-main {
-  color: #10b981;
-}
-
-/* 2x4 */
-.pomodoro-tile-2x4 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  height: 100%;
-}
-.tile-left {
-  border-right: 1px solid rgba(255, 255, 255, 0.1);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-around;
-  padding: 12px;
-}
-.tile-right {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
-  padding: 16px;
-}
-.stats-card {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
-  padding: 10px 14px;
-  display: flex;
-  flex-direction: column;
   gap: 2px;
+  border-radius: 50%;
+  font-size: clamp(14px, 15cqh, 26px);
 }
-.stats-label {
+small,
+.report span {
   font-size: 11px;
-  opacity: 0.8;
+  color: var(--app-text-secondary);
 }
-.stats-number {
-  font-size: 20px;
-  font-weight: 800;
-}
-.unit {
-  font-size: 12px;
-  font-weight: 500;
-}
-.noise-card {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
-  padding: 10px 14px;
-}
-.noise-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.noise-title {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  font-weight: 600;
-}
-.noise-icon {
-  font-size: 16px !important;
-}
-.noise-toggle-btn {
-  background: rgba(255, 255, 255, 0.2);
-  border: 0;
-  color: #fff;
-  border-radius: 6px;
-  padding: 2px 8px;
-  font-size: 10px;
-  cursor: pointer;
-}
-.noise-toggle-btn.active {
-  background: #fff;
-  color: #1e293b;
+.face small:first-child {
+  color: var(--accent);
   font-weight: 700;
 }
-.noise-slider-row {
+.controls {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-top: 8px;
+  gap: 7px;
 }
-.vol-icon {
-  font-size: 16px !important;
+.widget-action {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border: 0;
+  background: var(--app-surface-soft);
+  color: inherit;
+  border-radius: 50%;
+  width: 29px;
+  height: 29px;
+  padding: 0;
 }
-.volume-slider {
-  flex: 1;
-  accent-color: #fff;
-  height: 4px;
+.widget-action span {
+  font-size: 18px;
+}
+.widget-action.play {
+  background: var(--accent);
+  color: white;
+  width: 34px;
+  height: 34px;
+}
+.widget-action:hover {
+  filter: brightness(1.1);
+}
+.report {
+  width: 45%;
+  align-items: flex-start;
+  border-left: 1px solid var(--app-border);
+  padding-left: 5cqw;
+}
+.report button {
+  width: auto;
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.report strong {
+  font-size: 23px;
+}
+.timer-1x2 .clock {
+  flex-direction: row;
+  gap: 12px;
+}
+.timer-2x1 .ring,
+.timer-1x2 .ring,
+.timer-1x1 .ring {
+  width: min(92cqh, 92cqw, 69px);
+  padding: 3px;
+}
+.timer-2x1 .face,
+.timer-1x1 .face,
+.timer-1x2 .face {
+  font-size: clamp(10px, min(20cqh, 20cqw), 14px);
+}
+.timer-2x1 .clock {
+  gap: 16px;
+}
+.timer-2x4 .ring {
+  width: min(72cqh, 46cqw, 128px);
+}
+@container (height < 155px) {
+  .ring {
+    width: min(65cqh, 85cqw);
+  }
+  .face small:last-child {
+    display: none;
+  }
+  .controls .widget-action {
+    width: 26px;
+    height: 26px;
+  }
+}
+@container (width < 100px) and (height < 48px) {
+  .face small {
+    display: none;
+  }
+  .timer-1x1 .ring {
+    background: none;
+    width: 100%;
+    aspect-ratio: auto;
+    padding: 0;
+  }
+  .face {
+    background: none;
+  }
 }
 </style>

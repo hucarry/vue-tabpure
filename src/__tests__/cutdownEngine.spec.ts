@@ -96,10 +96,8 @@ describe('Cutdown Engine & Calculation Tests', () => {
 
   it('manages items in useCutdownEngine with CRUD and active switching', () => {
     const engine = useCutdownEngine('test-widget-cutdown-1')
-    expect(engine.items.value.length).toBeGreaterThanOrEqual(3)
-
-    const initialActive = engine.activeItem.value
-    expect(initialActive).toBeDefined()
+    expect(engine.items.value).toHaveLength(0)
+    expect(engine.activeItem.value).toBeUndefined()
 
     // Add new item
     const newItem = engine.addItem({
@@ -113,16 +111,18 @@ describe('Cutdown Engine & Calculation Tests', () => {
       notes: '测试寄语',
     })
 
-    expect(engine.items.value.length).toBeGreaterThan(3)
-    expect(engine.activeItem.value.id).toBe(newItem.id)
+    expect(engine.items.value).toHaveLength(1)
+    expect(engine.activeItem.value?.id).toBe(newItem.id)
 
     // Update item
     engine.updateItem(newItem.id, { title: '修改后的纪念日' })
     expect(engine.items.value.find((i) => i.id === newItem.id)?.title).toBe('修改后的纪念日')
 
+    engine.addItem({ ...newItem, title: '另一项' })
+    engine.setActiveItem(newItem.id)
     // Switch item
     engine.switchNextItem()
-    expect(engine.activeItem.value.id).not.toBe(newItem.id)
+    expect(engine.activeItem.value?.id).not.toBe(newItem.id)
 
     // Remove item
     engine.removeItem(newItem.id)
