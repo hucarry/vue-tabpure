@@ -188,18 +188,12 @@ export function collectStorageByPrefix(prefix: string) {
 export function collectAppStorage() {
   const data: Record<string, string> = {}
 
-  try {
-    for (let index = 0; index < localStorage.length; index += 1) {
-      const key = localStorage.key(index)
-      if (!key || !isAppStorageKey(key) || key.startsWith('itab-sync-meta:')) continue
-
-      const value = getStorageItem(key)
-      if (value !== null) data[key] = value
-    }
-  } catch {
-    return data
+  for (let index = 0; index < localStorage.length; index++) {
+    const key = localStorage.key(index)
+    if (!key || !isAppStorageKey(key) || key.startsWith('itab-sync-meta:')) continue
+    const value = localStorage.getItem(key)
+    if (value !== null) data[key] = value
   }
-
   return data
 }
 

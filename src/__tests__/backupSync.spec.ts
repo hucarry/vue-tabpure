@@ -141,38 +141,89 @@ describe('backupSync', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('Storage full', 'QuotaExceededError')
     })
-    await expect(restoreBackupData({
-      version: 2,
-      localStorage: { 'itab-settings': '{}' },
-      indexedDB: { 'itab-notes': [] },
-    })).rejects.toThrow('备份恢复未完成。无法写入本地存储：itab-settings')
+    await expect(
+      restoreBackupData({
+        version: 2,
+        localStorage: { 'itab-settings': '{}' },
+        indexedDB: { 'itab-notes': [] },
+      }),
+    ).rejects.toThrow('备份恢复未完成。无法写入本地存储：itab-settings')
     expect(indexedDbMocks.restore).not.toHaveBeenCalled()
   })
 
-  it('reports partial restore when a later localStorage write fails', async () => {
+  it('rolls back earlier writes when a later localStorage write fails', async () => {
     const original = Storage.prototype.setItem
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
       if (key === 'itab-layout') throw new Error('Storage full')
       original.call(this, key, value)
     })
-    await expect(restoreBackupData({
-      version: 2,
-      localStorage: { 'itab-settings': '{}', 'itab-layout': '[]' },
-      indexedDB: {},
-    })).rejects.toThrow('部分数据已写入')
-    expect(localStorage.getItem('itab-settings')).toBe('{}')
+    await expect(
+      restoreBackupData({
+        version: 2,
+        localStorage: { 'itab-settings': '{}', 'itab-layout': '[]' },
+        indexedDB: {},
+      }),
+    ).rejects.toThrow('已回滚')
+    expect(localStorage.getItem('itab-settings')).toBeNull()
+    expect(localStorage.getItem('itab-sync-meta:itab-settings')).toBeNull()
+    expect(localStorage.getItem('tabpure:restore-generation')).toBeNull()
     expect(indexedDbMocks.restore).not.toHaveBeenCalled()
   })
 
-  it('propagates IndexedDB failures and reports already restored local data', async () => {
+  it('rolls back previous values, metadata and journals on IndexedDB failure', async () => {
+    const set = vi.fn()
+    vi.stubGlobal('chrome', { storage: { local: { set } } })
+    localStorage.setItem('itab-settings', '{"old":true}')
+    localStorage.setItem('itab-sync-meta:itab-settings', '{"updatedAt":15}')
+    localStorage.setItem('tabpure:pending:itab-notes', 'draft')
     indexedDbMocks.restore.mockRejectedValue(new Error('Database unavailable'))
-    await expect(restoreBackupData({
-      version: 2,
-      localStorage: { 'itab-settings': '{}' },
-      indexedDB: { 'itab-notes': [] },
-    })).rejects.toThrow('备份恢复未完成。部分数据已写入，请排除问题后重新恢复。Database unavailable')
+    await expect(
+      restoreBackupData({
+        version: 2,
+        localStorage: { 'itab-settings': '{}' },
+        indexedDB: { 'itab-notes': [] },
+      }),
+    ).rejects.toThrow('Database unavailable。已回滚')
+    expect(localStorage.getItem('itab-settings')).toBe('{"old":true}')
+    expect(localStorage.getItem('itab-sync-meta:itab-settings')).toBe('{"updatedAt":15}')
+    expect(localStorage.getItem('tabpure:pending:itab-notes')).toBe('draft')
+    expect(set).not.toHaveBeenCalled()
   })
 
+  it('rejects broken nested image references before writing', async () => {
+    const child = { id: 'x', className: 'icon', label: 'x', image: 'itab-icon-image:missing' }
+    const folder = { id: 'folder', className: 'folder', label: 'folder', children: [child] }
+    await expect(
+      restoreBackupData({
+        version: 2,
+        localStorage: { 'itab-links-by-tab': JSON.stringify({ office: [folder] }) },
+        indexedDB: {},
+      }),
+    ).rejects.toThrow('缺少引用')
+    expect(localStorage.length).toBe(0)
+    expect(indexedDbMocks.restore).not.toHaveBeenCalled()
+  })
+  it('retains unknown widget ids without importing connection settings', async () => {
+    const widgets = JSON.stringify({ office: ['component:future#1'] })
+    await restoreBackupData({
+      version: 1,
+      localStorage: { 'itab-widgets-by-tab': widgets, 'itab-webdav-config': '{}' },
+    })
+    expect(localStorage.getItem('itab-webdav-config')).toBeNull()
+    expect(localStorage.getItem('itab-widgets-by-tab')).toBe(widgets)
+  })
+  it('prefers restored local-only notes over existing DB rows and pagehide drafts', async () => {
+    localStorage.setItem('tabpure:pending:itab-notes', 'stale')
+    await restoreBackupData({
+      version: 1,
+      localStorage: { 'itab-notes': '[{"content":"legacy"}]', 'itab-layouts-by-tab': '{}' },
+    })
+    expect(localStorage.getItem('itab-widget-local:itab-notes')).toBe('true')
+    expect(localStorage.getItem('tabpure:pending:itab-notes')).toBeNull()
+    expect(localStorage.getItem('itab-layouts-by-tab-responsive')).toBe('{}')
+    await restoreBackupData({ version: 2, localStorage: {}, indexedDB: { 'itab-notes': [] } })
+    expect(localStorage.getItem('itab-widget-local:itab-notes')).toBe('false')
+  })
   it('imports encrypted .itablink backup files', async () => {
     const container = await packBackupContainer(
       {

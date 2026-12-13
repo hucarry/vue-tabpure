@@ -1,4 +1,5 @@
 import {
+  generation,
   exclusive,
   same,
   mergeChanges,
@@ -38,6 +39,9 @@ const memoryStore = new Map<string, unknown>()
 const pendingWrites = new Map<string, Promise<void>>()
 
 const scheduled = new Set<() => void>()
+export function hasWidgetEdits() {
+  return scheduled.size > 0 || pendingWrites.size > 0
+}
 export async function flushWidgetWrites() {
   for (const save of [...scheduled]) save()
   await Promise.all([...pendingWrites.values()])
@@ -56,6 +60,7 @@ export function useWidgetStorageState<T>(
   defaultValue: T,
   options?: WidgetStorageOptions<T>,
 ) {
+  const opened = generation()
   const key = getFinalKey(baseKey, options)
   const migrate = (options?.migrate ?? schemaRegistry[baseKey]?.migrate) as
     | ((value: unknown) => T)
@@ -165,6 +170,7 @@ export function useWidgetStorageState<T>(
       })
     }
     const local = () => {
+      if (generation() !== opened) return failure()
       const raw = getStorageItem(key)
       if (shared && raw !== rawBase && raw !== null) {
         try {
@@ -183,9 +189,13 @@ export function useWidgetStorageState<T>(
       return
     }
     const commit = async () => {
+      if (generation() !== opened) return failure()
       if (database) {
         try {
-          if (shared) {
+          if (
+            shared &&
+            !(getStorageItem(fallbackKey) === 'true' && getStorageItem(key) === rawBase)
+          ) {
             const latest =
               getStorageItem(fallbackKey) === 'true'
                 ? (JSON.parse(localStorage.getItem(key) ?? 'null') ?? undefined)
@@ -243,6 +253,7 @@ export function useWidgetStorageState<T>(
     let readId = 0
     async function receive(event: StorageEvent) {
       if (
+        generation() !== opened ||
         event.key !== (options?.driver === 'indexedDB' ? signal : key) ||
         saving.value ||
         failed.value ||
@@ -271,6 +282,7 @@ export function useWidgetStorageState<T>(
     }
     if (options?.syncTabs) window.addEventListener('storage', receive)
     function onPageHide() {
+      if (generation() !== opened) return
       if (saving.value && database) {
         try {
           const raw = JSON.stringify(data.value)

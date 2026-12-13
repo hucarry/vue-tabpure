@@ -1,3 +1,6 @@
+import { exclusive, generation, restoreKey, hasQueuedWrites } from './utils/storageCoordinator'
+import { hasUnsavedChanges } from './utils/storageAdapter'
+import { hasWidgetEdits } from './composables/useWidgetStorage'
 import { migrateInlineIcons } from './utils/iconImages'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
@@ -10,9 +13,19 @@ async function bootstrap() {
   // 设置全局错误捕获
   setupGlobalErrorHandler()
 
-  await hydrateStorageFromExtension()
+  await exclusive(hydrateStorageFromExtension)
   await migrateInlineIcons()
 
+  const opened = generation()
+  window.addEventListener('storage', async (event) => {
+    if (event.key !== restoreKey) return
+    await exclusive(() => {
+      if (generation() === opened) return
+      if (hasUnsavedChanges() || hasQueuedWrites() || hasWidgetEdits()) {
+        window.alert('其他标签页已恢复备份。本页有尚未保存的内容，请先复制保留，再刷新页面。')
+      } else window.location.reload()
+    })
+  })
   const app = createApp(App)
 
   app.use(createPinia())
