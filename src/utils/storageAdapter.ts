@@ -2,6 +2,9 @@ import { shallowReactive } from 'vue'
 
 // Only the latest unsaved snapshot per key is retried. Backup restores handle their own errors.
 const pendingWrites = shallowReactive(new Map<string, string | (() => void)>())
+export function clearPending(key: string) {
+  pendingWrites.delete(key)
+}
 export function hasPendingWrite(key: string) {
   return pendingWrites.has(key)
 }

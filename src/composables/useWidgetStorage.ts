@@ -1,3 +1,11 @@
+import {
+  exclusive,
+  same,
+  mergeChanges,
+  snapshot as cloneSnapshot,
+} from '../utils/storageCoordinator'
+import { mergeNotes } from '../utils/mergeNotes'
+import { deferWrite, clearPending } from '../utils/storageAdapter'
 import { computed, ref, watch, getCurrentScope, onScopeDispose, type Ref } from 'vue'
 import { schemaRegistry } from '../utils/schemaRegistry'
 import { getStorageItem, setJsonStorage, hasPendingWrite } from '../utils/storageAdapter'
@@ -55,6 +63,8 @@ export function useWidgetStorageState<T>(
   const preview = options?.preview === true
   const useDb = !preview && options?.driver === 'indexedDB' && isWidgetIndexedDbSupported()
   const data = ref(preview ? defaultValue : loadFromStorage(key, defaultValue, migrate)) as Ref<T>
+  let rawBase = getStorageItem(key)
+  let base = options?.syncTabs ? cloneSnapshot(data.value) : defaultValue
   // A page can disappear before its last asynchronous transaction commits.
   const journalKey = `tabpure:pending:${key}`
   let journal = !preview && options?.driver === 'indexedDB' ? getStorageItem(journalKey) : null
@@ -100,8 +110,33 @@ export function useWidgetStorageState<T>(
       logError('无法保存小组件', error as Error)
       return
     }
-    memoryStore.set(key, snapshot)
+    const original = snapshot
+    const shared = options?.syncTabs && !baseKey.startsWith('itab-pomodoro-state')
+    function merge(remote: T | undefined) {
+      if (!shared || remote === undefined || same(remote, base)) return
+      snapshot = (
+        baseKey === 'itab-notes' &&
+        Array.isArray(base) &&
+        Array.isArray(snapshot) &&
+        Array.isArray(remote)
+          ? mergeNotes(base, snapshot, remote)
+          : mergeChanges(base, snapshot, remote)
+      ) as T
+    }
+    memoryStore.set(key, original)
     const finished = () => {
+      if (shared && !hasPendingWrite(key)) {
+        if (revision === version || same(original, snapshot)) rawBase = getStorageItem(key)
+        base = revision === version ? snapshot : original
+        if (revision === version && !same(data.value, snapshot)) {
+          hydrating = true
+          try {
+            data.value = cloneSnapshot(snapshot)
+          } finally {
+            hydrating = false
+          }
+        }
+      }
       if (revision !== version) return
       if (journal !== null && !hasPendingWrite(key) && getStorageItem(journalKey) === journal) {
         try {
@@ -111,7 +146,7 @@ export function useWidgetStorageState<T>(
           /* retain the recovery copy */
         }
       }
-      if (!hasPendingWrite(key) && memoryStore.get(key) === snapshot) memoryStore.delete(key)
+      if (!hasPendingWrite(key) && memoryStore.get(key) === original) memoryStore.delete(key)
       saving.value = false
       if (options?.syncTabs && options.driver === 'indexedDB' && !hasPendingWrite(key)) {
         try {
@@ -121,20 +156,46 @@ export function useWidgetStorageState<T>(
         }
       }
     }
+    function failure() {
+      if (version !== revision) return
+      failed.value = true
+      saving.value = false
+      deferWrite(key, () => {
+        void flush()
+      })
+    }
     const local = () => {
+      const raw = getStorageItem(key)
+      if (shared && raw !== rawBase && raw !== null) {
+        try {
+          merge(JSON.parse(raw))
+        } catch {
+          return failure()
+        }
+      }
       saveToLocalStorage(key, snapshot)
-      if (options?.driver === 'indexedDB') setJsonStorage(fallbackKey, true)
+      if (hasPendingWrite(key)) return failure()
+      if (options?.driver === 'indexedDB' && !setJsonStorage(fallbackKey, true)) return failure()
       finished()
     }
-    if (!database && !pendingWrites.has(key)) {
+    if (!database && !pendingWrites.has(key) && !(shared && navigator.locks)) {
       local()
       return
     }
-    const write = (pendingWrites.get(key) ?? Promise.resolve()).then(async () => {
+    const commit = async () => {
       if (database) {
         try {
+          if (shared) {
+            const latest =
+              getStorageItem(fallbackKey) === 'true'
+                ? (JSON.parse(localStorage.getItem(key) ?? 'null') ?? undefined)
+                : await getWidgetIndexedDbValue<T>(key)
+            merge(latest)
+          }
           await setWidgetIndexedDbValue(key, snapshot)
-          if (getStorageItem(fallbackKey) === 'true') setJsonStorage(fallbackKey, false)
+          if (getStorageItem(fallbackKey) === 'true' && !setJsonStorage(fallbackKey, false))
+            return failure()
+          clearPending(key)
           finished()
           return
         } catch (error) {
@@ -143,14 +204,21 @@ export function useWidgetStorageState<T>(
         }
       }
       local()
-    })
+    }
+    const write = (pendingWrites.get(key) ?? Promise.resolve())
+      .then(() => exclusive(commit))
+      .catch(failure)
     pendingWrites.set(key, write)
     void write.finally(() => {
       if (pendingWrites.get(key) === write) pendingWrites.delete(key)
     })
   }
   function flush() {
-    if (failed.value || hasPendingWrite(key)) dirty = true
+    if (failed.value || hasPendingWrite(key)) {
+      dirty = true
+      failed.value = false
+      saving.value = true
+    }
     save()
     return pendingWrites.get(key) ?? Promise.resolve()
   }
@@ -177,6 +245,7 @@ export function useWidgetStorageState<T>(
       if (
         event.key !== (options?.driver === 'indexedDB' ? signal : key) ||
         saving.value ||
+        failed.value ||
         hasPendingWrite(key)
       )
         return
@@ -190,6 +259,10 @@ export function useWidgetStorageState<T>(
         if (id !== readId || before !== revision || value === undefined) return
         hydrating = true
         data.value = migrate ? migrate(value) : value
+        if (options?.syncTabs) {
+          base = cloneSnapshot(data.value)
+          rawBase = getStorageItem(key)
+        }
       } catch (error) {
         logWarn('无法读取其他标签页的更改', { error: String(error) })
       } finally {
@@ -228,6 +301,10 @@ export function useWidgetStorageState<T>(
         hydrating = true
         try {
           data.value = migrate ? migrate(value) : value
+          if (options?.syncTabs) {
+            base = cloneSnapshot(data.value)
+            rawBase = getStorageItem(key)
+          }
         } finally {
           hydrating = false
         }
