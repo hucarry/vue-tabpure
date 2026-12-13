@@ -14,7 +14,7 @@ export function useHomepageEditingExit(store: HomepageEditingStore) {
       const target = event.target as HTMLElement | null
       const clickedGridItem = target?.closest?.('.office-grid-item')
       const clickedContextMenu = target?.closest?.('.itab-context-menu')
-      const clickedModal = target?.closest?.('.modal-container')
+      const clickedModal = target?.closest?.('.modal-container, .desktop-tools')
 
       if (!clickedGridItem && !clickedContextMenu && !clickedModal) {
         store.isEditingHomepage = false

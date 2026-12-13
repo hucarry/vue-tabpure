@@ -29,6 +29,7 @@ export interface AppLink {
   imageFit?: 'contain' | 'cover' | 'fill' | 'none' | 'scale-down'
   className: string
   isAdd?: boolean
+  children?: AppLink[]
 }
 
 export interface PlaceholderTab {

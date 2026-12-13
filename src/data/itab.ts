@@ -1,3 +1,4 @@
+import { websiteUrl } from './websites'
 import type { AppLink, NavItem, PlaceholderTab, TabId } from '../types/itab'
 
 export const navItems: NavItem[] = [
@@ -14,14 +15,14 @@ export const navItems: NavItem[] = [
 export const appLinksByTab: Record<TabId, AppLink[]> = {
   office: [
     { id: 'bilibili', label: 'Bilibili', iconText: 'B', className: 'icon-bilibili' },
-    { id: 'resource', label: '小众资源', iconText: 'S', className: 'icon-resource' },
+    { id: 'resource', label: '小众软件', iconText: 'S', className: 'icon-resource' },
     { id: 'zhihu', label: '知乎', iconText: '知', className: 'icon-zhihu' },
     { id: 'weread', label: '微信读书', symbol: 'chat', className: 'icon-weread' },
     { id: 'shell', label: '果核剥壳', symbol: 'block', className: 'icon-shell' },
     { id: 'emoji', label: 'emoji合成', iconText: '😊', className: 'icon-emoji' },
     { id: 'game2048', label: '2048', iconText: '2048', className: 'icon-2048' },
     { id: 'movie', label: '此刻电影', iconText: '此', className: 'icon-movie' },
-    { id: 'garden', label: '怡鹿后花园', iconText: '✺', className: 'icon-garden' },
+    { id: 'garden', label: '恰鹿后花园', iconText: '✺', className: 'icon-garden' },
     { id: 'cax', label: 'CAX服务站', symbol: 'cloud_queue', className: 'icon-cax' },
     { id: 'baidu', label: '百度', iconText: '度', className: 'icon-zhihu' },
     { id: 'google', label: 'Google', symbol: 'search', className: 'icon-weread' },
@@ -86,7 +87,7 @@ export const appLinksByTab: Record<TabId, AppLink[]> = {
   ],
   cloud: [
     { id: 'baiduyun', label: '百度网盘', symbol: 'cloud', className: 'icon-weread' },
-    { id: 'aliyun', label: '阿里云盘', symbol: 'cloud_queue', className: 'icon-cax' },
+    { id: 'aliyundrive', label: '阿里云盘', symbol: 'cloud_queue', className: 'icon-cax' },
     { id: 'add', label: '添加图标', symbol: 'add', className: 'icon-add', isAdd: true },
   ],
   school: [
@@ -94,6 +95,10 @@ export const appLinksByTab: Record<TabId, AppLink[]> = {
     { id: 'deepl', label: 'DeepL', iconText: '译', className: 'icon-zhihu' },
     { id: 'add', label: '添加图标', symbol: 'add', className: 'icon-add', isAdd: true },
   ],
+}
+
+for (const links of Object.values(appLinksByTab)) {
+  for (const link of links) if (!link.isAdd) link.url = websiteUrl(link)
 }
 
 export const placeholders: PlaceholderTab[] = [

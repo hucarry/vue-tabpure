@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import WebsiteIcon from '../WebsiteIcon.vue'
+import { brandImage } from '../../../data/websites'
 import { ref, computed } from 'vue'
 import { predefinedWebsites, websiteCategories, type RecommendedWebsite } from '../addIconModalData'
 
@@ -16,9 +18,17 @@ const categories = websiteCategories
 const displayedWebsites = computed(() => {
   const list = predefinedWebsites[selectedCategory.value] || []
   if (!props.searchQuery) return list
-  const query = props.searchQuery.toLowerCase()
-  return list.filter(
-    (item) => item.name.toLowerCase().includes(query) || item.desc.toLowerCase().includes(query),
+  const query = props.searchQuery.toLowerCase().trim()
+  const unique = new Map(
+    Object.values(predefinedWebsites)
+      .flat()
+      .map((site) => [site.url, site]),
+  )
+  return [...unique.values()].filter(
+    (item) =>
+      item.url.toLowerCase().includes(query) ||
+      item.name.toLowerCase().includes(query) ||
+      item.desc.toLowerCase().includes(query),
   )
 })
 
@@ -51,12 +61,17 @@ function handleAddWebsite(item: RecommendedWebsite) {
           <!-- Icon wrapper with solid colored background -->
           <div
             class="nav-card-icon-wrapper"
-            :style="{ background: item.symbol ? '#ef4444' : '#3b82f6' }"
+            :style="{
+              background:
+                brandImage(item.url).imageBgColor ?? (item.symbol ? '#ef4444' : '#3b82f6'),
+            }"
           >
-            <span v-if="item.symbol" class="material-symbols-outlined nav-card-icon">{{
-              item.symbol
-            }}</span>
-            <span v-else class="nav-card-icon-text">{{ item.iconText || item.name[0] }}</span>
+            <WebsiteIcon
+              v-bind="brandImage(item.url)"
+              :label="item.name"
+              :symbol="item.symbol"
+              :icon-text="item.iconText"
+            />
           </div>
 
           <!-- Right content layout -->
@@ -75,10 +90,7 @@ function handleAddWebsite(item: RecommendedWebsite) {
         </div>
       </div>
 
-      <!-- Load more button at the bottom center -->
-      <div class="load-more-row">
-        <button class="load-more-btn" type="button">加载更多</button>
-      </div>
+      <p v-if="!displayedWebsites.length" role="status">没有匹配的网站，可在自定义图标中添加。</p>
     </div>
   </div>
 </template>
@@ -252,28 +264,14 @@ function handleAddWebsite(item: RecommendedWebsite) {
   box-shadow: 0 4px 10px rgba(59, 130, 246, 0.25);
 }
 
-.load-more-row {
-  display: flex;
-  justify-content: center;
-  margin-top: 32px;
-  padding-bottom: 16px;
+@media (max-width: 840px) {
+  .navigation-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
-
-.load-more-btn {
-  padding: 8px 24px;
-  background: #fff;
-  border: 0;
-  border-radius: 10px;
-  color: #1f2937;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 4px 15px rgba(255, 255, 255, 0.1);
-  transition: all 180ms ease;
-}
-
-.load-more-btn:hover {
-  transform: scale(1.03);
-  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.18);
+@media (max-width: 560px) {
+  .navigation-cards-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

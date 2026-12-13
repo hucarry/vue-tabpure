@@ -2,6 +2,8 @@
 import { computed, shallowRef, watch, type Component } from 'vue'
 import { GridItem, GridLayout, type Layout } from 'grid-layout-plus'
 import type { LayoutSize, TabId } from '../../types/itab'
+import DesktopTools from './DesktopTools.vue'
+import { useItabStore } from '../../stores/itab'
 import LazyWidgetHost from './LazyWidgetHost.vue'
 import ContextMenu from './ContextMenu.vue'
 
@@ -41,8 +43,30 @@ const emit = defineEmits<{
   openTab: []
   editIcon: []
   editHomepage: []
+  closeMenu: []
 }>()
 
+const store = useItabStore()
+const selected = shallowRef<string[]>([])
+const folderId = shallowRef('')
+const contextFolder = computed(() => {
+  const id = props.contextMenu?.itemId
+  return id?.startsWith('app:')
+    ? store.linksByTab[props.activeTab]?.find((link) => link.id === id.slice(4) && link.children)
+    : undefined
+})
+function toggleSelection(id: string) {
+  store.isEditingHomepage = true
+  selected.value = selected.value.includes(id)
+    ? selected.value.filter((item) => item !== id)
+    : [...selected.value, id]
+}
+function editIcon() {
+  if (contextFolder.value) {
+    folderId.value = contextFolder.value.id
+    emit('closeMenu')
+  } else emit('editIcon')
+}
 const tabStageRef = shallowRef<HTMLElement | null>(null)
 
 const layoutModel = computed<Layout>({
@@ -68,10 +92,12 @@ watch(
   <section
     ref="tabStageRef"
     class="tab-stage"
+    :class="{ editing: isEditingHomepage }"
     aria-live="polite"
     :style="{ maxWidth: `${iconMaxWidth}${iconUnit}` }"
-    @wheel="$emit('wheel', $event)"
+    @wheel="!isEditingHomepage && $emit('wheel', $event)"
   >
+    <DesktopTools v-model:selected="selected" v-model:folder-id="folderId" />
     <Transition name="tab-slide" mode="out-in">
       <GridLayout
         :key="activeTab"
@@ -107,6 +133,7 @@ watch(
           <button
             v-if="isEditingHomepage && String(item.i) !== 'app:add'"
             class="delete-btn-overlay"
+            aria-label="删除此项"
             type="button"
             @pointerdown.stop
             @mousedown.stop
@@ -133,6 +160,9 @@ watch(
             :style="{ '--icon-unit-size': `${iconSize}px` }"
             :layout-size="getLayoutSize(item)"
             v-bind="getWidgetProps(item)"
+            :selected="selected.includes(String(item.i).slice(4))"
+            @select="toggleSelection"
+            @folder="folderId = $event"
             @add-url="$emit('addUrl')"
             @add-component="$emit('addComponent')"
           />
@@ -145,10 +175,11 @@ watch(
       :x="contextMenu.x"
       :y="contextMenu.y"
       :active-size="activeLayoutSize"
+      :is-folder="!!contextFolder"
       :is-component="contextMenu.itemId.startsWith('component:')"
       @select-size="$emit('selectSize', $event)"
       @open-tab="$emit('openTab')"
-      @edit-icon="$emit('editIcon')"
+      @edit-icon="editIcon"
       @edit-homepage="$emit('editHomepage')"
       @delete-item="$emit('deleteItem')"
     />
@@ -156,6 +187,9 @@ watch(
 </template>
 
 <style scoped>
+.tab-stage.editing {
+  padding-bottom: clamp(108px, 30dvh, 240px);
+}
 .tab-stage {
   position: relative;
   grid-row: 3;
@@ -196,7 +230,9 @@ watch(
   --label-center-x: calc(var(--tile-w) / 2);
   --col-w: calc((100cqw - (var(--col-num) + 1) * var(--grid-row-gap)) / var(--col-num));
   --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-w-4: calc(3 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
+  --widget-w-4: calc(
+    min(3, var(--col-num) - 1) * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w)
+  );
   --widget-h-2: calc(1 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
   --widget-h-4: calc(3 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
 }

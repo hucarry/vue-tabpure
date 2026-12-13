@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, onUnmounted, toRef } from 'vue'
-import { findCuratedSiteIcon } from '../../data/curatedSiteIcons'
+import { brandImage } from '../../data/websites'
 import type { AppLink, WidgetId, TabId } from '../../types/itab'
 import type { LinkPayload } from '../../composables/useCustomIconForm'
 import { useItabStore } from '../../stores/itab'
@@ -19,7 +19,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   close: []
-  'add-link': [payload: LinkPayload]
+  'add-link': [payload: LinkPayload, keepOpen?: boolean]
   'update-link': [payload: LinkPayload & { id: string }]
   'add-component': [widgetId: WidgetId]
 }>()
@@ -73,35 +73,17 @@ onUnmounted(() => {
 
 function handleAddWebsite(item: RecommendedWebsite) {
   if (!item.url) return
-  let curatedIconUrl: string | undefined
-  let curatedBg: string | undefined
-  if (/^https?:\/\//i.test(item.url)) {
-    try {
-      const curated = findCuratedSiteIcon(new URL(item.url).hostname)
-      if (curated) {
-        curatedIconUrl = curated.iconUrl
-        curatedBg = curated.backgroundColor
-      }
-    } catch {
-      // Ignore invalid URL
-    }
-  }
   emit('add-link', {
     label: item.name,
     url: item.url,
     iconText: item.iconText,
     symbol: item.symbol,
-    image: curatedIconUrl,
-    imageBgColor: curatedBg,
-    imageFit: curatedIconUrl ? 'contain' : undefined,
+    ...brandImage(item.url),
   })
 }
 
 function handleAddCustom(payload: LinkPayload, keepOpen: boolean) {
-  emit('add-link', payload)
-  if (!keepOpen) {
-    emit('close')
-  }
+  emit('add-link', payload, keepOpen)
 }
 
 function handleUpdateCustom(payload: LinkPayload & { id: string }) {
@@ -181,7 +163,7 @@ function handleAddWidget(widgetId: WidgetId) {
                 {{ editingLink ? '编辑图标' : '自定义图标' }}
               </div>
 
-              <div class="dest-selector">
+              <div v-if="!editingLink" class="dest-selector">
                 <span>添加到：</span>
                 <button
                   class="dest-select-btn"

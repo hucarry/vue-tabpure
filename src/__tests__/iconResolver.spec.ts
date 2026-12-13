@@ -47,14 +47,33 @@ describe('iconResolver', () => {
     expect(normalizeWebsiteUrl('知乎').href).toBe('https://zhihu.com/')
   })
 
-  it('loads the root favicon.ico before trying fallback providers', async () => {
+  it('prefers high-resolution root icons before favicon.ico and fallback providers', async () => {
     const { loadedUrls, originalImage } = mockImageLoader(() => 'load')
 
     const result = await resolveWebsiteIcon('www.speedtest.cn')
 
-    expect(loadedUrls[0]).toBe('https://www.speedtest.cn/favicon.ico')
-    expect(result.iconUrl).toBe('https://www.speedtest.cn/favicon.ico')
+    expect(loadedUrls[0]).toBe('https://www.speedtest.cn/favicon.svg')
+    expect(result.iconUrl).toBe('https://www.speedtest.cn/favicon.svg')
     expect(result.displayName).toBe('Speedtest')
+
+    vi.stubGlobal('Image', originalImage)
+  })
+
+  it('falls back to apple-touch-icon.png and favicon.ico before external providers', async () => {
+    const { loadedUrls, originalImage } = mockImageLoader((url) =>
+      url.endsWith('/favicon.ico') ? 'load' : 'error',
+    )
+
+    const result = await resolveWebsiteIcon('ico-only.example')
+
+    expect(loadedUrls).toEqual([
+      'https://ico-only.example/favicon.svg',
+      'https://ico-only.example/apple-touch-icon.png',
+      'https://ico-only.example/apple-touch-icon-precomposed.png',
+      'https://ico-only.example/favicon.png',
+      'https://ico-only.example/favicon.ico',
+    ])
+    expect(result.iconUrl).toBe('https://ico-only.example/favicon.ico')
 
     vi.stubGlobal('Image', originalImage)
   })
@@ -68,7 +87,7 @@ describe('iconResolver', () => {
     ])
 
     expect(first).toEqual(second)
-    expect(loadedUrls).toEqual(['https://cache.example/favicon.ico'])
+    expect(loadedUrls).toEqual(['https://cache.example/favicon.svg'])
 
     vi.stubGlobal('Image', originalImage)
   })
@@ -103,6 +122,19 @@ describe('iconResolver', () => {
     vi.stubGlobal('Image', originalImage)
   })
 
+  it('uses contain-friendly transparent logo and brand background for bilibili', async () => {
+    const { originalImage } = mockImageLoader(() => 'load')
+
+    const result = await resolveWebsiteIcon('https://www.bilibili.com/')
+
+    expect(result.displayName).toBe('哔哩哔哩')
+    expect(result.backgroundColor).toBe('#fb7299')
+    expect(result.iconUrl).toBe('https://cdn.simpleicons.org/bilibili/ffffff')
+    expect(result.imageFit).toBeUndefined()
+
+    vi.stubGlobal('Image', originalImage)
+  })
+
   it('returns no icon when all candidates time out', async () => {
     vi.useFakeTimers()
     const originalImage = window.Image
@@ -114,14 +146,32 @@ describe('iconResolver', () => {
         src = ''
       },
     )
-    const resultPromise = resolveWebsiteIcon('www.bilibili.com')
+    const start = Date.now()
+    const resultPromise = resolveWebsiteIcon('www.timeout-test.example')
     await vi.runAllTimersAsync()
     const result = await resultPromise
+    expect(Date.now() - start).toBeLessThanOrEqual(4500)
 
     expect(result.iconUrl).toBeUndefined()
-    expect(result.displayName).toBe('Bilibili')
-    expect(result.fallbackText).toBe('B')
+    expect(result.displayName).toBe('Timeout-test')
+    expect(result.fallbackText).toBe('T')
 
+    vi.stubGlobal('Image', originalImage)
+  })
+  it('keeps paths private, shares lookup by origin and retains each destination', async () => {
+    const { loadedUrls, originalImage } = mockImageLoader((url) =>
+      url.startsWith('https://faviconsnap.com') ? 'load' : 'error',
+    )
+    const [a, b] = await Promise.all(
+      ['a', 'b'].map((path) =>
+        resolveWebsiteIcon(`https://private-path.example/${path}?private=yes#section`),
+      ),
+    )
+    expect(a!.normalizedUrl).toContain('/a?private=yes')
+    expect(b!.normalizedUrl).toContain('/b?private=yes')
+    expect(loadedUrls.filter((url) => url.includes('faviconsnap'))).toHaveLength(1)
+    expect(loadedUrls.join(' ')).not.toContain('private=yes')
+    expect(loadedUrls.join(' ')).not.toContain('section')
     vi.stubGlobal('Image', originalImage)
   })
 })

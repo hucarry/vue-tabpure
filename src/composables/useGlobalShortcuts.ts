@@ -36,6 +36,8 @@ export function useGlobalShortcuts(options: GlobalShortcutsOptions) {
       return
     }
 
+    if (isSettingsModalOpen.value || isAddModalOpen.value) return
+
     // 2. Alt + 1 ~ 8: Switch tabs
     if (event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
       const num = parseInt(event.key, 10)

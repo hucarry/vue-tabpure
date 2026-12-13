@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onUnmounted } from 'vue'
+import WebsiteIcon from '../WebsiteIcon.vue'
+import { discardUnusedImages, storeIconImage } from '../../../utils/iconImages'
 import type { AppLink } from '../../../types/itab'
 import { iconColors } from '../addIconModalData'
 import { useCustomIconForm, type LinkPayload } from '../../../composables/useCustomIconForm'
@@ -16,6 +18,8 @@ const emit = defineEmits<{
 
 const {
   officialIconUrl,
+  officialIconFit,
+  cancelFetch,
   uploadedIconUrl,
   uploadError,
   customName,
@@ -72,6 +76,7 @@ function handleManualFetch() {
 }
 
 function scheduleAutoFetch() {
+  cancelFetch()
   clearAutoFetchTimer()
   clearDoneTimer()
   autoFetchDone.value = false
@@ -99,12 +104,19 @@ const autoFetchProgressClass = computed(() => {
 })
 
 onUnmounted(() => {
+  formVersion++
+  cancelFetch()
   clearAutoFetchTimer()
   clearDoneTimer()
 })
+const saving = ref(false)
+let formVersion = 0
 const isCustomSubmitDisabled = computed(
   () =>
-    !customName.value || !customUrl.value || (iconType.value === 'image' && !uploadedIconUrl.value),
+    saving.value ||
+    !customName.value ||
+    !customUrl.value ||
+    (iconType.value === 'image' && !uploadedIconUrl.value),
 )
 
 function openUploadPicker() {
@@ -112,6 +124,8 @@ function openUploadPicker() {
 }
 
 function handleUploadCardClick() {
+  clearAutoFetchTimer()
+  cancelFetch()
   iconType.value = 'image'
   if (!uploadedIconUrl.value) {
     openUploadPicker()
@@ -131,6 +145,7 @@ function handleUploadChange(event: Event) {
 watch(
   () => props.isOpen,
   (newVal) => {
+    formVersion++
     if (newVal) {
       lastAutoFetchedUrl = ''
       if (props.editingLink) {
@@ -139,15 +154,35 @@ watch(
         resetForAdd()
       }
     } else {
+      cancelFetch()
       clearAutoFetchTimer()
     }
   },
   { immediate: true },
 )
 
-function handleSubmit(keepOpen = false) {
+async function handleSubmit(keepOpen = false) {
+  if (saving.value) return
+  const version = formVersion
   const payload = buildPayload()
   if (!payload) return
+  clearAutoFetchTimer()
+  cancelFetch()
+  if (payload.image?.startsWith('data:image/')) {
+    saving.value = true
+    try {
+      payload.image = await storeIconImage(payload.image)
+    } catch {
+      if (version === formVersion) uploadError.value = '图片保存失败，请检查存储空间后重试'
+      return
+    } finally {
+      saving.value = false
+    }
+    if (version !== formVersion || !props.isOpen) {
+      void discardUnusedImages([payload.image]).catch(() => undefined)
+      return
+    }
+  }
 
   if (props.editingLink) {
     emit('update-custom', {
@@ -158,8 +193,8 @@ function handleSubmit(keepOpen = false) {
     emit('add-custom', payload, keepOpen)
   }
 
-  // Reset custom form if not keeping open or not editing
-  if (!props.editingLink && !keepOpen) {
+  if (!props.editingLink && keepOpen) {
+    lastAutoFetchedUrl = ''
     resetForAdd()
   }
 }
@@ -266,10 +301,11 @@ function handleSubmit(keepOpen = false) {
               class="preview-box official-preview squircle-preview-box"
               :style="{ background: selectedColor }"
             >
-              <img
-                :src="officialIconUrl"
-                alt="官方图标"
-                style="max-width: 60%; max-height: 60%; object-fit: contain; pointer-events: none"
+              <WebsiteIcon
+                :image="officialIconUrl"
+                :image-fit="officialIconFit"
+                :image-bg-color="selectedColor"
+                :label="customName || '官方图标'"
               />
               <span v-if="iconType === 'official'" class="checkmark-badge">✓</span>
             </div>
@@ -286,12 +322,12 @@ function handleSubmit(keepOpen = false) {
               :class="{ 'has-uploaded-image': uploadedIconUrl }"
               :style="uploadedIconUrl ? { background: selectedColor } : undefined"
             >
-              <img
+              <WebsiteIcon
                 v-if="uploadedIconUrl"
-                :src="uploadedIconUrl"
-                alt="上传图标"
-                class="uploaded-preview-img"
-                draggable="false"
+                :image="uploadedIconUrl"
+                image-fit="cover"
+                :image-bg-color="selectedColor"
+                :label="customName || '上传图标'"
               />
               <span v-else class="material-symbols-outlined">add</span>
               <span v-if="iconType === 'image'" class="checkmark-badge">✓</span>
@@ -467,7 +503,9 @@ function handleSubmit(keepOpen = false) {
   width: 100%;
   opacity: 0.9;
   background: linear-gradient(90deg, #3b82f6, #10b981);
-  transition: width 0.2s ease-out, opacity 0.25s ease;
+  transition:
+    width 0.2s ease-out,
+    opacity 0.25s ease;
 }
 
 @keyframes auto-fetch-indeterminate {
@@ -585,16 +623,6 @@ function handleSubmit(keepOpen = false) {
 .upload-box.has-uploaded-image {
   border-style: solid;
   color: #fff;
-}
-
-.uploaded-preview-img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  object-fit: cover;
-  pointer-events: none;
-  user-select: none;
 }
 
 .replace-upload-btn {

@@ -4,11 +4,12 @@ import type { Layout } from 'grid-layout-plus'
 import type { AppLink, LayoutSize, TabId, WidgetId } from '../types/itab'
 import { layoutSizeMap } from '../constants/itab'
 import { compactLayoutFlow, generateLayout } from '../utils/layout'
-import { loadLayoutsByTab, saveLayoutsByTab } from '../utils/layoutStorage'
+import { saveLayoutsByTab } from '../utils/layoutStorage'
 import { loadWidgetsByTab, saveWidgetsByTab } from '../utils/widgetStorage'
 import { getJsonStorage, setJsonStorage } from '../utils/storageAdapter'
 import { createUniqueId } from '../utils/id'
 import { getWidgetLayoutDefinition } from '../widgets/registry'
+import { useSidebarStore } from './sidebar'
 import { useLinkStore } from './links'
 
 type LayoutBreakpoint = 12 | 8 | 6 | 4 | 3
@@ -16,13 +17,26 @@ type ResponsiveLayoutsByTab = Record<TabId, Record<LayoutBreakpoint, Layout>>
 
 const layoutBreakpoints: LayoutBreakpoint[] = [12, 8, 6, 4, 3]
 const responsiveLayoutsStorageKey = 'itab-layouts-by-tab-responsive'
-const sidebarNavStorageKey = 'itab-sidebar-nav-items'
+const activeTabKey = 'itab-active-tab'
 
 export const useLayoutStore = defineStore('itab-layout', () => {
   const linkStore = useLinkStore()
   const { linksByTab } = storeToRefs(linkStore)
 
-  const activeTab = ref<TabId>('office')
+  const sidebar = useSidebarStore()
+  const savedTab = getJsonStorage<unknown>(activeTabKey, null)
+  const activeTab = ref<TabId>(
+    sidebar.sidebarNavItems.find((n) => n.id === savedTab)?.id ??
+      sidebar.sidebarNavItems[0]?.id ??
+      'office',
+  )
+  watch(activeTab, (id) => setJsonStorage(activeTabKey, id))
+  watch(
+    () => sidebar.sidebarNavItems.map((n) => n.id),
+    (ids) => {
+      if (ids[0] && !ids.includes(activeTab.value)) activeTab.value = ids[0]
+    },
+  )
   const isEditingHomepage = ref(false)
   const widgetsByTab = ref<Record<TabId, WidgetId[]>>(loadWidgetsByTab())
 
@@ -44,24 +58,12 @@ export const useLayoutStore = defineStore('itab-layout', () => {
   const layouts = ref<Record<TabId, Layout>>({ ...defaultLayouts })
 
   function getAllTabIds(): TabId[] {
-    const defaultTabs: TabId[] = [
-      'office',
-      'search',
-      'favorite',
-      'games',
-      'shopping',
-      'code',
-      'cloud',
-      'school',
+    return [
+      ...new Set([
+        ...(Object.keys(defaultLayouts) as TabId[]),
+        ...sidebar.sidebarNavItems.map((n) => n.id),
+      ]),
     ]
-    const parsed = getJsonStorage<unknown>(sidebarNavStorageKey, null)
-    if (Array.isArray(parsed)) {
-      const ids = parsed
-        .map((item) => (item && typeof item === 'object' ? (item as { id?: unknown }).id : null))
-        .filter((id): id is TabId => typeof id === 'string')
-      return Array.from(new Set([...defaultTabs, ...ids]))
-    }
-    return defaultTabs
   }
 
   function createEmptyResponsiveLayout(): Record<LayoutBreakpoint, Layout> {
@@ -150,19 +152,12 @@ export const useLayoutStore = defineStore('itab-layout', () => {
         if (tabLayouts) {
           const currentLayout = newLayouts[tabId] ?? []
           tabLayouts[col] = currentLayout.map((item) => ({ ...item }))
-          // 如果当前是 12 列基准排版发生改变，自动清空其他分辨率下的缓存，下次切入时根据新基准重排
-          if (col === 12) {
-            tabLayouts[8] = []
-            tabLayouts[6] = []
-            tabLayouts[4] = []
-            tabLayouts[3] = []
-          }
         }
       })
 
       // 1. 写入专用的响应式多分辨率隔离独立数据
       setJsonStorage(responsiveLayoutsStorageKey, responsiveLayouts.value)
-      // 2. 写入老的一维格式数据，保持与单分辨率单元测试 100% 绿色兼容！
+      // 保留旧版备份兼容格式。
       saveLayoutsByTab(newLayouts)
     },
     { deep: true },
@@ -194,125 +189,72 @@ export const useLayoutStore = defineStore('itab-layout', () => {
       const tabId = tabKey as TabId
       const tabLayouts = responsiveLayouts.value[tabId]
       if (tabLayouts) {
-        if (!tabLayouts[nextCols] || tabLayouts[nextCols].length === 0) {
-          const baseLayout = tabLayouts[12] || []
-          tabLayouts[nextCols] = generateLayout(
-            linksByTab.value[tabId] || [],
-            nextCols,
-            getWidgetLayouts(tabId),
-            baseLayout,
-          )
-        }
-        layouts.value[tabId] = tabLayouts[nextCols].map((item) => ({ ...item }))
+        const cached = tabLayouts[nextCols]
+        layouts.value[tabId] = generateLayout(
+          linksByTab.value[tabId] ?? [],
+          nextCols,
+          getWidgetLayouts(tabId),
+          cached.length ? cached : tabLayouts[12],
+        )
       }
     })
   }
 
+  // Membership is shared across breakpoints. Coordinates belong to each breakpoint.
+  function repackLayout(tabId: TabId, resize?: { ids: Set<string>; size: LayoutSize }) {
+    const caches = (responsiveLayouts.value[tabId] ??= createEmptyResponsiveLayout())
+    const widgets = getWidgetLayouts(tabId)
+    const links = linksByTab.value[tabId] ?? []
+    const current = currentCols.value
+    for (const cols of layoutBreakpoints) {
+      if (cols !== current && cols !== 12 && !caches[cols].length) continue
+      const previous = cols === current ? (layouts.value[tabId] ?? []) : caches[cols]
+      let next = generateLayout(links, cols, widgets, previous)
+      if (resize) {
+        const resized = next.map((item) =>
+          resize.ids.has(String(item.i)) ? { ...item, ...layoutSizeMap[resize.size] } : item,
+        )
+        next = generateLayout(links, cols, widgets, resized)
+      }
+      caches[cols] = next
+      if (cols === current) layouts.value[tabId] = next
+    }
+  }
+
   function setItemSize(tabId: TabId, itemId: string, size: LayoutSize) {
-    const targetSize = layoutSizeMap[size]
-
-    // 1. 更新当前一维布局
-    if (layouts.value[tabId]) {
-      layouts.value[tabId] = layouts.value[tabId].map((item) =>
-        item.i === itemId ? { ...item, ...targetSize } : item,
-      )
-    }
-
-    // 2. 同时更新其他已存在的分辨率缓存
-    const tabLayouts = responsiveLayouts.value[tabId]
-    if (tabLayouts) {
-      layoutBreakpoints.forEach((c) => {
-        if (c !== currentCols.value && tabLayouts[c]) {
-          tabLayouts[c] = tabLayouts[c].map((item) =>
-            item.i === itemId ? { ...item, ...targetSize } : item,
-          )
-        }
-      })
-    }
+    repackLayout(tabId, { ids: new Set([itemId]), size })
   }
 
   function updateLayout(tabId: TabId, newLayout: Layout) {
-    layouts.value[tabId] = newLayout
-  }
-
-  function repackLayout(tabId: TabId) {
-    const currentLayout = layouts.value[tabId] ?? []
     layouts.value[tabId] = generateLayout(
-      linksByTab.value[tabId] || [],
+      linksByTab.value[tabId] ?? [],
       currentCols.value,
       getWidgetLayouts(tabId),
-      currentLayout,
+      newLayout,
     )
   }
 
   function removeItem(tabId: TabId, itemId: string) {
-    // 1. 如果是 Widget 实例，从 widgetsByTab 状态中清理并保存
     if (itemId.startsWith('component:')) {
-      widgetsByTab.value[tabId] = (widgetsByTab.value[tabId] ?? []).filter(
-        (widgetId) => widgetId !== itemId,
-      )
+      widgetsByTab.value[tabId] = (widgetsByTab.value[tabId] ?? []).filter((id) => id !== itemId)
       saveWidgetsByTab(widgetsByTab.value)
     }
-
-    // 2. 从一维 layouts 中移除并按流式顺序自动补位
-    const preservedLayout = (layouts.value[tabId] ?? []).filter((item) => item.i !== itemId)
-    layouts.value[tabId] = compactLayoutFlow(
-      generateLayout(
-        linksByTab.value[tabId] || [],
-        currentCols.value,
-        getWidgetLayouts(tabId),
-        preservedLayout,
-      ),
-      currentCols.value,
-    )
-
-    // 3. 从其他已缓存的分辨率中同步移除并补位
-    const tabLayouts = responsiveLayouts.value[tabId]
-    if (tabLayouts) {
-      layoutBreakpoints.forEach((c) => {
-        if (c !== currentCols.value && tabLayouts[c] && tabLayouts[c].length > 0) {
-          const innerPreserved = tabLayouts[c].filter((item) => item.i !== itemId)
-          tabLayouts[c] = compactLayoutFlow(
-            generateLayout(
-              linksByTab.value[tabId] || [],
-              c,
-              getWidgetLayouts(tabId),
-              innerPreserved,
-            ),
-            c,
-          )
-        }
-      })
-    }
+    repackLayout(tabId)
+    layouts.value[tabId] = compactLayoutFlow(layouts.value[tabId] ?? [], currentCols.value)
   }
 
   function addWidgetToTab(tabId: TabId, widgetId: WidgetId) {
-    const instanceId = `${widgetId}#${createUniqueId('instance')}`
-    widgetsByTab.value[tabId] = [...(widgetsByTab.value[tabId] ?? []), instanceId as WidgetId]
+    const instanceId: WidgetId = `${widgetId}#${createUniqueId('instance')}`
+    widgetsByTab.value[tabId] = [...(widgetsByTab.value[tabId] ?? []), instanceId]
     saveWidgetsByTab(widgetsByTab.value)
+    repackLayout(tabId)
+  }
 
-    // 1. 更新当前一维 layouts
-    layouts.value[tabId] = generateLayout(
-      linksByTab.value[tabId] || [],
-      currentCols.value,
-      getWidgetLayouts(tabId),
-      layouts.value[tabId],
-    )
-
-    // 2. 同时生成/同步到其他已存在的分辨率中
-    const tabLayouts = responsiveLayouts.value[tabId]
-    if (tabLayouts) {
-      layoutBreakpoints.forEach((c) => {
-        if (c !== currentCols.value && tabLayouts[c]) {
-          tabLayouts[c] = generateLayout(
-            linksByTab.value[tabId] || [],
-            c,
-            getWidgetLayouts(tabId),
-            tabLayouts[c],
-          )
-        }
-      })
-    }
+  function forgetTab(tabId: TabId) {
+    delete layouts.value[tabId]
+    delete responsiveLayouts.value[tabId]
+    delete widgetsByTab.value[tabId]
+    saveWidgetsByTab(widgetsByTab.value)
   }
 
   function initializeCustomTab(tabId: TabId, initialLinks: AppLink[]) {
@@ -375,6 +317,7 @@ export const useLayoutStore = defineStore('itab-layout', () => {
     setItemSize,
     updateLayout,
     repackLayout,
+    forgetTab,
     removeItem,
     addWidgetToTab,
     initializeCustomTab,

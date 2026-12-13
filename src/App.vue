@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useEventListener } from '@vueuse/core'
+import { hasUnsavedChanges, retrySaving } from './utils/storageAdapter'
 import ClockSearch from './components/itab/ClockSearch.vue'
 import SidebarRail from './components/itab/SidebarRail.vue'
 import TopActionCluster from './components/itab/TopActionCluster.vue'
@@ -32,6 +34,11 @@ const hasLoadedAddIconModal = shallowRef(false)
 const hasLoadedSettingsModal = shallowRef(false)
 
 const itabStore = useItabStore()
+useEventListener(window, 'beforeunload', (event) => {
+  if (!hasUnsavedChanges()) return
+  event.preventDefault()
+  event.returnValue = true
+})
 const { activeTab, isEditingHomepage } = storeToRefs(itabStore)
 useTheme(itabStore)
 const { colNum, officeGridGap } = useResponsive()
@@ -97,6 +104,7 @@ const { isSwitchingWallpaper, wallpaperBackgroundStyle, switchOnlineWallpaper } 
 watch(
   () => itabStore.activeTab,
   (newTab) => {
+    closeLayoutMenu()
     triggerTabBanner(newTab)
   },
 )
@@ -126,6 +134,11 @@ function handleAddComponent(widgetId: WidgetId) {
   itabStore.addWidgetToTab(itabStore.activeTab, widgetId)
 }
 
+function startEditing() {
+  itabStore.isEditingHomepage = true
+  closeLayoutMenu()
+}
+
 function toggleSimpleMode() {
   itabStore.settings.layoutMode = itabStore.settings.layoutMode === 'simple' ? 'widget' : 'simple'
 }
@@ -151,7 +164,15 @@ const {
   getAppLink,
   getLayoutSize,
   setItemSize: itabStore.setItemSize,
-  removeItem: itabStore.removeItem,
+  removeItem(tab, itemId) {
+    const item = getAppLink(itemId)
+    if (
+      item?.children &&
+      !window.confirm(`删除“${item.label}”及其中的 ${item.children.length} 个网站？`)
+    )
+      return
+    itabStore.removeItem(tab, itemId)
+  },
   openEditModal,
   openAddModal,
   openDesktopMenu,
@@ -185,6 +206,10 @@ const effectiveGridSpacing = computed(() =>
 
 <template>
   <div class="itab-page grid h-dvh w-screen overflow-hidden relative z-10" :style="pageStyle">
+    <div v-if="hasUnsavedChanges()" class="save-warning" role="alert">
+      更改尚未保存，请检查存储空间或浏览器权限，暂勿关闭页面。
+      <button type="button" @click="retrySaving">重试保存</button>
+    </div>
     <WallpaperLayer
       :wallpaper-background-style="wallpaperBackgroundStyle"
       :wallpaper-mask="itabStore.settings.wallpaperMask"
@@ -198,6 +223,7 @@ const effectiveGridSpacing = computed(() =>
       @select-tab="selectTab"
       @update-item="itabStore.updateSidebarNavItem"
       @delete-item="itabStore.deleteSidebarNavItem"
+      @move-item="itabStore.moveChannel"
       @create-item="itabStore.createSidebarNavItem"
       @open-settings="isSettingsModalOpen = true"
       :style="{
@@ -251,7 +277,8 @@ const effectiveGridSpacing = computed(() =>
         @select-size="handleSetLayoutSize"
         @open-tab="handleOpenTab"
         @edit-icon="handleEditIcon"
-        @edit-homepage="itabStore.isEditingHomepage = true"
+        @close-menu="closeLayoutMenu"
+        @edit-homepage="startEditing"
       />
 
       <footer v-if="itabStore.settings.showQuote" class="footer-quote">
@@ -359,5 +386,26 @@ const effectiveGridSpacing = computed(() =>
   .footer-quote p {
     padding-block: 3px;
   }
+}
+</style>
+
+<style scoped>
+.save-warning {
+  position: fixed;
+  z-index: 100001;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 16px;
+  color: white;
+  background: #842d20;
+  border-radius: 12px;
+  width: max-content;
+  max-width: 95vw;
+}
+.save-warning button {
+  margin-left: 8px;
+  text-decoration: underline;
+  cursor: pointer;
 }
 </style>

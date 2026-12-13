@@ -1,3 +1,4 @@
+import { websiteUrl } from '../data/websites'
 import { computed, type ComputedRef, type Ref } from 'vue'
 import type { Layout } from 'grid-layout-plus'
 import type { AppLink, LayoutSize, TabId } from '../types/itab'
@@ -44,8 +45,8 @@ export function useAppContextActions(options: UseAppContextActionsOptions) {
   function handleOpenTab() {
     if (!options.contextMenu.value) return
     const link = options.getAppLink(options.contextMenu.value.itemId)
-    if (link?.url) {
-      safeOpenUrl(link.url, '_blank')
+    if (link) {
+      safeOpenUrl(websiteUrl(link), '_blank')
     }
     options.closeLayoutMenu()
   }

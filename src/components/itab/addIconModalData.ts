@@ -1,3 +1,5 @@
+import { appLinksByTab } from '../../data/itab'
+import { websiteUrls } from '../../data/websites'
 export interface RecommendedWebsite {
   name: string
   desc: string
@@ -6,26 +8,6 @@ export interface RecommendedWebsite {
   symbol?: string
   category: string
 }
-
-export const websiteCategories = [
-  '浏览器',
-  'AI',
-  '热门',
-  '应用',
-  '新闻',
-  '影音',
-  '科技',
-  '图片',
-  '效率',
-  '学习',
-  '游戏',
-  '购物',
-  '社交',
-  '阅读',
-  '出行',
-  '金融',
-  '其他',
-]
 
 export const iconColors = [
   '#3b82f6',
@@ -46,86 +28,37 @@ export const iconColors = [
 export const predefinedWebsites: Record<string, RecommendedWebsite[]> = {
   热门: [
     {
-      name: '添加图标',
-      desc: '添加到桌面后，可以通过此图标快速打开添加图标功能',
-      url: '',
-      symbol: 'add',
-      category: '热门',
-    },
-    {
-      name: '书签',
-      desc: '快速打开浏览器书签管理',
-      url: 'chrome://bookmarks/',
-      symbol: 'bookmarks',
-      category: '热门',
-    },
-    {
-      name: '组件商城',
-      desc: '添加至桌面后，快速打开iTab组件商店',
-      url: '',
-      symbol: 'storefront',
-      category: '热门',
-    },
-    {
-      name: '历史记录',
-      desc: '快速打开浏览器历史记录',
-      url: 'chrome://history/',
-      symbol: 'history',
-      category: '热门',
-    },
-    {
-      name: '下载管理',
-      desc: '快速打开浏览器的下载管理',
-      url: 'chrome://downloads/',
-      symbol: 'download',
-      category: '热门',
-    },
-    {
-      name: '设置',
-      desc: 'iTab设置，iTab设置的快捷访问图标',
-      url: '',
-      symbol: 'settings',
-      category: '热门',
-    },
-    {
-      name: '扩展管理',
-      desc: '浏览器扩展中心',
-      url: 'chrome://extensions/',
-      symbol: 'extension',
-      category: '热门',
-    },
-    {
       name: '抖音',
       desc: '抖音-记录美好生活',
-      url: 'https://www.douyin.com/',
+      url: websiteUrls.douyin,
       iconText: '音',
       category: '热门',
     },
     {
       name: '哔哩哔哩',
       desc: 'bilibili是国内知名的视频弹幕网站',
-      url: 'https://www.bilibili.com/',
+      url: websiteUrls.bilibili,
       iconText: 'B',
       category: '热门',
     },
     {
       name: '腾讯视频',
       desc: '腾讯视频致力于打造中国领先的在线视频媒体平台',
-      url: 'https://v.qq.com/',
+      url: websiteUrls.tencentVideo,
       iconText: '腾',
       category: '热门',
     },
     {
       name: 'DeepSeek',
       desc: '智能 AI 助手，解答疑问与创作支持',
-      url: 'https://chat.deepseek.com/',
+      url: websiteUrls.deepseek,
       iconText: 'D',
       category: '热门',
     },
     {
       name: 'YouTube',
       desc: 'YouTube',
-      url: 'https://www.youtube.com/',
+      url: websiteUrls.youtube,
       iconText: 'Y',
       category: '热门',
     },
@@ -134,30 +67,51 @@ export const predefinedWebsites: Record<string, RecommendedWebsite[]> = {
     {
       name: 'ChatGPT',
       desc: 'OpenAI 旗下自然语言处理工具',
-      url: 'https://chatgpt.com/',
+      url: websiteUrls.chatgpt,
       symbol: 'smart_toy',
       category: 'AI',
     },
     {
       name: 'DeepSeek',
       desc: '探索未知的 AI 智能助手',
-      url: 'https://chat.deepseek.com/',
+      url: websiteUrls.deepseek,
       iconText: 'D',
       category: 'AI',
     },
     {
       name: 'Claude',
       desc: 'Anthropic 开发的下一代 AI 助手',
-      url: 'https://claude.ai/',
+      url: websiteUrls.claude,
       iconText: 'C',
       category: 'AI',
     },
     {
       name: 'Kimi',
       desc: '支持超长文本的智能助手',
-      url: 'https://kimi.moonshot.cn/',
+      url: websiteUrls.kimi,
       iconText: 'K',
       category: 'AI',
     },
   ],
 }
+
+const known = new Set(
+  Object.values(predefinedWebsites)
+    .flat()
+    .map((w) => w.url),
+)
+const extra: RecommendedWebsite[] = []
+for (const link of Object.values(appLinksByTab).flat()) {
+  if (!link.url || known.has(link.url)) continue
+  known.add(link.url)
+  extra.push({
+    name: link.label,
+    url: link.url,
+    desc: new URL(link.url).hostname,
+    category: '常用',
+    iconText: link.iconText,
+    symbol: link.symbol,
+  })
+}
+predefinedWebsites['常用'] = extra
+export const websiteCategories = Object.keys(predefinedWebsites)

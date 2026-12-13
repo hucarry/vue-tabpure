@@ -1,5 +1,12 @@
+import { iconImagePrefix } from './iconImages'
+import { linksStorageKey } from './linkStorage'
 import { packBackupContainer, unpackBackupContainer } from './backupCrypto'
-import { collectAppStorage, isAppStorageKey, setStorageItem } from './storageAdapter'
+import {
+  collectAppStorage,
+  hasUnsavedChanges,
+  isAppStorageKey,
+  setStorageItem,
+} from './storageAdapter'
 import { collectWidgetIndexedDbData, restoreWidgetIndexedDbData } from './widgetIndexedDb'
 
 const WEBDAV_CONFIG_STORAGE_KEY = 'itab-webdav-config'
@@ -49,11 +56,20 @@ export function parseBackupPayload(value: unknown): ItabBackupPayload {
 }
 
 export async function collectBackupData(): Promise<ItabBackupPayload> {
+  if (hasUnsavedChanges()) throw new Error('有更改尚未保存，请先重试保存再备份')
+  const localStorage = collectAppStorage()
+  const indexedDB = await collectWidgetIndexedDbData()
+  // Replaced or deleted images must not travel with local or WebDAV backups.
+  const links = localStorage[linksStorageKey] ?? ''
+  for (const key of Object.keys(indexedDB)) {
+    if (key.startsWith(iconImagePrefix) && !links.includes(JSON.stringify(key)))
+      delete indexedDB[key]
+  }
   return {
     version: 2,
     exportedAt: new Date().toISOString(),
-    localStorage: collectAppStorage(),
-    indexedDB: await collectWidgetIndexedDbData(),
+    localStorage,
+    indexedDB,
   }
 }
 

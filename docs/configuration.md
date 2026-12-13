@@ -45,49 +45,34 @@ VITE_DEBUG=true
 ```json
 {
   "manifest_version": 3,
-  "name": "iTabLink",
-  "description": "A custom Edge new tab page built with Vue.",
+  "name": "TabPure · 纯净新标签页",
+  "description": "免费、无广告、无内购的新标签页。支持拖拽布局、图标文件夹、批量管理、万年历、下班倒计时、壁纸库和 WebDAV 手动备份。",
   "version": "0.1.0",
   "chrome_url_overrides": {
     "newtab": "index.html"
   },
   "permissions": [
-    "declarativeNetRequest"
+    "storage"
   ],
   "host_permissions": [
-    "https://dav.jianguoyun.com/*",
-    "https://faviconsnap.com/*",
-    "https://icons.duckduckgo.com/*",
-    "https://favicon.duckduckgo.com/*",
     "https://images.unsplash.com/*",
-    "https://api.ip.sb/*",
-    "https://api.ipify.org/*",
-    "https://1.1.1.1/*",
-    "https://ipv6.lookup.test-ipv6.com/*",
-    "https://v1.hitokoto.cn/*",
-    "https://v1.jinrishici.com/*",
-    "https://*.gtimg.cn/*",
-    "https://*.sinajs.cn/*"
+    "https://cn.bing.com/*",
+    "https://www.bing.com/*",
+    "https://raw.onmicrosoft.cn/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
   ]
 }
 ```
 
-#### 关键字段说明
+#### 权限与存储
 
-| 字段 | 说明 | 示例 |
-|------|------|------|
-| `manifest_version` | Manifest 版本，使用 v3 | `3` |
-| `name` | 扩展名称 | `"iTabLink"` |
-| `version` | 扩展版本号（构建时自动与 `package.json` 同步） | `"0.1.0"` |
-| `chrome_url_overrides.newtab` | 覆盖新标签页 | `"index.html"` |
-| `permissions` | 所需最小权限 | `["declarativeNetRequest"]` |
-| `host_permissions` | 允许访问的 HTTPS 域名 | `["https://dav.jianguoyun.com/*"]` |
-
-#### 权限说明
-
-- **`declarativeNetRequest`**: 仅用于在黄金行情小组件中动态注入 `Referer` 请求头规则（`https://*.sinajs.cn/*`），以兼容第三方行情接口访问。
-- **本地存储策略**: 应用数据主要通过 `localStorage` 与 IndexedDB（`idb-keyval`）持久化，未声明多余的 `storage` 权限，以减少 Edge 商店审核风险。
-- **`host_permissions` 最小化原则**: 所有外部接口均限定为 `https://` 协议与具体域名，避免使用 `*://*/*` 等宽泛通配符。
+- `storage` 供扩展读写 `chrome.storage.local`，镜像本地配置、导航、图标引用和布局。WebDAV 配置不参与镜像。
+- 固定主机权限限于壁纸服务。自定义 WebDAV 通过可选权限按目标站点申请。未发布的行情和网络工具不再预先申请权限。
+- 上传图片写入 IndexedDB，桌面只保存引用。首次启动会尝试迁移旧版内联图片，迁移失败会保留原图。文件备份和 WebDAV 备份都包含桌面及文件夹引用的图片。
+- 若出现未保存提示，保留当前标签页，检查存储空间后点击「重试保存」。有未保存的更改时会暂停导出备份。
 
 #### 添加新的 API 域名
 

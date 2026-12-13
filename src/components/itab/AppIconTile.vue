@@ -2,6 +2,8 @@
 import { computed, shallowRef } from 'vue'
 import type { AppLink } from '../../types/itab'
 import { useItabStore } from '../../stores/itab'
+import WebsiteIcon from './WebsiteIcon.vue'
+import { websiteUrl } from '../../data/websites'
 import { safeOpenUrl } from '../../utils/url'
 
 const itabStore = useItabStore()
@@ -10,6 +12,7 @@ const props = withDefaults(
   defineProps<{
     link?: AppLink | null
     layoutSize?: string
+    selected?: boolean
   }>(),
   {
     link: null,
@@ -28,47 +31,7 @@ const safeLink = computed<AppLink>(() => {
   )
 })
 
-const fallbackUrls: Record<string, string> = {
-  aliyun: 'https://www.aliyun.com/',
-  baidu: 'https://www.baidu.com/',
-  baiduyun: 'https://pan.baidu.com/',
-  bilibili: 'https://www.bilibili.com/',
-  bing: 'https://www.bing.com/',
-  canva: 'https://www.canva.com/',
-  chatgpt: 'https://chatgpt.com/',
-  deepl: 'https://www.deepl.com/translator',
-  dingtalk: 'https://www.dingtalk.com/',
-  douban: 'https://www.douban.com/',
-  douyin: 'https://www.douyin.com/',
-  feishu: 'https://www.feishu.cn/',
-  figma: 'https://www.figma.com/',
-  gitee: 'https://gitee.com/',
-  github: 'https://github.com/',
-  google: 'https://www.google.com/',
-  iconfont: 'https://www.iconfont.cn/',
-  jd: 'https://www.jd.com/',
-  juejin: 'https://juejin.cn/',
-  mdn: 'https://developer.mozilla.org/',
-  minecraft: 'https://www.minecraft.net/',
-  netease_music: 'https://music.163.com/',
-  notion: 'https://www.notion.so/',
-  npm: 'https://www.npmjs.com/',
-  qqmusic: 'https://y.qq.com/',
-  stackoverflow: 'https://stackoverflow.com/',
-  steam: 'https://store.steampowered.com/',
-  taobao: 'https://www.taobao.com/',
-  tencent_cloud: 'https://cloud.tencent.com/',
-  v2ex: 'https://www.v2ex.com/',
-  vscode: 'https://code.visualstudio.com/',
-  weibo: 'https://weibo.com/',
-  weread: 'https://weread.qq.com/',
-  wikipedia: 'https://www.wikipedia.org/',
-  wikicn: 'https://zh.wikipedia.org/',
-  xiaohongshu: 'https://www.xiaohongshu.com/',
-  zhihu: 'https://www.zhihu.com/',
-}
-
-const targetUrl = computed(() => safeLink.value.url ?? fallbackUrls[safeLink.value.id])
+const targetUrl = computed(() => websiteUrl(safeLink.value))
 const pointerStart = shallowRef<{ x: number; y: number } | null>(null)
 const hasDragged = shallowRef(false)
 
@@ -107,7 +70,19 @@ function openLink(event: MouseEvent) {
     return
   }
 
-  if (safeLink.value.isAdd || !targetUrl.value) {
+  if (safeLink.value.isAdd) {
+    emit('add-url')
+    return
+  }
+  if (itabStore.isEditingHomepage || event.ctrlKey || event.metaKey) {
+    emit('select', safeLink.value.id)
+    return
+  }
+  if (safeLink.value.children) {
+    emit('folder', safeLink.value.id)
+    return
+  }
+  if (!targetUrl.value) {
     return
   }
 
@@ -117,6 +92,8 @@ function openLink(event: MouseEvent) {
 const emit = defineEmits<{
   (e: 'add-component'): void
   (e: 'add-url'): void
+  (e: 'select', id: string): void
+  (e: 'folder', id: string): void
 }>()
 </script>
 
@@ -124,7 +101,9 @@ const emit = defineEmits<{
   <div class="app-link-container" :class="{ 'has-hover-menu': safeLink.isAdd }">
     <button
       class="app-link"
-      :class="`app-link-${layoutSize}`"
+      :class="[`app-link-${layoutSize}`, { 'is-selected': selected }]"
+      :aria-label="safeLink.label"
+      :aria-pressed="itabStore.isEditingHomepage && !safeLink.isAdd ? selected : undefined"
       type="button"
       :title="safeLink.isAdd ? '' : targetUrl ? `${safeLink.label} - ${targetUrl}` : safeLink.label"
       @pointerdown="handlePointerDown"
@@ -138,30 +117,42 @@ const emit = defineEmits<{
         :title="safeLink.label"
         :style="{
           '--icon-bg-color': safeLink.imageBgColor ?? 'transparent',
-          '--icon-fit': safeLink.imageFit ?? 'contain',
           borderRadius: `var(--widget-radius-${layoutSize})`,
           opacity: itabStore.settings.iconOpacity,
         }"
       >
-        <img
-          v-if="safeLink.image"
-          class="app-item-img mask-100"
-          :class="{
-            'app-item-img-padded': Boolean(
-              safeLink.imageBgColor &&
-                safeLink.imageBgColor !== 'transparent' &&
-                (safeLink.imageFit ?? 'contain') === 'contain',
-            ),
-          }"
-          :alt="safeLink.label"
-          :src="safeLink.image"
-          draggable="false"
+        <span v-if="safeLink.children" class="folder-preview">
+          <WebsiteIcon
+            v-for="child in safeLink.children.slice(0, 4)"
+            :key="child.id"
+            :image="child.image"
+            :image-fit="child.imageFit"
+            :image-bg-color="child.imageBgColor || '#526387'"
+            :label="child.label"
+            :icon-text="child.iconText"
+            :symbol="child.symbol"
+          />
+        </span>
+        <WebsiteIcon
+          v-else-if="safeLink.image"
+          :image="safeLink.image"
+          :image-fit="safeLink.imageFit"
+          :image-bg-color="safeLink.imageBgColor"
+          :label="safeLink.label"
+          :icon-text="safeLink.iconText"
+          :symbol="safeLink.symbol"
         />
         <span v-else-if="safeLink.symbol" class="material-symbols-outlined">{{
           safeLink.symbol
         }}</span>
         <span v-else class="icon-text">{{ safeLink.iconText }}</span>
       </span>
+      <span
+        v-if="itabStore.isEditingHomepage && !safeLink.isAdd"
+        class="selection-mark"
+        aria-hidden="true"
+        >{{ selected ? '✓' : '' }}</span
+      >
       <span
         v-if="itabStore.settings.showIconName"
         class="app-label"
@@ -249,25 +240,6 @@ const emit = defineEmits<{
   transition:
     transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
     filter 260ms ease;
-}
-
-.app-item-img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background-color: var(--icon-bg-color);
-  object-fit: var(--icon-fit);
-  pointer-events: none;
-  user-select: none;
-}
-
-.app-item-img-padded {
-  padding: 18%;
-  box-sizing: border-box;
-}
-
-.mask-100 {
-  border-radius: inherit;
 }
 
 .app-link-1x2 .app-icon,
@@ -600,5 +572,48 @@ const emit = defineEmits<{
   .add-menu-item {
     min-height: 44px;
   }
+}
+.folder-preview {
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  width: 100%;
+  height: 100%;
+  padding: 10%;
+  box-sizing: border-box;
+  gap: 6%;
+  background: #ffffff40;
+  backdrop-filter: blur(12px);
+  font-weight: 600;
+}
+.folder-preview .site-icon {
+  --icon-w: 100%;
+  border-radius: 25%;
+  font-size: 12px;
+}
+.folder-preview :deep(.material-symbols-outlined) {
+  font-size: 16px;
+}
+.selection-mark {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: #11182788;
+  color: white;
+  font-weight: bold;
+  font-size: 14px;
+  z-index: 2;
+}
+.is-selected .selection-mark {
+  background: #2563eb;
+}
+.is-selected .app-icon {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
 }
 </style>

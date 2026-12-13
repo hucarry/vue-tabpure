@@ -76,7 +76,11 @@ export function useGridItems(store: GridItemsStore) {
   }
 
   function getLayoutSize(item: Layout[number]): LayoutSize {
-    for (const [key, size] of Object.entries(layoutSizeMap) as [LayoutSize, { w: number; h: number }][]) {
+    if (item.w === 3 && item.h === 2) return '2x4'
+    for (const [key, size] of Object.entries(layoutSizeMap) as [
+      LayoutSize,
+      { w: number; h: number },
+    ][]) {
       if (size.w === item.w && size.h === item.h) {
         return key
       }

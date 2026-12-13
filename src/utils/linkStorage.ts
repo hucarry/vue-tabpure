@@ -1,3 +1,4 @@
+import { websiteUrl, websiteUrls } from '../data/websites'
 import { appLinksByTab } from '../data/itab'
 import type { AppLink, TabId } from '../types/itab'
 import { getJsonStorage, setJsonStorage } from './storageAdapter'
@@ -20,7 +21,7 @@ function isValidImageFit(value: unknown): value is NonNullable<AppLink['imageFit
   )
 }
 
-function sanitizeLink(value: unknown): AppLink | null {
+function sanitizeLink(value: unknown, allowFolder = true): AppLink | null {
   if (!value || typeof value !== 'object') {
     return null
   }
@@ -34,11 +35,23 @@ function sanitizeLink(value: unknown): AppLink | null {
     return null
   }
 
+  const children =
+    allowFolder && Array.isArray(link.children)
+      ? link.children
+          .map((item) => sanitizeLink(item, false))
+          .filter((item): item is AppLink => Boolean(item && !item.isAdd && item.id !== 'add'))
+      : undefined
+  const url =
+    typeof link.url === 'string' && link.url
+      ? link.url
+      : link.id === 'aliyun' && link.label === '阿里云盘'
+        ? websiteUrls.aliyundrive
+        : websiteUrl({ id: link.id })
   return {
+    ...(children ? { children } : url ? { url } : {}),
     id: link.id,
     label: link.label,
     className: link.className,
-    ...(typeof link.url === 'string' ? { url: link.url } : {}),
     ...(typeof link.iconText === 'string' ? { iconText: link.iconText } : {}),
     ...(typeof link.symbol === 'string' ? { symbol: link.symbol } : {}),
     ...(typeof link.image === 'string' ? { image: link.image } : {}),
@@ -58,7 +71,9 @@ function sanitizeSavedLinks(value: unknown) {
       .filter(([, links]) => Array.isArray(links))
       .map(([tabId, links]) => [
         tabId,
-        (links as unknown[]).map(sanitizeLink).filter((link): link is AppLink => Boolean(link)),
+        (links as unknown[])
+          .map((item) => sanitizeLink(item))
+          .filter((link): link is AppLink => Boolean(link)),
       ]),
   ) as Partial<Record<TabId, AppLink[]>>
 }
@@ -76,5 +91,5 @@ export function loadLinksByTab() {
 }
 
 export function saveLinksByTab(linksByTab: Record<TabId, AppLink[]>) {
-  setJsonStorage(linksStorageKey, linksByTab)
+  return setJsonStorage(linksStorageKey, linksByTab)
 }

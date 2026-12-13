@@ -47,9 +47,9 @@ export function useIconModal(store: IconModalStore) {
     editingLink.value = null
   }
 
-  function handleAddLink(payload: LinkPayload) {
+  function handleAddLink(payload: LinkPayload, keepOpen = false) {
     store.addLinkToTab(store.activeTab, payload)
-    isAddModalOpen.value = false
+    if (!keepOpen) closeModal()
   }
 
   function handleUpdateLink(payload: LinkPayload & { id: string }) {

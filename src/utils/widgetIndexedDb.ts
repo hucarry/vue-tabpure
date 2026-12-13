@@ -1,4 +1,4 @@
-import { createStore, entries, get, set } from 'idb-keyval'
+import { createStore, delMany, entries, get, set } from 'idb-keyval'
 import { isAppStorageKey } from './storageAdapter'
 
 const DB_NAME = 'itab-widgets-db'
@@ -29,6 +29,11 @@ export async function setWidgetIndexedDbValue<T>(key: string, value: T) {
   await set(key, value, store)
 }
 
+export async function removeWidgetIndexedDbValues(keys: string[]) {
+  const store = getCustomStore()
+  if (store && keys.length) await delMany(keys, store)
+}
+
 export async function collectWidgetIndexedDbData() {
   const store = getCustomStore()
   if (!store) return {}
@@ -47,17 +52,22 @@ export async function restoreWidgetIndexedDbData(data: Record<string, unknown>) 
   if (!isWidgetIndexedDbSupported() || !store) {
     throw new Error('浏览器不支持 IndexedDB，无法恢复小组件数据')
   }
-  await store('readwrite', (objectStore) => new Promise<void>((resolve, reject) => {
-    const transaction = objectStore.transaction
-    transaction.oncomplete = () => resolve()
-    transaction.onabort = () => reject(transaction.error ?? new Error('IndexedDB 恢复事务已中止'))
-    transaction.onerror = () => reject(transaction.error ?? new Error('IndexedDB 恢复失败'))
-    try {
-      for (const [key, value] of safeEntries) objectStore.put(value, key)
-    } catch (error) {
-      // put() 的同步异常不会自动中止事务，必须显式回滚已排队的写入。
-      transaction.abort()
-      reject(error)
-    }
-  }))
+  await store(
+    'readwrite',
+    (objectStore) =>
+      new Promise<void>((resolve, reject) => {
+        const transaction = objectStore.transaction
+        transaction.oncomplete = () => resolve()
+        transaction.onabort = () =>
+          reject(transaction.error ?? new Error('IndexedDB 恢复事务已中止'))
+        transaction.onerror = () => reject(transaction.error ?? new Error('IndexedDB 恢复失败'))
+        try {
+          for (const [key, value] of safeEntries) objectStore.put(value, key)
+        } catch (error) {
+          // put() 的同步异常不会自动中止事务，必须显式回滚已排队的写入。
+          transaction.abort()
+          reject(error)
+        }
+      }),
+  )
 }

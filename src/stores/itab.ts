@@ -1,3 +1,4 @@
+import { desktopActions } from './desktopActions'
 import { defineStore, storeToRefs } from 'pinia'
 import { useSettingsStore } from './settings'
 import { useSidebarStore } from './sidebar'
@@ -43,7 +44,16 @@ export const useItabStore = defineStore('itab', () => {
 
     // 联合 Action: 覆写删除导航逻辑以联动 activeTab 状态
     deleteSidebarNavItem(tabId: TabId) {
+      if (sidebarNavItems.value.length <= 1 || !sidebarNavItems.value.some((n) => n.id === tabId))
+        return
       sidebarStore.deleteSidebarNavItem(tabId)
+      if (tabId.startsWith('custom:')) {
+        delete linksByTab.value[tabId]
+        layoutStore.forgetTab(tabId)
+      } else {
+        linkStore.initializeCustomTab(tabId)
+        layoutStore.initializeCustomTab(tabId, linksByTab.value[tabId] ?? [])
+      }
       if (activeTab.value === tabId) {
         activeTab.value = sidebarStore.sidebarNavItems[0]?.id || 'office'
       }
@@ -61,6 +71,7 @@ export const useItabStore = defineStore('itab', () => {
       activeTab.value = tabId
     },
 
+    ...desktopActions(linkStore, layoutStore, sidebarStore),
     // Link Actions
     updateLinkInTab: linkStore.updateLinkInTab,
     addLinkToTab(
@@ -153,6 +164,11 @@ export const useItabStore = defineStore('itab', () => {
       saveWidgetsByTab(widgetsByTab.value)
 
       allResetTabs.forEach((tabId) => {
+        if (tabId.startsWith('custom:') && !sidebarNavItems.value.some((n) => n.id === tabId)) {
+          delete linksByTab.value[tabId]
+          layoutStore.forgetTab(tabId)
+          return
+        }
         layoutStore.repackLayout(tabId)
       })
     },

@@ -1,3 +1,5 @@
+import { isStoredIcon } from '../utils/iconImages'
+import { isSafeUrl } from '../utils/url'
 import { computed, ref } from 'vue'
 import { findCuratedSiteByKeyword } from '../data/curatedSiteIcons'
 import type { AppLink } from '../types/itab'
@@ -12,6 +14,7 @@ const maxUploadSize = 1024 * 1024
 
 export function useCustomIconForm() {
   const officialIconUrl = ref('')
+  const officialIconFit = ref<NonNullable<AppLink['imageFit']>>('contain')
   const uploadedIconUrl = ref('')
   const uploadError = ref('')
   const customName = ref('')
@@ -36,6 +39,7 @@ export function useCustomIconForm() {
     selectedColor.value = '#3b82f6'
     iconType.value = 'text'
     officialIconUrl.value = ''
+    officialIconFit.value = 'contain'
     uploadedIconUrl.value = ''
     uploadError.value = ''
   }
@@ -49,8 +53,9 @@ export function useCustomIconForm() {
     selectedColor.value = link.imageBgColor || '#3b82f6'
 
     if (link.image) {
-      const isUploadedImage = link.image.startsWith('data:')
+      const isUploadedImage = link.image.startsWith('data:') || isStoredIcon(link.image)
       officialIconUrl.value = isUploadedImage ? '' : link.image
+      officialIconFit.value = link.imageFit ?? 'contain'
       uploadedIconUrl.value = isUploadedImage ? link.image : ''
       iconType.value = isUploadedImage ? 'image' : 'official'
     } else {
@@ -90,6 +95,7 @@ export function useCustomIconForm() {
 
       if (iconResult.iconUrl) {
         officialIconUrl.value = iconResult.iconUrl
+        officialIconFit.value = iconResult.imageFit ?? 'contain'
         if (iconResult.backgroundColor) {
           selectedColor.value = iconResult.backgroundColor
         }
@@ -97,13 +103,21 @@ export function useCustomIconForm() {
         uploadError.value = ''
       } else {
         officialIconUrl.value = ''
+        officialIconFit.value = 'contain'
         iconType.value = 'text'
         uploadError.value = '无法获取网站图标，已使用文字图标'
         customIconText.value = customIconText.value || iconResult.fallbackText
       }
+    } catch {
+      if (currentToken === iconFetchToken) uploadError.value = '请输入有效的网址'
     } finally {
       finishFetchIfCurrent(currentToken)
     }
+  }
+
+  function cancelFetch() {
+    iconFetchToken++
+    isFetchingIcon.value = false
   }
 
   function finishFetchIfCurrent(token: number) {
@@ -125,8 +139,11 @@ export function useCustomIconForm() {
       return
     }
 
+    const token = ++iconFetchToken
+    isFetchingIcon.value = false
     const reader = new FileReader()
     reader.onload = () => {
+      if (token !== iconFetchToken) return
       if (typeof reader.result !== 'string') {
         uploadError.value = '图片读取失败'
         return
@@ -152,6 +169,10 @@ export function useCustomIconForm() {
         ? customUrl.value
         : `https://${customUrl.value}`
 
+    if (!isSafeUrl(normalizedHref)) {
+      uploadError.value = '请输入有效的网址'
+      return null
+    }
     const payload: LinkPayload = {
       label: customName.value,
       url: normalizedHref,
@@ -165,7 +186,7 @@ export function useCustomIconForm() {
     } else if (iconType.value === 'official') {
       payload.image = officialIconUrl.value
       payload.imageBgColor = selectedColor.value
-      payload.imageFit = 'contain'
+      payload.imageFit = officialIconFit.value
       payload.iconText = undefined
     } else {
       if (!uploadedIconUrl.value) {
@@ -184,6 +205,7 @@ export function useCustomIconForm() {
 
   return {
     officialIconUrl,
+    officialIconFit,
     uploadedIconUrl,
     uploadError,
     customName,
@@ -196,6 +218,7 @@ export function useCustomIconForm() {
     resetForAdd,
     resetForEdit,
     fetchIcon,
+    cancelFetch,
     selectUploadedIcon,
     buildPayload,
   }

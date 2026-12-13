@@ -6,6 +6,7 @@ export interface WebsiteIconResult {
   fallbackText: string
   iconUrl?: string
   backgroundColor?: string
+  imageFit?: 'contain' | 'cover'
   normalizedUrl: string
 }
 
@@ -18,7 +19,8 @@ export interface ResolveWebsiteIconOptions {
   imageTimeoutMs?: number
 }
 
-const defaultImageTimeoutMs = 2500
+const defaultImageTimeoutMs = 1200
+const totalTimeoutMs = 4500
 
 export function normalizeWebsiteUrl(input: string) {
   const trimmed = input.trim()
@@ -44,6 +46,7 @@ function getFallbackText(name: string) {
 function loadIconImage(src: string, timeoutMs: number) {
   return new Promise<string>((resolve, reject) => {
     const img = new Image()
+    img.referrerPolicy = 'no-referrer'
     let isSettled = false
 
     function settle(callback: () => void) {
@@ -75,20 +78,20 @@ function loadIconImage(src: string, timeoutMs: number) {
 function getRootIconCandidates(pageUrl: URL): IconCandidate[] {
   const { origin } = pageUrl
   return [
-    { source: 'root-favicon', url: `${origin}/favicon.ico` },
     { source: 'root-svg', url: `${origin}/favicon.svg` },
-    { source: 'root-png', url: `${origin}/favicon.png` },
     { source: 'root-apple-touch-icon', url: `${origin}/apple-touch-icon.png` },
     {
       source: 'root-apple-touch-icon-precomposed',
       url: `${origin}/apple-touch-icon-precomposed.png`,
     },
+    { source: 'root-png', url: `${origin}/favicon.png` },
+    { source: 'root-favicon', url: `${origin}/favicon.ico` },
   ]
 }
 
 function getProviderCandidates(domain: string, pageUrl: URL): IconCandidate[] {
   const encodedDomain = encodeURIComponent(domain)
-  const encodedPageUrl = encodeURIComponent(pageUrl.href)
+  const encodedPageUrl = encodeURIComponent(pageUrl.origin + '/')
   return [
     {
       source: 'faviconsnap',
@@ -99,25 +102,19 @@ function getProviderCandidates(domain: string, pageUrl: URL): IconCandidate[] {
   ]
 }
 
-function uniqueCandidates(candidates: IconCandidate[]) {
-  const seen = new Set<string>()
-  return candidates.filter((candidate) => {
-    if (seen.has(candidate.url)) return false
-    seen.add(candidate.url)
-    return true
-  })
-}
-
-async function loadFirstAvailableIcon(candidates: IconCandidate[], timeoutMs: number) {
-  for (const candidate of uniqueCandidates(candidates)) {
-    try {
-      return await loadIconImage(candidate.url, timeoutMs)
-    } catch {
-      // Continue through lower-priority icon candidates.
-    }
+// Load same-origin candidates together but keep the preference order independent of network timing.
+async function loadFirstAvailableIcon(
+  candidates: IconCandidate[],
+  timeoutMs: number,
+  deadline: number,
+) {
+  const remaining = Math.min(deadline - Date.now(), timeoutMs)
+  if (remaining <= 0) return
+  const requests = candidates.map(({ url }) => loadIconImage(url, remaining).catch(() => undefined))
+  for (const request of requests) {
+    const result = await request
+    if (result) return result
   }
-
-  return undefined
 }
 
 async function resolveWebsiteIconUncached(
@@ -128,12 +125,14 @@ async function resolveWebsiteIconUncached(
   const domain = pageUrl.hostname
   const fallbackDisplayName = getDomainName(domain)
   const imageTimeoutMs = options.imageTimeoutMs ?? defaultImageTimeoutMs
+  const deadline = Date.now() + totalTimeoutMs
   const curated = findCuratedSiteIcon(domain)
 
   if (curated) {
     const curatedUrl = await loadFirstAvailableIcon(
       [{ source: 'curated', url: curated.iconUrl }],
       imageTimeoutMs,
+      deadline,
     )
     if (curatedUrl) {
       return {
@@ -142,6 +141,7 @@ async function resolveWebsiteIconUncached(
         fallbackText: getFallbackText(curated.name),
         iconUrl: curatedUrl,
         backgroundColor: curated.backgroundColor,
+        imageFit: curated.imageFit,
         normalizedUrl: pageUrl.href,
       }
     }
@@ -149,21 +149,15 @@ async function resolveWebsiteIconUncached(
 
   const rootIcons = getRootIconCandidates(pageUrl)
 
-  const rootFaviconUrl = await loadFirstAvailableIcon(rootIcons.slice(0, 1), imageTimeoutMs)
-  if (rootFaviconUrl) {
-    return {
-      domain,
-      displayName: fallbackDisplayName,
-      fallbackText: getFallbackText(fallbackDisplayName),
-      iconUrl: rootFaviconUrl,
-      normalizedUrl: pageUrl.href,
+  let iconUrl = await loadFirstAvailableIcon(rootIcons.slice(0, 1), imageTimeoutMs, deadline)
+  iconUrl ??= await loadFirstAvailableIcon(rootIcons.slice(1), imageTimeoutMs, deadline)
+  // Third parties are only contacted after the site's own sources fail.
+  if (!iconUrl && domain.includes('.') && !/^[\d.]+$|\.(local|internal)$/i.test(domain)) {
+    for (const provider of getProviderCandidates(domain, pageUrl)) {
+      iconUrl = await loadFirstAvailableIcon([provider], imageTimeoutMs, deadline)
+      if (iconUrl) break
     }
   }
-
-  const iconUrl = await loadFirstAvailableIcon(
-    [...rootIcons.slice(1), ...getProviderCandidates(domain, pageUrl)],
-    imageTimeoutMs,
-  )
 
   return {
     domain,
@@ -178,21 +172,27 @@ const iconResolveCache = new Map<string, Promise<WebsiteIconResult>>()
 const maxIconResolveCacheEntries = 32
 
 /**
- * Resolves an icon once per URL and shares concurrent requests. The cache is
+ * Resolves an icon once per origin and shares concurrent requests. The cache is
  * intentionally bounded because this runs in a long-lived new-tab page.
  */
 export function resolveWebsiteIcon(
   inputUrl: string,
   options: ResolveWebsiteIconOptions = {},
 ): Promise<WebsiteIconResult> {
-  const cacheKey = normalizeWebsiteUrl(inputUrl).href
+  const normalized = normalizeWebsiteUrl(inputUrl)
+  const cacheKey = `${normalized.origin}|${options.imageTimeoutMs ?? defaultImageTimeoutMs}`
   const cached = iconResolveCache.get(cacheKey)
-  if (cached) return cached
+  if (cached) return cached.then((result) => ({ ...result, normalizedUrl: normalized.href }))
 
-  const request = resolveWebsiteIconUncached(cacheKey, options).catch((error) => {
-    iconResolveCache.delete(cacheKey)
-    throw error
-  })
+  const request = resolveWebsiteIconUncached(normalized.href, options)
+    .then((result) => {
+      if (!result.iconUrl) iconResolveCache.delete(cacheKey)
+      return result
+    })
+    .catch((error) => {
+      iconResolveCache.delete(cacheKey)
+      throw error
+    })
   iconResolveCache.set(cacheKey, request)
 
   if (iconResolveCache.size > maxIconResolveCacheEntries) {

@@ -8,6 +8,7 @@ const props = defineProps<{
   y: number
   activeSize: LayoutSize
   isComponent: boolean
+  isFolder?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -69,6 +70,7 @@ onMounted(() => {
     @contextmenu.prevent
   >
     <button
+      v-if="!isFolder"
       class="menu-item"
       :class="{ 'menu-item-disabled': isComponent }"
       :disabled="isComponent"
@@ -109,7 +111,7 @@ onMounted(() => {
       @click="emit('editIcon')"
     >
       <span class="material-symbols-outlined menu-icon">edit</span>
-      <span>编辑图标</span>
+      <span>{{ isFolder ? '管理文件夹' : '编辑图标' }}</span>
     </button>
 
     <button class="menu-item" type="button" @click="emit('editHomepage')">

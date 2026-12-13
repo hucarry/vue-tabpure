@@ -3,6 +3,7 @@ export interface CuratedSiteIcon {
   name: string
   backgroundColor: string
   iconUrl: string
+  imageFit?: 'contain' | 'cover'
 }
 
 const simpleIcon = (slug: string, color = 'ffffff') =>
@@ -202,8 +203,8 @@ export const curatedSiteIcons: CuratedSiteIcon[] = [
   {
     domains: ['youtube.com', 'youtu.be'],
     name: 'YouTube',
-    backgroundColor: '#ff0000',
-    iconUrl: simpleIcon('youtube'),
+    backgroundColor: '#ffffff',
+    iconUrl: dashboardIcon('youtube'),
   },
   {
     domains: ['douyin.com'],
@@ -214,8 +215,8 @@ export const curatedSiteIcons: CuratedSiteIcon[] = [
   {
     domains: ['netflix.com'],
     name: 'Netflix',
-    backgroundColor: '#e50914',
-    iconUrl: simpleIcon('netflix'),
+    backgroundColor: '#111827',
+    iconUrl: dashboardIcon('netflix'),
   },
   {
     domains: ['music.163.com'],
@@ -232,14 +233,14 @@ export const curatedSiteIcons: CuratedSiteIcon[] = [
   {
     domains: ['spotify.com'],
     name: 'Spotify',
-    backgroundColor: '#1db954',
-    iconUrl: simpleIcon('spotify'),
+    backgroundColor: '#ffffff',
+    iconUrl: dashboardIcon('spotify'),
   },
   {
     domains: ['twitch.tv'],
     name: 'Twitch',
-    backgroundColor: '#9146ff',
-    iconUrl: simpleIcon('twitch'),
+    backgroundColor: '#ffffff',
+    iconUrl: dashboardIcon('twitch'),
   },
 
   // 社交与资讯
@@ -270,26 +271,26 @@ export const curatedSiteIcons: CuratedSiteIcon[] = [
   {
     domains: ['reddit.com'],
     name: 'Reddit',
-    backgroundColor: '#ff4500',
-    iconUrl: simpleIcon('reddit'),
+    backgroundColor: '#ffffff',
+    iconUrl: dashboardIcon('reddit'),
   },
   {
     domains: ['discord.com'],
     name: 'Discord',
-    backgroundColor: '#5865f2',
-    iconUrl: simpleIcon('discord'),
+    backgroundColor: '#ffffff',
+    iconUrl: dashboardIcon('discord'),
   },
   {
     domains: ['telegram.org', 'web.telegram.org'],
     name: 'Telegram',
-    backgroundColor: '#26a5e4',
-    iconUrl: simpleIcon('telegram'),
+    backgroundColor: '#ffffff',
+    iconUrl: dashboardIcon('telegram'),
   },
   {
     domains: ['wx.qq.com', 'weixin.qq.com'],
     name: '微信',
-    backgroundColor: '#07c160',
-    iconUrl: simpleIcon('wechat'),
+    backgroundColor: '#ffffff',
+    iconUrl: dashboardIcon('wechat'),
   },
   {
     domains: ['mail.qq.com'],
@@ -301,7 +302,7 @@ export const curatedSiteIcons: CuratedSiteIcon[] = [
     domains: ['mail.google.com', 'gmail.com'],
     name: 'Gmail',
     backgroundColor: '#ffffff',
-    iconUrl: simpleIcon('gmail', 'ea4335'),
+    iconUrl: dashboardIcon('gmail'),
   },
 
   // 购物与搜索
@@ -327,13 +328,13 @@ export const curatedSiteIcons: CuratedSiteIcon[] = [
     domains: ['google.com'],
     name: 'Google',
     backgroundColor: '#ffffff',
-    iconUrl: simpleIcon('google', '4285f4'),
+    iconUrl: dashboardIcon('google'),
   },
   {
     domains: ['baidu.com'],
     name: '百度',
-    backgroundColor: '#2932e1',
-    iconUrl: simpleIcon('baidu'),
+    backgroundColor: '#ffffff',
+    iconUrl: dashboardIcon('baidu'),
   },
 ]
 

@@ -1,3 +1,14 @@
+import { shallowReactive } from 'vue'
+
+// Only the latest unsaved snapshot per key is retried. Backup restores handle their own errors.
+const pendingWrites = shallowReactive(new Map<string, string>())
+export function hasUnsavedChanges() {
+  return pendingWrites.size > 0
+}
+export function retrySaving() {
+  for (const [key, value] of [...pendingWrites]) setStorageItem(key, value, true)
+}
+
 export type StorageFallback<T> = T | (() => T)
 
 export const appStoragePrefixes = ['itab-', 'itab:', 'pomodoro-'] as const
@@ -69,21 +80,22 @@ export function getStorageItem(key: string): string | null {
   }
 }
 
-export function setStorageItem(key: string, value: string): boolean {
+export function setStorageItem(key: string, value: string, retryable = false): boolean {
   const updatedAt = Date.now()
-  let didSaveLocal = false
+
   try {
     localStorage.setItem(key, value)
     if (isAppStorageKey(key)) {
       writeLocalUpdatedAt(key, updatedAt)
     }
-    didSaveLocal = true
+    pendingWrites.delete(key)
   } catch {
-    didSaveLocal = false
+    if (retryable) pendingWrites.set(key, value)
+    return false
   }
 
   const extensionStorage = getChromeStorageLocal()
-  if (extensionStorage && isAppStorageKey(key)) {
+  if (extensionStorage && isAppStorageKey(key) && key !== 'itab-webdav-config') {
     void extensionStorage
       .set({
         [key]: value,
@@ -92,7 +104,7 @@ export function setStorageItem(key: string, value: string): boolean {
       .catch(() => undefined)
   }
 
-  return didSaveLocal
+  return true
 }
 
 export function getJsonStorage<T>(key: string, fallback: StorageFallback<T>): T {
@@ -109,7 +121,7 @@ export function getJsonStorage<T>(key: string, fallback: StorageFallback<T>): T 
 }
 
 export function setJsonStorage(key: string, value: unknown): boolean {
-  return setStorageItem(key, JSON.stringify(value))
+  return setStorageItem(key, JSON.stringify(value), true)
 }
 
 export function collectStorageByPrefix(prefix: string) {
@@ -164,7 +176,12 @@ export async function hydrateStorageFromExtension() {
   try {
     const data = await extensionStorage.get(null)
     Object.entries(data).forEach(([key, value]) => {
-      if (!isAppStorageKey(key) || key.startsWith('itab-sync-meta:') || typeof value !== 'string') {
+      if (
+        key === 'itab-webdav-config' ||
+        !isAppStorageKey(key) ||
+        key.startsWith('itab-sync-meta:') ||
+        typeof value !== 'string'
+      ) {
         return
       }
 

@@ -4,10 +4,13 @@ import type { NavItem } from '../../../types/itab'
 defineProps<{
   menu: { x: number; y: number; item: NavItem } | null
   canDelete: boolean
+  canMoveUp: boolean
+  canMoveDown: boolean
 }>()
 
 const emit = defineEmits<{
   edit: [item: NavItem]
+  move: [item: NavItem, direction: -1 | 1]
   delete: [item: NavItem]
 }>()
 </script>
@@ -24,7 +27,23 @@ const emit = defineEmits<{
     >
       <button class="sidebar-menu-item" type="button" @click="emit('edit', menu.item)">
         <span class="material-symbols-outlined">edit</span>
-        <span>编辑图标</span>
+        <span>编辑频道</span>
+      </button>
+      <button
+        class="sidebar-menu-item"
+        type="button"
+        :disabled="!canMoveUp"
+        @click="emit('move', menu.item, -1)"
+      >
+        <span class="material-symbols-outlined">arrow_upward</span>上移频道
+      </button>
+      <button
+        class="sidebar-menu-item"
+        type="button"
+        :disabled="!canMoveDown"
+        @click="emit('move', menu.item, 1)"
+      >
+        <span class="material-symbols-outlined">arrow_downward</span>下移频道
       </button>
       <button
         class="sidebar-menu-item sidebar-menu-item-delete"

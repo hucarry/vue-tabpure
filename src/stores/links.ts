@@ -1,3 +1,4 @@
+import { discardUnusedImages, referencedImages } from '../utils/iconImages'
 import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
 import type { TabId } from '../types/itab'
@@ -7,11 +8,15 @@ import { createUniqueId } from '../utils/id'
 export const useLinkStore = defineStore('itab-links', () => {
   const linksByTab = ref(loadLinksByTab())
 
-  // 声明式深度监听：统一状态变动自动保存，消除 Actions 手动调用
+  let savedImages = referencedImages(linksByTab.value)
   watch(
     linksByTab,
     (newVal) => {
-      saveLinksByTab(newVal)
+      if (!saveLinksByTab(newVal)) return
+      const current = referencedImages(newVal)
+      const removed = [...savedImages].filter((key) => !current.has(key))
+      savedImages = current
+      if (removed.length) void discardUnusedImages(removed).catch(() => undefined)
     },
     { deep: true },
   )

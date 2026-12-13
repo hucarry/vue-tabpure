@@ -1,31 +1,19 @@
 {
   "manifest_version": 3,
   "name": "TabPure · 纯净新标签页",
-  "description": "免费、无广告、无内购的轻量级新标签页扩展：支持自由拖拽网格、23款实用小组件、壁纸库与WebDAV加密云备份。",
+  "description": "免费、无广告、无内购的新标签页。支持拖拽布局、图标文件夹、批量管理、万年历、下班倒计时、壁纸库和 WebDAV 手动备份。",
   "version": "0.1.0",
   "chrome_url_overrides": {
     "newtab": "index.html"
   },
   "permissions": [
-    "declarativeNetRequest"
+    "storage"
   ],
   "host_permissions": [
-    "https://dav.jianguoyun.com/*",
-    "https://faviconsnap.com/*",
-    "https://icons.duckduckgo.com/*",
-    "https://favicon.duckduckgo.com/*",
     "https://images.unsplash.com/*",
     "https://cn.bing.com/*",
     "https://www.bing.com/*",
-    "https://raw.onmicrosoft.cn/*",
-    "https://api.ip.sb/*",
-    "https://api.ipify.org/*",
-    "https://1.1.1.1/*",
-    "https://ipv6.lookup.test-ipv6.com/*",
-    "https://v1.hitokoto.cn/*",
-    "https://v1.jinrishici.com/*",
-    "https://*.gtimg.cn/*",
-    "https://*.sinajs.cn/*"
+    "https://raw.onmicrosoft.cn/*"
   ],
   "optional_host_permissions": [
     "https://*/*",

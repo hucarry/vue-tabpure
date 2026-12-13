@@ -1,3 +1,4 @@
+import { migrateInlineIcons } from './utils/iconImages'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import App from './App.vue'
@@ -10,6 +11,7 @@ async function bootstrap() {
   setupGlobalErrorHandler()
 
   await hydrateStorageFromExtension()
+  await migrateInlineIcons()
 
   const app = createApp(App)
 

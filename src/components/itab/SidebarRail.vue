@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, shallowRef, useAttrs } from 'vue'
+import {
+  computed,
+  defineAsyncComponent,
+  onBeforeUnmount,
+  onMounted,
+  shallowRef,
+  useAttrs,
+} from 'vue'
 import type { NavItem, TabId } from '../../types/itab'
 import { useAuthSession } from '../../composables/useAuthSession'
 import SidebarRailContextMenu from './sidebar/SidebarRailContextMenu.vue'
@@ -29,6 +36,7 @@ const emit = defineEmits<{
   selectTab: [tabId: TabId]
   updateItem: [tabId: TabId, fields: { icon: string; label: string }]
   deleteItem: [tabId: TabId]
+  moveItem: [tabId: TabId, direction: -1 | 1]
   createItem: [fields: { icon: string; label: string }]
   'open-settings': []
 }>()
@@ -52,10 +60,10 @@ const isAutoHideRevealed = computed(() => {
     isFocusedInside.value ||
     Boolean(
       contextMenu.value ||
-        editingItem.value ||
-        isAddPanelOpen.value ||
-        isDonationPanelOpen.value ||
-        isAuthModalOpen.value,
+      editingItem.value ||
+      isAddPanelOpen.value ||
+      isDonationPanelOpen.value ||
+      isAuthModalOpen.value,
     )
   )
 })
@@ -80,7 +88,7 @@ function openContextMenu(event: MouseEvent, item: NavItem) {
   event.preventDefault()
   contextMenu.value = {
     x: Math.min(event.clientX, window.innerWidth - 156),
-    y: Math.min(event.clientY, window.innerHeight - 96),
+    y: Math.min(event.clientY, window.innerHeight - 192),
     item,
   }
 }
@@ -144,7 +152,8 @@ function handleCreateGroup(data: { icon: string; label: string }) {
 }
 
 function handleDeleteItem(item: NavItem) {
-  emit('deleteItem', item.id)
+  if (window.confirm(`删除频道“${item.label}”和其中的图标、文件夹与小组件？`))
+    emit('deleteItem', item.id)
   closeContextMenu()
 }
 
@@ -200,8 +209,14 @@ onBeforeUnmount(() => {
   >
     <button
       class="avatar-button"
-      :aria-label="activeSession.mode === 'guest' ? '登录账号' : `当前账号：${activeSession.displayName}`"
-      :title="activeSession.mode === 'guest' ? '点击登录（支持本地/网页登录）' : `${activeSession.displayName}（${activeSession.badge}）`"
+      :aria-label="
+        activeSession.mode === 'guest' ? '登录账号' : `当前账号：${activeSession.displayName}`
+      "
+      :title="
+        activeSession.mode === 'guest'
+          ? '点击登录（支持本地/网页登录）'
+          : `${activeSession.displayName}（${activeSession.badge}）`
+      "
       type="button"
       @click="openAuthModal"
     >
@@ -264,6 +279,14 @@ onBeforeUnmount(() => {
   <SidebarRailContextMenu
     :menu="contextMenu"
     :can-delete="canDelete"
+    :can-move-up="contextMenu?.item.id !== items[0]?.id"
+    :can-move-down="contextMenu?.item.id !== items[items.length - 1]?.id"
+    @move="
+      (item, direction) => {
+        emit('moveItem', item.id, direction)
+        closeContextMenu()
+      }
+    "
     @edit="openEditor"
     @delete="handleDeleteItem"
   />

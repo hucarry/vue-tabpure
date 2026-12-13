@@ -66,31 +66,42 @@ export function generateLayout(
   widgets: WidgetLayoutDefinition[] = [],
   existingLayout?: Layout,
 ): Layout {
-  const hasExistingLayout = existingLayout && existingLayout.length > 0
-
-  if (hasExistingLayout) {
-    let needsRegen = false
-    const mapped = existingLayout.map((item) => {
-      if (item.x + item.w > cols) {
-        needsRegen = true
-      }
-      return { ...item }
+  if (!Number.isInteger(cols) || cols <= 0) return []
+  // Preserve valid positions, but never trust stale or overlapping breakpoint caches.
+  const expected = new Set([
+    ...widgets.map((widget) => widget.instanceId ?? widget.id),
+    ...links.map((link) => `app:${link.id}`),
+  ])
+  const seen = new Set<string>()
+  const occupiedBefore = new OccupancyGrid(cols)
+  let needsReflow = false
+  existingLayout = (existingLayout ?? [])
+    .filter((item) => {
+      const id = String(item.i)
+      if (
+        !expected.has(id) ||
+        seen.has(id) ||
+        ![item.x, item.y, item.w, item.h].every(Number.isSafeInteger) ||
+        item.x < 0 ||
+        item.y < 0 ||
+        item.y > 100000 ||
+        item.w < 1 ||
+        item.h < 1 ||
+        item.h > 100
+      )
+        return false
+      seen.add(id)
+      return true
     })
-
-    if (!needsRegen) {
-      const expectedIds = new Set<string>()
-      widgets.forEach((widget) => expectedIds.add(widget.id))
-      links.forEach((link) => expectedIds.add(`app:${link.id}`))
-
-      const currentIds = new Set(mapped.map((item) => String(item.i)))
-      const missingIds = Array.from(expectedIds).filter((id) => !currentIds.has(id))
-      const extraIds = Array.from(currentIds).filter((id) => !expectedIds.has(id))
-
-      if (missingIds.length === 0 && extraIds.length === 0) {
-        return mapped
-      }
-    }
-  }
+    .map((item) => {
+      const w = Math.min(item.w, cols)
+      const x = Math.min(item.x, cols - w)
+      if (x !== item.x || w !== item.w || occupiedBefore.isAreaOccupied(x, item.y, w, item.h))
+        needsReflow = true
+      occupiedBefore.occupyArea(x, item.y, w, item.h)
+      return { ...item, x, w }
+    })
+  if (!needsReflow && seen.size === expected.size) return existingLayout
 
   const layoutItems: Layout = []
   const occupied = new OccupancyGrid(cols)
@@ -119,7 +130,7 @@ export function generateLayout(
     } else {
       newItemsToPlace.push({
         id: itemId,
-        w: widget.w,
+        w: Math.min(widget.w, cols),
         h: widget.h,
         defaultW: widget.w,
         defaultH: widget.h,
