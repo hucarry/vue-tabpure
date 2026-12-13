@@ -43,7 +43,7 @@ function getChromeStorageLocal() {
   return chromeApi?.storage?.local ?? null
 }
 
-function getSyncMetaKey(key: string) {
+export function getSyncMetaKey(key: string) {
   return `itab-sync-meta:${key}`
 }
 
@@ -104,17 +104,43 @@ export function setStorageItem(key: string, value: string, retryable = false): b
     return false
   }
 
-  const extensionStorage = getChromeStorageLocal()
-  if (extensionStorage && isAppStorageKey(key) && key !== 'itab-webdav-config') {
-    void extensionStorage
-      .set({
-        [key]: value,
-        [getSyncMetaKey(key)]: { updatedAt },
-      })
-      .catch(() => undefined)
-  }
-
+  mirrorStoredValue(key)
   return true
+}
+
+const mirrorFailures = shallowReactive(new Set<string>())
+const inFlight = new Map<string, Promise<void>>()
+export function hasMirrorFailures() {
+  return mirrorFailures.size > 0
+}
+export function retryMirrors() {
+  for (const key of [...mirrorFailures]) mirrorStoredValue(key)
+}
+
+// Re-read after the previous write settles, including on retries from a stale tab.
+export function mirrorStoredValue(key: string) {
+  const area = getChromeStorageLocal()
+  if (!area || !isAppStorageKey(key) || key === 'itab-webdav-config') return
+  async function send() {
+    try {
+      const value = localStorage.getItem(key)
+      if (value !== null)
+        await area!.set({
+          [key]: value,
+          [getSyncMetaKey(key)]: { updatedAt: readLocalUpdatedAt(key) ?? Date.now() },
+        })
+      mirrorFailures.delete(key)
+    } catch {
+      mirrorFailures.add(key)
+    }
+  }
+  const previous = inFlight.get(key)
+  const task = previous ? previous.then(send) : send()
+  inFlight.set(key, task)
+  void task.then(() => {
+    if (inFlight.get(key) === task) inFlight.delete(key)
+  })
+  return task
 }
 
 export function getJsonStorage<T>(key: string, fallback: StorageFallback<T>): T {
@@ -203,16 +229,12 @@ export async function hydrateStorageFromExtension() {
       // of silently replacing user data with an unknown-age extension value.
       const shouldKeepLocal =
         localValue !== null &&
-        (localUpdatedAt === null || remoteUpdatedAt === null || localUpdatedAt > remoteUpdatedAt)
+        (localUpdatedAt === null || remoteUpdatedAt === null || localUpdatedAt >= remoteUpdatedAt)
 
       if (shouldKeepLocal) {
+        if (localUpdatedAt === remoteUpdatedAt && value === localValue) return
         const updatedAt = localUpdatedAt ?? Date.now()
-        void extensionStorage
-          .set({
-            [key]: localValue,
-            [getSyncMetaKey(key)]: { updatedAt },
-          })
-          .catch(() => undefined)
+        mirrorStoredValue(key)
         if (localUpdatedAt === null) {
           writeLocalUpdatedAt(key, updatedAt)
         }

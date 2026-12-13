@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { hasQueuedWrites } from './utils/storageCoordinator'
 import { useEventListener } from '@vueuse/core'
-import { hasUnsavedChanges, retrySaving } from './utils/storageAdapter'
+import { hasUnsavedChanges, retrySaving,hasMirrorFailures,retryMirrors } from './utils/storageAdapter'
 import ClockSearch from './components/itab/ClockSearch.vue'
 import SidebarRail from './components/itab/SidebarRail.vue'
 import TopActionCluster from './components/itab/TopActionCluster.vue'
@@ -215,6 +215,10 @@ const effectiveGridSpacing = computed(() =>
     <div v-if="hasUnsavedChanges()" class="save-warning" role="alert">
       更改尚未保存，请检查存储空间或浏览器权限，暂勿关闭页面。
       <button type="button" @click="retrySaving">重试保存</button>
+    </div>
+    <div v-else-if="hasMirrorFailures()" class="save-warning" role="alert">
+      已保存在本地，扩展副本更新失败。
+      <button type="button" @click="retryMirrors">重试更新</button>
     </div>
     <WallpaperLayer
       :wallpaper-background-style="wallpaperBackgroundStyle"

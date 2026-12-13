@@ -1,3 +1,4 @@
+import { exclusive } from './storageCoordinator'
 import { createUniqueId } from './id'
 import { getStorageItem, setStorageItem } from './storageAdapter'
 import { linksStorageKey } from './linkStorage'
@@ -38,12 +39,14 @@ export function referencedImages(tabs: Record<TabId, AppLink[]>) {
 }
 
 export async function discardUnusedImages(keys: Iterable<string>) {
-  const snapshot = getStorageItem(linksStorageKey)
-  if (snapshot === null) return
-  const obsolete = [...keys].filter(
-    (key) => isStoredIcon(key) && !snapshot.includes(JSON.stringify(key)),
-  )
-  if (obsolete.length) await removeWidgetIndexedDbValues(obsolete)
+  await exclusive(async () => {
+    const snapshot = getStorageItem(linksStorageKey)
+    if (snapshot === null) return
+    const obsolete = [...keys].filter(
+      (key) => isStoredIcon(key) && !snapshot.includes(JSON.stringify(key)),
+    )
+    if (obsolete.length) await removeWidgetIndexedDbValues(obsolete)
+  })
 }
 
 // Commit references only after every image is durable. Never overwrite a newer tab's changes.
@@ -64,8 +67,10 @@ export async function migrateInlineIcons() {
       }
     }
     for (const links of Object.values(tabs)) await migrate(links)
-    if (getStorageItem(linksStorageKey) === original)
-      setStorageItem(linksStorageKey, JSON.stringify(tabs))
+    await exclusive(() => {
+      if (getStorageItem(linksStorageKey) === original)
+        setStorageItem(linksStorageKey, JSON.stringify(tabs))
+    })
   } catch {
     // Legacy images remain usable inline if IndexedDB is unavailable.
   } finally {

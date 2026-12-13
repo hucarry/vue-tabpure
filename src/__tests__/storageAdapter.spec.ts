@@ -143,3 +143,21 @@ describe('storageAdapter', () => {
     })
   })
 })
+
+it('reports failed mirrors separately and retries the latest local value', async () => {
+  const { hasUnsavedChanges, hasMirrorFailures, retryMirrors } =
+    await import('../utils/storageAdapter')
+  const set = vi.fn().mockRejectedValueOnce(new Error('quota')).mockResolvedValue(undefined)
+  vi.stubGlobal('chrome', { storage: { local: { set } } })
+  try {
+    expect(setStorageItem('itab-mirror', 'older')).toBe(true)
+    await vi.waitFor(() => expect(hasMirrorFailures()).toBe(true))
+    expect(hasUnsavedChanges()).toBe(false)
+    localStorage.setItem('itab-mirror', 'newer')
+    retryMirrors()
+    await vi.waitFor(() => expect(hasMirrorFailures()).toBe(false))
+    expect(set).toHaveBeenLastCalledWith(expect.objectContaining({ 'itab-mirror': 'newer' }))
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
