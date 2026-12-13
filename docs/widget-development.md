@@ -693,7 +693,7 @@ A: 在 `SettingsModal.vue` 中添加设置选项，通过 props 传递给小组�
 
 ## 进阶主题
 
-- [与 Supabase 集成](supabase-integration.md)
+- [WebDAV 手动备份](configuration.md#webdav-手动备份)
 - [性能优化技巧](performance.md)
 - [国际化支持](i18n.md)
 

@@ -35,10 +35,6 @@ build: {
         if (id.includes('@fontsource')) {
           return 'vendor-icons'
         }
-        // Supabase（~80KB）
-        if (id.includes('@supabase')) {
-          return 'vendor-supabase'
-        }
       }
     }
   }

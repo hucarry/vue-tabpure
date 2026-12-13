@@ -28,7 +28,6 @@
 |------|------|
 | `@vueuse/core` | Vue 组合式函数工具库 |
 | `grid-layout-plus` | 拖拽式网格布局 |
-| `@supabase/supabase-js` | 云端数据同步 |
 | `idb-keyval` | IndexedDB 简化封装 |
 | `@floating-ui/dom` | 浮层定位引擎 |
 | `solarlunar` | 农历转换库 |
@@ -242,7 +241,7 @@ export function useResponsive() {
 
 - **本地存储**: `storageAdapter` 以 `localStorage` 作为同步读写基础，并在浏览器扩展环境中使用 `chrome.storage.local` 做数据补充与同步。
 - **IndexedDB**: `useWidgetStorage` 支持将较大的小组件数据存放在 IndexedDB，并在不可用或读写失败时回退到本地存储。
-- **云端备份**: 可选 Supabase 集成，提供手动上传、下载和恢复备份，不会自动持续同步。
+- **云端备份**: WebDAV 手动上传和恢复，或本地 `.itablink` 文件导入导出；包含 localStorage 与小组件 IndexedDB，不提供自动同步。
 
 ```typescript
 import { useWidgetStorage } from '@/composables/useWidgetStorage'
@@ -479,9 +478,9 @@ A: 在设置面板的"组件管理"中关闭对应小组件，或直接从布局
 
 A: 编辑 `src/stores/settings.ts` 中的 `defaultSettings` 对象。
 
-**Q: Supabase 配置是否必需？**
+**Q: WebDAV 配置是否必需？**
 
-A: 不是必需的。不配置 Supabase 时，所有数据存储在浏览器本地。
+A: 不是必需的。默认使用浏览器本地存储，可手动导出 `.itablink` 文件；只有手动云备份需要配置 WebDAV。
 
 **Q: 如何添加新的图标库？**
 

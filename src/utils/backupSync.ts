@@ -60,10 +60,20 @@ export async function collectBackupData(): Promise<ItabBackupPayload> {
 export async function restoreBackupData(payload: unknown) {
   const safePayload = parseBackupPayload(payload)
 
-  Object.entries(safePayload.localStorage).forEach(([key, value]) => {
-    setStorageItem(key, value)
-  })
-  await restoreWidgetIndexedDbData(safePayload.indexedDB)
+  let restoredEntries = 0
+  try {
+    for (const [key, value] of Object.entries(safePayload.localStorage)) {
+      if (!setStorageItem(key, value)) {
+        throw new Error(`无法写入本地存储：${key}，请检查存储空间或浏览器权限`)
+      }
+      restoredEntries += 1
+    }
+    await restoreWidgetIndexedDbData(safePayload.indexedDB)
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error)
+    const progress = restoredEntries > 0 ? '部分数据已写入，请排除问题后重新恢复。' : ''
+    throw new Error(`备份恢复未完成。${progress}${reason}`)
+  }
 }
 
 export async function exportBackupFile(passphrase = '') {

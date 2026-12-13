@@ -1,0 +1,61 @@
+import 'fake-indexeddb/auto'
+import { describe, expect, it, vi } from 'vitest'
+import { effectScope } from 'vue'
+import { flushPromises } from '@vue/test-utils'
+import { useWidgetStorage } from '../composables/useWidgetStorage'
+import { collectBackupData, restoreBackupData } from '../utils/backupSync'
+import {
+  collectWidgetIndexedDbData,
+  getWidgetIndexedDbValue,
+  restoreWidgetIndexedDbData,
+  setWidgetIndexedDbValue,
+} from '../utils/widgetIndexedDb'
+
+describe('real IndexedDB storage path', () => {
+  it('hydrates and persists deep widget edits using IndexedDB transactions', async () => {
+    const key = 'itab-idb-widget'
+    await setWidgetIndexedDbValue(key, [{ content: 'saved' }])
+    const scope = effectScope()
+    try {
+      const data = scope.run(() => useWidgetStorage(key, [{ content: 'default' }], { driver: 'indexedDB' }))!
+      await vi.waitFor(() => expect(data.value[0]?.content).toBe('saved'))
+      data.value[0]!.content = 'edited'
+      await flushPromises()
+      await vi.waitFor(async () => {
+        expect(await getWidgetIndexedDbValue(key)).toEqual([{ content: 'edited' }])
+      })
+    } finally {
+      scope.stop()
+    }
+  })
+
+  it('round trips app data through backup collection and restore, excluding unrelated keys', async () => {
+    await setWidgetIndexedDbValue('itab-idb-backup', [{ content: 'backup note' }])
+    await setWidgetIndexedDbValue('unrelated-key', 'private')
+    const backup = await collectBackupData()
+    expect(backup.indexedDB['itab-idb-backup']).toEqual([{ content: 'backup note' }])
+    expect(backup.indexedDB).not.toHaveProperty('unrelated-key')
+    await setWidgetIndexedDbValue('itab-idb-backup', [])
+    await restoreBackupData(backup)
+    expect(await getWidgetIndexedDbValue('itab-idb-backup')).toEqual([{ content: 'backup note' }])
+  })
+
+  it('rejects restoration when IndexedDB is unavailable instead of silently skipping data', async () => {
+    vi.stubGlobal('indexedDB', undefined)
+    try {
+      await expect(restoreWidgetIndexedDbData({ 'itab-notes': [] })).rejects.toThrow('无法恢复小组件数据')
+      await expect(restoreWidgetIndexedDbData({})).resolves.toBeUndefined()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('restores all values atomically when a value cannot be cloned', async () => {
+    await setWidgetIndexedDbValue('itab-idb-atomic', 'before')
+    await expect(restoreWidgetIndexedDbData({
+      'itab-idb-atomic': 'after',
+      'itab-idb-invalid': () => undefined,
+    })).rejects.toThrow()
+    expect((await collectWidgetIndexedDbData())['itab-idb-atomic']).toBe('before')
+  })
+})

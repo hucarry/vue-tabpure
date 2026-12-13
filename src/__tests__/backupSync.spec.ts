@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { packBackupContainer } from '../utils/backupCrypto'
 import {
   collectBackupData,
@@ -19,6 +19,11 @@ vi.mock('../utils/widgetIndexedDb', () => ({
 }))
 
 describe('backupSync', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
   beforeEach(() => {
     localStorage.clear()
     indexedDbMocks.collect.mockReset().mockResolvedValue({})
@@ -130,6 +135,42 @@ describe('backupSync', () => {
       'itab-settings': '{"showSearch":true}',
       'itab-sync-meta:itab-settings': { updatedAt: expect.any(Number) },
     })
+  })
+
+  it('rejects localStorage write failures instead of reporting a successful restore', async () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Storage full', 'QuotaExceededError')
+    })
+    await expect(restoreBackupData({
+      version: 2,
+      localStorage: { 'itab-settings': '{}' },
+      indexedDB: { 'itab-notes': [] },
+    })).rejects.toThrow('备份恢复未完成。无法写入本地存储：itab-settings')
+    expect(indexedDbMocks.restore).not.toHaveBeenCalled()
+  })
+
+  it('reports partial restore when a later localStorage write fails', async () => {
+    const original = Storage.prototype.setItem
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+      if (key === 'itab-layout') throw new Error('Storage full')
+      original.call(this, key, value)
+    })
+    await expect(restoreBackupData({
+      version: 2,
+      localStorage: { 'itab-settings': '{}', 'itab-layout': '[]' },
+      indexedDB: {},
+    })).rejects.toThrow('部分数据已写入')
+    expect(localStorage.getItem('itab-settings')).toBe('{}')
+    expect(indexedDbMocks.restore).not.toHaveBeenCalled()
+  })
+
+  it('propagates IndexedDB failures and reports already restored local data', async () => {
+    indexedDbMocks.restore.mockRejectedValue(new Error('Database unavailable'))
+    await expect(restoreBackupData({
+      version: 2,
+      localStorage: { 'itab-settings': '{}' },
+      indexedDB: { 'itab-notes': [] },
+    })).rejects.toThrow('备份恢复未完成。部分数据已写入，请排除问题后重新恢复。Database unavailable')
   })
 
   it('imports encrypted .itablink backup files', async () => {

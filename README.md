@@ -4,14 +4,14 @@
 
 **完全免费、无广告、无内购的现代浏览器新标签页扩展（Manifest V3）**
 
-支持自由拖拽网格布局、23 款内置小组件（含壁纸库）、多标签工作区、个性化壁纸与 WebDAV 加密云备份，为 Microsoft Edge 与 Chromium 内核浏览器打造。
+支持自由拖拽网格布局、23 个小组件模块（当前发布 3 个，含壁纸库）、多标签工作区、个性化壁纸与 WebDAV 手动云备份，为 Microsoft Edge 与 Chromium 内核浏览器打造。
 
 [![Vue](https://img.shields.io/badge/Vue-3.5-4FC08D?style=flat-square&logo=vuedotjs&logoColor=white)](https://vuejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-8.0-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.1-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-0078D7?style=flat-square&logo=microsoftedge&logoColor=white)](public/manifest.json)
-[![Vitest](https://img.shields.io/badge/Tests-49_files_passed-6E9F18?style=flat-square&logo=vitest&logoColor=white)](vitest.config.ts)
+[![Vitest](https://img.shields.io/badge/Tests-Vitest-6E9F18?style=flat-square&logo=vitest&logoColor=white)](vitest.config.ts)
 
 [快速开始](#-快速开始) · [小组件一览](#-内置小组件) · [文档中心](docs/README.md) · [常见问题](docs/FAQ.md) · [提交反馈](https://github.com/hucarry/vue-tabpure/issues)
 
@@ -22,17 +22,17 @@
 ## ✨ 核心特性
 
 - **自由网格布局**：基于 `grid-layout-plus` 实现图标与小组件拖拽排布，支持 `1x1` / `1x2` / `2x1` / `2x2` / `2x4` 多尺寸自适应。
-- **22 款内置小组件**：覆盖天气、日历、番茄钟、待办、倒计时与纪念日、翻译、换算、行情、网速诊断、白噪音与答案之书等高频场景。
+- **23 个小组件模块，当前发布 3 个**：万年历、下班倒计时与壁纸库；其他组件仍在开发中。
 - **多标签工作区**：侧边栏支持自定义分类标签、快捷键与滚轮切换，工作与生活互不干扰。
 - **外观与壁纸定制**：支持浅色 / 深色 / 跟随系统主题、在线壁纸切换、本地壁纸与遮罩透明度调节。
-- **本地优先 + 可选云同步**：默认通过 `localStorage` 与 IndexedDB 离线持久化，支持 `.itablink` 加密备份导入导出及 WebDAV（坚果云等）手动/自动云同步。
+- **本地优先 + 手动云备份**：默认通过 `localStorage` 与 IndexedDB 离线持久化，支持 `.itablink` 备份导入导出（可选口令加密）及 WebDAV（坚果云等）手动上传和恢复；当前没有自动同步或冲突合并。
 - **工程化与扩展性**：内置 `create-widget` 脚手架、小组件懒加载（`LazyWidgetHost`）与完善的单测保障。
 
 ---
 
 ## 🧩 内置小组件
 
-项目内置 **22** 个独立懒加载小组件，按使用场景分类如下：
+源码注册了 **23** 个独立懒加载小组件；目前仅 **万年历（calendar）、下班倒计时（offwork）、壁纸库（wallpaper）** 标记为 `published`。其余 **20** 个为 `unreleased`，添加面板禁用添加，部分在线能力仍使用演示数据。下表为源码目录清单，不代表全部功能均已发布。
 
 | 类别 | 小组件 | 说明 |
 | :--- | :--- | :--- |
@@ -40,6 +40,7 @@
 | **工具与查询** | `translator` 在线翻译 · `converter` 换算器 · `bookmarks` 书签管理 · `clipboard` 剪贴板 · `netspeed` 网速及网络诊断 · `ip` IP 地址 | 常用效率工具与网络状态检测 |
 | **资讯与行情** | `weather` 天气预报 · `hotlist` 热搜榜单 · `gold` 今日金价 · `finance` 股市基金 | 实时天气、热榜与行情数据展示 |
 | **休闲与灵感** | `music` 音乐播放器 · `soundscape` 白噪音空间 · `woodenfish` 电子木鱼 · `answerbook` 答案之书 · `quote` 每日一言 · `poem` 今日诗词 | 沉浸白噪音、解压互动与每日文案 |
+| **外观** | `wallpaper` 壁纸库 | 壁纸浏览与切换 |
 
 ---
 
@@ -87,7 +88,7 @@ npm run build
 | **样式方案** | Tailwind CSS 4.1 | `@tailwindcss/postcss` 按需样式生成 |
 | **布局与工具** | `grid-layout-plus` · `@vueuse/core` · `idb-keyval` | 网格拖拽、组合式工具与本地持久化 |
 | **测试框架** | Vitest 4 + `@vue/test-utils` | 单元测试与组件交互测试 |
-| **云端同步** | WebDAV + `.itablink`（可选） | 支持坚果云等 WebDAV 网盘同步，内置 gzip + AES-GCM 加密备份容器 |
+| **云端备份** | WebDAV + `.itablink`（可选） | 手动上传至 WebDAV 网盘及恢复，内置 gzip 与可选 AES-GCM 加密 |
 
 ---
 
@@ -123,7 +124,7 @@ vue-tabpure/
 │   ├── styles/             # 全局样式
 │   ├── types/              # TypeScript 类型定义
 │   ├── utils/              # 工具函数
-│   ├── widgets/            # 22 个独立小组件模块
+│   ├── widgets/            # 23 个小组件模块（3 个已发布）
 │   └── __tests__/          # Vitest 单元测试
 ├── vite.config.ts          # Vite 与扩展构建配置
 └── package.json            # 依赖与脚本定义
@@ -146,9 +147,11 @@ vue-tabpure/
 
 ---
 
-## 🔐 云同步与环境变量
+## 🔐 云备份与环境变量
 
-项目采用纯本地存储与 WebDAV 网盘同步，**无需配置任何服务端环境变量即可开箱即用**。如需开启云同步，可在「设置 → 备份恢复」中配置 WebDAV 地址、账号与可选加密口令（`.itablink` 容器支持 gzip 压缩与 PBKDF2-SHA256 + AES-GCM 加密）。
+项目采用本地存储与手动 WebDAV 备份，**无需配置任何服务端环境变量即可开箱即用**。如需云备份，可在「设置 → 备份恢复」中配置 WebDAV 地址、账号与可选加密口令（`.itablink` 容器支持 gzip 压缩与 PBKDF2-SHA256 + AES-GCM 加密）。
+
+备份包含应用 localStorage 与小组件 IndexedDB 数据，导出文件排除 WebDAV 账号配置。恢复覆盖同名键，不删除其他键；恢复前建议先导出当前数据。写入失败会明确提示恢复未完成，部分数据可能已经写入，请排除问题后重试。
 
 ---
 

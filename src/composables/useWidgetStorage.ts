@@ -1,5 +1,5 @@
 import { ref, watch, type Ref } from 'vue'
-import { watchDebounced } from '@vueuse/core'
+import { useDebounceFn } from '@vueuse/core'
 import { schemaRegistry } from '../utils/schemaRegistry'
 import { getStorageItem, setJsonStorage } from '../utils/storageAdapter'
 import {
@@ -25,8 +25,8 @@ export interface WidgetStorageOptions<T = unknown> {
   driver?: 'localStorage' | 'indexedDB'
 }
 
-let isIDBSupported = isWidgetIndexedDbSupported()
 const memoryStore = new Map<string, unknown>()
+const pendingWrites = new Map<string, Promise<void>>()
 
 /**
  * 响应式 Widget 存储 Hook，支持同步 localStorage 或异步 indexedDB，并支持安全降级机制
@@ -40,41 +40,85 @@ export function useWidgetStorage<T>(
   const migrateFn = (options?.migrate ?? schemaRegistry[baseKey]?.migrate) as
     | ((oldData: unknown) => T)
     | undefined
-  const processEnv = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env
-  const isTest = processEnv?.NODE_ENV === 'test'
-
-  // 判断当前驱动类型，若 IndexedDB 失败或在测试环境中未配置，降级回退
+  // 按当前实例判断支持情况，单个数据库操作失败不影响其他组件。
   let activeDriver = options?.driver || 'localStorage'
-  if (activeDriver === 'indexedDB' && (!isIDBSupported || isTest)) {
+  if (activeDriver === 'indexedDB' && !isWidgetIndexedDbSupported()) {
     activeDriver = 'localStorage'
   }
 
-  const isIDB = activeDriver === 'indexedDB'
+  const data = ref<T>(loadFromStorage(finalKey, defaultValue, migrateFn)) as Ref<T>
+  let hasLocalChanges = false
+  let isHydrating = false
 
-  // 1. 初始化状态
-  const data = ref<T>(
-    isIDB ? defaultValue : loadFromStorage(finalKey, defaultValue, migrateFn),
-  ) as Ref<T>
+  const save = () => {
+    // 在排队前拍摄快照，避免 Vue Proxy 克隆失败或后续编辑改变待写入值。
+    let snapshot: T
+    try {
+      snapshot = JSON.parse(JSON.stringify(data.value)) as T
+    } catch (error) {
+      logError(`Failed to serialize storage key "${finalKey}"`, error as Error)
+      return
+    }
+    memoryStore.set(finalKey, snapshot)
 
-  // 2. 如果是 IndexedDB，触发异步加载并附带 localStorage/Memory 容错读取
-  if (isIDB) {
+    if (activeDriver === 'localStorage' && !pendingWrites.has(finalKey)) {
+      saveToLocalStorage(finalKey, snapshot)
+      return
+    }
+
+    const write = (pendingWrites.get(finalKey) ?? Promise.resolve()).then(async () => {
+      if (activeDriver === 'indexedDB') {
+        try {
+          await setWidgetIndexedDbValue(finalKey, snapshot)
+          return
+        } catch (error) {
+          logWarn(`Failed to save to IndexedDB key "${finalKey}", falling back to localStorage`, {
+            error: String(error),
+          })
+          activeDriver = 'localStorage'
+        }
+      }
+      saveToLocalStorage(finalKey, snapshot)
+    })
+    pendingWrites.set(finalKey, write)
+    void write.finally(() => {
+      if (pendingWrites.get(finalKey) === write) pendingWrites.delete(finalKey)
+    })
+  }
+  const scheduleSave = options?.debounce && options.debounce > 0
+    ? useDebounceFn(save, options.debounce)
+    : save
+
+  // 同步记录深层编辑；即使防抖保存还未执行，异步读取也不能覆盖这些修改。
+  watch(data, () => {
+    if (isHydrating) return
+    hasLocalChanges = true
+    void scheduleSave()
+  }, { deep: true, flush: 'sync' })
+
+  if (activeDriver === 'indexedDB') {
     getWidgetIndexedDbValue<T>(finalKey)
       .then((val) => {
-        const rawValue = val !== undefined ? val : loadFromStorage(finalKey, defaultValue)
-        data.value = migrateFn ? migrateFn(rawValue) : rawValue
+        if (hasLocalChanges) return
+        if (val !== undefined) {
+          isHydrating = true
+          try {
+            data.value = migrateFn ? migrateFn(val) : val
+          } finally {
+            isHydrating = false
+          }
+        }
+        // 将旧 localStorage 数据或迁移后的数据持久化到 IndexedDB。
+        if (val === undefined || migrateFn) save()
       })
       .catch((err) => {
         logWarn(`IndexedDB read failed for key "${finalKey}", falling back to localStorage`, {
           error: String(err),
         })
-        isIDBSupported = false
-        const rawValue = loadFromStorage(finalKey, defaultValue)
-        data.value = migrateFn ? migrateFn(rawValue) : rawValue
+        activeDriver = 'localStorage'
+        if (hasLocalChanges) save()
       })
   }
-
-  // 3. 监听变化并自动保存
-  setupAutoSave(data, finalKey, { ...options, driver: activeDriver })
 
   return data
 }
@@ -115,51 +159,13 @@ function loadFromStorage<T>(key: string, defaultValue: T, migrateFn?: (oldData: 
 }
 
 /**
- * 设置自动保存监听器
- */
-function setupAutoSave<T>(data: Ref<T>, key: string, options?: WidgetStorageOptions<T>): void {
-  const saveAction = (newValue: T) => {
-    saveData(key, newValue, options?.driver)
-  }
-
-  if (options?.debounce && options.debounce > 0) {
-    watchDebounced(data, saveAction, { deep: true, debounce: options.debounce })
-  } else {
-    watch(data, saveAction, { deep: true })
-  }
-}
-
-/**
- * 保存数据到指定存储介质，具备自动降级策略
- */
-function saveData(key: string, value: unknown, driver?: 'localStorage' | 'indexedDB'): void {
-  const processEnv = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env
-  const isTest = processEnv?.NODE_ENV === 'test'
-
-  // 更新内存缓存，保持数据最新
-  memoryStore.set(key, value)
-
-  if (driver === 'indexedDB' && !isTest && isIDBSupported) {
-    // 使用深拷贝断开 Vue Proxy 的关联，防止 structuredClone 克隆异常
-    const pureVal = JSON.parse(JSON.stringify(value))
-    setWidgetIndexedDbValue(key, pureVal).catch((e) => {
-      logWarn(`Failed to save to IndexedDB key "${key}", falling back to localStorage`, {
-        error: String(e),
-      })
-      isIDBSupported = false
-      saveToLocalStorage(key, value)
-    })
-  } else {
-    saveToLocalStorage(key, value)
-  }
-}
-
-/**
  * 保存到 localStorage 的安全包装器（异常捕获）
  */
 function saveToLocalStorage(key: string, value: unknown): void {
   try {
-    setJsonStorage(key, value)
+    if (!setJsonStorage(key, value)) {
+      throw new Error('localStorage write failed')
+    }
   } catch (e) {
     logError(
       `Failed to save to localStorage key "${key}" (Memory fallback active)`,

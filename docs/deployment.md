@@ -52,7 +52,6 @@ dist/
 │   ├── vendor-vue-{hash}.js   # Vue + Pinia
 │   ├── vendor-grid-{hash}.js  # grid-layout-plus
 │   ├── vendor-icons-{hash}.js # Material Icons
-│   └── vendor-supabase-{hash}.js # Supabase
 ├── index.html
 ├── manifest.json
 └── favicon.ico
@@ -196,7 +195,7 @@ cd dist && zip -r "../iTabLink-v${VERSION}.zip" . && cd ..
 ### 注意事项
 
 1. **权限说明**: 在描述中明确说明需要的权限及其用途
-2. **隐私政策**: 如果使用 Supabase 或收集用户数据，必须提供隐私政策
+2. **隐私政策**: 应提供隐私政策，说明本地存储、第三方请求与用户手动 WebDAV 备份的数据处理方式
 3. **截图质量**: 使用高质量截图展示主要功能
 4. **更新策略**: 重大更新需重新审核，小修订通常自动通过
 
@@ -397,30 +396,7 @@ deploy:
 
 ## 环境变量管理
 
-### 开发环境
-
-创建 `.env.local`（不提交到 git）：
-
-```bash
-VITE_SUPABASE_URL=https://xxx.supabase.co
-VITE_SUPABASE_ANON_KEY=your_anon_key
-```
-
-### 生产环境
-
-在 CI/CD 系统中配置环境变量：
-
-**GitHub Actions**:
-```yaml
-- name: Build
-  run: npm run build
-  env:
-    VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-    VITE_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-```
-
-**GitLab CI/CD**:
-在 `Settings > CI/CD > Variables` 中添加变量。
+当前构建无需后端环境变量或 Supabase 密钥。WebDAV 地址、账号与可选加密口令由用户在「设置 → 备份恢复」配置，不应注入构建产物。备份仅由用户手动上传或恢复。
 
 ## 发布检查清单
 

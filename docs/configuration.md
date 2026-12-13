@@ -12,51 +12,13 @@
 
 ## 环境变量
 
-### Supabase 配置
+### WebDAV 手动备份
 
-项目支持可选的 Supabase 云端同步功能。如果不配置，所有数据将存储在浏览器本地。
+项目无需服务端环境变量。打开「设置 → 备份恢复」，填写 WebDAV 地址、账号、应用密码、远程路径与可选加密口令，测试连接后手动上传或恢复。默认支持坚果云 https://dav.jianguoyun.com/dav/；其他域名按需请求浏览器访问权限。
 
-#### 配置步骤
+当前没有自动同步或冲突合并。支持本地 `.itablink` 文件导入导出，包含 localStorage 与小组件 IndexedDB 数据；WebDAV 账号配置不进入导出文件。未设置口令的容器只压缩，设置口令后使用 PBKDF2-SHA256 + AES-GCM 加密。
 
-1. 复制环境变量模板：
-
-```bash
-cp .env.example .env
-```
-
-2. 编辑 `.env` 文件：
-
-```bash
-# Supabase 配置
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-key-here
-```
-
-#### 获取 Supabase 凭据
-
-1. 访问 [Supabase](https://supabase.com/)
-2. 创建新项目或使用现有项目
-3. 进入项目设置 → API
-4. 复制以下信息：
-   - **URL**: 项目 URL
-   - **anon public**: 匿名密钥（公开安全）
-
-#### 安全说明
-
-- ✅ `VITE_SUPABASE_ANON_KEY` 是公开的匿名密钥，可以安全地打包到扩展中
-- ❌ 不要使用 `service_role` 密钥，它会绕过所有安全规则
-- 🔒 通过 Supabase 的行级安全策略 (RLS) 保护数据
-
-#### 环境变量使用
-
-```typescript
-// src/lib/supabase.ts
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
-
-// 检查是否配置
-export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey)
-```
+恢复覆盖同名键，不删除其他键。恢复前建议导出当前数据；写入失败会提示恢复未完成，可能需要处理存储空间或权限问题后重试。旧的 Supabase 环境变量不再被使用。
 
 ### 开发环境变量
 
@@ -93,7 +55,7 @@ VITE_DEBUG=true
     "declarativeNetRequest"
   ],
   "host_permissions": [
-    "https://*.supabase.co/*",
+    "https://dav.jianguoyun.com/*",
     "https://faviconsnap.com/*",
     "https://icons.duckduckgo.com/*",
     "https://favicon.duckduckgo.com/*",
@@ -119,7 +81,7 @@ VITE_DEBUG=true
 | `version` | 扩展版本号（构建时自动与 `package.json` 同步） | `"0.1.0"` |
 | `chrome_url_overrides.newtab` | 覆盖新标签页 | `"index.html"` |
 | `permissions` | 所需最小权限 | `["declarativeNetRequest"]` |
-| `host_permissions` | 允许访问的 HTTPS 域名 | `["https://*.supabase.co/*"]` |
+| `host_permissions` | 允许访问的 HTTPS 域名 | `["https://dav.jianguoyun.com/*"]` |
 
 #### 权限说明
 
@@ -213,10 +175,6 @@ build: {
         // Material Icons
         if (id.includes('@fontsource')) {
           return 'vendor-icons'
-        }
-        // Supabase
-        if (id.includes('@supabase')) {
-          return 'vendor-supabase'
         }
       }
     }
@@ -608,7 +566,7 @@ npm run type-check -- --force
 ## 进阶配置
 
 - [性能优化配置](performance.md)
-- [Supabase 集成](supabase-integration.md)
+- [WebDAV 手动备份](#webdav-手动备份)
 - [自定义主题](custom-themes.md)
 
 ---
