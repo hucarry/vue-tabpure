@@ -47,3 +47,40 @@ it('merges settings by field', async () => {
     sidebarPosition: 'right',
   })
 })
+
+it('re-reads changes made while waiting for the browser lock', async () => {
+  const { drainWrites } = await import('../utils/storageCoordinator')
+  const { vi } = await import('vitest')
+  const queue: Array<() => void> = []
+  Object.defineProperty(navigator, 'locks', {
+    configurable: true,
+    value: {
+      request: vi.fn(
+        (_key, run) =>
+          new Promise<void>((resolve) =>
+            queue.push(() => {
+              run()
+              resolve()
+            }),
+          ),
+      ),
+    },
+  })
+  try {
+    const a = useLinkStore(createPinia()),
+      b = useLinkStore(createPinia())
+    a.addLinkToTab('office', site('one'))
+    b.addLinkToTab('office', site('two'))
+    await nextTick()
+    a.addLinkToTab('office', site('three'))
+    await nextTick()
+    expect(queue).toHaveLength(2)
+    queue.forEach((run) => run())
+    await drainWrites()
+    expect(loadLinksByTab().office.map((x) => x.label)).toEqual(
+      expect.arrayContaining(['one', 'two', 'three']),
+    )
+  } finally {
+    Reflect.deleteProperty(navigator, 'locks')
+  }
+})

@@ -1,15 +1,19 @@
 import { shallowReactive } from 'vue'
 
 // Only the latest unsaved snapshot per key is retried. Backup restores handle their own errors.
-const pendingWrites = shallowReactive(new Map<string, string>())
+const pendingWrites = shallowReactive(new Map<string, string | (() => void)>())
 export function hasPendingWrite(key: string) {
   return pendingWrites.has(key)
 }
 export function hasUnsavedChanges() {
   return pendingWrites.size > 0
 }
+export function deferWrite(key: string, retry: () => void) {
+  pendingWrites.set(key, retry)
+}
 export function retrySaving() {
-  for (const [key, value] of [...pendingWrites]) setStorageItem(key, value, true)
+  for (const [key, value] of [...pendingWrites])
+    typeof value === 'function' ? value() : setStorageItem(key, value, true)
 }
 
 export type StorageFallback<T> = T | (() => T)

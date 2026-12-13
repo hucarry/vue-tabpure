@@ -1,25 +1,21 @@
+import { persistShared } from '../utils/storageCoordinator'
 import { discardUnusedImages, referencedImages } from '../utils/iconImages'
 import { defineStore } from 'pinia'
-import { ref, watch } from 'vue'
+import { ref } from 'vue'
 import type { TabId } from '../types/itab'
-import { loadLinksByTab, saveLinksByTab } from '../utils/linkStorage'
+import { loadLinksByTab, linksStorageKey } from '../utils/linkStorage'
 import { createUniqueId } from '../utils/id'
 
 export const useLinkStore = defineStore('itab-links', () => {
   const linksByTab = ref(loadLinksByTab())
 
   let savedImages = referencedImages(linksByTab.value)
-  watch(
-    linksByTab,
-    (newVal) => {
-      if (!saveLinksByTab(newVal)) return
-      const current = referencedImages(newVal)
-      const removed = [...savedImages].filter((key) => !current.has(key))
-      savedImages = current
-      if (removed.length) void discardUnusedImages(removed).catch(() => undefined)
-    },
-    { deep: true },
-  )
+  persistShared(linksStorageKey, linksByTab, loadLinksByTab, (newVal) => {
+    const current = referencedImages(newVal)
+    const removed = [...savedImages].filter((key) => !current.has(key))
+    savedImages = current
+    if (removed.length) void discardUnusedImages(removed).catch(() => undefined)
+  })
 
   function updateLinkInTab(
     tabId: TabId,

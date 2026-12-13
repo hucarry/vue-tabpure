@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { hasQueuedWrites } from './utils/storageCoordinator'
 import { useEventListener } from '@vueuse/core'
 import { hasUnsavedChanges, retrySaving } from './utils/storageAdapter'
 import ClockSearch from './components/itab/ClockSearch.vue'
@@ -35,7 +36,7 @@ const hasLoadedSettingsModal = shallowRef(false)
 
 const itabStore = useItabStore()
 useEventListener(window, 'beforeunload', (event) => {
-  if (!hasUnsavedChanges()) return
+  if (!hasUnsavedChanges() && !hasQueuedWrites()) return
   event.preventDefault()
   event.returnValue = true
 })

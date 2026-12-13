@@ -6,7 +6,6 @@ import { useLinkStore } from './links'
 import { useLayoutStore } from './layout'
 import type { AppLink, TabId, WidgetId } from '../types/itab'
 import { navItems } from '../data/itab'
-import { saveWidgetsByTab } from '../utils/widgetStorage'
 import { createUniqueId } from '../utils/id'
 import type { Layout } from 'grid-layout-plus'
 
@@ -127,7 +126,6 @@ export const useItabStore = defineStore('itab', () => {
       activeTab.value = '' as TabId
       linkStore.linksByTab = {} as Record<TabId, AppLink[]>
       widgetsByTab.value = {} as Record<TabId, WidgetId[]>
-      saveWidgetsByTab(widgetsByTab.value)
       layouts.value = {} as Record<TabId, Layout>
     },
     resetSelectedTabs(tabIds: TabId[], actions: Record<TabId, 'clear' | 'delete'>) {
@@ -163,7 +161,6 @@ export const useItabStore = defineStore('itab', () => {
         ]
         widgetsByTab.value[tabId] = []
       })
-      saveWidgetsByTab(widgetsByTab.value)
 
       allResetTabs.forEach((tabId) => {
         if (tabId.startsWith('custom:') && !sidebarNavItems.value.some((n) => n.id === tabId)) {

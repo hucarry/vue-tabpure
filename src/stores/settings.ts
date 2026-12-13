@@ -1,12 +1,8 @@
+import { persistShared } from '../utils/storageCoordinator'
 import { defineStore } from 'pinia'
-import { ref, watch } from 'vue'
+import { ref } from 'vue'
 import type { ItabSettings } from '../types/itab'
-import {
-  getJsonStorage,
-  getStorageItem,
-  setJsonStorage,
-  setStorageItem,
-} from '../utils/storageAdapter'
+import { getJsonStorage, getStorageItem, setStorageItem } from '../utils/storageAdapter'
 
 export const useSettingsStore = defineStore('itab-settings', () => {
   const settingsStorageKey = 'itab-settings'
@@ -202,13 +198,7 @@ export const useSettingsStore = defineStore('itab-settings', () => {
 
   const settings = ref<ItabSettings>(loadSettings())
 
-  watch(
-    settings,
-    (newVal) => {
-      setJsonStorage(settingsStorageKey, newVal)
-    },
-    { deep: true },
-  )
+  persistShared(settingsStorageKey, settings, loadSettings)
 
   function resetSettings() {
     settings.value = cloneDefaultSettings()

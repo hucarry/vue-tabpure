@@ -1,3 +1,4 @@
+import { persistShared } from '../utils/storageCoordinator'
 import { defineStore, storeToRefs } from 'pinia'
 import { ref, watch } from 'vue'
 import type { Layout } from 'grid-layout-plus'
@@ -5,7 +6,7 @@ import type { AppLink, LayoutSize, TabId, WidgetId } from '../types/itab'
 import { layoutSizeMap } from '../constants/itab'
 import { compactLayoutFlow, generateLayout } from '../utils/layout'
 import { saveLayoutsByTab } from '../utils/layoutStorage'
-import { loadWidgetsByTab, saveWidgetsByTab } from '../utils/widgetStorage'
+import { loadWidgetsByTab, widgetsStorageKey } from '../utils/widgetStorage'
 import { getJsonStorage, setJsonStorage } from '../utils/storageAdapter'
 import { createUniqueId } from '../utils/id'
 import { getWidgetLayoutDefinition } from '../widgets/registry'
@@ -40,6 +41,7 @@ export const useLayoutStore = defineStore('itab-layout', () => {
   const isEditingHomepage = ref(false)
   const widgetsByTab = ref<Record<TabId, WidgetId[]>>(loadWidgetsByTab())
 
+  const saveWidgets = persistShared(widgetsStorageKey, widgetsByTab, loadWidgetsByTab)
   // Removing a personal widget unmounts it. Reusing its original id restores its data.
   const archiveKey = 'itab-removed-organizers'
   const archived = getJsonStorage<unknown>(archiveKey, [])
@@ -51,6 +53,7 @@ export const useLayoutStore = defineStore('itab-layout', () => {
       ? archived.filter(isOrganizer).filter((id) => !activeOrganizers().includes(id))
       : [],
   )
+  persistShared(archiveKey, removedWidgets, () => getJsonStorage<WidgetId[]>(archiveKey, []))
   watch(activeOrganizers, (active, previous) => {
     const detached = previous.filter((id) => !active.includes(id))
     const remaining = [...new Set([...detached, ...removedWidgets.value])].filter(
@@ -58,7 +61,6 @@ export const useLayoutStore = defineStore('itab-layout', () => {
     )
     if (JSON.stringify(remaining) === JSON.stringify(removedWidgets.value)) return
     removedWidgets.value = remaining
-    setJsonStorage(archiveKey, remaining)
   })
 
   const defaultLayouts = {
@@ -162,6 +164,20 @@ export const useLayoutStore = defineStore('itab-layout', () => {
 
   const currentCols = ref<LayoutBreakpoint>(12)
 
+  persistShared(
+    responsiveLayoutsStorageKey,
+    responsiveLayouts,
+    () => loadResponsiveLayouts(defaultLayouts),
+    (value, external) => {
+      if (external)
+        for (const id of Object.keys(value) as TabId[]) {
+          const items = value[id]![currentCols.value]
+          if (JSON.stringify(layouts.value[id]) !== JSON.stringify(items))
+            layouts.value[id] = cloneLayout(items)
+        }
+      saveLayoutsByTab(layouts.value)
+    },
+  )
   // 声明式深度监听：统一布局变化自动持久化并实时同步到隔离缓存中
   watch(
     layouts,
@@ -175,11 +191,6 @@ export const useLayoutStore = defineStore('itab-layout', () => {
           tabLayouts[col] = currentLayout.map((item) => ({ ...item }))
         }
       })
-
-      // 1. 写入专用的响应式多分辨率隔离独立数据
-      setJsonStorage(responsiveLayoutsStorageKey, responsiveLayouts.value)
-      // 保留旧版备份兼容格式。
-      saveLayoutsByTab(newLayouts)
     },
     { deep: true },
   )
@@ -258,7 +269,7 @@ export const useLayoutStore = defineStore('itab-layout', () => {
   function removeItem(tabId: TabId, itemId: string) {
     if (itemId.startsWith('component:')) {
       widgetsByTab.value[tabId] = (widgetsByTab.value[tabId] ?? []).filter((id) => id !== itemId)
-      saveWidgetsByTab(widgetsByTab.value)
+      saveWidgets()
     }
     repackLayout(tabId)
     layouts.value[tabId] = compactLayoutFlow(layouts.value[tabId] ?? [], currentCols.value)
@@ -270,7 +281,7 @@ export const useLayoutStore = defineStore('itab-layout', () => {
         ? widgetId
         : `${widgetId}#${createUniqueId('instance')}`
     widgetsByTab.value[tabId] = [...(widgetsByTab.value[tabId] ?? []), instanceId]
-    saveWidgetsByTab(widgetsByTab.value)
+    saveWidgets()
     repackLayout(tabId)
   }
 
@@ -278,12 +289,12 @@ export const useLayoutStore = defineStore('itab-layout', () => {
     delete layouts.value[tabId]
     delete responsiveLayouts.value[tabId]
     delete widgetsByTab.value[tabId]
-    saveWidgetsByTab(widgetsByTab.value)
+    saveWidgets()
   }
 
   function initializeCustomTab(tabId: TabId, initialLinks: AppLink[]) {
     widgetsByTab.value[tabId] = []
-    saveWidgetsByTab(widgetsByTab.value)
+    saveWidgets()
 
     layouts.value[tabId] = generateLayout(initialLinks, currentCols.value)
 
@@ -303,7 +314,7 @@ export const useLayoutStore = defineStore('itab-layout', () => {
       cleanedWidgets[tabId] = []
     })
     widgetsByTab.value = cleanedWidgets
-    saveWidgetsByTab(cleanedWidgets)
+    saveWidgets()
 
     // 2. Reset layouts and responsiveLayouts
     const cleanedLayouts = {} as Record<TabId, Layout>

@@ -1,8 +1,9 @@
+import { persistShared } from '../utils/storageCoordinator'
 import { defineStore } from 'pinia'
-import { ref, watch } from 'vue'
+import { ref } from 'vue'
 import type { NavItem, TabId } from '../types/itab'
 import { navItems } from '../data/itab'
-import { getJsonStorage, setJsonStorage } from '../utils/storageAdapter'
+import { getJsonStorage } from '../utils/storageAdapter'
 
 export const useSidebarStore = defineStore('itab-sidebar', () => {
   const sidebarNavStorageKey = 'itab-sidebar-nav-items'
@@ -40,17 +41,10 @@ export const useSidebarStore = defineStore('itab-sidebar', () => {
 
   const sidebarNavItems = ref<NavItem[]>(loadSidebarNavItems())
 
-  function saveSidebarNavItems() {
-    setJsonStorage(sidebarNavStorageKey, sidebarNavItems.value)
-  }
-
-  // 声明式自动持久化
-  watch(
+  const saveSidebarNavItems = persistShared(
+    sidebarNavStorageKey,
     sidebarNavItems,
-    () => {
-      saveSidebarNavItems()
-    },
-    { deep: true },
+    loadSidebarNavItems,
   )
 
   function updateSidebarNavItem(tabId: TabId, fields: { icon: string; label: string }) {
