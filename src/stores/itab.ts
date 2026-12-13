@@ -20,7 +20,8 @@ export const useItabStore = defineStore('itab', () => {
   const { settings } = storeToRefs(settingsStore)
   const { sidebarNavItems } = storeToRefs(sidebarStore)
   const { linksByTab } = storeToRefs(linkStore)
-  const { activeTab, isEditingHomepage, widgetsByTab, layouts } = storeToRefs(layoutStore)
+  const { activeTab, isEditingHomepage, widgetsByTab, layouts, removedWidgets } =
+    storeToRefs(layoutStore)
 
   return {
     // 原始响应式 Refs 导出
@@ -29,6 +30,7 @@ export const useItabStore = defineStore('itab', () => {
     linksByTab,
     activeTab,
     isEditingHomepage,
+    removedWidgets,
     widgetsByTab,
     layouts,
 

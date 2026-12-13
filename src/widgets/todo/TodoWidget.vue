@@ -1,504 +1,229 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import type { LayoutSize } from '../../types/itab'
+import { computed, ref } from 'vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
-import WidgetLayout from '../../components/itab/WidgetLayout.vue'
-import WidgetCardHeader from '../../components/itab/WidgetCardHeader.vue'
-import WidgetEmpty from '../../components/itab/WidgetEmpty.vue'
-import { useWidgetStorage } from '../../composables/useWidgetStorage'
+import type { LayoutSize } from '../../types/itab'
+import { useTodoEngine, matches } from './composables/useTodoEngine'
 import TodoManager from './components/TodoManager.vue'
-import { createUniqueId } from '../../utils/id'
-
-const props = defineProps<{
-  layoutSize: LayoutSize
-  widgetId?: string
-}>()
-
-const title = '待办事项'
-
-interface TodoItem {
-  id: string
-  text: string
-  completed: boolean
-  priority: 'high' | 'medium' | 'low'
-  createdAt: number
+const props = defineProps<{ layoutSize: LayoutSize; widgetId?: string; preview?: boolean }>()
+const engine = useTodoEngine(props.widgetId, props.preview)
+const { pending, doneToday, today, now, save, toggle } = engine
+const open = ref(false)
+const draft = ref('')
+const large = computed(() => ['2x2', '2x4'].includes(props.layoutSize))
+const visible = computed(() =>
+  props.layoutSize === '2x2'
+    ? [...pending.value]
+        .sort(
+          (a, b) => Number(matches(b, 'today', now.value)) - Number(matches(a, 'today', now.value)),
+        )
+        .slice(0, 3)
+    : pending.value,
+)
+function add() {
+  if (save(draft.value)) draft.value = ''
 }
-
-const defaultTodos: TodoItem[] = [
-  {
-    id: '1',
-    text: '完成 Vue 3 项目重构',
-    completed: false,
-    priority: 'high',
-    createdAt: Date.now() - 3600000,
-  },
-  {
-    id: '2',
-    text: '准备明天的周会 PPT',
-    completed: false,
-    priority: 'medium',
-    createdAt: Date.now() - 1800000,
-  },
-  {
-    id: '3',
-    text: '给阳台的花浇水',
-    completed: true,
-    priority: 'low',
-    createdAt: Date.now() - 7200000,
-  },
-  { id: '4', text: '买两瓶牛奶', completed: false, priority: 'low', createdAt: Date.now() },
-]
-
-const storageKey = 'itab-todo-list'
-const todos = useWidgetStorage<TodoItem[]>(storageKey, defaultTodos, {
-  widgetId: props.widgetId,
-  debounce: 300,
-})
-
-const pendingTodos = computed(() => todos.value.filter((t) => !t.completed))
-const completedTodos = computed(() => todos.value.filter((t) => t.completed))
-
-const totalPending = computed(() => pendingTodos.value.length)
-
-// Add & Toggle Todo (for inline layouts)
-const newTodoText = ref('')
-const newPriority = ref<'high' | 'medium' | 'low'>('medium')
-
-function addTodo() {
-  if (!newTodoText.value.trim()) return
-  const item: TodoItem = {
-    id: createUniqueId('todo'),
-    text: newTodoText.value.trim(),
-    completed: false,
-    priority: newPriority.value,
-    createdAt: Date.now(),
-  }
-  todos.value.unshift(item)
-  newTodoText.value = ''
+function show() {
+  if (!props.preview) open.value = true
 }
-
-function toggleTodo(id: string) {
-  todos.value = todos.value.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t))
-}
-
-function deleteTodo(id: string) {
-  todos.value = todos.value.filter((t) => t.id !== id)
-}
-
-function clearCompleted() {
-  todos.value = todos.value.filter((t) => !t.completed)
-}
-
-// 控制详情面板
-const showDetail = ref(false)
 </script>
-
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="title" @dblclick="showDetail = true">
-    <article class="todo-widget">
-      <WidgetLayout :layout-size="layoutSize">
-        <!-- 1x1 极小尺寸 -->
-        <template #1x1>
-          <span class="todo-count">{{ totalPending }}</span>
-          <span class="todo-unit">待办事项</span>
-        </template>
-
-        <!-- 1x2 扁长尺寸 -->
-        <template #1x2>
-          <div v-if="pendingTodos.length > 0" class="todo-row-1x2">
-            <button class="checkbox-btn" @click.stop="toggleTodo(pendingTodos[0]!.id)">
-              <span class="material-symbols-outlined">radio_button_unchecked</span>
-            </button>
-            <span class="todo-text-1x2" :class="pendingTodos[0]!.priority">{{
-              pendingTodos[0]!.text
-            }}</span>
-          </div>
-          <WidgetEmpty v-else>🎉 今日事已毕！</WidgetEmpty>
-        </template>
-
-        <!-- 2x1 窄高尺寸 -->
-        <template #2x1>
-          <div class="todo-header-mini">
-            <span>待办 ({{ totalPending }})</span>
-          </div>
-          <div class="todo-list-mini">
-            <div
-              v-for="item in pendingTodos.slice(0, 3)"
-              :key="item.id"
-              class="todo-item-mini"
-              @click.stop="toggleTodo(item.id)"
-            >
-              <span class="priority-dot" :class="item.priority"></span>
-              <span class="text-mini">{{ item.text }}</span>
-            </div>
-            <WidgetEmpty v-if="pendingTodos.length === 0">全完成了！</WidgetEmpty>
-          </div>
-        </template>
-
-        <!-- 2x2 标准网格 -->
-        <template #2x2>
-          <WidgetCardHeader :title="`我的待办 (${totalPending})`">
-            <button @click.stop="showDetail = true">
-              <span class="material-symbols-outlined">add</span>
-            </button>
-          </WidgetCardHeader>
-
-          <div class="todo-list-std">
-            <div v-for="item in pendingTodos.slice(0, 4)" :key="item.id" class="todo-row-std">
-              <button class="checkbox-btn" @click.stop="toggleTodo(item.id)">
-                <span class="material-symbols-outlined">radio_button_unchecked</span>
-              </button>
-              <span class="todo-text-std" :class="item.priority">{{ item.text }}</span>
-            </div>
-            <WidgetEmpty v-if="pendingTodos.length === 0" icon="fact_check">
-              暂无待办，享受当下吧！
-            </WidgetEmpty>
-          </div>
-        </template>
-
-        <!-- 2x4 宽磁贴尺寸 -->
-        <template #2x4>
-          <!-- 左侧：添加与待办列表 -->
-          <div class="tile-left">
-            <div class="add-row">
-              <input
-                v-model="newTodoText"
-                type="text"
-                placeholder="添加新任务..."
-                class="todo-input-inline"
-                @keydown.enter.stop="addTodo"
-              />
-              <select v-model="newPriority" class="priority-select-inline" @click.stop>
-                <option value="high">高</option>
-                <option value="medium">中</option>
-                <option value="low">低</option>
-              </select>
-              <button class="add-btn-inline" @click.stop="addTodo">添加</button>
-            </div>
-            <div class="todo-list-large">
-              <div v-for="item in pendingTodos.slice(0, 4)" :key="item.id" class="todo-row-large">
-                <button class="checkbox-btn" @click.stop="toggleTodo(item.id)">
-                  <span class="material-symbols-outlined">radio_button_unchecked</span>
-                </button>
-                <span class="todo-text-large" :class="item.priority">{{ item.text }}</span>
-                <button class="del-row-btn" @click.stop="deleteTodo(item.id)">
-                  <span class="material-symbols-outlined">delete</span>
-                </button>
-              </div>
-              <WidgetEmpty v-if="pendingTodos.length === 0" icon="done_all"
-                >一切已就绪！</WidgetEmpty
-              >
-            </div>
-          </div>
-          <!-- 右侧：统计与归档 -->
-          <div class="tile-right">
-            <span class="right-header">任务简报</span>
-            <div class="stats-box">
-              <div class="stat-item">
-                <span class="num">{{ pendingTodos.length }}</span>
-                <span class="lbl">未完成</span>
-              </div>
-              <div class="stat-item">
-                <span class="num">{{ completedTodos.length }}</span>
-                <span class="lbl">已完成</span>
-              </div>
-            </div>
+  <WidgetShell :layout-size="layoutSize" title="待办事项" @click="show" @dblclick="show">
+    <article
+      class="todo-widget"
+      :class="`todo-${layoutSize}`"
+      :tabindex="preview ? -1 : 0"
+      aria-label="打开待办事项"
+      @keydown.enter.self.prevent="show"
+      @keydown.space.self.prevent="show"
+    >
+      <template v-if="!large">
+        <strong class="todo-count">{{ pending.length }}</strong>
+        <span v-if="layoutSize === '1x2'" class="first">{{ pending[0]?.text || '添加任务' }}</span>
+        <span v-else>待办</span>
+        <template v-if="layoutSize === '2x1'"
+          ><progress :value="doneToday" :max="today.length || 1" aria-label="今日进度" /><small
+            >今日<br />{{ doneToday }} / {{ today.length }}</small
+          ></template
+        >
+      </template>
+      <template v-else>
+        <header>
+          <strong>待办 · {{ pending.length }}</strong
+          ><small>今日 {{ doneToday }}/{{ today.length }}</small>
+        </header>
+        <progress :value="doneToday" :max="today.length || 1" aria-label="今日进度" />
+        <div class="rows" @wheel.stop>
+          <div v-for="task in visible" :key="task.id" class="row">
             <button
-              v-if="completedTodos.length > 0"
-              class="archive-btn"
-              @click.stop="clearCompleted"
-            >
-              <span class="material-symbols-outlined">archive</span>
-              <span>归档已完成</span>
-            </button>
+              class="widget-action"
+              :class="task.priority"
+              :aria-label="`完成 ${task.text}`"
+              @click.stop="toggle(task.id)"
+            ></button>
+            <span :title="task.text">{{ task.text }}</span
+            ><small v-if="matches(task, 'late', now)" class="late">逾期</small>
           </div>
-        </template>
-      </WidgetLayout>
+          <small v-if="!visible.length">{{
+            engine.tasks.value.length ? '已全部完成' : '写下第一件事'
+          }}</small>
+        </div>
+        <form class="widget-action" @submit.prevent="add">
+          <input
+            v-model="draft"
+            placeholder="快速添加"
+            aria-label="快速添加任务"
+            @keydown.stop
+          /><button aria-label="添加任务" :disabled="!draft.trim()">＋</button>
+        </form>
+      </template>
     </article>
-
-    <!-- 待办大面板 (Teleport) -->
-    <TodoManager v-model:show="showDetail" v-model:todos="todos" />
+    <TodoManager v-if="open" v-model="open" :engine="engine" />
   </WidgetShell>
 </template>
-
 <style scoped>
-.todo-widget {
-  background: rgba(30, 41, 59, 0.75);
-  padding: 12px;
+.widget-shell .todo-widget {
+  background: var(--app-surface-strong);
+  color: var(--app-text-primary);
+  padding: 12px 14px;
+  gap: 6px;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 1.35;
+  container-type: size;
 }
-
-/* Priority Colors */
+.todo-widget strong {
+  font-weight: 700;
+}
+.todo-widget small {
+  font-size: 11px;
+  color: var(--app-text-secondary);
+}
+.todo-widget :is(header, form, .row) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.todo-widget header {
+  justify-content: space-between;
+  white-space: nowrap;
+}
+.todo-widget progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  accent-color: #14b88c;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.todo-widget progress::-webkit-progress-bar {
+  background: var(--app-surface-soft);
+}
+.todo-widget progress::-webkit-progress-value {
+  background: #14b88c;
+  border-radius: 10px;
+}
+.rows {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  align-content: safe center;
+}
+.row {
+  padding: 4px 0;
+}
+.row span,
+.first {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.row .late {
+  color: #f47465;
+  margin-left: auto;
+  flex: none;
+}
+.row button {
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+.row button:hover {
+  background: currentColor;
+}
 .high {
-  border-left: 3px solid #ef4444;
-  padding-left: 6px;
+  color: #f47171;
 }
 .medium {
-  border-left: 3px solid #f59e0b;
-  padding-left: 6px;
+  color: #e3a130;
 }
 .low {
-  border-left: 3px solid #10b981;
-  padding-left: 6px;
+  color: #14b88c;
 }
-
-/* 业务样式 - 1x1 */
-.todo-count {
-  font-size: 26px;
-  font-weight: 800;
-  color: #3b82f6;
-  line-height: 1.1;
+form {
+  background: var(--app-surface-soft);
+  border-radius: 10px;
+  padding: 3px 7px;
 }
-.todo-unit {
-  font-size: 10px;
-  color: #94a3b8;
-}
-
-/* 业务样式 - 1x2 */
-.todo-row-1x2 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-}
-.checkbox-btn {
+form input {
+  width: 0;
+  min-width: 0;
+  flex: 1;
+  outline: none;
   background: none;
   border: none;
-  color: #94a3b8;
+  font: inherit;
+  color: inherit;
+}
+form:focus-within {
+  outline: 2px solid var(--app-focus-ring);
+}
+form button {
+  border: 0;
+  background: none;
+  color: inherit;
   cursor: pointer;
-  display: flex;
-  align-items: center;
+  font-size: 17px;
+  line-height: 20px;
   padding: 0;
 }
-.checkbox-btn:hover {
-  color: #f8fafc;
-}
-.checkbox-btn .material-symbols-outlined {
-  font-size: 18px;
-}
-.todo-text-1x2 {
-  font-size: 13px;
-  color: #e2e8f0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  flex-grow: 1;
-}
-
-/* 业务样式 - 2x1 */
-.todo-header-mini {
-  font-size: 11px;
-  font-weight: bold;
-  color: #64748b;
-  margin-bottom: 8px;
-}
-.todo-list-mini {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  overflow: hidden;
-}
-.todo-item-mini {
-  display: flex;
+.widget-shell :is(.todo-1x1, .todo-2x1, .todo-1x2) {
   align-items: center;
-  gap: 6px;
-  cursor: pointer;
-}
-.priority-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-.priority-dot.high {
-  background: #ef4444;
-  border-left: 0;
-  padding-left: 0;
-}
-.priority-dot.medium {
-  background: #f59e0b;
-  border-left: 0;
-  padding-left: 0;
-}
-.priority-dot.low {
-  background: #10b981;
-  border-left: 0;
-  padding-left: 0;
-}
-.text-mini {
-  font-size: 11px;
-  color: #cbd5e1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* 业务样式 - 2x2 */
-.todo-list-std {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  flex-grow: 1;
-  overflow: hidden;
-}
-.todo-row-std {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 2px 0;
-}
-.todo-text-std {
-  font-size: 12px;
-  color: #e2e8f0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  flex-grow: 1;
-}
-
-/* 业务样式 - 2x4 */
-.tile-left {
-  display: flex;
-  flex-direction: column;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-  padding-right: 16px;
-}
-.add-row {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 10px;
-}
-.todo-input-inline {
-  background: #0f172a;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: #f8fafc;
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-size: 12px;
-  flex-grow: 1;
-  outline: none;
-}
-.todo-input-inline:focus {
-  border-color: rgba(59, 130, 246, 0.5);
-}
-.priority-select-inline {
-  background: #0f172a;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: #f8fafc;
-  padding: 0 4px;
-  border-radius: 6px;
-  font-size: 12px;
-  outline: none;
-}
-.priority-select-inline:focus {
-  border-color: rgba(59, 130, 246, 0.5);
-}
-.add-btn-inline {
-  background: #2563eb;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  padding: 4px 10px;
-  font-size: 11px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-.add-btn-inline:hover {
-  background: #1d4ed8;
-}
-.todo-list-large {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  overflow: hidden;
-}
-.todo-row-large {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
-}
-.todo-row-large:last-child {
-  border-bottom: none;
-}
-.todo-text-large {
-  font-size: 12px;
-  color: #e2e8f0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  flex-grow: 1;
-}
-.del-row-btn {
-  background: none;
-  border: none;
-  color: #ef4444;
-  cursor: pointer;
-  opacity: 0.5;
-  display: flex;
-  align-items: center;
-  transition: opacity 0.2s;
-}
-.del-row-btn:hover {
-  opacity: 1;
-}
-.del-row-btn .material-symbols-outlined {
-  font-size: 16px;
-}
-
-.tile-right {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-.right-header {
-  font-size: 12px;
-  font-weight: 600;
-  color: #94a3b8;
-}
-.stats-box {
-  display: flex;
-  gap: 12px;
-  margin: 12px 0;
-}
-.stat-item {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.04);
-  border-radius: 8px;
-  padding: 8px;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.stat-item .num {
-  font-size: 18px;
-  font-weight: bold;
-}
-.stat-item .lbl {
-  font-size: 9px;
-  color: #64748b;
-  margin-top: 2px;
-}
-.archive-btn {
-  background: rgba(59, 130, 246, 0.1);
-  border: 1px solid rgba(59, 130, 246, 0.2);
-  color: #60a5fa;
-  border-radius: 8px;
+  text-align: center;
   padding: 6px;
-  font-size: 11px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  cursor: pointer;
-  transition: all 0.2s;
+  gap: 3px;
 }
-.archive-btn:hover {
-  background: rgba(59, 130, 246, 0.18);
+.widget-shell .todo-1x2 {
+  flex-direction: row;
+  gap: 12px;
+  padding-inline: 14px;
+  justify-content: flex-start;
 }
-.archive-btn .material-symbols-outlined {
-  font-size: 14px;
+.todo-count {
+  font-size: clamp(18px, 43cqh, 32px);
+  color: #14b88c;
+  line-height: 1;
+}
+.todo-2x1 progress {
+  margin: 8px 0;
+  width: 74%;
+}
+@container (height < 48px) {
+  .todo-count + span:not(.first) {
+    display: none;
+  }
+}
+@container (width < 125px) {
+  header small {
+    display: none;
+  }
 }
 </style>

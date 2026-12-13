@@ -2,10 +2,12 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import type { LayoutSize, WidgetId } from '../../../types/itab'
 import {
+  getWidgetDefinitionId,
   widgetDefinitions,
   widgetDefinitionsById,
   widgetComponentRegistry,
 } from '../../../widgets/registry'
+import { useItabStore } from '../../../stores/itab'
 import WidgetPreviewCard from '../WidgetPreviewCard.vue'
 
 const props = defineProps<{
@@ -16,8 +18,9 @@ const emit = defineEmits<{
   'add-widget': [widgetId: WidgetId]
 }>()
 
-const selectedWidgetCategory = ref('探索')
-const widgetCategories = ['探索', '全部', '效率', '工具', '开发', '设计', '创意', '娱乐', '其他']
+const store = useItabStore()
+const selectedWidgetCategory = ref('已发布')
+const widgetCategories = ['已发布', '效率', '全部', '开发中']
 
 const sizes: LayoutSize[] = ['1x1', '1x2', '2x1', '2x2', '2x4']
 
@@ -83,11 +86,26 @@ onUnmounted(() => {
 })
 
 const filteredWidgets = computed(() => {
-  if (!props.searchQuery) return widgetDefinitions
-  const query = props.searchQuery.toLowerCase()
-  return widgetDefinitions.filter(
-    (w) => w.title.toLowerCase().includes(query) || w.description.toLowerCase().includes(query),
-  )
+  const query = props.searchQuery.trim().toLowerCase()
+  return widgetDefinitions
+    .filter((w) => {
+      if (selectedWidgetCategory.value === '已发布' && w.status !== 'published') return false
+      if (selectedWidgetCategory.value === '开发中' && w.status !== 'unreleased') return false
+      if (
+        selectedWidgetCategory.value === '效率' &&
+        ![
+          'component:calendar',
+          'component:offwork',
+          'component:todo',
+          'component:notes',
+          'component:cutdown',
+          'component:pomodoro',
+        ].includes(w.id)
+      )
+        return false
+      return w.title.toLowerCase().includes(query) || w.description.toLowerCase().includes(query)
+    })
+    .sort((a, b) => Number(b.status === 'published') - Number(a.status === 'published'))
 })
 
 function getWidgetStyle(size: LayoutSize) {
@@ -143,17 +161,24 @@ function handleAdd(widgetId: WidgetId) {
 
     <!-- Main section divider / Title -->
     <div class="section-title-row">
-      <span class="title-primary">今日推荐</span>
-      <span class="title-secondary">最近更新</span>
-      <span class="title-secondary">最受欢迎</span>
-      <button class="refresh-btn" type="button">
-        <span class="material-symbols-outlined refresh-icon">refresh</span>
-        <span>换一批</span>
-      </button>
+      <span class="title-primary">{{
+        filteredWidgets.length ? `共 ${filteredWidgets.length} 个小组件` : '没有匹配的小组件'
+      }}</span>
     </div>
 
     <!-- Scrollable widgets grid -->
     <main class="modal-content-area">
+      <details v-if="store.removedWidgets.length" class="detached">
+        <summary>恢复已移除的待办或备忘录（{{ store.removedWidgets.length }}）</summary>
+        <button
+          v-for="(id, index) of store.removedWidgets"
+          :key="id"
+          type="button"
+          @click="emit('add-widget', id)"
+        >
+          恢复{{ widgetDefinitionsById[getWidgetDefinitionId(id)]?.title }} · {{ index + 1 }}
+        </button>
+      </details>
       <div class="widgets-cards-grid">
         <WidgetPreviewCard
           v-for="widget in filteredWidgets"
@@ -161,7 +186,9 @@ function handleAdd(widgetId: WidgetId) {
           :widget-id="widget.id"
           :title="widget.title"
           :description="widget.description"
-          :widget-component="widgetComponentRegistry[widget.id]"
+          :widget-component="
+            widget.status === 'published' ? widgetComponentRegistry[widget.id] : null
+          "
           :sizes="sizes"
           :status="widget.status"
           :get-widget-style="getWidgetStyle"
@@ -173,6 +200,21 @@ function handleAdd(widgetId: WidgetId) {
 </template>
 
 <style scoped>
+.detached {
+  margin-bottom: 16px;
+  color: var(--app-text-primary);
+}
+.detached summary,
+.detached button {
+  cursor: pointer;
+}
+.detached button {
+  padding: 8px;
+  border-radius: 9px;
+  margin: 8px 8px 0 0;
+  background: var(--app-surface-soft);
+  color: inherit;
+}
 .widget-picker-tab {
   display: flex;
   flex-direction: column;
@@ -234,38 +276,6 @@ function handleAdd(widgetId: WidgetId) {
   color: #111827;
 }
 
-.title-secondary {
-  font-size: 14px;
-  color: #6b7280;
-  cursor: pointer;
-  transition: color 150ms ease;
-}
-
-.title-secondary:hover {
-  color: #1f2937;
-}
-
-.refresh-btn {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: transparent;
-  border: 0;
-  color: #4b5563;
-  font-size: 13px;
-  cursor: pointer;
-  transition: color 150ms;
-}
-
-.refresh-btn:hover {
-  color: #111827;
-}
-
-.refresh-icon {
-  font-size: 18px;
-}
-
 .modal-content-area {
   flex: 1;
   padding: 24px 32px;
@@ -287,13 +297,8 @@ function handleAdd(widgetId: WidgetId) {
     padding-inline: 14px;
   }
 
-  .category-btn,
-  .refresh-btn {
+  .category-btn {
     min-height: 44px;
-  }
-
-  .title-secondary {
-    display: none;
   }
 
   .modal-content-area {

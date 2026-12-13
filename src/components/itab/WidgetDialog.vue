@@ -30,6 +30,7 @@ const props = withDefaults(
 const emit = defineEmits<{
   'update:modelValue': [value: boolean]
   close: []
+  shortcut: [event: KeyboardEvent]
 }>()
 
 const { dialogRef, handleDialogKeydown } = useDialogFocus(toRef(props, 'modelValue'))
@@ -51,6 +52,7 @@ function handleKeydown(event: KeyboardEvent) {
     closeDialog()
     return
   }
+  if (event.metaKey || event.ctrlKey) emit('shortcut', event)
   handleDialogKeydown(event)
 }
 </script>
@@ -72,7 +74,7 @@ function handleKeydown(event: KeyboardEvent) {
           aria-modal="true"
           :aria-label="ariaLabel || title || '小组件详情'"
           tabindex="-1"
-          @keydown="handleKeydown"
+          @keydown.stop="handleKeydown"
         >
           <header v-if="showHeader" class="widget-dialog-header">
             <slot name="header">
@@ -184,7 +186,9 @@ function handleKeydown(event: KeyboardEvent) {
   background: var(--app-surface-soft);
   color: var(--app-text-secondary);
   cursor: pointer;
-  transition: background 0.2s, color 0.2s;
+  transition:
+    background 0.2s,
+    color 0.2s;
 }
 
 .widget-dialog-close:hover {

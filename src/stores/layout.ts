@@ -40,6 +40,27 @@ export const useLayoutStore = defineStore('itab-layout', () => {
   const isEditingHomepage = ref(false)
   const widgetsByTab = ref<Record<TabId, WidgetId[]>>(loadWidgetsByTab())
 
+  // Removing a personal widget unmounts it. Reusing its original id restores its data.
+  const archiveKey = 'itab-removed-organizers'
+  const archived = getJsonStorage<unknown>(archiveKey, [])
+  const isOrganizer = (id: unknown): id is WidgetId =>
+    typeof id === 'string' && /^component:(todo|notes)(#.+)?$/.test(id)
+  const activeOrganizers = () => Object.values(widgetsByTab.value).flat().filter(isOrganizer)
+  const removedWidgets = ref<WidgetId[]>(
+    Array.isArray(archived)
+      ? archived.filter(isOrganizer).filter((id) => !activeOrganizers().includes(id))
+      : [],
+  )
+  watch(activeOrganizers, (active, previous) => {
+    const detached = previous.filter((id) => !active.includes(id))
+    const remaining = [...new Set([...detached, ...removedWidgets.value])].filter(
+      (id) => !active.includes(id),
+    )
+    if (JSON.stringify(remaining) === JSON.stringify(removedWidgets.value)) return
+    removedWidgets.value = remaining
+    setJsonStorage(archiveKey, remaining)
+  })
+
   const defaultLayouts = {
     office: [],
     search: [],
@@ -244,7 +265,10 @@ export const useLayoutStore = defineStore('itab-layout', () => {
   }
 
   function addWidgetToTab(tabId: TabId, widgetId: WidgetId) {
-    const instanceId: WidgetId = `${widgetId}#${createUniqueId('instance')}`
+    const instanceId: WidgetId =
+      removedWidgets.value.includes(widgetId) && !activeOrganizers().includes(widgetId)
+        ? widgetId
+        : `${widgetId}#${createUniqueId('instance')}`
     widgetsByTab.value[tabId] = [...(widgetsByTab.value[tabId] ?? []), instanceId]
     saveWidgetsByTab(widgetsByTab.value)
     repackLayout(tabId)
@@ -312,6 +336,7 @@ export const useLayoutStore = defineStore('itab-layout', () => {
     widgetsByTab,
     layouts,
     currentCols,
+    removedWidgets,
     getWidgetLayouts,
     updateLayoutCols,
     setItemSize,

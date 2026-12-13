@@ -6,11 +6,11 @@ const NotesWidget = defineAsyncComponent(() => import('./NotesWidget.vue'))
 export default {
   id: 'component:notes',
   title: '备忘录',
-  description: '记录日期、提示和临时想法',
+  description: '记录想法，支持搜索、置顶、便签配色与导出',
   icon: 'edit_note',
   defaultSize: '2x2',
-  defaultTabs: ['office'],
-  status: 'unreleased',
+  defaultTabs: [],
+  status: 'published',
 
   component: NotesWidget,
 } satisfies WidgetModule

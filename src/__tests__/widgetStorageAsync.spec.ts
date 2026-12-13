@@ -17,7 +17,10 @@ vi.mock('../utils/widgetIndexedDb', () => ({
 function deferred<T>() {
   let resolve!: (value: T) => void
   let reject!: (error: Error) => void
-  const promise = new Promise<T>((res, rej) => { resolve = res; reject = rej })
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res
+    reject = rej
+  })
   return { promise, resolve, reject }
 }
 
@@ -40,7 +43,9 @@ describe('asynchronous widget storage', () => {
     vi.useFakeTimers()
     const read = deferred<unknown>()
     db.get.mockReturnValue(read.promise)
-    const data = scope.run(() => useWidgetStorage('itab-race', { content: '' }, { driver: 'indexedDB', debounce: 100 }))!
+    const data = scope.run(() =>
+      useWidgetStorage('itab-race', { content: '' }, { driver: 'indexedDB', debounce: 100 }),
+    )!
     data.value.content = 'new input'
     read.resolve({ content: 'old saved value' })
     await flushPromises()
@@ -55,7 +60,9 @@ describe('asynchronous widget storage', () => {
     const firstWrite = deferred<void>()
     db.get.mockReturnValue(read.promise)
     db.set.mockReturnValueOnce(firstWrite.promise)
-    const data = scope.run(() => useWidgetStorage('itab-order', { count: 0 }, { driver: 'indexedDB' }))!
+    const data = scope.run(() =>
+      useWidgetStorage('itab-order', { count: 0 }, { driver: 'indexedDB' }),
+    )!
     data.value.count = 1
     await flushPromises()
     data.value.count = 2
@@ -64,7 +71,10 @@ describe('asynchronous widget storage', () => {
     firstWrite.resolve()
     read.resolve({ count: -1 })
     await flushPromises()
-    expect(db.set.mock.calls).toEqual([['itab-order', { count: 1 }], ['itab-order', { count: 2 }]])
+    expect(db.set.mock.calls).toEqual([
+      ['itab-order', { count: 1 }],
+      ['itab-order', { count: 2 }],
+    ])
     expect(data.value.count).toBe(2)
   })
 
@@ -73,7 +83,9 @@ describe('asynchronous widget storage', () => {
     const write = deferred<void>()
     db.get.mockReturnValue(read.promise)
     db.set.mockReturnValueOnce(write.promise)
-    const data = scope.run(() => useWidgetStorage('itab-fail-write', 'default', { driver: 'indexedDB' }))!
+    const data = scope.run(() =>
+      useWidgetStorage('itab-fail-write', 'default', { driver: 'indexedDB' }),
+    )!
     data.value = 'first'
     await flushPromises()
     data.value = 'latest'
@@ -101,9 +113,38 @@ describe('asynchronous widget storage', () => {
   it('migrates legacy localStorage values into IndexedDB', async () => {
     localStorage.setItem('itab-legacy-idb', JSON.stringify({ text: 'old' }))
     db.get.mockResolvedValue(undefined)
-    const data = scope.run(() => useWidgetStorage('itab-legacy-idb', { text: '', version: 2 }, { driver: 'indexedDB', migrate: value => ({ text: (value as { text: string }).text, version: 2 }) }))!
+    const data = scope.run(() =>
+      useWidgetStorage(
+        'itab-legacy-idb',
+        { text: '', version: 2 },
+        {
+          driver: 'indexedDB',
+          migrate: (value) => ({ text: (value as { text: string }).text, version: 2 }),
+        },
+      ),
+    )!
     await flushPromises()
     expect(data.value).toEqual({ text: 'old', version: 2 })
     expect(db.set).toHaveBeenCalledWith('itab-legacy-idb', { text: 'old', version: 2 })
+  })
+  it('recovers a pagehide snapshot ahead of stale IndexedDB rows and releases it after commit', async () => {
+    const write = deferred<void>()
+    db.get.mockResolvedValue(['old'])
+    db.set.mockReturnValueOnce(write.promise)
+    const data = scope.run(() =>
+      useWidgetStorage<string[]>('itab-journal', [], { driver: 'indexedDB', debounce: 300 }),
+    )!
+    await flushPromises()
+    data.value = ['latest']
+    window.dispatchEvent(new Event('pagehide'))
+    expect(localStorage.getItem('tabpure:pending:itab-journal')).toBe('["latest"]')
+    const restored = scope.run(() =>
+      useWidgetStorage<string[]>('itab-journal', [], { driver: 'indexedDB' }),
+    )!
+    expect(restored.value).toEqual(['latest'])
+    write.resolve()
+    await flushPromises()
+    expect(localStorage.getItem('tabpure:pending:itab-journal')).toBeNull()
+    expect(db.set).toHaveBeenLastCalledWith('itab-journal', ['latest'])
   })
 })

@@ -165,6 +165,11 @@ const {
   getLayoutSize,
   setItemSize: itabStore.setItemSize,
   removeItem(tab, itemId) {
+    if (
+      /^component:(todo|notes)(#|$)/.test(itemId) &&
+      !window.confirm('从桌面移除此组件？数据将保留，可在添加组件时恢复。')
+    )
+      return
     const item = getAppLink(itemId)
     if (
       item?.children &&

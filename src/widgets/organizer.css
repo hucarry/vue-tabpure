@@ -1,0 +1,52 @@
+.organizer {
+  font-size: 14px;
+  color: var(--app-text-primary);
+  line-height: 1.45;
+  box-sizing: border-box;
+}
+.organizer :where(input:not([type='checkbox']), select, button) {
+  border: 1px solid transparent;
+  color: inherit;
+  font: inherit;
+  background: var(--app-surface-soft);
+  padding: 8px 11px;
+  border-radius: 10px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.organizer :is(button, select) {
+  cursor: pointer;
+}
+.organizer button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.organizer button:enabled:hover {
+  background: color-mix(in srgb, var(--theme-accent) 16%, var(--app-surface-soft));
+}
+.organizer :where(button[aria-pressed='true']) {
+  background: color-mix(in srgb, var(--theme-accent) 20%, var(--app-surface-soft));
+  border-color: var(--theme-accent);
+}
+.organizer button.primary {
+  background: var(--theme-accent);
+  color: #fff;
+  font-weight: 600;
+}
+.organizer button.primary:enabled:hover {
+  background: #2563eb;
+}
+.organizer :is(input, button, select, textarea):focus-visible {
+  outline: 2px solid var(--app-focus-ring);
+  outline-offset: -2px;
+}
+.organizer option {
+  color: var(--app-text-primary);
+  background: var(--app-background);
+}
+.organizer .empty {
+  color: var(--app-text-secondary);
+  text-align: center;
+  padding: 26px 10px;
+  margin: auto;
+}

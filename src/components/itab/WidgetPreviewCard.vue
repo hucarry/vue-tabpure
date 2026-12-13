@@ -74,9 +74,10 @@ function handleAdd() {
           <div
             v-if="widgetComponent"
             class="live-widget-inner"
+            inert
             :style="getWidgetStyle(currentSize)"
           >
-            <component :is="widgetComponent" :layout-size="currentSize" />
+            <component :is="widgetComponent" :layout-size="currentSize" :preview="true" />
           </div>
           <div v-else class="unreleased-placeholder">
             <span class="material-symbols-outlined">construction</span>
@@ -103,10 +104,11 @@ function handleAdd() {
     </div>
 
     <div class="promo-footer">
-      <span class="fire-hot">
+      <span v-if="hotCount" class="fire-hot">
         <span class="material-symbols-outlined fire-icon">local_fire_department</span>
-        <span>{{ hotCount ?? '999+' }}</span>
+        <span>{{ hotCount }}</span>
       </span>
+      <span v-else class="fire-hot">{{ currentSize }}</span>
       <button
         class="add-widget-promo-btn"
         type="button"

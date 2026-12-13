@@ -1,3 +1,4 @@
+import { flushWidgetWrites } from '../composables/useWidgetStorage'
 import { iconImagePrefix } from './iconImages'
 import { linksStorageKey } from './linkStorage'
 import { packBackupContainer, unpackBackupContainer } from './backupCrypto'
@@ -56,6 +57,7 @@ export function parseBackupPayload(value: unknown): ItabBackupPayload {
 }
 
 export async function collectBackupData(): Promise<ItabBackupPayload> {
+  await flushWidgetWrites()
   if (hasUnsavedChanges()) throw new Error('有更改尚未保存，请先重试保存再备份')
   const localStorage = collectAppStorage()
   const indexedDB = await collectWidgetIndexedDbData()
@@ -75,6 +77,7 @@ export async function collectBackupData(): Promise<ItabBackupPayload> {
 
 export async function restoreBackupData(payload: unknown) {
   const safePayload = parseBackupPayload(payload)
+  await flushWidgetWrites()
 
   let restoredEntries = 0
   try {

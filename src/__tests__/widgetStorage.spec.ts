@@ -92,9 +92,14 @@ describe('useWidgetStorage', () => {
   })
 
   it('automatically applies migration from registry if baseKey matches', () => {
-    const data = useWidgetStorage<any[]>('itab-notes', [])
-    expect(data.value.length).toBeGreaterThan(0)
-    expect(data.value[0].title).toBe('2026-06-03')
+    expect(useWidgetStorage('itab-notes', []).value).toEqual([])
+    localStorage.setItem(
+      'itab-notes',
+      JSON.stringify([{ id: 'old', title: '旧记录', content: '正文' }]),
+    )
+    expect(useWidgetStorage('itab-notes', []).value).toMatchObject([
+      { title: '旧记录', pinned: false },
+    ])
   })
 
   it('falls back to memory store when localStorage throws quota or access errors', async () => {

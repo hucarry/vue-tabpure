@@ -1,250 +1,284 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import WidgetPanel from '../../../components/itab/WidgetPanel.vue'
-import { createUniqueId } from '../../../utils/id'
-
-interface TodoItem {
-  id: string
-  text: string
-  completed: boolean
-  priority: 'high' | 'medium' | 'low'
-  createdAt: number
+import { computed, ref, nextTick } from 'vue'
+import WidgetDialog from '../../../components/itab/WidgetDialog.vue'
+import {
+  localInput,
+  matches,
+  filters,
+  type TodoFilter,
+  type TodoEngine,
+} from '../composables/useTodoEngine'
+import { priorityLabels, type Priority, type TodoItem } from '../types'
+const show = defineModel<boolean>({ required: true })
+const props = defineProps<{ engine: TodoEngine }>()
+const { tasks, now, save, move, toggle, remove, removed, undo, status, flush } = props.engine
+const query = ref('')
+const filter = ref<TodoFilter>('all')
+const editing = ref('')
+const text = ref('')
+const priority = ref<Priority>('medium')
+const due = ref('')
+const field = ref<HTMLInputElement>()
+const dragged = ref('')
+const over = ref('')
+const visible = computed(() =>
+  tasks.value.filter(
+    (t) =>
+      matches(t, filter.value, now.value) &&
+      t.text.toLowerCase().includes(query.value.trim().toLowerCase()),
+  ),
+)
+const completed = computed(() => tasks.value.filter((t) => t.completed).length)
+function edit(item?: TodoItem) {
+  editing.value = item?.id ?? ''
+  text.value = item?.text ?? ''
+  priority.value = item?.priority ?? 'medium'
+  due.value = localInput(item?.dueAt)
+  void nextTick(() => field.value?.focus())
 }
-
-// v-models
-const show = defineModel<boolean>('show', { default: false })
-const todos = defineModel<TodoItem[]>('todos', { required: true })
-
-// Local state
-const newTodoText = ref('')
-const newPriority = ref<'high' | 'medium' | 'low'>('medium')
-
-const pendingTodos = computed(() => todos.value.filter((t) => !t.completed))
-const completedTodos = computed(() => todos.value.filter((t) => t.completed))
-
-function addTodo() {
-  if (!newTodoText.value.trim()) return
-  const item: TodoItem = {
-    id: createUniqueId('todo'),
-    text: newTodoText.value.trim(),
-    completed: false,
-    priority: newPriority.value,
-    createdAt: Date.now(),
+function submit() {
+  if (
+    save(
+      text.value,
+      priority.value,
+      due.value ? new Date(due.value).getTime() : undefined,
+      editing.value,
+    )
+  ) {
+    if (!editing.value) {
+      filter.value = 'all'
+      query.value = ''
+    }
+    edit()
   }
-  todos.value.unshift(item)
-  newTodoText.value = ''
 }
-
-function toggleTodo(id: string) {
-  todos.value = todos.value.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t))
+function startDrag(event: DragEvent, id: string) {
+  dragged.value = id
+  event.dataTransfer?.setData('text/plain', id)
 }
-
-function deleteTodo(id: string) {
-  todos.value = todos.value.filter((t) => t.id !== id)
+function drop(id: string) {
+  move(dragged.value, id)
+  endDrag()
 }
-
-function clearCompleted() {
-  todos.value = todos.value.filter((t) => !t.completed)
+function endDrag() {
+  dragged.value = ''
+  over.value = ''
+}
+function discard(id?: string) {
+  if (editing.value && (!id || id === editing.value)) edit()
+  remove(id)
+}
+function shift(item: TodoItem, delta: number) {
+  const target = visible.value[visible.value.indexOf(item) + delta]
+  if (target) move(item.id, target.id)
 }
 </script>
-
 <template>
-  <WidgetPanel v-model:show="show" title="待办事项管理" type="vertical">
-    <div style="padding: 24px">
-      <!-- 新增面板 -->
-      <div class="modal-add-form">
+  <WidgetDialog v-model="show" size="lg" title="待办事项" @close="flush">
+    <div class="organizer todo-manager">
+      <form @submit.prevent="submit">
         <input
-          v-model="newTodoText"
-          type="text"
-          placeholder="输入待办..."
-          class="widget-input-rect flex-grow"
-          @keydown.enter="addTodo"
+          class="task-input"
+          ref="field"
+          v-model="text"
+          placeholder="下一件要做的事"
+          aria-label="任务内容"
+          required
         />
-        <select v-model="newPriority" class="widget-select">
-          <option value="high">高优先级</option>
-          <option value="medium">中优先级</option>
-          <option value="low">低优先级</option>
+        <select v-model="priority" aria-label="优先级">
+          <option v-for="(label, id) in priorityLabels" :key="id" :value="id">
+            {{ label }}优先级
+          </option>
         </select>
-        <button class="widget-btn-primary" @click="addTodo">添加</button>
+        <input type="datetime-local" v-model="due" aria-label="截止时间" title="截止时间（可选）" />
+        <button class="primary" :disabled="!text.trim()">
+          {{ editing ? '保存修改' : '添加' }}
+        </button>
+        <button v-if="editing" type="button" @click="edit()">取消</button>
+      </form>
+      <div class="filters">
+        <button
+          v-for="(label, key) in filters"
+          :key="key"
+          :aria-pressed="filter === key"
+          :title="key === 'soon' ? '未来七天内到期' : label"
+          @click="filter = key"
+        >
+          {{ label }} {{ tasks.filter((t) => matches(t, key, now)).length }}
+        </button>
+        <input v-model="query" type="search" placeholder="搜索任务" aria-label="搜索任务" />
       </div>
-
-      <!-- 任务列表容器 -->
-      <div class="modal-list-wrapper">
-        <div class="list-section">
-          <h3>未完成 ({{ pendingTodos.length }})</h3>
-          <div class="list-items">
-            <TransitionGroup name="widget-list">
-              <div v-for="item in pendingTodos" :key="item.id" class="modal-todo-row">
-                <div class="left-parts">
-                  <button class="check-circle" @click="toggleTodo(item.id)">
-                    <span class="material-symbols-outlined">radio_button_unchecked</span>
-                  </button>
-                  <span class="todo-label" :class="item.priority">{{ item.text }}</span>
-                </div>
-                <button class="del-btn" @click="deleteTodo(item.id)">
-                  <span class="material-symbols-outlined">delete</span>
-                </button>
-              </div>
-            </TransitionGroup>
-            <div v-if="pendingTodos.length === 0" class="empty-list-lbl">
-              暂无未完成的待办任务。
-            </div>
-          </div>
-        </div>
-
-        <div class="list-section">
-          <div class="section-title-row">
-            <h3>已完成 ({{ completedTodos.length }})</h3>
-            <button v-if="completedTodos.length > 0" class="clear-all-link" @click="clearCompleted">
-              清空已完成
+      <div class="task-list">
+        <p v-if="!visible.length" class="empty">
+          {{ tasks.length ? '当前筛选下没有任务' : '还没有任务，在上方添加第一项吧。' }}
+        </p>
+        <div
+          v-for="(item, i) in visible"
+          :key="item.id"
+          class="task-row"
+          :class="{ over: over === item.id, done: item.completed }"
+          @dragover.prevent="over = item.id"
+          @drop.prevent="drop(item.id)"
+        >
+          <span
+            class="material-symbols-outlined grip"
+            draggable="true"
+            title="拖拽排序"
+            @dragstart="startDrag($event, item.id)"
+            @dragend="endDrag"
+            >drag_indicator</span
+          >
+          <input
+            type="checkbox"
+            :checked="item.completed"
+            :aria-label="`切换完成状态 ${item.text}`"
+            @change="toggle(item.id)"
+          />
+          <button class="task-text" @click="edit(item)">
+            <span>{{ item.text }}</span
+            ><small :class="item.priority">{{ priorityLabels[item.priority] }}优先级</small
+            ><small v-if="item.dueAt !== undefined" :class="{ late: matches(item, 'late', now) }"
+              >{{ matches(item, 'late', now) ? '已逾期 · ' : ''
+              }}{{ localInput(item.dueAt).replace('T', ' ') }}</small
+            >
+          </button>
+          <div class="actions">
+            <button aria-label="上移" :disabled="!i" @click="shift(item, -1)">↑</button
+            ><button aria-label="下移" :disabled="i === visible.length - 1" @click="shift(item, 1)">
+              ↓</button
+            ><button aria-label="编辑任务" @click="edit(item)">
+              <span class="material-symbols-outlined">edit</span></button
+            ><button aria-label="删除任务" @click="discard(item.id)">
+              <span class="material-symbols-outlined">delete_outline</span>
             </button>
           </div>
-          <div class="list-items">
-            <TransitionGroup name="widget-list">
-              <div v-for="item in completedTodos" :key="item.id" class="modal-todo-row completed">
-                <div class="left-parts">
-                  <button class="check-circle done" @click="toggleTodo(item.id)">
-                    <span class="material-symbols-outlined">check_circle</span>
-                  </button>
-                  <span class="todo-label line-through">{{ item.text }}</span>
-                </div>
-                <button class="del-btn" @click="deleteTodo(item.id)">
-                  <span class="material-symbols-outlined">delete</span>
-                </button>
-              </div>
-            </TransitionGroup>
-            <div v-if="completedTodos.length === 0" class="empty-list-lbl">
-              暂无已完成的历史记录。
-            </div>
-          </div>
         </div>
       </div>
+      <footer>
+        <span role="status">{{ status }}</span
+        ><button v-if="status === '保存失败'" @click="flush">重试</button
+        ><button v-if="removed.length" @click="undo">撤销删除（{{ removed.length }}）</button
+        ><button :disabled="!completed" @click="discard()">清理已完成（{{ completed }}）</button>
+      </footer>
     </div>
-  </WidgetPanel>
+  </WidgetDialog>
 </template>
-
+<style scoped src="../../organizer.css"></style>
 <style scoped>
-/* Modal Styling */
-.modal-add-form {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 20px;
-  background: rgba(255, 255, 255, 0.03);
-  padding: 10px;
-  border-radius: 12px;
-}
-
-.modal-list-wrapper {
-  max-height: 340px;
-  overflow-y: auto;
+.todo-manager {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding-right: 4px;
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+  padding: 20px;
 }
-
-.list-section h3 {
-  font-size: 13px;
-  color: #94a3b8;
-  margin-bottom: 8px;
-}
-.section-title-row {
+form,
+.filters,
+footer,
+.task-row,
+.actions {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
+  gap: 7px;
+  flex-wrap: wrap;
 }
-.clear-all-link {
-  background: none;
-  border: none;
-  color: #ef4444;
-  font-size: 11px;
+.task-input,
+.filters input {
+  flex: 1;
+  min-width: 120px;
+}
+.filters input {
+  max-width: 220px;
+  margin-left: auto;
+}
+.task-list {
+  flex: 1;
+  overflow: auto;
+  min-height: min(180px, 28vh);
+}
+.task-row {
+  border-bottom: 1px solid var(--app-border);
+  padding: 9px 0;
+  flex-wrap: nowrap;
+}
+.task-row.over {
+  box-shadow: inset 0 2px var(--theme-accent);
+}
+.task-row input {
+  accent-color: #10ad83;
+  width: 18px;
+  height: 18px;
   cursor: pointer;
-  padding: 0;
 }
-.clear-all-link:hover {
-  text-decoration: underline;
+.grip {
+  cursor: grab;
+  color: var(--app-text-muted);
 }
-.list-items {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.task-row .task-text {
+  flex: 1;
+  text-align: left;
+  background: none;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
-.modal-todo-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.04);
-  padding: 8px 12px;
-  border-radius: 10px;
+.task-text span {
+  display: block;
 }
-.modal-todo-row.completed {
+.done .task-text span {
+  text-decoration: line-through;
   opacity: 0.6;
 }
-.left-parts {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  overflow: hidden;
+.task-text small {
+  margin-right: 8px;
+  font-size: 11px;
+  color: var(--app-text-secondary);
 }
-.check-circle {
+.task-text .high,
+.task-text .late {
+  color: #f16d65;
+}
+.task-text .low {
+  color: #14b88c;
+}
+.actions {
+  gap: 3px;
+}
+.actions button {
+  padding: 5px 7px;
   background: none;
-  border: none;
-  color: #94a3b8;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  padding: 0;
 }
-.check-circle.done {
-  color: #10b981;
-}
-.check-circle .material-symbols-outlined {
+.actions span {
   font-size: 18px;
+  vertical-align: middle;
 }
-.todo-label {
-  font-size: 13px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.todo-label.line-through {
-  text-decoration: line-through;
-  color: #64748b;
-  border-left: 0;
-  padding-left: 0;
-}
-
-/* Priority indicators in manager list */
-.todo-label.high {
-  border-left: 3px solid #ef4444;
-  padding-left: 6px;
-}
-.todo-label.medium {
-  border-left: 3px solid #f59e0b;
-  padding-left: 6px;
-}
-.todo-label.low {
-  border-left: 3px solid #10b981;
-  padding-left: 6px;
-}
-
-.del-btn {
-  background: none;
-  border: none;
-  color: #ef4444;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-}
-.del-btn:hover {
-  color: #f87171;
-}
-.empty-list-lbl {
+footer span {
+  margin-right: auto;
   font-size: 12px;
-  color: #475569;
-  text-align: center;
-  padding: 10px 0;
+  color: var(--app-text-secondary);
+}
+@media (max-width: 700px) {
+  .todo-manager {
+    padding: 12px;
+    overflow: auto;
+  }
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(2, 32px);
+  }
+  .actions button {
+    width: 32px;
+    height: 32px;
+    padding: 3px;
+  }
+  .filters input {
+    max-width: none;
+  }
+  .grip {
+    display: none;
+  }
+  .task-row {
+    gap: 3px;
+  }
 }
 </style>

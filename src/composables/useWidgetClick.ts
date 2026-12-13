@@ -28,6 +28,8 @@ export function useWidgetClick(
 
   function onPointerUp(event: PointerEvent) {
     if (event.button !== 0) return
+    if (!pointerStart.value) return
+    onPointerMove(event)
     if (hasDragged.value) {
       pointerStart.value = null
       hasDragged.value = false

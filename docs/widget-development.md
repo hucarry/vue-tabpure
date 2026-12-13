@@ -203,7 +203,7 @@ export default {
   description: '快速开发生成的我的时钟小组件',
   icon: 'schedule',
   defaultSize: '2x2',
-  defaultTabs: ['office'],
+  defaultTabs: [],
   // 开发中默认标记为未发布（面板仅展示状态不可添加）；开发完成后改为 'published' 即可添加
   status: 'unreleased',
   component: MyclockWidget,
@@ -214,6 +214,8 @@ export default {
 
 - `status: 'unreleased'`（**脚手架默认值**）：小组件在添加面板中会显示 **“未发布”** 徽标且按钮禁用不可添加，同时不会自动挂载到默认桌面。
 - `status: 'published'`（或省略该字段）：开发测试完成后切换为此状态，即可在添加面板中点击 **“添加”** 放入桌面。
+- `defaultTabs: []` 表示仅由用户主动添加。发布状态和默认展示分别配置，新组件默认保持空数组。
+- 添加面板传入 `preview`。有个人数据的组件须使用独立空状态，不读写真实记录。使用 `useWidgetStorageState` 时传入 `widgetId` 与 `preview`，可选择 `syncTabs` 接收其他标签页已保存的数据。详情弹窗使用 `WidgetDialog` 管理焦点和 Esc，卡片快捷控件使用 `widget-action` 类避免触发拖拽。
 
 ### 5. 双击详情弹窗规范 (`WidgetDialog` 4 挡位)
 

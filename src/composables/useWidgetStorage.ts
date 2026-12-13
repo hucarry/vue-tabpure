@@ -1,7 +1,6 @@
-import { ref, watch, type Ref } from 'vue'
-import { useDebounceFn } from '@vueuse/core'
+import { computed, ref, watch, getCurrentScope, onScopeDispose, type Ref } from 'vue'
 import { schemaRegistry } from '../utils/schemaRegistry'
-import { getStorageItem, setJsonStorage } from '../utils/storageAdapter'
+import { getStorageItem, setJsonStorage, hasPendingWrite } from '../utils/storageAdapter'
 import {
   getWidgetIndexedDbValue,
   isWidgetIndexedDbSupported,
@@ -15,6 +14,8 @@ import { logError, logWarn } from '../utils/errorTracking'
 export interface WidgetStorageOptions<T = unknown> {
   /** Widget 实例 ID，用于实例隔离 */
   widgetId?: string
+  preview?: boolean
+  syncTabs?: boolean
   /** 存储作用域：widget=按实例隔离，global=全局共享 */
   scope?: 'widget' | 'global'
   /** 数据迁移函数，用于版本升级时的数据转换 */
@@ -28,99 +29,236 @@ export interface WidgetStorageOptions<T = unknown> {
 const memoryStore = new Map<string, unknown>()
 const pendingWrites = new Map<string, Promise<void>>()
 
-/**
- * 响应式 Widget 存储 Hook，支持同步 localStorage 或异步 indexedDB，并支持安全降级机制
- */
+const scheduled = new Set<() => void>()
+export async function flushWidgetWrites() {
+  for (const save of [...scheduled]) save()
+  await Promise.all([...pendingWrites.values()])
+}
+
 export function useWidgetStorage<T>(
   baseKey: string,
   defaultValue: T,
   options?: WidgetStorageOptions<T>,
 ): Ref<T> {
-  const finalKey = getFinalKey(baseKey, options)
-  const migrateFn = (options?.migrate ?? schemaRegistry[baseKey]?.migrate) as
-    | ((oldData: unknown) => T)
+  return useWidgetStorageState(baseKey, defaultValue, options).data
+}
+
+export function useWidgetStorageState<T>(
+  baseKey: string,
+  defaultValue: T,
+  options?: WidgetStorageOptions<T>,
+) {
+  const key = getFinalKey(baseKey, options)
+  const migrate = (options?.migrate ?? schemaRegistry[baseKey]?.migrate) as
+    | ((value: unknown) => T)
     | undefined
-  // 按当前实例判断支持情况，单个数据库操作失败不影响其他组件。
-  let activeDriver = options?.driver || 'localStorage'
-  if (activeDriver === 'indexedDB' && !isWidgetIndexedDbSupported()) {
-    activeDriver = 'localStorage'
+  const preview = options?.preview === true
+  const useDb = !preview && options?.driver === 'indexedDB' && isWidgetIndexedDbSupported()
+  const data = ref(preview ? defaultValue : loadFromStorage(key, defaultValue, migrate)) as Ref<T>
+  // A page can disappear before its last asynchronous transaction commits.
+  const journalKey = `tabpure:pending:${key}`
+  let journal = !preview && options?.driver === 'indexedDB' ? getStorageItem(journalKey) : null
+  if (journal !== null) {
+    try {
+      const draft = JSON.parse(journal) as T
+      data.value = migrate ? migrate(draft) : draft
+    } catch {
+      journal = null
+    }
   }
-
-  const data = ref<T>(loadFromStorage(finalKey, defaultValue, migrateFn)) as Ref<T>
-  let hasLocalChanges = false
-  let isHydrating = false
-
-  const save = () => {
-    // 在排队前拍摄快照，避免 Vue Proxy 克隆失败或后续编辑改变待写入值。
+  const loading = ref(useDb)
+  const saving = ref(false)
+  const failed = ref(false)
+  const status = computed(() =>
+    loading.value
+      ? '读取中'
+      : saving.value
+        ? '保存中'
+        : failed.value || hasPendingWrite(key)
+          ? '保存失败'
+          : '已保存',
+  )
+  let dirty = false
+  let hydrating = false
+  let revision = 0
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let database = useDb
+  const signal = `tabpure:changed:${key}`
+  const fallbackKey = `itab-widget-local:${key}`
+  function save() {
+    clearTimeout(timer)
+    scheduled.delete(save)
+    if (!dirty || preview) return
+    dirty = false
+    const version = revision
     let snapshot: T
     try {
       snapshot = JSON.parse(JSON.stringify(data.value)) as T
     } catch (error) {
-      logError(`Failed to serialize storage key "${finalKey}"`, error as Error)
+      failed.value = true
+      saving.value = false
+      logError('无法保存小组件', error as Error)
       return
     }
-    memoryStore.set(finalKey, snapshot)
-
-    if (activeDriver === 'localStorage' && !pendingWrites.has(finalKey)) {
-      saveToLocalStorage(finalKey, snapshot)
-      return
-    }
-
-    const write = (pendingWrites.get(finalKey) ?? Promise.resolve()).then(async () => {
-      if (activeDriver === 'indexedDB') {
+    memoryStore.set(key, snapshot)
+    const finished = () => {
+      if (revision !== version) return
+      if (journal !== null && !hasPendingWrite(key) && getStorageItem(journalKey) === journal) {
         try {
-          await setWidgetIndexedDbValue(finalKey, snapshot)
-          return
-        } catch (error) {
-          logWarn(`Failed to save to IndexedDB key "${finalKey}", falling back to localStorage`, {
-            error: String(error),
-          })
-          activeDriver = 'localStorage'
+          localStorage.removeItem(journalKey)
+          journal = null
+        } catch {
+          /* retain the recovery copy */
         }
       }
-      saveToLocalStorage(finalKey, snapshot)
-    })
-    pendingWrites.set(finalKey, write)
-    void write.finally(() => {
-      if (pendingWrites.get(finalKey) === write) pendingWrites.delete(finalKey)
-    })
-  }
-  const scheduleSave = options?.debounce && options.debounce > 0
-    ? useDebounceFn(save, options.debounce)
-    : save
-
-  // 同步记录深层编辑；即使防抖保存还未执行，异步读取也不能覆盖这些修改。
-  watch(data, () => {
-    if (isHydrating) return
-    hasLocalChanges = true
-    void scheduleSave()
-  }, { deep: true, flush: 'sync' })
-
-  if (activeDriver === 'indexedDB') {
-    getWidgetIndexedDbValue<T>(finalKey)
-      .then((val) => {
-        if (hasLocalChanges) return
-        if (val !== undefined) {
-          isHydrating = true
-          try {
-            data.value = migrateFn ? migrateFn(val) : val
-          } finally {
-            isHydrating = false
-          }
+      if (!hasPendingWrite(key) && memoryStore.get(key) === snapshot) memoryStore.delete(key)
+      saving.value = false
+      if (options?.syncTabs && options.driver === 'indexedDB' && !hasPendingWrite(key)) {
+        try {
+          localStorage.setItem(signal, `${Date.now()}-${Math.random()}`)
+        } catch {
+          /* sync is optional */
         }
-        // 将旧 localStorage 数据或迁移后的数据持久化到 IndexedDB。
-        if (val === undefined || migrateFn) save()
-      })
-      .catch((err) => {
-        logWarn(`IndexedDB read failed for key "${finalKey}", falling back to localStorage`, {
-          error: String(err),
-        })
-        activeDriver = 'localStorage'
-        if (hasLocalChanges) save()
-      })
+      }
+    }
+    const local = () => {
+      saveToLocalStorage(key, snapshot)
+      if (options?.driver === 'indexedDB') setJsonStorage(fallbackKey, true)
+      finished()
+    }
+    if (!database && !pendingWrites.has(key)) {
+      local()
+      return
+    }
+    const write = (pendingWrites.get(key) ?? Promise.resolve()).then(async () => {
+      if (database) {
+        try {
+          await setWidgetIndexedDbValue(key, snapshot)
+          if (getStorageItem(fallbackKey) === 'true') setJsonStorage(fallbackKey, false)
+          finished()
+          return
+        } catch (error) {
+          database = false
+          logWarn(`IndexedDB 写入失败，改用本地存储 ${key}`, { error: String(error) })
+        }
+      }
+      local()
+    })
+    pendingWrites.set(key, write)
+    void write.finally(() => {
+      if (pendingWrites.get(key) === write) pendingWrites.delete(key)
+    })
   }
-
-  return data
+  function flush() {
+    if (failed.value || hasPendingWrite(key)) dirty = true
+    save()
+    return pendingWrites.get(key) ?? Promise.resolve()
+  }
+  if (!preview)
+    watch(
+      data,
+      () => {
+        if (hydrating) return
+        revision++
+        dirty = true
+        saving.value = true
+        failed.value = false
+        if (options?.debounce) {
+          clearTimeout(timer)
+          scheduled.add(save)
+          timer = setTimeout(save, options.debounce)
+        } else save()
+      },
+      { deep: true, flush: 'sync' },
+    )
+  if (!preview && getCurrentScope()) {
+    let readId = 0
+    async function receive(event: StorageEvent) {
+      if (
+        event.key !== (options?.driver === 'indexedDB' ? signal : key) ||
+        saving.value ||
+        hasPendingWrite(key)
+      )
+        return
+      const id = ++readId
+      const before = revision
+      try {
+        const value =
+          database && getStorageItem(fallbackKey) !== 'true'
+            ? await getWidgetIndexedDbValue<T>(key)
+            : loadFromStorage(key, defaultValue)
+        if (id !== readId || before !== revision || value === undefined) return
+        hydrating = true
+        data.value = migrate ? migrate(value) : value
+      } catch (error) {
+        logWarn('无法读取其他标签页的更改', { error: String(error) })
+      } finally {
+        hydrating = false
+      }
+    }
+    if (options?.syncTabs) window.addEventListener('storage', receive)
+    function onPageHide() {
+      if (saving.value && database) {
+        try {
+          const raw = JSON.stringify(data.value)
+          localStorage.setItem(journalKey, raw)
+          journal = raw
+        } catch {
+          /* still flush the queued write below */
+        }
+      }
+      save()
+    }
+    window.addEventListener('pagehide', onPageHide)
+    onScopeDispose(() => {
+      readId++
+      window.removeEventListener('storage', receive)
+      window.removeEventListener('pagehide', onPageHide)
+      save()
+    })
+  }
+  async function hydrate() {
+    try {
+      const previous = pendingWrites.get(key)
+      if (previous) await previous
+      const fallback = getStorageItem(fallbackKey) === 'true' && getStorageItem(key) !== null
+      const value = fallback ? undefined : await getWidgetIndexedDbValue<T>(key)
+      if (revision || hasPendingWrite(key)) return
+      if (value !== undefined) {
+        hydrating = true
+        try {
+          data.value = migrate ? migrate(value) : value
+        } finally {
+          hydrating = false
+        }
+      }
+      if (
+        value === undefined &&
+        (getStorageItem(key) !== null ||
+          (baseKey === 'itab-notes' && Array.isArray(data.value) && data.value.length))
+      ) {
+        dirty = true
+        saving.value = true
+        save()
+      }
+    } catch (error) {
+      database = false
+      logWarn(`IndexedDB 读取失败，改用本地存储 ${key}`, { error: String(error) })
+      if (revision) {
+        dirty = true
+        save()
+      }
+    } finally {
+      loading.value = false
+    }
+  }
+  if (journal !== null) {
+    loading.value = false
+    dirty = true
+    saving.value = true
+    save()
+  } else if (useDb) void hydrate()
+  return { data, loading, status, flush }
 }
 
 /**
@@ -139,7 +277,7 @@ function getFinalKey(baseKey: string, options?: WidgetStorageOptions<unknown>): 
 function loadFromStorage<T>(key: string, defaultValue: T, migrateFn?: (oldData: unknown) => T): T {
   try {
     // 优先尝试从内存，防止 localStorage 完全被禁用抛错
-    if (memoryStore.has(key)) {
+    if ((pendingWrites.has(key) || hasPendingWrite(key)) && memoryStore.has(key)) {
       return memoryStore.get(key) as T
     }
 
