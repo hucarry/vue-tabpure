@@ -5,7 +5,7 @@ import { useSidebarStore } from './sidebar'
 import { useLinkStore } from './links'
 import { useLayoutStore } from './layout'
 import type { AppLink, TabId } from '../types/itab'
-import { navItems } from '../data/itab'
+import { createAddLink, navItems } from '../data/itab'
 import { createUniqueId } from '../utils/id'
 
 export const useItabStore = defineStore('itab', () => {
@@ -49,9 +49,7 @@ export const useItabStore = defineStore('itab', () => {
 
     const allResetTabs = Array.from(new Set([...tabsToClear, ...tabsToDelete]))
     allResetTabs.forEach((tabId) => {
-      linkStore.linksByTab[tabId] = [
-        { id: 'add', label: '添加图标', symbol: 'add', className: 'icon-add', isAdd: true },
-      ]
+      linkStore.initializeCustomTab(tabId)
       widgetsByTab.value[tabId] = []
     })
 
@@ -107,7 +105,7 @@ export const useItabStore = defineStore('itab', () => {
     createSidebarNavItem(fields: { icon: string; label: string }) {
       const label = fields.label.trim() || '常用'
       const icon = fields.icon.trim() || 'favorite'
-      const tabId = `custom:${createUniqueId('tab')}` as TabId
+      const tabId: TabId = `custom:${createUniqueId('tab')}`
 
       sidebarStore.createSidebarNavItemRaw(tabId, icon, label)
       linkStore.initializeCustomTab(tabId)
@@ -145,21 +143,10 @@ export const useItabStore = defineStore('itab', () => {
     resetAllIconsAndWidgets() {
       sidebarStore.sidebarNavItems = navItems.map((item) => ({ ...item }))
 
-      const defaultTabs: TabId[] = [
-        'office',
-        'search',
-        'favorite',
-        'games',
-        'shopping',
-        'code',
-        'cloud',
-        'school',
-      ]
+      const defaultTabs = navItems.map((item) => item.id)
       const cleanedLinks = {} as Record<TabId, AppLink[]>
       defaultTabs.forEach((tabId) => {
-        cleanedLinks[tabId] = [
-          { id: 'add', label: '添加图标', symbol: 'add', className: 'icon-add', isAdd: true },
-        ]
+        cleanedLinks[tabId] = [createAddLink()]
       })
       linkStore.linksByTab = cleanedLinks
 

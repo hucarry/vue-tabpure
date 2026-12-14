@@ -68,7 +68,7 @@ describe('useAuthSession & AuthModal', () => {
     })
     await flushPromises()
 
-    expect(document.body.textContent).toContain('欢迎登录您的 iTab')
+    expect(document.body.textContent).toContain('欢迎登录您的 TabPure')
     expect(document.body.textContent).toContain('扫码登录')
     expect(document.body.textContent).toContain('手机登录')
     expect(document.body.textContent).toContain('密码登录')

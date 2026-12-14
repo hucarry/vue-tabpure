@@ -1,3 +1,4 @@
+import { createAddLink } from '../data/itab'
 import { persistShared } from '../utils/storageCoordinator'
 import { discardUnusedImages, referencedImages } from '../utils/iconImages'
 import { defineStore } from 'pinia'
@@ -84,9 +85,7 @@ export const useLinkStore = defineStore('itab-links', () => {
   }
 
   function initializeCustomTab(tabId: TabId) {
-    linksByTab.value[tabId] = [
-      { id: 'add', label: '添加图标', symbol: 'add', className: 'icon-add', isAdd: true },
-    ]
+    linksByTab.value[tabId] = [createAddLink()]
   }
 
   return {

@@ -82,7 +82,7 @@ function handleLocalSubmit() {
     :model-value="show"
     size="sm"
     :show-header="false"
-    aria-label="登录 iTab"
+    aria-label="登录 TabPure"
     panel-class="auth-dialog-panel"
     @update:model-value="emit('update:show', $event)"
   >
@@ -97,7 +97,7 @@ function handleLocalSubmit() {
         <span class="material-symbols-outlined">close</span>
       </button>
 
-      <h2 class="auth-title">欢迎登录您的 iTab</h2>
+      <h2 class="auth-title">欢迎登录您的 TabPure</h2>
 
       <!-- 当前已登录状态条 -->
       <div v-if="activeSession.mode !== 'guest'" class="session-banner">
@@ -286,7 +286,7 @@ function handleLocalSubmit() {
       <p v-else-if="authNotice" class="auth-feedback success">{{ authNotice }}</p>
 
       <p class="auth-agreement">
-        登录和注册都代表同意 iTab 的 <span class="link-text">用户协议</span> 和
+        登录和注册都代表同意 TabPure 的 <span class="link-text">用户协议</span> 和
         <span class="link-text">隐私政策</span>
       </p>
     </div>

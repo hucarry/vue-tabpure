@@ -169,7 +169,7 @@ onMounted(() => {
               <span class="poster-source">《{{ currentQuote.from }}》</span>
             </div>
             <div class="poster-footer">
-              <span class="brand">Antigravity iTab Link</span>
+              <span class="brand">TabPure</span>
               <span class="creator">创建者: {{ currentQuote.creator }}</span>
             </div>
           </div>

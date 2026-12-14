@@ -1,6 +1,6 @@
 # 文档导航
 
-欢迎查看 iTabLink 项目文档！本页面提供了文档索引和快速导航。
+欢迎查看 TabPure 项目文档！本页面提供了文档索引和快速导航。
 
 ## 📚 文档目录
 
@@ -245,7 +245,7 @@ chore: 构建/工具链
 
 <div align="center">
 
-**开始你的 iTabLink 之旅吧！**
+**开始你的 TabPure 之旅吧！**
 
 [快速上手](quick-start.md) • [开发指南](development-guide.md) • [提交 Issue](../../issues)
 

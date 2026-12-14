@@ -129,3 +129,30 @@ it('protects the add tile and retains one usable channel after clearing everythi
   expect(r.layouts[tab]).toBeUndefined()
   expect(r.layouts[r.activeTab]?.map((x) => x.i)).toEqual(['app:add'])
 })
+
+it('validates incoming archive updates just like initial storage', async () => {
+  const s = boot()
+  s.addWidgetToTab('office', 'component:todo')
+  await nextTick()
+  const key = 'itab-removed-organizers'
+  const active = s.widgetsByTab.office.find((id) => id.startsWith('component:todo'))!
+  for (const [payload, expected] of [
+    [
+      [
+        active,
+        'component:todo#saved',
+        'component:todo#saved',
+        'component:notes#',
+        'component:calendar',
+        null,
+      ],
+      ['component:todo#saved'],
+    ],
+    [{ broken: true }, []],
+  ] as const) {
+    localStorage.setItem(key, JSON.stringify(payload))
+    window.dispatchEvent(new StorageEvent('storage', { key }))
+    await nextTick()
+    expect(s.removedWidgets).toEqual(expected)
+  }
+})

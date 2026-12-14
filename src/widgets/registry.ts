@@ -40,6 +40,10 @@ export function isWidgetInstanceId(id: unknown): id is WidgetId {
   return typeof id === 'string' && /^component:[^#\s]+(?:#[^#\s]+)?$/.test(id)
 }
 
+export function isOrganizer(id: unknown): id is WidgetId {
+  return isWidgetInstanceId(id) && /^component:(todo|notes|cutdown|pomodoro)(#|$)/.test(id)
+}
+
 export type RegisteredWidgetId = WidgetId
 
 export function getWidgetDefinitionId(widgetInstanceId: string) {

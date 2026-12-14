@@ -1,3 +1,4 @@
+import { createAddLink } from '../data/itab'
 import { persistShared } from '../utils/storageCoordinator'
 import { defineStore, storeToRefs } from 'pinia'
 import { ref, watch } from 'vue'
@@ -13,6 +14,7 @@ import {
   getWidgetLayoutDefinition,
   getPublishedWidget,
   isWidgetInstanceId,
+  isOrganizer,
 } from '../widgets/registry'
 import { useSidebarStore } from './sidebar'
 import { useLinkStore } from './links'
@@ -55,16 +57,15 @@ export const useLayoutStore = defineStore('itab-layout', () => {
   const saveWidgets = persistShared(widgetsStorageKey, widgetsByTab, loadWidgetsByTab)
   // Removing a personal widget unmounts it. Reusing its original id restores its data.
   const archiveKey = 'itab-removed-organizers'
-  const archived = getJsonStorage<unknown>(archiveKey, [])
-  const isOrganizer = (id: unknown): id is WidgetId =>
-    typeof id === 'string' && /^component:(todo|notes|cutdown|pomodoro)(#.+)?$/.test(id)
   const activeOrganizers = () => Object.values(widgetsByTab.value).flat().filter(isOrganizer)
-  const removedWidgets = ref<WidgetId[]>(
-    Array.isArray(archived)
-      ? archived.filter(isOrganizer).filter((id) => !activeOrganizers().includes(id))
-      : [],
-  )
-  persistShared(archiveKey, removedWidgets, () => getJsonStorage<WidgetId[]>(archiveKey, []))
+  function loadArchive(): WidgetId[] {
+    const archived = getJsonStorage<unknown>(archiveKey, [])
+    if (!Array.isArray(archived)) return []
+    const active = new Set(activeOrganizers())
+    return [...new Set(archived.filter(isOrganizer))].filter((id) => !active.has(id))
+  }
+  const removedWidgets = ref(loadArchive())
+  persistShared(archiveKey, removedWidgets, loadArchive)
   watch(activeOrganizers, (active, previous) => {
     const detached = previous.filter((id) => !active.includes(id))
     const remaining = [...new Set([...detached, ...removedWidgets.value])].filter(
@@ -358,9 +359,7 @@ export const useLayoutStore = defineStore('itab-layout', () => {
     const cleanedResponsive = {} as ResponsiveLayoutsByTab
 
     defaultTabs.forEach((tabId) => {
-      const initialLinks = linkStore.linksByTab[tabId] || [
-        { id: 'add', label: '添加图标', symbol: 'add', className: 'icon-add', isAdd: true },
-      ]
+      const initialLinks = linkStore.linksByTab[tabId] || [createAddLink()]
       cleanedLayouts[tabId] = generateLayout(initialLinks, currentCols.value)
       cleanedResponsive[tabId] = {
         12: generateLayout(initialLinks, 12),

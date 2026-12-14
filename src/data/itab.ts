@@ -1,6 +1,10 @@
 import { websiteUrl } from './websites'
 import type { AppLink, NavItem, PlaceholderTab, TabId } from '../types/itab'
 
+export function createAddLink(): AppLink {
+  return { id: 'add', label: '添加图标', symbol: 'add', className: 'icon-add', isAdd: true }
+}
+
 export const navItems: NavItem[] = [
   { id: 'office', icon: 'home', label: '主页' },
   { id: 'code', icon: 'build', label: '职业' },
@@ -54,46 +58,46 @@ export const appLinksByTab: Record<TabId, AppLink[]> = {
     { id: 'dingtalk', label: '钉钉', symbol: 'work', className: 'icon-zhihu' },
     { id: 'wangeditor', label: 'wangEditor', iconText: 'Ed', className: 'icon-shell' },
     { id: 'iconfont', label: 'Iconfont', symbol: 'face', className: 'icon-garden' },
-    { id: 'add', label: '添加图标', symbol: 'add', className: 'icon-add', isAdd: true },
+    createAddLink(),
   ],
   search: [
     { id: 'google', label: 'Google', symbol: 'search', className: 'icon-weread' },
     { id: 'baidu', label: '百度', iconText: '度', className: 'icon-zhihu' },
     { id: 'bing', label: 'Bing', symbol: 'travel_explore', className: 'icon-resource' },
-    { id: 'add', label: '添加图标', symbol: 'add', className: 'icon-add', isAdd: true },
+    createAddLink(),
   ],
   favorite: [
     { id: 'github', label: 'GitHub', iconText: 'Git', className: 'icon-movie' },
     { id: 'bilibili', label: 'Bilibili', iconText: 'B', className: 'icon-bilibili' },
     { id: 'zhihu', label: '知乎', iconText: '知', className: 'icon-zhihu' },
-    { id: 'add', label: '添加图标', symbol: 'add', className: 'icon-add', isAdd: true },
+    createAddLink(),
   ],
   games: [
     { id: 'game2048', label: '2048', iconText: '2048', className: 'icon-2048' },
     { id: 'steam', label: 'Steam', symbol: 'sports_esports', className: 'icon-movie' },
     { id: 'minecraft', label: 'Minecraft', iconText: 'MC', className: 'icon-shell' },
-    { id: 'add', label: '添加图标', symbol: 'add', className: 'icon-add', isAdd: true },
+    createAddLink(),
   ],
   shopping: [
     { id: 'taobao', label: '淘宝', iconText: '淘', className: 'icon-shell' },
     { id: 'jd', label: '京东', iconText: '东', className: 'icon-bilibili' },
-    { id: 'add', label: '添加图标', symbol: 'add', className: 'icon-add', isAdd: true },
+    createAddLink(),
   ],
   code: [
     { id: 'github', label: 'GitHub', iconText: 'Git', className: 'icon-movie' },
     { id: 'vscode', label: 'VS Code', symbol: 'code', className: 'icon-weread' },
     { id: 'stackoverflow', label: 'StackOverflow', iconText: 'SO', className: 'icon-shell' },
-    { id: 'add', label: '添加图标', symbol: 'add', className: 'icon-add', isAdd: true },
+    createAddLink(),
   ],
   cloud: [
     { id: 'baiduyun', label: '百度网盘', symbol: 'cloud', className: 'icon-weread' },
     { id: 'aliyundrive', label: '阿里云盘', symbol: 'cloud_queue', className: 'icon-cax' },
-    { id: 'add', label: '添加图标', symbol: 'add', className: 'icon-add', isAdd: true },
+    createAddLink(),
   ],
   school: [
     { id: 'wikipedia', label: '维基百科', symbol: 'school', className: 'icon-resource' },
     { id: 'deepl', label: 'DeepL', iconText: '译', className: 'icon-zhihu' },
-    { id: 'add', label: '添加图标', symbol: 'add', className: 'icon-add', isAdd: true },
+    createAddLink(),
   ],
 }
 

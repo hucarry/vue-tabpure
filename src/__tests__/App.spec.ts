@@ -41,7 +41,7 @@ describe('App', () => {
     vi.unstubAllGlobals()
   })
 
-  it('renders the iTab new-tab dashboard', async () => {
+  it('renders the TabPure new-tab dashboard', async () => {
     wrapper = mount(App, {
       global: {
         plugins: [createPinia()],

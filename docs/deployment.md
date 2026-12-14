@@ -1,6 +1,6 @@
 # 部署指南
 
-本文档介绍如何构建、打包和发布 iTabLink 扩展。
+本文档介绍如何构建、打包和发布 TabPure 扩展。
 
 ## 目录
 
@@ -154,7 +154,7 @@ npm run build
 
 # 创建 zip 包（用于上传 Edge Add-ons）
 $version = node -p "require('./package.json').version"
-Compress-Archive -Path dist\* -DestinationPath "iTabLink-v$version.zip" -Force
+Compress-Archive -Path dist\* -DestinationPath "TabPure-v$version.zip" -Force
 ```
 
 **macOS / Linux (Bash)**:
@@ -165,7 +165,7 @@ npm run build
 
 # 创建 zip 包
 VERSION=$(node -p "require('./package.json').version")
-cd dist && zip -r "../iTabLink-v${VERSION}.zip" . && cd ..
+cd dist && zip -r "../TabPure-v${VERSION}.zip" . && cd ..
 ```
 
 #### 3. 提交审核
@@ -174,7 +174,7 @@ cd dist && zip -r "../iTabLink-v${VERSION}.zip" . && cd ..
 2. 点击"创建新扩展"
 3. 上传 `.zip` 包
 4. 填写扩展信息：
-   - 名称：iTabLink
+   - 名称：TabPure
    - 简短描述：一个高度可定制的新标签页扩展
    - 详细描述：（参考 README.md）
    - 分类：生产力工具
@@ -230,7 +230,7 @@ cd dist && zip -r "../iTabLink-v${VERSION}.zip" . && cd ..
 
 # 或使用命令行工具
 npm install -g crx3
-crx3 dist -o iTabLink.crx
+crx3 dist -o TabPure.crx
 ```
 
 ⚠️ **安全警告**: 私钥文件 (`.pem`) 必须妥善保管，不可提交到版本控制。
@@ -324,13 +324,13 @@ jobs:
     - name: Create zip
       run: |
         cd dist
-        zip -r ../iTabLink-${{ github.ref_name }}.zip .
+        zip -r ../TabPure-${{ github.ref_name }}.zip .
         cd ..
     
     - name: Create Release
       uses: softprops/action-gh-release@v1
       with:
-        files: iTabLink-${{ github.ref_name }}.zip
+        files: TabPure-${{ github.ref_name }}.zip
         generate_release_notes: true
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -386,10 +386,10 @@ deploy:
   image: alpine:latest
   script:
     - apk add --no-cache zip
-    - cd dist && zip -r ../iTabLink-${CI_COMMIT_TAG}.zip . && cd ..
+    - cd dist && zip -r ../TabPure-${CI_COMMIT_TAG}.zip . && cd ..
   artifacts:
     paths:
-      - iTabLink-${CI_COMMIT_TAG}.zip
+      - TabPure-${CI_COMMIT_TAG}.zip
   only:
     - tags
 ```

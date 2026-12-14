@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { hasQueuedWrites } from './utils/storageCoordinator'
-import { useEventListener } from '@vueuse/core'
-import { hasUnsavedChanges, retrySaving,hasMirrorFailures,retryMirrors } from './utils/storageAdapter'
+import StorageWarning from './components/itab/StorageWarning.vue'
+import { isOrganizer } from './widgets/registry'
 import ClockSearch from './components/itab/ClockSearch.vue'
 import SidebarRail from './components/itab/SidebarRail.vue'
 import TopActionCluster from './components/itab/TopActionCluster.vue'
@@ -35,11 +34,6 @@ const hasLoadedAddIconModal = shallowRef(false)
 const hasLoadedSettingsModal = shallowRef(false)
 
 const itabStore = useItabStore()
-useEventListener(window, 'beforeunload', (event) => {
-  if (!hasUnsavedChanges() && !hasQueuedWrites()) return
-  event.preventDefault()
-  event.returnValue = true
-})
 const { activeTab, isEditingHomepage } = storeToRefs(itabStore)
 useTheme(itabStore)
 const { colNum, officeGridGap } = useResponsive()
@@ -167,7 +161,7 @@ const {
   setItemSize: itabStore.setItemSize,
   removeItem(tab, itemId) {
     if (
-      /^component:(todo|notes|cutdown|pomodoro)(#|$)/.test(itemId) &&
+      isOrganizer(itemId) &&
       !window.confirm('从桌面移除此组件？数据将保留，可在添加组件时恢复。')
     )
       return
@@ -212,14 +206,7 @@ const effectiveGridSpacing = computed(() =>
 
 <template>
   <div class="itab-page grid h-dvh w-screen overflow-hidden relative z-10" :style="pageStyle">
-    <div v-if="hasUnsavedChanges()" class="save-warning" role="alert">
-      更改尚未保存，请检查存储空间或浏览器权限，暂勿关闭页面。
-      <button type="button" @click="retrySaving">重试保存</button>
-    </div>
-    <div v-else-if="hasMirrorFailures()" class="save-warning" role="alert">
-      已保存在本地，扩展副本更新失败。
-      <button type="button" @click="retryMirrors">重试更新</button>
-    </div>
+    <StorageWarning />
     <WallpaperLayer
       :wallpaper-background-style="wallpaperBackgroundStyle"
       :wallpaper-mask="itabStore.settings.wallpaperMask"
@@ -396,26 +383,5 @@ const effectiveGridSpacing = computed(() =>
   .footer-quote p {
     padding-block: 3px;
   }
-}
-</style>
-
-<style scoped>
-.save-warning {
-  position: fixed;
-  z-index: 100001;
-  top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 12px 16px;
-  color: white;
-  background: #842d20;
-  border-radius: 12px;
-  width: max-content;
-  max-width: 95vw;
-}
-.save-warning button {
-  margin-left: 8px;
-  text-decoration: underline;
-  cursor: pointer;
 }
 </style>
