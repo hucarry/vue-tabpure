@@ -6,19 +6,40 @@ export interface GlobalShortcutsOptions {
   isSettingsModalOpen: { value: boolean }
   isAddModalOpen: { value: boolean }
   closeContextMenu?: () => void
+  isQuickSearchOpen?: { value: boolean }
+  openQuickSearch?: () => void
+  undoLayout?: () => boolean
+  redoLayout?: () => boolean
 }
 
 export function useGlobalShortcuts(options: GlobalShortcutsOptions) {
-  const { itabStore, isSettingsModalOpen, isAddModalOpen, closeContextMenu } = options
+  const {
+    itabStore,
+    isSettingsModalOpen,
+    isAddModalOpen,
+    closeContextMenu,
+    isQuickSearchOpen,
+    openQuickSearch,
+    undoLayout,
+    redoLayout,
+  } = options
 
   useEventListener(window, 'keydown', (event: KeyboardEvent) => {
+    if (event.defaultPrevented || event.isComposing) return
     const target = event.target as HTMLElement | null
     const isInputActive =
       target &&
-      (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+      (target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.isContentEditable)
 
     // 1. Esc: Close open modals, context menu, or exit editing
     if (event.key === 'Escape') {
+      if (isQuickSearchOpen?.value) {
+        isQuickSearchOpen.value = false
+        return
+      }
       if (isSettingsModalOpen.value) {
         isSettingsModalOpen.value = false
         return
@@ -36,7 +57,36 @@ export function useGlobalShortcuts(options: GlobalShortcutsOptions) {
       return
     }
 
-    if (isSettingsModalOpen.value || isAddModalOpen.value) return
+    if (isSettingsModalOpen.value || isAddModalOpen.value || isQuickSearchOpen?.value) return
+
+    if (document.querySelector('[role="dialog"][aria-modal="true"]')) return
+    const command = event.ctrlKey || event.metaKey
+    if (
+      openQuickSearch &&
+      command &&
+      !event.altKey &&
+      !isInputActive &&
+      event.shiftKey &&
+      event.key.toLowerCase() === 'k'
+    ) {
+      event.preventDefault()
+      closeContextMenu?.()
+      openQuickSearch()
+      return
+    }
+
+    if (
+      command &&
+      !event.altKey &&
+      !isInputActive &&
+      itabStore.isEditingHomepage &&
+      (event.key.toLowerCase() === 'z' || (!event.shiftKey && event.key.toLowerCase() === 'y'))
+    ) {
+      event.preventDefault()
+      if (event.key.toLowerCase() === 'y' || event.shiftKey) redoLayout?.()
+      else undoLayout?.()
+      return
+    }
 
     // 2. Alt + 1 ~ 8: Switch tabs
     if (event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
@@ -52,7 +102,8 @@ export function useGlobalShortcuts(options: GlobalShortcutsOptions) {
     }
 
     // 3. Ctrl/Cmd + K or '/' when not typing: Focus search input
-    const isCtrlOrCmdK = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k'
+    const isCtrlOrCmdK =
+      command && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'k'
     const isSlash = event.key === '/' && !isInputActive
 
     if (isCtrlOrCmdK || isSlash) {

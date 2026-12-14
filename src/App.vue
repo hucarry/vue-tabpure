@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import StorageWarning from './components/itab/StorageWarning.vue'
+import DesktopQuickSearch from './components/itab/DesktopQuickSearch.vue'
 import { isOrganizer } from './widgets/registry'
 import ClockSearch from './components/itab/ClockSearch.vue'
 import SidebarRail from './components/itab/SidebarRail.vue'
@@ -17,6 +18,7 @@ import { useTabBanner } from './composables/useTabBanner'
 import { useTabWheelNavigation } from './composables/useTabWheelNavigation'
 import { useWallpaper } from './composables/useWallpaper'
 import { useGlobalShortcuts } from './composables/useGlobalShortcuts'
+import { useLayoutHistory } from './composables/useLayoutHistory'
 import { useTheme } from './composables/useTheme'
 import { useAppContextActions } from './composables/useAppContextActions'
 import { useItabStore } from './stores/itab'
@@ -30,6 +32,7 @@ const SettingsModal = defineAsyncComponent(() => import('./components/itab/Setti
 
 const officeGridRowHeight = 88
 const isSettingsModalOpen = shallowRef(false)
+const isQuickSearchOpen = shallowRef(false)
 const hasLoadedAddIconModal = shallowRef(false)
 const hasLoadedSettingsModal = shallowRef(false)
 
@@ -52,12 +55,6 @@ const {
   handleUpdateLink,
 } = useIconModal(itabStore)
 useHomepageEditingExit(itabStore)
-useGlobalShortcuts({
-  itabStore,
-  isSettingsModalOpen,
-  isAddModalOpen,
-  closeContextMenu: closeLayoutMenu,
-})
 
 watch(isAddModalOpen, (isOpen) => {
   if (isOpen) {
@@ -87,6 +84,17 @@ const currentLayout = computed<Layout>({
   set(val) {
     itabStore.updateLayout(itabStore.activeTab, val)
   },
+})
+const layoutHistory = useLayoutHistory(activeTab, currentLayout, colNum)
+useGlobalShortcuts({
+  itabStore,
+  isSettingsModalOpen,
+  isAddModalOpen,
+  isQuickSearchOpen,
+  openQuickSearch: () => (isQuickSearchOpen.value = true),
+  undoLayout: layoutHistory.undo,
+  redoLayout: layoutHistory.redo,
+  closeContextMenu: closeLayoutMenu,
 })
 
 const sidebarNavItems = computed(() => itabStore.sidebarNavItems)
@@ -223,6 +231,7 @@ const effectiveGridSpacing = computed(() =>
       @move-item="itabStore.moveChannel"
       @create-item="itabStore.createSidebarNavItem"
       @open-settings="isSettingsModalOpen = true"
+      @open-quick-search="isQuickSearchOpen = true"
       :style="{
         order: itabStore.settings.sidebarPosition === 'right' ? 1 : 0,
         '--sidebar-opacity': itabStore.settings.sidebarOpacity,
@@ -261,6 +270,8 @@ const effectiveGridSpacing = computed(() =>
         :icon-max-width="itabStore.settings.iconMaxWidth"
         :icon-unit="itabStore.settings.iconUnit"
         :is-editing-homepage="itabStore.isEditingHomepage"
+        :can-undo-layout="layoutHistory.canUndo.value"
+        :can-redo-layout="layoutHistory.canRedo.value"
         :context-menu="contextMenu"
         :active-layout-size="activeLayoutSize"
         :get-widget-component="getWidgetComponent"
@@ -276,6 +287,8 @@ const effectiveGridSpacing = computed(() =>
         @edit-icon="handleEditIcon"
         @close-menu="closeLayoutMenu"
         @edit-homepage="startEditing"
+        @undo-layout="layoutHistory.undo"
+        @redo-layout="layoutHistory.redo"
       />
 
       <footer v-if="itabStore.settings.showQuote" class="footer-quote">
@@ -310,6 +323,8 @@ const effectiveGridSpacing = computed(() =>
       @update-link="handleUpdateLink"
       @add-component="handleAddComponent"
     />
+
+    <DesktopQuickSearch :open="isQuickSearchOpen" @close="isQuickSearchOpen = false" />
 
     <SettingsModal
       v-if="hasLoadedSettingsModal"

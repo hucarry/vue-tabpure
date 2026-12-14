@@ -25,6 +25,8 @@ const props = defineProps<{
   iconMaxWidth: number
   iconUnit: string
   isEditingHomepage: boolean
+  canUndoLayout: boolean
+  canRedoLayout: boolean
   contextMenu: ContextMenuState | null
   activeLayoutSize: LayoutSize
   getWidgetComponent: (itemId: string) => Component | null
@@ -44,6 +46,8 @@ const emit = defineEmits<{
   editIcon: []
   editHomepage: []
   closeMenu: []
+  undoLayout: []
+  redoLayout: []
 }>()
 
 const store = useItabStore()
@@ -97,7 +101,14 @@ watch(
     :style="{ maxWidth: `${iconMaxWidth}${iconUnit}` }"
     @wheel="!isEditingHomepage && $emit('wheel', $event)"
   >
-    <DesktopTools v-model:selected="selected" v-model:folder-id="folderId" />
+    <DesktopTools
+      v-model:selected="selected"
+      v-model:folder-id="folderId"
+      :can-undo-layout="canUndoLayout"
+      :can-redo-layout="canRedoLayout"
+      @undo-layout="$emit('undoLayout')"
+      @redo-layout="$emit('redoLayout')"
+    />
     <Transition name="tab-slide" mode="out-in">
       <GridLayout
         :key="activeTab"

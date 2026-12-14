@@ -10,6 +10,9 @@ describe('useGlobalShortcuts', () => {
   let mockStore: any
   let closeContextMenu: any
 
+  const undoLayout = vi.fn(() => true)
+  const redoLayout = vi.fn(() => true)
+  const openQuickSearch = vi.fn()
   const TestComponent = defineComponent({
     setup() {
       useGlobalShortcuts({
@@ -17,12 +20,16 @@ describe('useGlobalShortcuts', () => {
         isSettingsModalOpen: isSettingsOpen,
         isAddModalOpen: isAddOpen,
         closeContextMenu,
+        undoLayout,
+        redoLayout,
+        openQuickSearch,
       })
       return () => null
     },
   })
 
   beforeEach(() => {
+    vi.clearAllMocks()
     isSettingsOpen = ref(false)
     isAddOpen = ref(false)
     closeContextMenu = vi.fn()
@@ -61,5 +68,37 @@ describe('useGlobalShortcuts', () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: '2', altKey: true }))
     expect(mockStore.activeTab).toBe('search')
     wrapper.unmount()
+  })
+
+  it('reserves layout shortcuts for editing and leaves typing and composition alone', () => {
+    const wrapper = mount(TestComponent)
+    const input = document.createElement('input')
+    document.body.append(input)
+    const press = (key: string, extra: KeyboardEventInit = {}, target: EventTarget = window) =>
+      target.dispatchEvent(
+        new KeyboardEvent('keydown', { bubbles: true, key, ctrlKey: true, ...extra }),
+      )
+    try {
+      press('z')
+      mockStore.isEditingHomepage = true
+      press('z', {}, input)
+      press('k', { shiftKey: true }, input)
+      press('z', { isComposing: true })
+      expect(undoLayout).not.toHaveBeenCalled()
+      expect(openQuickSearch).not.toHaveBeenCalled()
+      press('z')
+      press('y')
+      press('Z', { shiftKey: true })
+      expect(undoLayout).toHaveBeenCalledTimes(1)
+      expect(redoLayout).toHaveBeenCalledTimes(2)
+      press('K', { ctrlKey: false, metaKey: true, shiftKey: true })
+      expect(openQuickSearch).toHaveBeenCalledTimes(1)
+      isSettingsOpen.value = true
+      press('k', { shiftKey: true })
+      expect(openQuickSearch).toHaveBeenCalledTimes(1)
+    } finally {
+      input.remove()
+      wrapper.unmount()
+    }
   })
 })

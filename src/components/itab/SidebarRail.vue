@@ -38,6 +38,7 @@ const emit = defineEmits<{
   deleteItem: [tabId: TabId]
   moveItem: [tabId: TabId, direction: -1 | 1]
   createItem: [fields: { icon: string; label: string }]
+  'open-quick-search': []
   'open-settings': []
 }>()
 
@@ -261,6 +262,15 @@ onBeforeUnmount(() => {
     </nav>
 
     <div class="bottom-actions">
+      <button
+        class="nav-button"
+        aria-label="快速搜索"
+        title="快速搜索（Ctrl/⌘ + Shift + K）"
+        type="button"
+        @click="emit('open-quick-search')"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+      </button>
       <button
         class="nav-button"
         aria-label="请作者喝杯咖啡"

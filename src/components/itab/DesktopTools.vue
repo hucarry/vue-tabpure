@@ -11,6 +11,11 @@ import WebsiteIcon from './WebsiteIcon.vue'
 const store = useItabStore()
 const selected = defineModel<string[]>('selected', { required: true })
 const folderId = defineModel<string>('folderId', { required: true })
+withDefaults(defineProps<{ canUndoLayout?: boolean; canRedoLayout?: boolean }>(), {
+  canUndoLayout: false,
+  canRedoLayout: false,
+})
+const emit = defineEmits<{ undoLayout: []; redoLayout: [] }>()
 const items = computed(() => (store.linksByTab[store.activeTab] ?? []).filter((l) => !l.isAdd))
 const folders = computed(() => items.value.filter((l) => l.children))
 const folder = computed(() => folders.value.find((l) => l.id === folderId.value))
@@ -113,6 +118,24 @@ function extract(id?: string) {
       @click.stop
     >
       <span aria-live="polite">已选 {{ selected.length }} 项</span>
+      <button
+        type="button"
+        aria-label="撤销布局调整"
+        title="撤销布局调整（Ctrl/⌘+Z）"
+        :disabled="!$props.canUndoLayout"
+        @click="emit('undoLayout')"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">undo</span>
+      </button>
+      <button
+        type="button"
+        aria-label="重做布局调整"
+        title="重做布局调整（Ctrl/⌘+Shift+Z）"
+        :disabled="!$props.canRedoLayout"
+        @click="emit('redoLayout')"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">redo</span>
+      </button>
       <button
         @click="selected.length === items.length ? clear() : (selected = items.map((i) => i.id))"
       >

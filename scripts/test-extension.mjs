@@ -64,6 +64,18 @@ async function exercise(restart) {
       'median',
       [...samples].sort((a, b) => a - b)[2],
     )
+    await page.getByRole('button', { name: '快速搜索', exact: true }).click()
+    const search = page.getByRole('combobox', { name: '搜索桌面' })
+    await search.fill('Google')
+    await page
+      .getByRole('option', { name: /Google/i })
+      .first()
+      .waitFor()
+    await search.press('Escape')
+    await search.waitFor({ state: 'detached' })
+    await page.keyboard.press('Control+Shift+k')
+    await search.waitFor()
+    await search.press('Escape')
     const other = await openTab(context)
     for (const tab of [page, other]) await tab.getByLabel('切换到 程序员 内容区').click()
     await other.setViewportSize({ width: 480, height: 900 })
@@ -75,6 +87,26 @@ async function exercise(restart) {
     await page.bringToFront()
     await page.locator('button[aria-label="Google"]').click({ modifiers: ['Control'] })
     await page.locator('button[aria-label="Google"][aria-pressed="true"]').waitFor()
+    const googleTile = page.locator('.office-grid-item:has(button[aria-label="Google"])')
+    const width = await googleTile.evaluate((tile) => tile.offsetWidth)
+    const waitForSize = (expanded) =>
+      page.waitForFunction(
+        ({ width, expanded }) => {
+          const tile = document
+            .querySelector('button[aria-label="Google"]')
+            ?.closest('.office-grid-item')
+          return tile && (expanded ? tile.offsetWidth > width : tile.offsetWidth === width)
+        },
+        { width, expanded },
+      )
+    await page.getByLabel('批量调整尺寸').selectOption('2x2')
+    await waitForSize(true)
+    await page.getByRole('button', { name: '撤销布局调整' }).click()
+    await waitForSize(false)
+    await page.keyboard.press('Control+Shift+z')
+    await waitForSize(true)
+    await page.keyboard.press('Control+z')
+    await waitForSize(false)
     // Icons continuously wobble in selection mode.
     await page.locator('button[aria-label="百度"]').click({ force: true })
     await page.getByRole('button', { name: '新建文件夹', exact: true }).click()
