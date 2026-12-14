@@ -132,4 +132,86 @@ describe('useCustomIconForm', () => {
 
     vi.stubGlobal('Image', originalImage)
   })
+
+  it('uses transparent background and cover fit for non-curated site icons', async () => {
+    const originalImage = window.Image
+    const expectedUrl =
+      'https://favicon.im/custom-site.example?larger=true&throw-error-on-404=true'
+    vi.stubGlobal(
+      'Image',
+      class {
+        onload: (() => void) | null = null
+        onerror: (() => void) | null = null
+        set src(value: string) {
+          if (!value) return
+          window.setTimeout(() => {
+            if (value === expectedUrl) {
+              this.onload?.()
+            } else {
+              this.onerror?.()
+            }
+          }, 0)
+        }
+      },
+    )
+
+    const form = useCustomIconForm()
+    form.customUrl.value = 'https://custom-site.example'
+    await form.fetchIcon()
+
+    expect(form.iconType.value).toBe('official')
+    expect(form.officialIconUrl.value).toBe(expectedUrl)
+    expect(form.selectedColor.value).toBe('transparent')
+    expect(form.officialIconFit.value).toBe('cover')
+    expect(form.buildPayload()).toMatchObject({
+      image: expectedUrl,
+      imageBgColor: 'transparent',
+      imageFit: 'cover',
+    })
+
+    vi.stubGlobal('Image', originalImage)
+  })
+
+  it('also resolves provider favicon alongside curated official icon', async () => {
+    const originalImage = window.Image
+    const expectedProviderUrl =
+      'https://favicon.im/bilibili.com?larger=true&throw-error-on-404=true'
+    vi.stubGlobal(
+      'Image',
+      class {
+        onload: (() => void) | null = null
+        onerror: (() => void) | null = null
+        set src(value: string) {
+          if (!value) return
+          window.setTimeout(() => {
+            if (
+              value === 'https://cdn.simpleicons.org/bilibili/ffffff' ||
+              value === expectedProviderUrl
+            ) {
+              this.onload?.()
+            } else {
+              this.onerror?.()
+            }
+          }, 0)
+        }
+      },
+    )
+
+    const form = useCustomIconForm()
+    form.customUrl.value = 'https://bilibili.com/'
+    await form.fetchIcon()
+
+    expect(form.iconType.value).toBe('official')
+    expect(form.officialIconUrl.value).toBe('https://cdn.simpleicons.org/bilibili/ffffff')
+    expect(form.faviconServiceUrl.value).toBe(expectedProviderUrl)
+
+    form.iconType.value = 'favicon'
+    expect(form.buildPayload()).toMatchObject({
+      image: expectedProviderUrl,
+      imageBgColor: 'transparent',
+      imageFit: 'cover',
+    })
+
+    vi.stubGlobal('Image', originalImage)
+  })
 })

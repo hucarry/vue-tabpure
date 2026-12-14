@@ -19,6 +19,7 @@ const emit = defineEmits<{
 const {
   officialIconUrl,
   officialIconFit,
+  faviconServiceUrl,
   cancelFetch,
   uploadedIconUrl,
   uploadError,
@@ -255,7 +256,7 @@ async function handleSubmit(keepOpen = false) {
         <label class="row-label">图标颜色</label>
         <div class="color-palette">
           <button
-            v-if="!iconColors.includes(selectedColor)"
+            v-if="selectedColor !== 'transparent' && !iconColors.includes(selectedColor)"
             class="color-swatch active"
             :style="{ background: selectedColor }"
             type="button"
@@ -283,7 +284,7 @@ async function handleSubmit(keepOpen = false) {
           >
             <div
               class="preview-box text-preview squircle-preview-box"
-              :style="{ background: selectedColor }"
+              :style="{ background: selectedColor === 'transparent' ? '#3b82f6' : selectedColor }"
             >
               {{ computedIconText }}
               <span v-if="iconType === 'text'" class="checkmark-badge">✓</span>
@@ -310,6 +311,24 @@ async function handleSubmit(keepOpen = false) {
               <span v-if="iconType === 'official'" class="checkmark-badge">✓</span>
             </div>
             <span class="preview-label">官方图标</span>
+          </div>
+
+          <div
+            v-if="faviconServiceUrl && faviconServiceUrl !== officialIconUrl"
+            class="preview-option-card"
+            :class="{ selected: iconType === 'favicon' }"
+            @click="iconType = 'favicon'"
+          >
+            <div class="preview-box official-preview squircle-preview-box">
+              <WebsiteIcon
+                :image="faviconServiceUrl"
+                image-fit="cover"
+                image-bg-color="transparent"
+                :label="customName || 'Favicon'"
+              />
+              <span v-if="iconType === 'favicon'" class="checkmark-badge">✓</span>
+            </div>
+            <span class="preview-label">Favicon</span>
           </div>
 
           <div

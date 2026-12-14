@@ -92,6 +92,37 @@ describe('iconResolver', () => {
     vi.stubGlobal('Image', originalImage)
   })
 
+  it('uses favicon.im before other external provider fallbacks', async () => {
+    const faviconImUrl =
+      'https://favicon.im/faviconim.example?larger=true&throw-error-on-404=true'
+    const { loadedUrls, originalImage } = mockImageLoader((url) =>
+      url === faviconImUrl ? 'load' : 'error',
+    )
+    const result = await resolveWebsiteIcon('faviconim.example')
+
+    expect(loadedUrls).toContain(faviconImUrl)
+    expect(loadedUrls).not.toContain('https://favicon.so/faviconim.example')
+    expect(result.iconUrl).toBe(faviconImUrl)
+
+    vi.stubGlobal('Image', originalImage)
+  })
+
+  it('uses favicon.so before FavIconSnap, DuckDuckGo and Google provider fallbacks', async () => {
+    const faviconSoUrl = 'https://favicon.so/faviconso.example'
+    const { loadedUrls, originalImage } = mockImageLoader((url) =>
+      url === faviconSoUrl ? 'load' : 'error',
+    )
+    const result = await resolveWebsiteIcon('faviconso.example')
+
+    expect(loadedUrls).toContain(faviconSoUrl)
+    expect(loadedUrls).not.toContain(
+      'https://faviconsnap.com/api/favicon?url=https%3A%2F%2Ffaviconso.example%2F&size=128',
+    )
+    expect(result.iconUrl).toBe(faviconSoUrl)
+
+    vi.stubGlobal('Image', originalImage)
+  })
+
   it('uses FavIconSnap before DuckDuckGo and Google provider fallbacks', async () => {
     const favIconSnapUrl =
       'https://faviconsnap.com/api/favicon?url=https%3A%2F%2Fprovider.example%2F&size=128'

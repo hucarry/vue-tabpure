@@ -3,7 +3,7 @@ import { isSafeUrl } from '../utils/url'
 import { computed, ref } from 'vue'
 import { findCuratedSiteByKeyword } from '../data/curatedSiteIcons'
 import type { AppLink } from '../types/itab'
-import { normalizeWebsiteUrl, resolveWebsiteIcon } from '../utils/iconResolver'
+import { normalizeWebsiteUrl, resolveProviderFavicon, resolveWebsiteIcon } from '../utils/iconResolver'
 
 export type LinkPayload = Pick<
   AppLink,
@@ -15,13 +15,14 @@ const maxUploadSize = 1024 * 1024
 export function useCustomIconForm() {
   const officialIconUrl = ref('')
   const officialIconFit = ref<NonNullable<AppLink['imageFit']>>('contain')
+  const faviconServiceUrl = ref('')
   const uploadedIconUrl = ref('')
   const uploadError = ref('')
   const customName = ref('')
   const customUrl = ref('')
   const customIconText = ref('')
   const selectedColor = ref('#3b82f6')
-  const iconType = ref<'text' | 'image' | 'official'>('text')
+  const iconType = ref<'text' | 'image' | 'official' | 'favicon'>('text')
   const isFetchingIcon = ref(false)
   let iconFetchToken = 0
 
@@ -40,6 +41,7 @@ export function useCustomIconForm() {
     iconType.value = 'text'
     officialIconUrl.value = ''
     officialIconFit.value = 'contain'
+    faviconServiceUrl.value = ''
     uploadedIconUrl.value = ''
     uploadError.value = ''
   }
@@ -56,11 +58,13 @@ export function useCustomIconForm() {
       const isUploadedImage = link.image.startsWith('data:') || isStoredIcon(link.image)
       officialIconUrl.value = isUploadedImage ? '' : link.image
       officialIconFit.value = link.imageFit ?? 'contain'
+      faviconServiceUrl.value = ''
       uploadedIconUrl.value = isUploadedImage ? link.image : ''
       iconType.value = isUploadedImage ? 'image' : 'official'
     } else {
       iconType.value = 'text'
       officialIconUrl.value = ''
+      faviconServiceUrl.value = ''
       uploadedIconUrl.value = ''
     }
 
@@ -84,10 +88,14 @@ export function useCustomIconForm() {
     uploadError.value = ''
 
     try {
-      const iconResult = await resolveWebsiteIcon(customUrl.value)
+      const [iconResult, providerIcon] = await Promise.all([
+        resolveWebsiteIcon(customUrl.value),
+        resolveProviderFavicon(customUrl.value).catch(() => undefined),
+      ])
       if (currentToken !== iconFetchToken) return
 
       customUrl.value = iconResult.normalizedUrl
+      faviconServiceUrl.value = providerIcon ?? ''
 
       if (!customName.value) {
         customName.value = iconResult.displayName
@@ -95,15 +103,20 @@ export function useCustomIconForm() {
 
       if (iconResult.iconUrl) {
         officialIconUrl.value = iconResult.iconUrl
-        officialIconFit.value = iconResult.imageFit ?? 'contain'
-        if (iconResult.backgroundColor) {
-          selectedColor.value = iconResult.backgroundColor
-        }
+        officialIconFit.value =
+          iconResult.imageFit ?? (iconResult.backgroundColor ? 'contain' : 'cover')
+        selectedColor.value = iconResult.backgroundColor ?? 'transparent'
         iconType.value = 'official'
+        uploadError.value = ''
+      } else if (providerIcon) {
+        officialIconUrl.value = ''
+        officialIconFit.value = 'contain'
+        iconType.value = 'favicon'
         uploadError.value = ''
       } else {
         officialIconUrl.value = ''
         officialIconFit.value = 'contain'
+        if (selectedColor.value === 'transparent') selectedColor.value = '#3b82f6'
         iconType.value = 'text'
         uploadError.value = '无法获取网站图标，已使用文字图标'
         customIconText.value = customIconText.value || iconResult.fallbackText
@@ -181,13 +194,18 @@ export function useCustomIconForm() {
 
     if (iconType.value === 'text') {
       payload.iconText = computedIconText.value
-      payload.imageBgColor = selectedColor.value
+      payload.imageBgColor = selectedColor.value === 'transparent' ? '#3b82f6' : selectedColor.value
       payload.image = undefined
       payload.imageFit = undefined
     } else if (iconType.value === 'official') {
       payload.image = officialIconUrl.value
       payload.imageBgColor = selectedColor.value
       payload.imageFit = officialIconFit.value
+      payload.iconText = undefined
+    } else if (iconType.value === 'favicon') {
+      payload.image = faviconServiceUrl.value
+      payload.imageBgColor = 'transparent'
+      payload.imageFit = 'cover'
       payload.iconText = undefined
     } else {
       if (!uploadedIconUrl.value) {
@@ -207,6 +225,7 @@ export function useCustomIconForm() {
   return {
     officialIconUrl,
     officialIconFit,
+    faviconServiceUrl,
     uploadedIconUrl,
     uploadError,
     customName,

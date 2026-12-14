@@ -94,6 +94,11 @@ function getProviderCandidates(domain: string, pageUrl: URL): IconCandidate[] {
   const encodedPageUrl = encodeURIComponent(pageUrl.origin + '/')
   return [
     {
+      source: 'faviconim',
+      url: `https://favicon.im/${encodedDomain}?larger=true&throw-error-on-404=true`,
+    },
+    { source: 'faviconso', url: `https://favicon.so/${encodedDomain}` },
+    {
       source: 'faviconsnap',
       url: `https://faviconsnap.com/api/favicon?url=${encodedPageUrl}&size=128`,
     },
@@ -166,6 +171,24 @@ async function resolveWebsiteIconUncached(
     iconUrl,
     normalizedUrl: pageUrl.href,
   }
+}
+
+export async function resolveProviderFavicon(
+  inputUrl: string,
+  options: ResolveWebsiteIconOptions = {},
+): Promise<string | undefined> {
+  const pageUrl = normalizeWebsiteUrl(inputUrl)
+  const domain = pageUrl.hostname
+  if (!domain.includes('.') || /^[\d.]+$|\.(local|internal)$/i.test(domain)) {
+    return undefined
+  }
+  const imageTimeoutMs = options.imageTimeoutMs ?? defaultImageTimeoutMs
+  const deadline = Date.now() + totalTimeoutMs
+  for (const provider of getProviderCandidates(domain, pageUrl)) {
+    const iconUrl = await loadFirstAvailableIcon([provider], imageTimeoutMs, deadline)
+    if (iconUrl) return iconUrl
+  }
+  return undefined
 }
 
 const iconResolveCache = new Map<string, Promise<WebsiteIconResult>>()
