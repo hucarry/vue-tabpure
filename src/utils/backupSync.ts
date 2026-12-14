@@ -1,3 +1,5 @@
+import { savePoint } from './backupPoints'
+import { groupOf, mergeSelection, type BackupGroup } from './backupGroups'
 import { loadLayoutRecoveryPoints } from './layoutRecovery'
 import { nextTick } from 'vue'
 import { drainWrites, exclusive, restoreKey } from './storageCoordinator'
@@ -5,7 +7,7 @@ import { createUniqueId } from './id'
 import { flushWidgetWrites } from '../composables/useWidgetStorage'
 import { iconImagePrefix } from './iconImages'
 import { linksStorageKey } from './linkStorage'
-import { packBackupContainer, unpackBackupContainer } from './backupCrypto'
+import { packBackupContainer, inspectContainer } from './backupCrypto'
 import {
   collectAppStorage,
   hasUnsavedChanges,
@@ -20,7 +22,9 @@ import { collectWidgetIndexedDbData, restoreWidgetIndexedDbData } from './widget
 const WEBDAV_CONFIG_STORAGE_KEY = 'itab-webdav-config'
 
 export interface ItabBackupPayload {
-  version: 2
+  version: 2 | 3
+  schemaVersion?: number
+  appVersion?: string
   exportedAt: string
   localStorage: Record<string, string>
   indexedDB: Record<string, unknown>
@@ -33,7 +37,8 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
 export function parseBackupPayload(value: unknown): ItabBackupPayload {
   if (
     !isPlainRecord(value) ||
-    (value.version !== 1 && value.version !== 2) ||
+    (value.version !== 1 && value.version !== 2 && value.version !== 3) ||
+    (value.version === 3 && value.schemaVersion !== 3) ||
     !isPlainRecord(value.localStorage)
   ) {
     throw new Error('备份数据格式不正确')
@@ -48,19 +53,41 @@ export function parseBackupPayload(value: unknown): ItabBackupPayload {
     localStorageData[key] = storedValue
   })
 
-  const indexedDBData = value.version === 2 ? value.indexedDB : {}
+  const indexedDBData = value.version !== 1 ? value.indexedDB : {}
   if (!isPlainRecord(indexedDBData)) {
     throw new Error('备份数据格式不正确')
   }
-  if (Object.keys(indexedDBData).some((key) => !isAppStorageKey(key))) {
+  if (
+    Object.keys(indexedDBData).some(
+      (key) => !isAppStorageKey(key) || key === WEBDAV_CONFIG_STORAGE_KEY,
+    )
+  ) {
     throw new Error('备份数据格式不正确')
   }
 
   if (!Object.keys(localStorageData).length && !Object.keys(indexedDBData).length)
     throw new Error('备份中没有可恢复的数据')
   validateDesktop(localStorageData, indexedDBData)
+  // Migrate legacy geometry and storage routing before preview and group selection.
+  if (value.version !== 3) {
+    if (
+      localStorageData['itab-layouts-by-tab'] &&
+      !localStorageData['itab-layouts-by-tab-responsive']
+    )
+      localStorageData['itab-layouts-by-tab-responsive'] = '{}'
+    for (const key of Object.keys(localStorageData)) {
+      if (/^itab-notes(?:-|$)/.test(key) && indexedDBData[key] === undefined)
+        localStorageData[`itab-widget-local:${key}`] = 'true'
+    }
+  }
   return {
-    version: 2,
+    version: value.version === 3 ? 3 : 2,
+    ...(value.version === 3
+      ? {
+          schemaVersion: 3,
+          appVersion: typeof value.appVersion === 'string' ? value.appVersion : '',
+        }
+      : {}),
     exportedAt: typeof value.exportedAt === 'string' ? value.exportedAt : '',
     localStorage: localStorageData,
     indexedDB: indexedDBData,
@@ -222,31 +249,59 @@ export async function collectBackupData(): Promise<ItabBackupPayload> {
   await flushEdits()
   return exclusive(collectSnapshot)
 }
-async function collectSnapshot(): Promise<ItabBackupPayload> {
+async function collectSnapshot(keepUnusedImages = false): Promise<ItabBackupPayload> {
   if (hasUnsavedChanges()) throw new Error('有更改尚未保存，请先重试保存再备份')
   const localStorage = collectAppStorage()
   delete localStorage[WEBDAV_CONFIG_STORAGE_KEY]
   const indexedDB = await collectWidgetIndexedDbData()
+  delete indexedDB[WEBDAV_CONFIG_STORAGE_KEY]
   validateDesktop(localStorage, indexedDB)
   // Replaced or deleted images must not travel with local or WebDAV backups.
   const links = localStorage[linksStorageKey] ?? ''
   for (const key of Object.keys(indexedDB)) {
-    if (key.startsWith(iconImagePrefix) && !links.includes(JSON.stringify(key)))
+    if (
+      !keepUnusedImages &&
+      key.startsWith(iconImagePrefix) &&
+      !links.includes(JSON.stringify(key))
+    )
       delete indexedDB[key]
   }
   return {
-    version: 2,
+    version: 3,
+    schemaVersion: 3,
+    appVersion: __APP_VERSION__,
     exportedAt: new Date().toISOString(),
     localStorage,
     indexedDB,
   }
 }
 
-export async function restoreBackupData(payload: unknown): Promise<boolean> {
-  const safePayload = parseBackupPayload(payload)
+export async function inspectBackup(input: ArrayBuffer | Uint8Array, passphrase = '') {
+  const { data, encrypted, verified } = await inspectContainer(input, passphrase)
+  const payload = parseBackupPayload(data)
+  if (payload.version === 3 && !verified) throw new Error('新版备份缺少完整性摘要')
+  return { payload, encrypted, verified, sourceVersion: (data as { version: number }).version }
+}
+export async function createLocalPoint() {
+  await flushEdits()
+  return exclusive(async () => savePoint(await collectSnapshot(), '手动保存'))
+}
+export async function restoreBackupData(
+  payload: unknown,
+  groups?: BackupGroup[],
+): Promise<boolean> {
+  const incoming = parseBackupPayload(payload)
   await flushEdits()
   return exclusive(async () => {
     if (hasUnsavedChanges()) throw new Error('有更改尚未保存，请先重试保存再恢复')
+    const before = await collectSnapshot(true)
+    const safePayload = groups
+      ? parseBackupPayload(mergeSelection(before, incoming, groups))
+      : incoming
+    if (Object.keys(before.localStorage).length || Object.keys(before.indexedDB).length) {
+      await savePoint(before, '恢复前自动保存')
+    }
+    const included = (key: string) => !groups || groups.includes(groupOf(key))
     const local = safePayload.localStorage
     const db = safePayload.indexedDB
     // Legacy local-only notes must win over existing DB rows and pagehide drafts.
@@ -262,7 +317,7 @@ export async function restoreBackupData(payload: unknown): Promise<boolean> {
     if (local['itab-layouts-by-tab'] && !local['itab-layouts-by-tab-responsive']) {
       local['itab-layouts-by-tab-responsive'] = '{}'
     }
-    const entries = Object.entries(local)
+    const entries = Object.entries(local).filter(([key]) => included(key))
     const undo = new Map<string, string | null>()
     let current = entries[0]?.[0] ?? '备份标记'
     function write(key: string, value: string | null) {
@@ -278,8 +333,9 @@ export async function restoreBackupData(payload: unknown): Promise<boolean> {
       const generation = createUniqueId('restore')
       write(restoreKey, generation)
       if (getChromeStorageLocal()) write(restoreMirrorKey, generation)
-      write('tabpure:inline-icons:v1', null)
+      if (!groups || groups.includes('desktop')) write('tabpure:inline-icons:v1', null)
       for (const key of Object.keys(localStorage)) {
+        if (!included(key.replace(/^(itab-sync-meta:|tabpure:pending:)/, ''))) continue
         if (key === WEBDAV_CONFIG_STORAGE_KEY || key === getSyncMetaKey(WEBDAV_CONFIG_STORAGE_KEY))
           continue
         if (
@@ -346,6 +402,6 @@ export async function exportBackupFile(passphrase = '') {
 
 export async function importBackupFile(file: File, passphrase = '') {
   const buffer = await file.arrayBuffer()
-  const parsed = await unpackBackupContainer(buffer, passphrase)
-  return restoreBackupData(parsed)
+  const { payload } = await inspectBackup(buffer, passphrase)
+  return restoreBackupData(payload)
 }

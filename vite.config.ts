@@ -49,6 +49,11 @@ function syncManifestVersionPlugin(): Plugin {
 // https://vite.dev/config/
 export default defineConfig(({ mode, command }) => ({
   base: './',
+  define: {
+    __APP_VERSION__: JSON.stringify(
+      JSON.parse(fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf8')).version,
+    ),
+  },
   plugins: [
     mode === 'production' && releaseWidgets(),
     vue(),

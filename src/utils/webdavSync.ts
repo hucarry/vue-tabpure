@@ -1,5 +1,5 @@
-import { packBackupContainer, unpackBackupContainer } from './backupCrypto'
-import { collectBackupData, restoreBackupData } from './backupSync'
+import { packBackupContainer } from './backupCrypto'
+import { collectBackupData, restoreBackupData, inspectBackup } from './backupSync'
 import { getJsonStorage, setJsonStorage } from './storageAdapter'
 
 export interface WebDavConfig {
@@ -270,12 +270,37 @@ async function ensureWebDavDirectories(
   }
 }
 
-export async function uploadWebDavBackup(config: WebDavConfig): Promise<{ updatedAt: string }> {
+export async function uploadWebDavBackup(
+  config: WebDavConfig,
+  confirmOverwrite?: (warning: string) => boolean,
+): Promise<{ updatedAt: string }> {
   validateCredentials(config)
   const fileUrl = buildWebDavFileUrl(config.serverUrl, config.remotePath)
   const permissionGranted = await ensureHostPermission(fileUrl)
   const authHeader = buildBasicAuthHeader(config.username.trim(), config.password)
 
+  const probe = await fetchWebDav(
+    fileUrl,
+    { method: 'HEAD', headers: { Authorization: authHeader } },
+    permissionGranted,
+  )
+  const condition: Record<string, string> = {}
+  if (probe.status === 404) condition['If-None-Match'] = '*'
+  else {
+    if (![405, 501].includes(probe.status)) assertWebDavOk(probe, '检查远端版本')
+    const modified = probe.headers.get('Last-Modified')
+    const tag = probe.headers.get('ETag')
+    if (tag && !tag.startsWith('W/')) condition['If-Match'] = tag
+    else if (modified) condition['If-Unmodified-Since'] = modified
+    const warning =
+      modified && Date.parse(modified) > Date.parse(config.lastSyncedAt)
+        ? '远端备份在上次同步后已更新。'
+        : modified
+          ? `远端已有备份，修改时间为 ${modified}。`
+          : '无法确认远端版本，可能覆盖其他设备的备份。'
+    if (!confirmOverwrite?.(warning + '确定覆盖远端文件吗？'))
+      throw new Error('已停止上传，远端备份未覆盖')
+  }
   const payload = await collectBackupData()
   // 安全隔离：不将 WebDAV 明文应用密码随备份上传
   const sanitizedLocalStorage = { ...payload.localStorage }
@@ -294,6 +319,7 @@ export async function uploadWebDavBackup(config: WebDavConfig): Promise<{ update
         method: 'PUT',
         headers: {
           Authorization: authHeader,
+          ...condition,
           'Content-Type': 'application/octet-stream',
         },
         body: packed as BodyInit,
@@ -312,6 +338,7 @@ export async function uploadWebDavBackup(config: WebDavConfig): Promise<{ update
     )
     response = await putBackup()
   }
+  if (response.status === 412) throw new Error('远端备份已变化，请重新检查后再上传')
   assertWebDavOk(response, '上传备份')
 
   const updatedAt = safePayload.exportedAt
@@ -323,9 +350,7 @@ export async function uploadWebDavBackup(config: WebDavConfig): Promise<{ update
   return { updatedAt }
 }
 
-export async function restoreWebDavBackup(
-  config: WebDavConfig,
-): Promise<{ updatedAt: string; mirrorSynced: boolean }> {
+export async function downloadWebDavBackup(config: WebDavConfig) {
   validateCredentials(config)
   const fileUrl = buildWebDavFileUrl(config.serverUrl, config.remotePath)
   const permissionGranted = await ensureHostPermission(fileUrl)
@@ -343,9 +368,14 @@ export async function restoreWebDavBackup(
   assertWebDavOk(response, '拉取备份')
 
   const buffer = await response.arrayBuffer()
-  const parsed = await unpackBackupContainer(buffer, config.encryptionPassphrase)
-
-  const mirrorSynced = await restoreBackupData(parsed)
+  const preview = await inspectBackup(buffer, config.encryptionPassphrase)
+  const modified = response.headers.get('Last-Modified') || preview.payload.exportedAt
+  return { ...preview, modified, conflict: Date.parse(modified) > Date.parse(config.lastSyncedAt) }
+}
+export async function restoreWebDavBackup(config: WebDavConfig) {
+  const preview = await downloadWebDavBackup(config)
+  if (preview.conflict) throw new Error('远端备份已变化，请先预览并确认恢复')
+  const mirrorSynced = await restoreBackupData(preview.payload)
   const updatedAt = new Date().toISOString()
   saveWebDavConfig({
     ...config,

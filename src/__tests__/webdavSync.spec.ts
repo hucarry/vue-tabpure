@@ -73,6 +73,7 @@ describe('webdavSync', () => {
 
     let uploadedBody: Uint8Array | null = null
     const fetchMock = vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      if (init?.method === 'HEAD') return new Response(null, { status: 404 })
       uploadedBody = init?.body as Uint8Array
       return new Response('', { status: 201 })
     })
@@ -98,6 +99,7 @@ describe('webdavSync', () => {
     const fetchMock = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
       const target = String(url)
       calls.push({ url: target, method: init?.method })
+      if (init?.method === 'HEAD') return new Response(null, { status: 404 })
       if (init?.method === 'PUT') {
         putCount += 1
         return new Response('', { status: putCount === 1 ? 404 : 201 })
@@ -117,6 +119,10 @@ describe('webdavSync', () => {
     })
 
     expect(calls).toEqual([
+      {
+        url: 'https://dav.jianguoyun.com/dav/AppBackups/iTabLink/itablink-backup.itablink',
+        method: 'HEAD',
+      },
       {
         url: 'https://dav.jianguoyun.com/dav/AppBackups/iTabLink/itablink-backup.itablink',
         method: 'PUT',
@@ -159,4 +165,31 @@ describe('webdavSync', () => {
       'itab-notes': [{ id: 'n1', content: 'note' }],
     })
   })
+})
+
+it('does not overwrite a newer WebDAV file without confirmation and stops on concurrent updates', async () => {
+  localStorage.clear()
+  localStorage.setItem('itab-settings', '{}')
+  indexedDbMocks.collect.mockResolvedValue({})
+  const head = () =>
+    new Response(null, {
+      headers: { ETag: '"revision-2"', 'Last-Modified': 'Thu, 10 Dec 2026 12:00:00 GMT' },
+    })
+  const fetchMock = vi
+    .fn()
+    .mockResolvedValueOnce(head())
+    .mockResolvedValueOnce(head())
+    .mockResolvedValueOnce(new Response(null, { status: 412 }))
+  vi.stubGlobal('fetch', fetchMock)
+  try {
+    const config = { ...sampleConfig, lastSyncedAt: '2026-12-09T00:00:00Z' }
+    const cancel = vi.fn(() => false)
+    await expect(uploadWebDavBackup(config, cancel)).rejects.toThrow('停止上传')
+    expect(cancel).toHaveBeenCalledWith(expect.stringContaining('已更新'))
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    await expect(uploadWebDavBackup(config, () => true)).rejects.toThrow('远端备份已变化')
+    expect(fetchMock.mock.calls[2]?.[1].headers['If-Match']).toBe('"revision-2"')
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })

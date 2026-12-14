@@ -1,3 +1,4 @@
+import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { packBackupContainer } from '../utils/backupCrypto'
 import { hydrateStorageFromExtension, restoreMirrorKey } from '../utils/storageAdapter'
@@ -39,7 +40,8 @@ describe('backupSync', () => {
     indexedDbMocks.collect.mockResolvedValue({ 'itab-notes': [{ id: 'note-1', content: 'note' }] })
 
     await expect(collectBackupData()).resolves.toMatchObject({
-      version: 2,
+      version: 3,
+      schemaVersion: 3,
       localStorage: {
         'itab-settings': '{"showSearch":true}',
         'itab:netspeed:settings': '{"unit":"Mbps"}',

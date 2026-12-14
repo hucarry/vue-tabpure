@@ -1,9 +1,18 @@
-import { computed, reactive, ref } from 'vue'
-import { exportBackupFile, importBackupFile } from '../utils/backupSync'
+import { listPoints, readPoint, deletePoint } from '../utils/backupPoints'
+import { collectAppStorage } from '../utils/storageAdapter'
+import { collectWidgetIndexedDbData } from '../utils/widgetIndexedDb'
+import { bytes, countGroups, labels, type BackupGroup } from '../utils/backupGroups'
+import { computed, reactive, ref, shallowRef, onMounted, nextTick } from 'vue'
+import {
+  exportBackupFile,
+  inspectBackup,
+  restoreBackupData,
+  createLocalPoint,
+} from '../utils/backupSync'
 import {
   defaultWebDavConfig,
   loadWebDavConfig,
-  restoreWebDavBackup,
+  downloadWebDavBackup,
   saveWebDavConfig,
   testWebDavConnection,
   uploadWebDavBackup,
@@ -12,12 +21,6 @@ import {
 
 function getErrorMessage(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback
-}
-
-function confirmRestore() {
-  return window.confirm(
-    '恢复将替换本机的桌面、设置和小组件数据，删除备份中没有的内容。WebDAV 连接设置会保留。建议先导出当前数据。确定恢复吗？',
-  )
 }
 
 function reloadAfterRestore() {
@@ -72,7 +75,9 @@ export function useBackupSettings() {
     isBackupBusy.value = true
     setStatus('正在打包并上传备份至 WebDAV...', 'info')
     try {
-      const result = await uploadWebDavBackup({ ...webdavConfig })
+      const result = await uploadWebDavBackup({ ...webdavConfig }, (warning) =>
+        window.confirm(warning),
+      )
       webdavConfig.lastSyncedAt = result.updatedAt
       backupLastUpdatedAt.value = result.updatedAt
       setStatus('已成功备份到 WebDAV 网盘', 'success')
@@ -83,27 +88,105 @@ export function useBackupSettings() {
     }
   }
 
-  async function handleRestoreCloudBackup() {
-    if (!confirmRestore()) return
-    saveCurrentWebDavConfig()
+  const points = shallowRef<Awaited<ReturnType<typeof listPoints>>>([])
+  const usage = ref({ local: 0, db: 0, points: 0, quota: 0, used: 0 })
+  const preview = shallowRef<
+    | (Awaited<ReturnType<typeof inspectBackup>> & {
+        source: string
+        cloud?: boolean
+        conflict?: boolean
+        modified?: string
+      })
+    | null
+  >(null)
+  const selected = ref<BackupGroup[]>([])
+  const full = ref(true)
+  const counts = computed(() =>
+    preview.value ? countGroups(preview.value.payload) : { settings: 0, desktop: 0, widgets: 0 },
+  )
+  async function refresh() {
+    points.value = await listPoints()
+    const estimate = await navigator.storage?.estimate?.().catch(() => undefined)
+    const local = collectAppStorage()
+    delete local['itab-webdav-config']
+    usage.value = {
+      local: bytes(local),
+      db: bytes(await collectWidgetIndexedDbData()),
+      points: points.value.reduce((sum, p) => sum + p.size, 0),
+      quota: estimate?.quota ?? 0,
+      used: estimate?.usage ?? 0,
+    }
+  }
+  async function run(action: () => Promise<void>) {
+    if (isBackupBusy.value) return
     isBackupBusy.value = true
-    setStatus('正在从 WebDAV 拉取并恢复数据...', 'info')
+    setStatus('')
     try {
-      const result = await restoreWebDavBackup({ ...webdavConfig })
-      webdavConfig.lastSyncedAt = result.updatedAt
-      backupLastUpdatedAt.value = result.updatedAt
-      setStatus(
-        result.mirrorSynced
-          ? 'WebDAV 备份已恢复，正在刷新页面...'
-          : '本地数据已恢复，扩展副本同步待重试，正在刷新页面...',
-        result.mirrorSynced ? 'success' : 'error',
-      )
-      reloadAfterRestore()
+      await action()
     } catch (error) {
-      setStatus(getErrorMessage(error, '从 WebDAV 恢复失败'), 'error')
+      setStatus(getErrorMessage(error, '操作失败'), 'error')
     } finally {
       isBackupBusy.value = false
     }
+  }
+  onMounted(() => {
+    void refresh().catch(() => setStatus('无法读取本地存储统计，请检查浏览器存储权限', 'error'))
+  })
+  function managePoint(id?: string) {
+    if (id && !window.confirm('删除这个本地恢复点？删除后无法撤销。')) return
+    return run(async () => {
+      if (id) await deletePoint(id)
+      else await createLocalPoint()
+      await refresh()
+      setStatus(id ? '恢复点已删除' : '本地恢复点已保存', 'success')
+    })
+  }
+  async function showPreview(value: NonNullable<typeof preview.value>) {
+    preview.value = value
+    full.value = true
+    selected.value = []
+    await nextTick()
+    document.getElementById('backup-preview')?.focus()
+  }
+  function previewPoint(id: string) {
+    return run(async () =>
+      showPreview({ ...(await inspectBackup(await readPoint(id))), source: '本地恢复点' }),
+    )
+  }
+  function handleRestoreCloudBackup() {
+    saveCurrentWebDavConfig()
+    return run(async () =>
+      showPreview({
+        ...(await downloadWebDavBackup({ ...webdavConfig })),
+        source: 'WebDAV',
+        cloud: true,
+      }),
+    )
+  }
+  function applyPreview() {
+    const value = preview.value
+    if (!value || (!full.value && !selected.value.length)) return
+    const scope = full.value
+      ? '全部本机数据'
+      : selected.value.map((group) => labels[group]).join('、')
+    if (
+      !window.confirm(
+        `即将替换${scope}，范围内仅本机存在的数据将被移除。保留 WebDAV 配置。恢复前会在本机保存未加密恢复点。确定恢复吗？`,
+      )
+    )
+      return
+    return run(async () => {
+      const synced = await restoreBackupData(
+        value.payload,
+        full.value ? undefined : [...selected.value],
+      )
+      preview.value = null
+      setStatus(
+        synced ? '恢复完成，正在刷新' : '本地恢复完成，扩展副本待重试',
+        synced ? 'success' : 'error',
+      )
+      reloadAfterRestore()
+    })
   }
 
   async function handleExportBackupFile() {
@@ -118,30 +201,17 @@ export function useBackupSettings() {
     }
   }
 
-  async function handleImportBackupFile(event: Event) {
+  function handleImportBackupFile(event: Event) {
     const input = event.target as HTMLInputElement
     const file = input.files?.[0]
-    if (!file || !confirmRestore()) {
-      input.value = ''
-      return
-    }
-
-    isBackupBusy.value = true
-    try {
-      const mirrorSynced = await importBackupFile(file, webdavConfig.encryptionPassphrase ?? '')
-      setStatus(
-        mirrorSynced
-          ? '本地备份文件已导入，正在刷新页面...'
-          : '本地数据已恢复，扩展副本同步待重试，正在刷新页面...',
-        mirrorSynced ? 'success' : 'error',
-      )
-      reloadAfterRestore()
-    } catch (error) {
-      setStatus(getErrorMessage(error, '导入备份文件失败，请确认文件格式'), 'error')
-    } finally {
-      input.value = ''
-      isBackupBusy.value = false
-    }
+    input.value = ''
+    if (!file) return
+    return run(async () =>
+      showPreview({
+        ...(await inspectBackup(await file.arrayBuffer(), webdavConfig.encryptionPassphrase)),
+        source: file.name,
+      }),
+    )
   }
 
   function formatBackupTime(timestamp: string) {
@@ -158,6 +228,16 @@ export function useBackupSettings() {
   }
 
   return {
+    points,
+    usage,
+    preview,
+    selected,
+    full,
+    counts,
+    managePoint,
+    previewPoint,
+    applyPreview,
+    refreshUsage: () => run(refresh),
     webdavConfig,
     isWebDavConfigured,
     backupStatusText,

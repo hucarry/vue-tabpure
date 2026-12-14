@@ -65,43 +65,51 @@ async function exercise(restart) {
       [...samples].sort((a, b) => a - b)[2],
     )
     async function openWidgetPicker() {
-      await page.getByRole('button', {name:'添加图标',exact:true}).click()
-      await page.getByRole('dialog',{name:'添加内容',exact:true}).waitFor()
-      await page.getByRole('button', {name:'小组件',exact:true}).click()
+      await page.getByRole('button', { name: '添加图标', exact: true }).click()
+      await page.getByRole('dialog', { name: '添加内容', exact: true }).waitFor()
+      await page.getByRole('button', { name: '小组件', exact: true }).click()
       await page.locator('.widget-picker-tab').waitFor()
     }
     await openWidgetPicker()
     await page.getByLabel('小组件发布状态').selectOption('实验性')
-    const fishCard = page.locator('.widget-promo-card').filter({has:page.getByRole('heading',{name:'电子木鱼',exact:true})})
-    assert.equal(await fishCard.getByRole('button',{name:'未启用',exact:true}).isDisabled(),true)
+    const fishCard = page
+      .locator('.widget-promo-card')
+      .filter({ has: page.getByRole('heading', { name: '电子木鱼', exact: true }) })
+    assert.equal(
+      await fishCard.getByRole('button', { name: '未启用', exact: true }).isDisabled(),
+      true,
+    )
     await page.getByLabel('启用实验性组件').check()
-    await fishCard.getByRole('button',{name:'添加',exact:true}).click()
+    await fishCard.getByRole('button', { name: '添加', exact: true }).click()
     const fishTile = page.locator('[data-desktop-item^="component:woodenfish#"]')
     await fishTile.scrollIntoViewIfNeeded()
     await fishTile.locator('.woodenfish-widget').waitFor()
-    await fishTile.click({button:'right'})
-    await page.getByRole('button',{name:'小组件设置',exact:true}).click()
-    const widgetSettings = page.getByRole('dialog',{name:'小组件设置',exact:true})
+    await fishTile.click({ button: 'right' })
+    await page.getByRole('button', { name: '小组件设置', exact: true }).click()
+    const widgetSettings = page.getByRole('dialog', { name: '小组件设置', exact: true })
     await widgetSettings.getByLabel('小组件桌面尺寸').selectOption('1x1')
-    await widgetSettings.getByRole('button',{name:'关闭',exact:true}).click()
+    await widgetSettings.getByRole('button', { name: '关闭', exact: true }).click()
     await fishTile.locator('.fish-tile-1x1').click()
-    await fishTile.locator('.tile-count').filter({hasText:'1'}).waitFor()
-    await fishTile.click({button:'right'})
-    await page.getByRole('button',{name:'小组件设置',exact:true}).click()
+    await fishTile.locator('.tile-count').filter({ hasText: '1' }).waitFor()
+    await fishTile.click({ button: 'right' })
+    await page.getByRole('button', { name: '小组件设置', exact: true }).click()
     await widgetSettings.getByRole('checkbox').check()
-    await widgetSettings.getByRole('button',{name:'关闭',exact:true}).click()
-    await fishTile.getByText('此组件已暂停',{exact:true}).waitFor()
+    await widgetSettings.getByRole('button', { name: '关闭', exact: true }).click()
+    await fishTile.getByText('此组件已暂停', { exact: true }).waitFor()
     await page.reload()
-    await fishTile.getByText('此组件已暂停',{exact:true}).waitFor()
-    await fishTile.click({button:'right'})
-    await page.getByRole('button',{name:'小组件设置',exact:true}).click()
+    await fishTile.getByText('此组件已暂停', { exact: true }).waitFor()
+    await fishTile.click({ button: 'right' })
+    await page.getByRole('button', { name: '小组件设置', exact: true }).click()
     await widgetSettings.getByRole('checkbox').uncheck()
-    await widgetSettings.getByRole('button',{name:'关闭',exact:true}).click()
-    await fishTile.locator('.tile-count').filter({hasText:'1'}).waitFor()
+    await widgetSettings.getByRole('button', { name: '关闭', exact: true }).click()
+    await fishTile.locator('.tile-count').filter({ hasText: '1' }).waitFor()
     await openWidgetPicker()
     await page.getByLabel('启用实验性组件').uncheck()
-    await page.getByRole('dialog',{name:'添加内容',exact:true}).getByRole('button',{name:'关闭',exact:true}).click()
-    await fishTile.getByText('实验性组件已关闭',{exact:true}).waitFor()
+    await page
+      .getByRole('dialog', { name: '添加内容', exact: true })
+      .getByRole('button', { name: '关闭', exact: true })
+      .click()
+    await fishTile.getByText('实验性组件已关闭', { exact: true }).waitFor()
     console.log('Widget catalog, experimental gating, interaction, pause and restart checks passed')
     await page.getByRole('button', { name: '快速搜索', exact: true }).click()
     const search = page.getByRole('combobox', { name: '搜索桌面' })
@@ -236,7 +244,17 @@ async function exercise(restart) {
       assert.equal(dialog.type(), 'confirm')
       await dialog.accept()
     })
-    await Promise.all([page.waitForEvent('load'), input.setInputFiles(file)])
+    await input.setInputFiles(file)
+    await page.getByText(/SHA-256 校验通过/).waitFor()
+    await page.getByLabel('完整恢复', { exact: true }).uncheck()
+    assert.equal(await page.getByRole('button', { name: '确认恢复' }).isDisabled(), true)
+    await page.getByRole('button', { name: '取消预览' }).click()
+    assert.equal(await page.evaluate(() => localStorage.getItem('itab-stale')), 'old')
+    await input.setInputFiles(file)
+    await Promise.all([
+      page.waitForEvent('load'),
+      page.getByRole('button', { name: '确认恢复' }).click(),
+    ])
     await folder.waitFor()
     assert.equal(await page.evaluate(() => localStorage.getItem('itab-stale')), null)
     const mirror = await page.evaluate(() =>
@@ -244,9 +262,33 @@ async function exercise(restart) {
     )
     assert.equal(mirror['itab-stale'], undefined)
     assert.equal(mirror['itab-sync-meta:itab-stale'], undefined)
-    console.log('Backup export and full restore local/mirror checks passed')
+    await page.getByRole('button', { name: '设置', exact: true }).click()
+    await page.getByText('备份与恢复', { exact: true }).first().click()
+    await page.getByText('恢复前自动保存', { exact: true }).first().waitFor()
+    await page.getByRole('button', { name: '预览', exact: true }).first().click()
+    await page.getByLabel('完整恢复', { exact: true }).uncheck()
+    await page.getByLabel(/小组件内容与其他数据/).check()
+    page.once('dialog', (dialog) => dialog.accept())
+    await Promise.all([
+      page.waitForEvent('load'),
+      page.getByRole('button', { name: '确认恢复' }).click(),
+    ])
+    await folder.waitFor()
+    assert.equal(await page.evaluate(() => localStorage.getItem('itab-stale')), 'old')
+    await page.getByRole('button', { name: '设置', exact: true }).click()
+    await page.getByText('备份与恢复', { exact: true }).first().click()
+    await input.setInputFiles(file)
+    page.once('dialog', (dialog) => dialog.accept())
+    await Promise.all([
+      page.waitForEvent('load'),
+      page.getByRole('button', { name: '确认恢复' }).click(),
+    ])
+    await folder.waitFor()
+    console.log(
+      'Backup preview, cancellation, selective recovery point and full restore checks passed',
+    )
   } finally {
-    if(errors.length) console.log('Browser errors:',errors)
+    if (errors.length) console.log('Browser errors:', errors)
     await context.close()
   }
 }

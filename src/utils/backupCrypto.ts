@@ -7,6 +7,7 @@ export interface BackupContainerHeader {
   version: number
   compressed: 'gzip' | 'none'
   encrypted: boolean
+  sha256?: string
   kdf?: 'PBKDF2-SHA256'
   iterations?: number
   salt?: string
@@ -79,10 +80,11 @@ async function deriveAesKey(
   )
 }
 
-export async function packBackupContainer(
-  payload: unknown,
-  passphrase = '',
-): Promise<Uint8Array> {
+async function digest(bytes: Uint8Array) {
+  return toBase64(new Uint8Array(await crypto.subtle.digest('SHA-256', toExactArrayBuffer(bytes))))
+}
+
+export async function packBackupContainer(payload: unknown, passphrase = ''): Promise<Uint8Array> {
   const jsonBytes = new TextEncoder().encode(JSON.stringify(payload))
   const canGzip = typeof CompressionStream !== 'undefined'
   const compressedBytes = canGzip ? await gzipCompress(jsonBytes) : jsonBytes
@@ -121,6 +123,7 @@ export async function packBackupContainer(
     }
   }
 
+  header.sha256 = await digest(bodyBytes)
   const headerBytes = new TextEncoder().encode(JSON.stringify(header))
   const totalLength = 4 + 1 + 4 + headerBytes.length + bodyBytes.length
   const container = new Uint8Array(totalLength)
@@ -135,10 +138,7 @@ export async function packBackupContainer(
   return container
 }
 
-export async function unpackBackupContainer(
-  input: ArrayBuffer | Uint8Array,
-  passphrase = '',
-): Promise<unknown> {
+export async function inspectContainer(input: ArrayBuffer | Uint8Array, passphrase = '') {
   const bytes = input instanceof Uint8Array ? input : new Uint8Array(input)
   if (bytes.byteLength < 10) {
     throw new Error('无效的备份文件：文件长度异常')
@@ -170,7 +170,13 @@ export async function unpackBackupContainer(
     throw new Error('备份文件头解析失败')
   }
 
-  if (header.app !== 'iTabLink') {
+  if (
+    !header ||
+    header.app !== 'iTabLink' ||
+    header.version !== version ||
+    typeof header.encrypted !== 'boolean' ||
+    !['gzip', 'none'].includes(header.compressed)
+  ) {
     throw new Error('无效的备份文件来源')
   }
 
@@ -199,6 +205,8 @@ export async function unpackBackupContainer(
     }
   }
 
+  if (header.sha256 !== undefined && header.sha256 !== (await digest(bytes.subarray(headerEnd))))
+    throw new Error('备份完整性校验失败，文件已损坏')
   if (header.compressed === 'gzip') {
     if (typeof DecompressionStream === 'undefined') {
       throw new Error('当前环境不支持 gzip 解压')
@@ -212,8 +220,16 @@ export async function unpackBackupContainer(
 
   try {
     const jsonText = new TextDecoder().decode(payloadBytes)
-    return JSON.parse(jsonText) as unknown
+    return {
+      data: JSON.parse(jsonText) as unknown,
+      encrypted: header.encrypted,
+      verified: header.sha256 !== undefined,
+    }
   } catch {
     throw new Error('云端备份内容不是有效的 JSON 数据')
   }
+}
+
+export async function unpackBackupContainer(input: ArrayBuffer | Uint8Array, passphrase = '') {
+  return (await inspectContainer(input, passphrase)).data
 }
