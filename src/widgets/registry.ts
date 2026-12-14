@@ -1,14 +1,12 @@
 import { type Component, shallowReactive } from 'vue'
 import { layoutSizeMap } from '../constants/itab'
 import type { TabId, WidgetDefinition, WidgetId } from '../types/itab'
-import type { WidgetModule, WidgetPluginManifest } from './types'
+import type { WidgetPluginManifest } from './types'
 
-// 1. 使用 Vite 的 import.meta.glob 自动、动态地扫描所有小组件的 index.ts 入口。
-const modules = import.meta.glob<{ default: WidgetModule }>('./*/index.ts', { eager: true })
+import builtins from '@widget-catalog'
 
 // 2. 导出所有组件的元数据定义列表
-export const widgetDefinitions: WidgetDefinition[] = Object.values(modules).map((mod) => {
-  const def = mod.default
+export const widgetDefinitions: WidgetDefinition[] = builtins.map((def) => {
   return {
     id: def.id,
     title: def.title,
@@ -23,7 +21,7 @@ export const widgetDefinitions: WidgetDefinition[] = Object.values(modules).map(
 
 // 3. 导出所有组件的异步/同步渲染组件映射表
 export const widgetComponentRegistry: Record<WidgetId, Component> = Object.fromEntries(
-  Object.values(modules).map((mod) => [mod.default.id, mod.default.component]),
+  builtins.map((mod) => [mod.id, mod.component]),
 )
 
 export const widgetDefinitionsById = Object.fromEntries(

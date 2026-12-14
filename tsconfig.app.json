@@ -8,6 +8,7 @@
 
     // Path mapping for cleaner imports.
     "paths": {
+      "@widget-catalog": ["./src/widgets/catalog.ts"],
       "@/*": ["./src/*"]
     },
 

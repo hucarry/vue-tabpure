@@ -301,7 +301,7 @@ export default {
   icon: ${iconLiteral},
   defaultSize: '2x2',
   defaultTabs: [],
-  // 开发中默认标记为未发布（面板仅展示状态不可添加）；开发完成后改为 'published' 或删除此行即可添加
+  // 开发中默认标记为未发布（面板仅展示状态不可添加）；开发完成后改为 'published' 并加入 src/widgets/released.ts
   status: 'unreleased',
   component: ${componentName},
 } satisfies WidgetModule
@@ -329,4 +329,4 @@ console.log(`  ├── composables/use${pascalCase}Engine.ts          (纯业�
 console.log(`  ├── components/${pascalCase}Modal.vue             (弹窗抽屉)`)
 console.log(`  ├── ${componentName}.vue                      (多尺寸卡片宿主)`)
 console.log(`  └── index.ts                                  (组件入口与元数据)`)
-console.log(`\n💡 已自动由 import.meta.glob 注册，你可以直接在浏览器新标签页刷新调试它了！\n`)
+console.log(`\n💡 已在开发环境自动注册。正式发布时请修改 status 并加入 src/widgets/released.ts。\n`)

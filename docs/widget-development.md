@@ -189,7 +189,7 @@ export function useMyclockEngine(widgetId?: string) {
 
 ### 4. 自动注册机制 (`index.ts`)
 
-项目基于 Vite 的 `import.meta.glob` 实现了**零配置自动插件发现**。脚手架生成的 `index.ts` 会被系统自动扫描注册，无需手动修改任何核心路由或配置文件：
+开发环境基于 Vite 的 `import.meta.glob` 实现了**零配置自动插件发现**。脚手架生成的 `index.ts` 会被系统自动扫描注册，无需手动修改任何核心路由或配置文件：
 
 ```typescript
 import { defineAsyncComponent } from 'vue'
@@ -213,7 +213,7 @@ export default {
 #### 发布状态说明 (`status`)
 
 - `status: 'unreleased'`（**脚手架默认值**）：小组件在添加面板中会显示 **“未发布”** 徽标且按钮禁用不可添加，同时不会自动挂载到默认桌面。
-- `status: 'published'`（或省略该字段）：开发测试完成后切换为此状态，即可在添加面板中点击 **“添加”** 放入桌面。
+- `status: 'published'` 允许在开发环境添加。正式发布时还要在 `src/widgets/released.ts` 导入并加入发布列表。生产构建仅引用这份列表，并检查构建产物。
 - `defaultTabs: []` 表示仅由用户主动添加。发布状态和默认展示分别配置，新组件默认保持空数组。
 - 添加面板传入 `preview`。有个人数据的组件须使用独立空状态，不读写真实记录。使用 `useWidgetStorageState` 时传入 `widgetId` 与 `preview`，可选择 `syncTabs` 接收其他标签页已保存的数据。详情弹窗使用 `WidgetDialog` 管理焦点和 Esc，卡片快捷控件使用 `widget-action` 类避免触发拖拽。
 

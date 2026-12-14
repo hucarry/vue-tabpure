@@ -7,6 +7,32 @@ import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import { removeConsolePlugin } from './vite-plugin-remove-console'
 
+function releaseWidgets(): Plugin {
+  return {
+    name: 'tabpure-release-widgets',
+    generateBundle(_, bundle) {
+      const ids = Object.values(bundle)
+        .flatMap((chunk) => (chunk.type === 'chunk' ? Object.keys(chunk.modules) : []))
+        .map((id) => id.replaceAll('\\', '/'))
+      const directories = fs
+        .readdirSync(path.resolve(__dirname, 'src/widgets'), { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => entry.name)
+      for (const name of directories) {
+        const prefix = `/src/widgets/${name}/`
+        const entry = fs.readFileSync(
+          path.resolve(__dirname, 'src/widgets', name, 'index.ts'),
+          'utf8',
+        )
+        const published = /^\s*status:\s*['"]published['"]/m.test(entry)
+        const included = ids.some((id) => id.includes(prefix))
+        if (included !== published)
+          this.error(`Widget release mismatch: ${name}. Check released.ts and index.ts.`)
+      }
+    },
+  }
+}
+
 function syncManifestVersionPlugin(): Plugin {
   return {
     name: 'sync-manifest-version',
@@ -31,6 +57,7 @@ function syncManifestVersionPlugin(): Plugin {
 export default defineConfig(({ mode }) => ({
   base: './',
   plugins: [
+    mode === 'production' && releaseWidgets(),
     vue(),
     vueDevTools(),
     removeConsolePlugin(mode === 'production'),
@@ -55,9 +82,12 @@ export default defineConfig(({ mode }) => ({
     // 开发模式不压缩代码
     minify: mode === 'development' ? false : 'esbuild',
     // 监听模式下更快的构建
-    watch: mode === 'development' ? {
-      include: 'src/**',
-    } : null,
+    watch:
+      mode === 'development'
+        ? {
+            include: 'src/**',
+          }
+        : null,
     rollupOptions: {
       output: {
         // Keep stable third-party chunks cacheable between extension updates.
@@ -81,7 +111,13 @@ export default defineConfig(({ mode }) => ({
   },
   resolve: {
     alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url))
+      '@widget-catalog': fileURLToPath(
+        new URL(
+          mode === 'production' ? './src/widgets/released.ts' : './src/widgets/catalog.ts',
+          import.meta.url,
+        ),
+      ),
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
 }))

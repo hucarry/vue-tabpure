@@ -20,7 +20,11 @@ const emit = defineEmits<{
 
 const store = useItabStore()
 const selectedWidgetCategory = ref('已发布')
-const widgetCategories = ['已发布', '效率', '全部', '开发中']
+const widgetCategories = computed(() =>
+  widgetDefinitions.some((w) => w.status === 'unreleased')
+    ? ['已发布', '效率', '全部', '开发中']
+    : ['已发布', '效率'],
+)
 
 const sizes: LayoutSize[] = ['1x1', '1x2', '2x1', '2x2', '2x4']
 
