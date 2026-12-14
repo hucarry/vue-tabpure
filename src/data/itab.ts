@@ -1,4 +1,4 @@
-import { websiteUrl } from './websites'
+import { brandImage, websiteUrl } from './websites'
 import type { AppLink, NavItem, PlaceholderTab, TabId } from '../types/itab'
 
 export function createAddLink(): AppLink {
@@ -102,7 +102,12 @@ export const appLinksByTab: Record<TabId, AppLink[]> = {
 }
 
 for (const links of Object.values(appLinksByTab)) {
-  for (const link of links) if (!link.isAdd) link.url = websiteUrl(link)
+  for (const link of links) {
+    if (!link.isAdd) {
+      link.url = websiteUrl(link)
+      if (link.url && !link.image) Object.assign(link, brandImage(link.url))
+    }
+  }
 }
 
 export const placeholders: PlaceholderTab[] = [

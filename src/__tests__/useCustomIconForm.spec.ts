@@ -185,7 +185,7 @@ describe('useCustomIconForm', () => {
           if (!value) return
           window.setTimeout(() => {
             if (
-              value === 'https://cdn.simpleicons.org/bilibili/ffffff' ||
+              value === './icons/bilibili2.svg' ||
               value === expectedProviderUrl
             ) {
               this.onload?.()
@@ -202,7 +202,7 @@ describe('useCustomIconForm', () => {
     await form.fetchIcon()
 
     expect(form.iconType.value).toBe('official')
-    expect(form.officialIconUrl.value).toBe('https://cdn.simpleicons.org/bilibili/ffffff')
+    expect(form.officialIconUrl.value).toBe('./icons/bilibili2.svg')
     expect(form.faviconServiceUrl.value).toBe(expectedProviderUrl)
 
     form.iconType.value = 'favicon'

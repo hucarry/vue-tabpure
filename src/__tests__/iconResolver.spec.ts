@@ -50,11 +50,11 @@ describe('iconResolver', () => {
   it('prefers high-resolution root icons before favicon.ico and fallback providers', async () => {
     const { loadedUrls, originalImage } = mockImageLoader(() => 'load')
 
-    const result = await resolveWebsiteIcon('www.speedtest.cn')
+    const result = await resolveWebsiteIcon('www.root-svg-only.example')
 
-    expect(loadedUrls[0]).toBe('https://www.speedtest.cn/favicon.svg')
-    expect(result.iconUrl).toBe('https://www.speedtest.cn/favicon.svg')
-    expect(result.displayName).toBe('Speedtest')
+    expect(loadedUrls[0]).toBe('https://www.root-svg-only.example/favicon.svg')
+    expect(result.iconUrl).toBe('https://www.root-svg-only.example/favicon.svg')
+    expect(result.displayName).toBe('Root-svg-only')
 
     vi.stubGlobal('Image', originalImage)
   })
@@ -147,8 +147,8 @@ describe('iconResolver', () => {
     const result = await resolveWebsiteIcon('https://github.com/openai')
 
     expect(result.displayName).toBe('GitHub')
-    expect(result.backgroundColor).toBe('#181717')
-    expect(result.iconUrl).toBe('https://cdn.simpleicons.org/github/ffffff')
+    expect(result.backgroundColor).toBe('#000')
+    expect(result.iconUrl).toBe('./icons/github.svg')
 
     vi.stubGlobal('Image', originalImage)
   })
@@ -159,8 +159,8 @@ describe('iconResolver', () => {
     const result = await resolveWebsiteIcon('https://www.bilibili.com/')
 
     expect(result.displayName).toBe('哔哩哔哩')
-    expect(result.backgroundColor).toBe('#fb7299')
-    expect(result.iconUrl).toBe('https://cdn.simpleicons.org/bilibili/ffffff')
+    expect(result.backgroundColor).toBe('#ff5ca1')
+    expect(result.iconUrl).toBe('./icons/bilibili2.svg')
     expect(result.imageFit).toBeUndefined()
 
     vi.stubGlobal('Image', originalImage)

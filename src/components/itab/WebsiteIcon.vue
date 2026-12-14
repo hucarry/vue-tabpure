@@ -35,10 +35,6 @@ watch(
     <img
       v-if="src"
       class="app-item-img"
-      :class="{
-        'app-item-img-padded':
-          imageBgColor && imageBgColor !== 'transparent' && (imageFit ?? 'contain') === 'contain',
-      }"
       :style="{ objectFit: imageFit ?? 'contain' }"
       :src="src"
       :alt="label"
@@ -71,8 +67,5 @@ watch(
   min-width: 0;
   min-height: 0;
   box-sizing: border-box;
-}
-.app-item-img-padded {
-  padding: calc(var(--icon-w, 100%) * 0.18);
 }
 </style>

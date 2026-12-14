@@ -1,0 +1,2612 @@
+{
+  "10jqka.com.cn": {
+    "color": "#e01212",
+    "icon": "/icons/www.10jqka.com.cn.svg",
+    "name": "同花顺财经"
+  },
+  "12306.cn": {
+    "color": "#37aee4",
+    "icon": "/icons/12306.svg",
+    "name": "12306"
+  },
+  "163.com": {
+    "color": "#d81e06",
+    "icon": "/icons/163com.svg",
+    "name": "网易"
+  },
+  "1688.com": {
+    "color": "#fd7c11",
+    "icon": "/icons/1688.svg",
+    "name": "阿里巴巴"
+  },
+  "24timezones.com": {
+    "color": "#f57929",
+    "icon": "/icons/24timezones.com.svg",
+    "name": "世界时间"
+  },
+  "365djs.com": {
+    "color": "#ffffff",
+    "icon": "/icons/www.365djs.com.svg",
+    "name": "倒计时"
+  },
+  "36kr.com": {
+    "color": "#1380d8",
+    "icon": "/icons/36kr.svg",
+    "name": "36氪"
+  },
+  "3dmgame.com": {
+    "color": "#ffe261",
+    "icon": "/icons/www.3dmgame.com.svg",
+    "name": "3DMGAME"
+  },
+  "4399.com": {
+    "color": "#f19425",
+    "icon": "/icons/4399.svg",
+    "name": "4399小游戏"
+  },
+  "4kting.com": {
+    "color": "#221e28",
+    "icon": "/icons/4kting.svg",
+    "name": "4K厅"
+  },
+  "52pojie.cn": {
+    "color": "#e50d2e",
+    "icon": "/icons/52pojie.svg",
+    "name": "吾爱破解论坛"
+  },
+  "589qk.cn": {
+    "color": "#2c337b",
+    "icon": "/icons/www.589qk.cn.svg",
+    "name": "辅助/游戏/PUBG/DNF/LOL"
+  },
+  "58pic.com": {
+    "color": "#00a46b",
+    "icon": "/icons/58pic.svg",
+    "name": "千图网"
+  },
+  "67tool.com": {
+    "color": "#369dfc",
+    "icon": "/icons/67tool.svg",
+    "name": "即时工具"
+  },
+  "699pic.com": {
+    "color": "#0099e5",
+    "icon": "/icons/699pic.svg",
+    "name": "摄图网"
+  },
+  "91sotu.com": {
+    "color": "#fec20a",
+    "icon": "/icons/www.91sotu.com.svg",
+    "name": "搜图导航"
+  },
+  "abp.io": {
+    "color": "#090707",
+    "icon": "/icons/20260901axpyl7uCrj.svg",
+    "name": "ABP Documentation"
+  },
+  "ac.qq.com": {
+    "color": "#ec7a36",
+    "icon": "/icons/qq-ac.svg",
+    "name": "腾讯动漫"
+  },
+  "acfun.cn": {
+    "color": "#fd4c5d",
+    "icon": "/icons/acfun.svg",
+    "name": "AC Fun"
+  },
+  "acwing.com": {
+    "color": "#64c169",
+    "icon": "/icons/www.acwing.com.svg",
+    "name": "AcWing"
+  },
+  "agemys.com": {
+    "color": "#0f0f0f",
+    "icon": "/icons/www.agefans.tv.svg",
+    "name": "AGE动漫"
+  },
+  "ai-bot.cn": {
+    "color": "#fff",
+    "icon": "/icons/ai-bot.svg",
+    "name": "AI工具集"
+  },
+  "ai.itab.link": {
+    "color": "#1581ff",
+    "icon": "/icons/itab.svg",
+    "name": "Ai导航"
+  },
+  "ai.taobao.com": {
+    "color": "#f52324",
+    "icon": "/icons/aitaobao.svg",
+    "name": "爱淘宝"
+  },
+  "aigc.wondershare.cn": {
+    "color": "#12142f",
+    "icon": "/icons/aigc.wondershare.cn.svg",
+    "name": "万兴爱画"
+  },
+  "airportal.cn": {
+    "color": "#1c88cf",
+    "icon": "/icons/airportal.cn.svg",
+    "name": "AirPortal | 空投"
+  },
+  "alipay.com": {
+    "color": "#447df6",
+    "icon": "/icons/www.alipay.com.svg",
+    "name": "支付宝"
+  },
+  "aliyun.com": {
+    "color": "#fd7717",
+    "icon": "/icons/aliyun.svg",
+    "name": "阿里云"
+  },
+  "allhistory.com": {
+    "color": "#fff",
+    "icon": "/icons/allhistory.svg",
+    "name": "全历史"
+  },
+  "alltoall.net": {
+    "color": "#fff",
+    "icon": "/icons/www.alltoall.net.svg",
+    "name": "ALL TO ALL"
+  },
+  "amazon.com": {
+    "color": "#fff",
+    "icon": "/icons/amazon.svg",
+    "name": "亚马逊中国"
+  },
+  "antdv.com": {
+    "color": "#fff",
+    "icon": "/icons/ant-design-vue.svg",
+    "name": "Ant Design Vue"
+  },
+  "apifox.cn": {
+    "color": "#f4425f",
+    "icon": "/icons/apifoxcn.svg",
+    "name": "Apifox"
+  },
+  "apipost.cn": {
+    "color": "#ee5601",
+    "icon": "/icons/apipost.svg",
+    "name": "ApiPost"
+  },
+  "appinn.com": {
+    "color": "#c8020c",
+    "icon": "/icons/www.appinn.com.svg",
+    "name": " 小众软件"
+  },
+  "apple.com": {
+    "color": "#fff",
+    "icon": "/icons/apple.svg",
+    "name": "苹果官网"
+  },
+  "arco.design": {
+    "color": "#fdfef7",
+    "icon": "/icons/arco-design.svg",
+    "name": "Arco Design"
+  },
+  "artstation.com": {
+    "color": "#151d17",
+    "icon": "/icons/artstation.svg",
+    "name": "ArtStation"
+  },
+  "asiayun.com": {
+    "color": "#fff",
+    "icon": "/icons/asiayun.svg",
+    "name": "亚云"
+  },
+  "atoolbox.net": {
+    "color": "#6c4cb9",
+    "icon": "/icons/www.atoolbox.net.svg",
+    "name": "一个工具箱"
+  },
+  "autohome.com.cn": {
+    "color": "#003994",
+    "icon": "/icons/autohome.svg",
+    "name": "汽车之家"
+  },
+  "autopiano.cn": {
+    "color": "#181818",
+    "icon": "/icons/autopiano.svg",
+    "name": "自由钢琴"
+  },
+  "aws.amazon.com": {
+    "color": "#2e3948",
+    "icon": "/icons/aws-amazon.svg",
+    "name": "AWS 云服务"
+  },
+  "axmax.cn": {
+    "color": "#ffffff",
+    "icon": "/icons/axmaxcn.svg",
+    "name": "原型托管"
+  },
+  "baicizhan.com": {
+    "color": "#61c6eb",
+    "icon": "/icons/www.baicizhan.com_login.svg",
+    "name": "百词斩"
+  },
+  "baidu.com": {
+    "color": "#346efd",
+    "icon": "/icons/baidu.svg",
+    "name": "百度"
+  },
+  "bailian.console.aliyun.com": {
+    "color": "#ffffff",
+    "icon": "/icons/20260813fAomJK4kG3.svg",
+    "name": "大模型服务平台百炼控制台"
+  },
+  "bbc.com": {
+    "color": "#c31515",
+    "icon": "/icons/www.bbc.com_zhongwen_simp.svg",
+    "name": "BBC"
+  },
+  "bbs.mihoyo.com": {
+    "color": "#72e1ff",
+    "icon": "/icons/bbs.mihoyo.com.svg",
+    "name": "米游社-原神"
+  },
+  "bbs.nga.cn": {
+    "color": "#31393c",
+    "icon": "/icons/bbs.nga.cn.svg",
+    "name": "NGA玩家社区"
+  },
+  "bbs.pinggu.org": {
+    "color": "#fff",
+    "icon": "/icons/bbs.pinggu.org.svg",
+    "name": "经管之家"
+  },
+  "behance.net": {
+    "color": "#0a5dfe",
+    "icon": "/icons/www.behance.net.svg",
+    "name": "Behance :: Behance 作品精选"
+  },
+  "bigbigwork.com": {
+    "color": "#ff4d4d",
+    "icon": "/icons/bigbigwork.svg",
+    "name": "大作免费版权图片"
+  },
+  "bilibili.com": {
+    "color": "#ff5ca1",
+    "icon": "/icons/bilibili2.svg",
+    "name": "哔哩哔哩"
+  },
+  "binance.com": {
+    "color": "#0d0e12",
+    "icon": "/icons/www.binance.com_cn.svg",
+    "name": "Binance"
+  },
+  "bing.com": {
+    "color": "#ffffff",
+    "icon": "/icons/bing.com.svg",
+    "name": "必应"
+  },
+  "bing.ioliu.cn": {
+    "color": "#fefefe",
+    "icon": "/icons/bing.ioliu.cn.svg",
+    "name": "必应壁纸 "
+  },
+  "boardmix.cn": {
+    "color": "#fff",
+    "icon": "/icons/boardmix.cn.svg",
+    "name": "boardmix白板"
+  },
+  "boardos.online": {
+    "color": "#f6f8f6",
+    "icon": "/icons/boardos.svg",
+    "name": "BoardOS"
+  },
+  "book.chaoxing.com": {
+    "color": "#db321d",
+    "icon": "/icons/chaoxing.svg",
+    "name": "超星数字图书馆"
+  },
+  "book.douban.com": {
+    "color": "#00b915",
+    "icon": "/icons/douban.svg",
+    "name": "豆瓣读书"
+  },
+  "bookmarkearth.com": {
+    "color": "#fff",
+    "icon": "/icons/www.bookmarkearth.com.svg",
+    "name": "书签地球"
+  },
+  "bootcss.com": {
+    "color": "#8913fc",
+    "icon": "/icons/bootstrap.svg",
+    "name": "Bootstrap"
+  },
+  "botvip.cn": {
+    "color": "#ffffff",
+    "icon": "/icons/botvip.cn.svg",
+    "name": "AI对话鸭"
+  },
+  "browser.lenovo.com.cn": {
+    "color": "#2063ee",
+    "icon": "/icons/ai.lenovo.com.cn.svg",
+    "name": "AI网址导航"
+  },
+  "btbat.com": {
+    "color": "#fff",
+    "icon": "/icons/btbat.svg",
+    "name": "R站"
+  },
+  "btmovi.space": {
+    "color": "#e7a835",
+    "icon": "/icons/www.btmovi.space.svg",
+    "name": "磁力蜘蛛"
+  },
+  "buff.163.com": {
+    "color": "#0d0d0d",
+    "icon": "/icons/buff.163.com.svg",
+    "name": "网易BUFF游戏饰品交易平台"
+  },
+  "bz.zzzmh.cn": {
+    "color": "#fff",
+    "icon": "/icons/bz.zzzmh.cn.svg",
+    "name": "极简壁纸"
+  },
+  "caixin.com": {
+    "color": "#353c7d",
+    "icon": "/icons/caixin.svg",
+    "name": "财新网"
+  },
+  "canva.cn": {
+    "color": "#ffffff",
+    "icon": "/icons/canva.svg",
+    "name": "Canva可画"
+  },
+  "cctv.com": {
+    "color": "#ffffff",
+    "icon": "/icons/www.cctv.com.svg",
+    "name": "央视网"
+  },
+  "cet-bm.neea.edu.cn": {
+    "color": "#fff",
+    "icon": "/icons/cet-bm.neea.edu.cn.svg",
+    "name": "全国大学英语四、六级考试报名网"
+  },
+  "chaonengso.com": {
+    "color": "#339dfb",
+    "icon": "/icons/www.chaonengso.com.svg",
+    "name": "超能搜"
+  },
+  "chat.deepseek.com": {
+    "color": "#fff",
+    "icon": "/icons/deepseek.svg",
+    "name": "DeepSeek"
+  },
+  "chatgpt.com": {
+    "color": "#fff",
+    "icon": "/icons/chatgpt.com.svg",
+    "name": "ChatGPT"
+  },
+  "china.nba.com": {
+    "color": "#2e93e8",
+    "icon": "/icons/china.nba.com.svg",
+    "name": "NBA中文"
+  },
+  "chinadaily.com.cn": {
+    "color": "#315a84",
+    "icon": "/icons/www.chinadaily.com.cn.svg",
+    "name": "China Daily"
+  },
+  "chongbuluo.com": {
+    "color": "#fefefa",
+    "icon": "/icons/www.chongbuluo.com.svg",
+    "name": "虫部落-让搜索更简单"
+  },
+  "chrome.google.com": {
+    "color": "#fff",
+    "icon": "/icons/chrome.google.comwebstore.svg",
+    "name": "Chrome网上应用店"
+  },
+  "chrome.zzzmh.cn": {
+    "color": "#fff",
+    "icon": "/icons/chrome.zzzmh.cn.svg",
+    "name": "极简插件"
+  },
+  "cikeee.com": {
+    "color": "#2c2f30",
+    "icon": "/icons/cikeee.svg",
+    "name": "此刻电影日历"
+  },
+  "cilimao.cc": {
+    "color": "#fff",
+    "icon": "/icons/www.cilimao..svg",
+    "name": "磁力猫"
+  },
+  "cli.im": {
+    "color": "#fff",
+    "icon": "/icons/cli.im.svg",
+    "name": "草料二维码生成器"
+  },
+  "cli.vuejs.org": {
+    "color": "#fff",
+    "icon": "/icons/vuejs.svg",
+    "name": "Vue CLI"
+  },
+  "cloud.189.cn": {
+    "color": "#3ed0e3",
+    "icon": "/icons/cloud-189.svg",
+    "name": "天翼云盘"
+  },
+  "cloudconvert.com": {
+    "color": "#e06047",
+    "icon": "/icons/cloudconvert.com_epub-to-mobi.svg",
+    "name": "云转换"
+  },
+  "cls.cn": {
+    "color": "#e14529",
+    "icon": "/icons/www.cls.cn.svg",
+    "name": "财联社"
+  },
+  "cn.nytimes.com": {
+    "color": "#fff",
+    "icon": "/icons/cn.nytimes.com.svg",
+    "name": "纽约时报中文网"
+  },
+  "cn.tradingview.com": {
+    "color": "#1e212d",
+    "icon": "/icons/cn.tradingview.com.svg",
+    "name": "股票筛选器 "
+  },
+  "cn.vitejs.dev": {
+    "color": "#fff",
+    "icon": "/icons/vitejs.svg",
+    "name": "vite2中文"
+  },
+  "cn.vuejs.org": {
+    "color": "#fff",
+    "icon": "/icons/vuejs.svg",
+    "name": "Vue3中文文档"
+  },
+  "cnblogs.com": {
+    "color": "#458fd7",
+    "icon": "/icons/www.cnblogs.com.svg",
+    "name": "博客园"
+  },
+  "cnki.net": {
+    "color": "#fff",
+    "icon": "/icons/cnki.svg",
+    "name": "中国知网"
+  },
+  "code-nav.cn": {
+    "color": "#2496fe",
+    "icon": "/icons/code-nav.cn.svg",
+    "name": "编程导航"
+  },
+  "codepen.io": {
+    "color": "#000000",
+    "icon": "/icons/codepen.svg",
+    "name": "CodePen"
+  },
+  "colorhub.me": {
+    "color": "#ec8e01",
+    "icon": "/icons/colorhub.svg",
+    "name": "colorhub"
+  },
+  "comic.youku.com": {
+    "color": "#ffffff",
+    "icon": "/icons/youku.svg",
+    "name": "优酷-动漫频道"
+  },
+  "console.volcengine.com": {
+    "color": "#ffffff",
+    "icon": "/icons/volcengine.svg",
+    "name": "火山引擎-copy"
+  },
+  "coolapk.com": {
+    "color": "#27b762",
+    "icon": "/icons/coolapk.svg",
+    "name": "酷安网"
+  },
+  "coursera.org": {
+    "color": "#0558d3",
+    "icon": "/icons/www.coursera.org.svg",
+    "name": "coursera"
+  },
+  "coze.cn": {
+    "color": "#fff",
+    "icon": "/icons/coze-cn.svg",
+    "name": "扣子"
+  },
+  "cqwsjds.com": {
+    "color": "#0babfe",
+    "icon": "/icons/www.cqwsjds.com.svg",
+    "name": "笔趣阁"
+  },
+  "creator.douyin.com": {
+    "color": "#211020",
+    "icon": "/icons/douyin.svg",
+    "name": "抖音创作服务平台"
+  },
+  "crx4.com": {
+    "color": "#fff",
+    "icon": "/icons/www.crx4.com.svg",
+    "name": "Chrome插件"
+  },
+  "crxsoso.com": {
+    "color": "#fff",
+    "icon": "/icons/crxsoso.com.svg",
+    "name": "扩展搜搜"
+  },
+  "csdn.net": {
+    "color": "#cc001b",
+    "icon": "/icons/csdn.svg",
+    "name": "CSDN"
+  },
+  "ctrip.com": {
+    "color": "#2c8bed",
+    "icon": "/icons/ctrip.svg",
+    "name": "携程网"
+  },
+  "dangdang.com": {
+    "color": "#e55247",
+    "icon": "/icons/www.dangdang.com.svg",
+    "name": "当当网"
+  },
+  "danjuanapp.com": {
+    "color": "#df6743",
+    "icon": "/icons/danjuanapp.com.svg",
+    "name": "蛋卷基金"
+  },
+  "data.stats.gov.cn": {
+    "color": "#0377c0",
+    "icon": "/icons/data.stats.gov.cn.svg",
+    "name": "国家数据"
+  },
+  "data.worldbank.org.cn": {
+    "color": "#ffffff",
+    "icon": "/icons/data.worldbank.org.cn.svg",
+    "name": "世界银行公开数据"
+  },
+  "datayi.cn": {
+    "color": "#ffd95a",
+    "icon": "/icons/cowtransfer.svg",
+    "name": "奶牛快传"
+  },
+  "daziya.com": {
+    "color": "#f7de00",
+    "icon": "/icons/20260810MZeqqYhXt-.svg",
+    "name": "打字鸭 - 免费打字练习平台 |"
+  },
+  "deanchen.me": {
+    "color": "#ad3e29",
+    "icon": "/icons/20261110U-xFMaB8qr.svg",
+    "name": "江山时序 · 中国历史地图时间轴"
+  },
+  "deepl.com": {
+    "color": "#fcfefb",
+    "icon": "/icons/deepl.svg",
+    "name": "DeepL翻译"
+  },
+  "deepseek.com": {
+    "color": "#fff",
+    "icon": "/icons/deepseek.svg",
+    "name": "DeepSeek"
+  },
+  "developer.aliyun.com": {
+    "color": "#ff6a00",
+    "icon": "/icons/aliyun.svg",
+    "name": "游戏服务器"
+  },
+  "developer.mozilla.org": {
+    "color": "#000000",
+    "icon": "/icons/mdn-web-docs.svg",
+    "name": "MDN"
+  },
+  "developers.google.com": {
+    "color": "#fff",
+    "icon": "/icons/google-map.svg",
+    "name": "谷歌地图api"
+  },
+  "developers.weixin.qq.com": {
+    "color": "#fff",
+    "icon": "/icons/mp-weixin-qq.svg",
+    "name": "微信官方文档"
+  },
+  "dianping.com": {
+    "color": "#fe6c3c",
+    "icon": "/icons/www.dianping.com.svg",
+    "name": "大众点评"
+  },
+  "dict.eudic.net": {
+    "color": "#f7f7f7",
+    "icon": "/icons/dict.eudic.netting.svg",
+    "name": "每日英语听力"
+  },
+  "dict.youdao.com": {
+    "color": "#e9403b",
+    "icon": "/icons/dict.youdao.com.svg",
+    "name": "有道词典"
+  },
+  "dida365.com": {
+    "color": "#fff",
+    "icon": "/icons/dida365.svg",
+    "name": "滴答清单"
+  },
+  "digit77.com": {
+    "color": "#ffffff",
+    "icon": "/icons/digit77.svg",
+    "name": "Mac应用分享"
+  },
+  "discordapp.com": {
+    "color": "#5c68f6",
+    "icon": "/icons/discordapp.com.svg",
+    "name": "Discord"
+  },
+  "distrotest.net": {
+    "color": "#ffffff",
+    "icon": "/icons/distrotest.net.svg",
+    "name": "在线操作系统"
+  },
+  "ditu.amap.com": {
+    "color": "#ffffff",
+    "icon": "/icons/amap.svg",
+    "name": "高德地图"
+  },
+  "dmzj.com": {
+    "color": "#0d7cfe",
+    "icon": "/icons/dmzj.com.svg",
+    "name": "动漫之家"
+  },
+  "docs.google.com": {
+    "color": "#fff",
+    "icon": "/icons/google-docs.svg",
+    "name": "Google 文档"
+  },
+  "docs.python.org": {
+    "color": "#ffffff",
+    "icon": "/icons/docs.python.org_zh-cn_3_tutorial_index.html.svg",
+    "name": " Python 3.8.0 文档"
+  },
+  "docs.qq.com": {
+    "color": "#fff",
+    "icon": "/icons/docs-qq.svg",
+    "name": "腾讯文档"
+  },
+  "dongchedi.com": {
+    "color": "#ffe101",
+    "icon": "/icons/www.dcdapp.com.svg",
+    "name": "懂车帝"
+  },
+  "dos.zczc.cz": {
+    "color": "#fff",
+    "icon": "/icons/doszczc.svg",
+    "name": "在线 DOS 游戏"
+  },
+  "douban.com": {
+    "color": "#00c117",
+    "icon": "/icons/douban.svg",
+    "name": "豆瓣"
+  },
+  "douyu.com": {
+    "color": "#ff6a2d",
+    "icon": "/icons/douyu.svg",
+    "name": "斗鱼"
+  },
+  "dribbble.com": {
+    "color": "#f23f71",
+    "icon": "/icons/dribbble.svg",
+    "name": "Dribbble"
+  },
+  "drive.google.com": {
+    "color": "#fff",
+    "icon": "/icons/drive-google.svg",
+    "name": "Google Drive"
+  },
+  "drive.wps.cn": {
+    "color": "#e55348",
+    "icon": "/icons/drive.wps.cn_latest.svg",
+    "name": "WPS文档"
+  },
+  "dxzy163.com": {
+    "color": "#fff",
+    "icon": "/icons/www.dxzy163.com.svg",
+    "name": "大学资源网"
+  },
+  "e.ggtimer.com": {
+    "color": "#bcb49e",
+    "icon": "/icons/e.ggtimer.com.svg",
+    "name": "倒计时"
+  },
+  "earth.google.com": {
+    "color": "#fff",
+    "icon": "/icons/earth-google.svg",
+    "name": "谷歌地球"
+  },
+  "eastmoney.com": {
+    "color": "#fc1b16",
+    "icon": "/icons/eastmoney.svg",
+    "name": "东方财富网"
+  },
+  "ebook.chongbuluo.com": {
+    "color": "#f9eb61",
+    "icon": "/icons/ebook.chongbuluo.com.svg",
+    "name": "电子书搜索引擎"
+  },
+  "ebook.huzerui.com": {
+    "color": "#60c0d6",
+    "icon": "/icons/ebook.huzerui.com.svg",
+    "name": "熊猫搜书"
+  },
+  "echarts.apache.org": {
+    "color": "#aa314d",
+    "icon": "/icons/echarts.apache.org_zh_index.html.svg",
+    "name": "Apache ECharts (incubating)"
+  },
+  "edition.cnn.com": {
+    "color": "#cf1112",
+    "icon": "/icons/edition.cnn.com.svg",
+    "name": "CNN"
+  },
+  "ele.me": {
+    "color": "#0b9cf2",
+    "icon": "/icons/ele.me.svg",
+    "name": "饿了么"
+  },
+  "elecfans.com": {
+    "color": "#d73133",
+    "icon": "/icons/www.elecfans.com.svg",
+    "name": "电子发烧友"
+  },
+  "electronjs.org": {
+    "color": "#303240",
+    "icon": "/icons/electronjs.svg",
+    "name": "Electron"
+  },
+  "element-plus.org": {
+    "color": "#fff",
+    "icon": "/icons/element-plus.org.svg",
+    "name": "ElementPlus"
+  },
+  "element.eleme.cn": {
+    "color": "#fff",
+    "icon": "/icons/elementui.svg",
+    "name": "Element-UI"
+  },
+  "es6.ruanyifeng.com": {
+    "color": "#f2e433",
+    "icon": "/icons/es6ruanyifeng.svg",
+    "name": "ES6教程"
+  },
+  "facebook.com": {
+    "color": "#39579a",
+    "icon": "/icons/facebook.svg",
+    "name": "Facebook"
+  },
+  "fanqienovel.com": {
+    "color": "#fff",
+    "icon": "/icons/fanqienovel.svg",
+    "name": "番茄小说网"
+  },
+  "fanyi.baidu.com": {
+    "color": "#fff",
+    "icon": "/icons/fanyi-baidu.svg",
+    "name": "百度翻译"
+  },
+  "fanyi.qq.com": {
+    "color": "#fff",
+    "icon": "/icons/fanyi.qq.com.svg",
+    "name": "腾讯翻译君"
+  },
+  "fanyi.youdao.com": {
+    "color": "#d20b0a",
+    "icon": "/icons/youdao.svg",
+    "name": "有道翻译"
+  },
+  "fast.com": {
+    "color": "#fff",
+    "icon": "/icons/fast.com.svg",
+    "name": "VPN测速"
+  },
+  "feishu.cn": {
+    "color": "#fff",
+    "icon": "/icons/feishu.svg",
+    "name": "飞书文档"
+  },
+  "fenbi.com": {
+    "color": "#fff",
+    "icon": "/icons/www.fenbi.com.svg",
+    "name": "粉笔机考练习"
+  },
+  "figma.com": {
+    "color": "#161616",
+    "icon": "/icons/figma.svg",
+    "name": "Figma"
+  },
+  "filehelper.weixin.qq.com": {
+    "color": "#fff",
+    "icon": "/icons/mp-weixin-qq.svg",
+    "name": "微信文件传输助手"
+  },
+  "finance.sina.com.cn": {
+    "color": "#308cda",
+    "icon": "/icons/finance.sina.com.cnstock.svg",
+    "name": "新浪股票"
+  },
+  "fliggy.com": {
+    "color": "#f7c118",
+    "icon": "/icons/fliggy.svg",
+    "name": "飞猪"
+  },
+  "flomoapp.com": {
+    "color": "#fff",
+    "icon": "/icons/flomo.svg",
+    "name": "flomo"
+  },
+  "flowus.cn": {
+    "color": "#fff",
+    "icon": "/icons/flowus.svg",
+    "name": "FlowUs"
+  },
+  "flutter.cn": {
+    "color": "#fff",
+    "icon": "/icons/flutter.svg",
+    "name": "Flutter中文"
+  },
+  "flutter.io": {
+    "color": "#fff",
+    "icon": "/icons/flutter.svg",
+    "name": "Flutter"
+  },
+  "foxirj.com": {
+    "color": "#ffffff",
+    "icon": "/icons/foxirj.com.svg",
+    "name": "佛系软件"
+  },
+  "freebuf.com": {
+    "color": "#363636",
+    "icon": "/icons/www.freebuf.com.svg",
+    "name": "FreeBuf网络安全"
+  },
+  "freepik.com": {
+    "color": "#1373eb",
+    "icon": "/icons/freepik.svg",
+    "name": "Freepik"
+  },
+  "fuliba2021.net": {
+    "color": "#fff",
+    "icon": "/icons/fuliba2021.net.svg",
+    "name": "福利吧"
+  },
+  "galmoe.com": {
+    "color": "#fff",
+    "icon": "/icons/www.galmoe.com.svg",
+    "name": "b站封面提取"
+  },
+  "game.ali213.net": {
+    "color": "#ff6502",
+    "icon": "/icons/game.ali213.net.svg",
+    "name": "游侠网"
+  },
+  "gamersky.com": {
+    "color": "#fd0117",
+    "icon": "/icons/gamersky.svg",
+    "name": "游民星空"
+  },
+  "gaoding.com": {
+    "color": "#0050ff",
+    "icon": "/icons/gaoding.svg",
+    "name": "稿定设计"
+  },
+  "getlantern.org": {
+    "color": "#fff",
+    "icon": "/icons/getlantern.orgzhCN.svg",
+    "name": "      蓝灯 - 秒杀VPN    "
+  },
+  "ghxi.com": {
+    "color": "#fff",
+    "icon": "/icons/ghxi.svg",
+    "name": "果核剥壳"
+  },
+  "git-scm.com": {
+    "color": "#fff",
+    "icon": "/icons/git-scm.svg",
+    "name": "Git"
+  },
+  "gitee.com": {
+    "color": "#bb2124",
+    "icon": "/icons/gitee.svg",
+    "name": "码云Gitee"
+  },
+  "github.com": {
+    "color": "#000",
+    "icon": "/icons/github.svg",
+    "name": "GitHub"
+  },
+  "gmail.com": {
+    "color": "#fff",
+    "icon": "/icons/gmail.svg",
+    "name": "Gmail"
+  },
+  "go.itab.link": {
+    "color": "#1681ff",
+    "icon": "/icons/itab.svg",
+    "name": "iTab网页版"
+  },
+  "google.cn": {
+    "color": "#fff",
+    "icon": "/icons/google-map.svg",
+    "name": " Google地图 "
+  },
+  "google.com": {
+    "color": "#fff",
+    "icon": "/icons/google.svg",
+    "name": "Google"
+  },
+  "goto-mars.com": {
+    "color": "#fff",
+    "icon": "/icons/www.goto-mars.com.svg",
+    "name": "莫须有导航"
+  },
+  "greasyfork.org": {
+    "color": "#81180e",
+    "icon": "/icons/greasyfork.org.svg",
+    "name": "Greasy"
+  },
+  "guancha.cn": {
+    "color": "#cf2716",
+    "icon": "/icons/guancha.svg",
+    "name": "观察者网"
+  },
+  "guokr.com": {
+    "color": "#3b5bfe",
+    "icon": "/icons/www.guokr.com.svg",
+    "name": "果壳网"
+  },
+  "gushiwen.org": {
+    "color": "#e1e0c7",
+    "icon": "/icons/gushiwen.svg",
+    "name": "古诗文网"
+  },
+  "gwdang.com": {
+    "color": "#1791de",
+    "icon": "/icons/www.gwdang.com.svg",
+    "name": "购物党-淘宝免登陆搜索"
+  },
+  "hackhw.com": {
+    "color": "#fff",
+    "icon": "/icons/www.hackhw.com.svg",
+    "name": "黑域基地"
+  },
+  "hanfan.cc": {
+    "color": "#e96a97",
+    "icon": "/icons/www.hanfan.cc_hanju_.svg",
+    "name": "韩剧网_韩国电视剧_韩剧tv_热门韩剧下载 - 韩饭网"
+  },
+  "hao.58pic.com": {
+    "color": "#348bff",
+    "icon": "/icons/hihaibao.svg",
+    "name": "精选设计导航"
+  },
+  "hao4k.cn": {
+    "color": "#010101",
+    "icon": "/icons/www.hao4k.cn.svg",
+    "name": "Hao4K"
+  },
+  "heibaizhibo.com": {
+    "color": "#1a1b1f",
+    "icon": "/icons/www.heibaizhibo.com.svg",
+    "name": "黑白直播"
+  },
+  "hellofont.cn": {
+    "color": "#403F41",
+    "icon": "/icons/hellofont.cn.svg",
+    "name": "字由"
+  },
+  "hifini.com": {
+    "color": "#f3cb47",
+    "icon": "/icons/www.hifini.com.svg",
+    "name": "音乐磁场"
+  },
+  "hihaibao.com": {
+    "color": "#348bff",
+    "icon": "/icons/hihaibao.svg",
+    "name": ""
+  },
+  "hisheai.com": {
+    "color": "#0b62ff",
+    "icon": "/icons/hisheai.svg",
+    "name": "千图AI设计助手"
+  },
+  "huaban.com": {
+    "color": "#ea2936",
+    "icon": "/icons/huaban.svg",
+    "name": "花瓣"
+  },
+  "huashuimoyu.com": {
+    "color": "#87b362",
+    "icon": "/icons/www.huashuimoyu.com.svg",
+    "name": "划水摸鱼"
+  },
+  "huke88.com": {
+    "color": "#fff",
+    "icon": "/icons/huke88.com.svg",
+    "name": "虎课网"
+  },
+  "huobi.com": {
+    "color": "#1e2f4d",
+    "icon": "/icons/www.huobi.com_zh-cn_.svg",
+    "name": "火币"
+  },
+  "hupu.com": {
+    "color": "#b62533",
+    "icon": "/icons/hupu.svg",
+    "name": "虎扑"
+  },
+  "huxiu.com": {
+    "color": "#fff",
+    "icon": "/icons/huxiu.svg",
+    "name": "虎嗅"
+  },
+  "huya.com": {
+    "color": "#fff",
+    "icon": "/icons/huya.svg",
+    "name": "虎牙直播"
+  },
+  "i.mooc.chaoxing.com": {
+    "color": "#db321d",
+    "icon": "/icons/chaoxing.svg",
+    "name": "学习通"
+  },
+  "i.qq.com": {
+    "color": "#fff",
+    "icon": "/icons/i-qq.svg",
+    "name": "QQ空间"
+  },
+  "i3zh.com": {
+    "color": "#fff",
+    "icon": "/icons/www.i3zh.com.svg",
+    "name": "i3综合社区 "
+  },
+  "ibaotu.com": {
+    "color": "#fff5c8",
+    "icon": "/icons/ibaotu.svg",
+    "name": "包图网"
+  },
+  "ibiling.cn": {
+    "color": "#00b178",
+    "icon": "/icons/biling.cn.svg",
+    "name": "专业AI论文写作"
+  },
+  "iconfont.cn": {
+    "color": "#ffffff",
+    "icon": "/icons/iconfont.svg",
+    "name": "Iconfont"
+  },
+  "icourse163.org": {
+    "color": "#fff",
+    "icon": "/icons/icourse163.svg",
+    "name": "中国大学MOOC"
+  },
+  "ifanr.com": {
+    "color": "#282828",
+    "icon": "/icons/ifanr.svg",
+    "name": "爱范儿"
+  },
+  "ifeng.com": {
+    "color": "#f54343",
+    "icon": "/icons/ifeng.svg",
+    "name": "凤凰网"
+  },
+  "ilovepdf.com": {
+    "color": "#e5322d",
+    "icon": "/icons/www.ilovepdf.com_zh_cn.svg",
+    "name": "iLovePDF"
+  },
+  "im.dingtalk.com": {
+    "color": "#1097f6",
+    "icon": "/icons/im.dingtalk.com.svg",
+    "name": "钉钉"
+  },
+  "imooc.com": {
+    "color": "#ff0000",
+    "icon": "/icons/imooc.svg",
+    "name": "慕课网"
+  },
+  "infoq.cn": {
+    "color": "#ffffff",
+    "icon": "/icons/infoq.svg",
+    "name": "InfoQ "
+  },
+  "instantlogodesign.com": {
+    "color": "#ff4550",
+    "icon": "/icons/instantlogodesign.com.svg",
+    "name": "自动Logo设计"
+  },
+  "iplaysoft.com": {
+    "color": "#5398e5",
+    "icon": "/icons/www.iplaysoft.com.svg",
+    "name": "异次元"
+  },
+  "iqiyi.com": {
+    "color": "#00cc4c",
+    "icon": "/icons/iqiyi.svg",
+    "name": "爱奇艺"
+  },
+  "iread.cf": {
+    "color": "#88c3cb",
+    "icon": "/icons/www.iread.cf.svg",
+    "name": "IRead"
+  },
+  "islide.cc": {
+    "color": "#ffffff",
+    "icon": "/icons/islide.svg",
+    "name": "iSlide PPT神器"
+  },
+  "itab.link": {
+    "color": "#1581ff",
+    "icon": "/icons/itab.svg",
+    "name": "iTab新标签页"
+  },
+  "ithome.com": {
+    "color": "#d20f24",
+    "icon": "/icons/ithome.svg",
+    "name": "IT之家"
+  },
+  "itmop.com": {
+    "color": "#fff",
+    "icon": "/icons/www.itmop.com.svg",
+    "name": "绿色软件下载"
+  },
+  "iwyu.com": {
+    "color": "#22a5e2",
+    "icon": "/icons/iwyu.svg",
+    "name": "爱资源"
+  },
+  "ixigua.com": {
+    "color": "#fff",
+    "icon": "/icons/ixigua.svg",
+    "name": "西瓜视频"
+  },
+  "jandan.net": {
+    "color": "#fff",
+    "icon": "/icons/jandan.svg",
+    "name": "煎蛋"
+  },
+  "jd.com": {
+    "color": "#ff0000",
+    "icon": "/icons/jd.svg",
+    "name": "京东商城"
+  },
+  "jd.coml.cc": {
+    "color": "#ff0000",
+    "icon": "/icons/jd.svg",
+    "name": "京东商城"
+  },
+  "jianshu.com": {
+    "color": "#fff",
+    "icon": "/icons/jianshu.svg",
+    "name": "简书"
+  },
+  "jiumodiary.com": {
+    "color": "#866845",
+    "icon": "/icons/jiumodiary.svg",
+    "name": "鸠摩搜书"
+  },
+  "jjwxc.net": {
+    "color": "#379d22",
+    "icon": "/icons/www.jjwxc.net.svg",
+    "name": "晋江文学城"
+  },
+  "js.design": {
+    "color": "#cf3d35",
+    "icon": "/icons/jsdesign.svg",
+    "name": "即时设计"
+  },
+  "juejin.cn": {
+    "color": "#0984fe",
+    "icon": "/icons/juejin.svg",
+    "name": "掘金"
+  },
+  "kaifa.baidu.com": {
+    "color": "#fff",
+    "icon": "/icons/kaifa.baidu.svg",
+    "name": "开发者搜索"
+  },
+  "kbs.sports.qq.com": {
+    "color": "#fff",
+    "icon": "/icons/kbs.sports.qq.com.svg",
+    "name": "腾讯体育"
+  },
+  "kdocs.cn": {
+    "color": "#fff",
+    "icon": "/icons/www.kdocs.cn_latest.svg",
+    "name": "金山文档"
+  },
+  "ke.qq.com": {
+    "color": "#fff",
+    "icon": "/icons/ke-qq.svg",
+    "name": "腾讯课堂"
+  },
+  "kengso.com": {
+    "color": "#fff",
+    "icon": "/icons/www.kengso.com.svg",
+    "name": "百度云搜索"
+  },
+  "kuaidi100.com": {
+    "color": "#5092f5",
+    "icon": "/icons/www.kuaidi100.com.svg",
+    "name": "快递100"
+  },
+  "kuaikanmanhua.com": {
+    "color": "#f7e12b",
+    "icon": "/icons/www.kuaikanmanhua.com.svg",
+    "name": "快看漫画"
+  },
+  "kuaishou.com": {
+    "color": "#fd5a1f",
+    "icon": "/icons/kuaishou.svg",
+    "name": "快手"
+  },
+  "kugou.com": {
+    "color": "#3295fc",
+    "icon": "/icons/www.kugou.com.svg",
+    "name": "酷狗音乐 "
+  },
+  "kuku.baidu.com": {
+    "color": "#000",
+    "icon": "/icons/kuku.baidu.com.svg",
+    "name": "库库AI"
+  },
+  "kuque.com": {
+    "color": "#fff",
+    "icon": "/icons/kuque.svg",
+    "name": "酷雀"
+  },
+  "lagou.com": {
+    "color": "#2e9778",
+    "icon": "/icons/lagou.svg",
+    "name": "拉勾网"
+  },
+  "lanhuapp.com": {
+    "color": "#fff",
+    "icon": "/icons/lanhuapp.svg",
+    "name": "蓝湖"
+  },
+  "lanjinger.com": {
+    "color": "#2699f3",
+    "icon": "/icons/lanjinger.com.svg",
+    "name": "蓝鲸财经-财经信息服务平台"
+  },
+  "lanzou.com": {
+    "color": "#fff",
+    "icon": "/icons/lanzou.svg",
+    "name": "蓝奏云"
+  },
+  "laplace.live": {
+    "color": "#36a185",
+    "icon": "/icons/202608158yUf6TFTf7.svg",
+    "name": "明前奶绿 ✽ LAPLACE"
+  },
+  "lbs.amap.com": {
+    "color": "#fff",
+    "icon": "/icons/amap.svg",
+    "name": "高德开放平台"
+  },
+  "leetcode.cn": {
+    "color": "#fff",
+    "icon": "/icons/leetcode.svg",
+    "name": "力扣"
+  },
+  "leetcode.com": {
+    "color": "#fff",
+    "icon": "/icons/leetcode.svg",
+    "name": "LeetCode"
+  },
+  "listen1.github.io": {
+    "color": "#222222",
+    "icon": "/icons/listen1.github.iolisten1.svg",
+    "name": "Listen 1 音乐播放器"
+  },
+  "live-nba.stream": {
+    "color": "#184fa1",
+    "icon": "/icons/live-nba.stream.svg",
+    "name": "NBA Live "
+  },
+  "live.kuaishou.com": {
+    "color": "#fd5a1f",
+    "icon": "/icons/kuaishou.svg",
+    "name": "快手直播-首页"
+  },
+  "lofter.com": {
+    "color": "#0a9f97",
+    "icon": "/icons/lofter.svg",
+    "name": "LOFTER"
+  },
+  "lol.qq.com": {
+    "color": "#0972d5",
+    "icon": "/icons/lol-qq.svg",
+    "name": "英雄联盟-LOL-官方网站-"
+  },
+  "luogu.com.cn": {
+    "color": "#fff",
+    "icon": "/icons/www.luogu.com.cn.svg",
+    "name": "洛谷"
+  },
+  "lusun.com": {
+    "color": "#fff",
+    "icon": "/icons/lusun.svg",
+    "name": "芦笋 - 极简录屏&云端存储&一键分享"
+  },
+  "m.xichuangzhu.com": {
+    "color": "#a41717",
+    "icon": "/icons/m.xichuangzhu.com_library.svg",
+    "name": "西窗烛"
+  },
+  "mail.126.com": {
+    "color": "#fcfcf9",
+    "icon": "/icons/126.svg",
+    "name": "网易126邮箱"
+  },
+  "mail.163.com": {
+    "color": "#e8011e",
+    "icon": "/icons/mail-163.svg",
+    "name": "163邮箱"
+  },
+  "mail.aliyun.com": {
+    "color": "#e33a36",
+    "icon": "/icons/mail.aliyun.com.svg",
+    "name": "阿里邮箱"
+  },
+  "mail.google.com": {
+    "color": "#fff",
+    "icon": "/icons/gmail.svg",
+    "name": "Gmail"
+  },
+  "mail.qq.com": {
+    "color": "#fff",
+    "icon": "/icons/qq-mail.svg",
+    "name": "QQ邮箱"
+  },
+  "maimai.cn": {
+    "color": "#2c4ffe",
+    "icon": "/icons/maimai.svg",
+    "name": "脉脉"
+  },
+  "manhuadb.com": {
+    "color": "#fff",
+    "icon": "/icons/www.manhuadb.com.svg",
+    "name": "日本漫画 漫画大全 看漫画 在线漫画 - 漫画DB"
+  },
+  "map.baidu.com": {
+    "color": "#fff",
+    "icon": "/icons/map-baidu.svg",
+    "name": "百度地图"
+  },
+  "map.google.com": {
+    "color": "#f3e4a3",
+    "icon": "/icons/google-map.svg",
+    "name": "Google Map"
+  },
+  "marscode.cn": {
+    "color": "#fff",
+    "icon": "/icons/marscode.cn.svg",
+    "name": "豆包MarsCode"
+  },
+  "mcbbs.net": {
+    "color": "#62b74a",
+    "icon": "/icons/www.mcbbs.net.svg",
+    "name": "Minecraft中文论坛"
+  },
+  "meiriyiwen.com": {
+    "color": "#29505b",
+    "icon": "/icons/meiriyiwen.svg",
+    "name": "每日一文"
+  },
+  "mgtv.com": {
+    "color": "#f1711c",
+    "icon": "/icons/mgtv.svg",
+    "name": "芒果TV"
+  },
+  "mi.com": {
+    "color": "#fd7617",
+    "icon": "/icons/mi.svg",
+    "name": "小米官网"
+  },
+  "miaomiaozhe.com": {
+    "color": "#ff3737",
+    "icon": "/icons/www.miaomiaozhe.com.svg",
+    "name": "喵喵折"
+  },
+  "microsoftedge.microsoft.com": {
+    "color": "#fff",
+    "icon": "/icons/microsoftedge.microsoft.com.svg",
+    "name": "Edge扩展"
+  },
+  "miguvideo.com": {
+    "color": "#fdfef9",
+    "icon": "/icons/miguvideo.svg",
+    "name": "咪咕视频"
+  },
+  "milimili.tv": {
+    "color": "#60a1e5",
+    "icon": "/icons/www.milimili.tv.svg",
+    "name": "咪哩咪哩 "
+  },
+  "mindline.cn": {
+    "color": "#ffffff",
+    "icon": "/icons/www.mindline.cn_webapp.svg",
+    "name": "MindLine思维导图"
+  },
+  "mindshow.fun": {
+    "color": "#ffffff",
+    "icon": "/icons/mindshow.fun.svg",
+    "name": "mindshow"
+  },
+  "minorpatch.com": {
+    "color": "#fbfefe",
+    "icon": "/icons/minorpatch.svg",
+    "name": "Mac应用分享"
+  },
+  "missevan.com": {
+    "color": "#fff",
+    "icon": "/icons/www.missevan.com.svg",
+    "name": "猫耳FM"
+  },
+  "mo.fish": {
+    "color": "#fefdf8",
+    "icon": "/icons/mo.fish.svg",
+    "name": "摸鱼"
+  },
+  "modao.cc": {
+    "color": "#fff",
+    "icon": "/icons/modao.svg",
+    "name": "墨刀"
+  },
+  "mop.com": {
+    "color": "#fbe036",
+    "icon": "/icons/mop.svg",
+    "name": "猫扑"
+  },
+  "mosoteach.cn": {
+    "color": "#03b9d9",
+    "icon": "/icons/www.mosoteach.cn.svg",
+    "name": "蓝墨云班课"
+  },
+  "movie.douban.com": {
+    "color": "#13b7e3",
+    "icon": "/icons/movie.douban.com.svg",
+    "name": "豆瓣电影"
+  },
+  "mp.pipix.com": {
+    "color": "#fe6881",
+    "icon": "/icons/mp.pipix.com.svg",
+    "name": "皮皮虾"
+  },
+  "mp.weixin.qq.com": {
+    "color": "#fff",
+    "icon": "/icons/mp-weixin-qq.svg",
+    "name": "微信公众平台"
+  },
+  "mrjokersince1997.github.io": {
+    "color": "#1c1c1c",
+    "icon": "/icons/mrjokersince-java.svg",
+    "name": "Java 学习笔记"
+  },
+  "mubu.com": {
+    "color": "#fefefe",
+    "icon": "/icons/mubu.comlist.svg",
+    "name": "幕布"
+  },
+  "music.163.com": {
+    "color": "#fe1816",
+    "icon": "/icons/music163.svg",
+    "name": "网易云音乐"
+  },
+  "music.migu.cn": {
+    "color": "#e8496a",
+    "icon": "/icons/music.migu.cn.svg",
+    "name": "咪咕音乐"
+  },
+  "mvcat.com": {
+    "color": "#fff",
+    "icon": "/icons/mvcat.svg",
+    "name": "电影推荐"
+  },
+  "myzaker.com": {
+    "color": "#fb5151",
+    "icon": "/icons/www.myzaker.com.svg",
+    "name": "Zaker"
+  },
+  "netlify.com": {
+    "color": "#ffffff",
+    "icon": "/icons/netlify.svg",
+    "name": "Netlify"
+  },
+  "news.cctv.com": {
+    "color": "#fff",
+    "icon": "/icons/cctv.svg",
+    "name": "央视新闻"
+  },
+  "news.qq.com": {
+    "color": "#fff",
+    "icon": "/icons/news.qq.com.svg",
+    "name": "腾讯新闻"
+  },
+  "next.xuetangx.com": {
+    "color": "#fff",
+    "icon": "/icons/next.xuetangx.com.svg",
+    "name": "学堂在线"
+  },
+  "nfmovies.com": {
+    "color": "#fdfdf8",
+    "icon": "/icons/nfmovies.svg",
+    "name": "奈菲影视"
+  },
+  "nga.cn": {
+    "color": "#561d0d",
+    "icon": "/icons/nga.cn.svg",
+    "name": "NGA"
+  },
+  "niceso.fun": {
+    "color": "#ffffff",
+    "icon": "/icons/nicesofun.svg",
+    "name": "奈斯搜索"
+  },
+  "nipic.com": {
+    "color": "#dd137b",
+    "icon": "/icons/nipic.svg",
+    "name": "昵图网"
+  },
+  "nlc.cn": {
+    "color": "#095c84",
+    "icon": "/icons/www.nlc.cn.svg",
+    "name": "中国国家图书馆•中国"
+  },
+  "note.youdao.com": {
+    "color": "#387dff",
+    "icon": "/icons/note-youdao.svg",
+    "name": "有道云笔记"
+  },
+  "notion.so": {
+    "color": "#fff",
+    "icon": "/icons/notion.svg",
+    "name": "Notion"
+  },
+  "novipnoad.com": {
+    "color": "#d4d1ce",
+    "icon": "/icons/www.novipnoad.com.svg",
+    "name": "NO视频"
+  },
+  "nowcoder.com": {
+    "color": "#353942",
+    "icon": "/icons/www.nowcoder.com.svg",
+    "name": "牛客网"
+  },
+  "nuxtjs.org": {
+    "color": "#0e4740",
+    "icon": "/icons/nuxtjs.svg",
+    "name": "NuxtJs"
+  },
+  "oalib.com": {
+    "color": "#fff",
+    "icon": "/icons/www.oalib.com.svg",
+    "name": "OALib"
+  },
+  "office.com": {
+    "color": "#fff",
+    "icon": "/icons/www.office.com.svg",
+    "name": "Office Online"
+  },
+  "officeplus.cn": {
+    "color": "#ffffff",
+    "icon": "/icons/officeplus.cn.svg",
+    "name": "PPT神器"
+  },
+  "okex.com": {
+    "color": "#fff",
+    "icon": "/icons/www.okex.com.svg",
+    "name": "比特币交易平台OKEx"
+  },
+  "op.gg": {
+    "color": "#5e8aea",
+    "icon": "/icons/www.op.gg.svg",
+    "name": "OPGG"
+  },
+  "open.163.com": {
+    "color": "#fff",
+    "icon": "/icons/open-163.svg",
+    "name": "网易公开课"
+  },
+  "open.spotify.com": {
+    "color": "#fff",
+    "icon": "/icons/spotify.svg",
+    "name": "Spotify"
+  },
+  "openai.com": {
+    "color": "#fff",
+    "icon": "/icons/chatgpt.com.svg",
+    "name": "OpenAi"
+  },
+  "openzui.com": {
+    "color": "#fefefe",
+    "icon": "/icons/openzui.svg",
+    "name": "ZUI"
+  },
+  "oschina.net": {
+    "color": "#34b960",
+    "icon": "/icons/oschina.svg",
+    "name": "开源中国"
+  },
+  "outlook.live.com": {
+    "color": "#f9fefe",
+    "icon": "/icons/outlook.svg",
+    "name": "OutlookOutlook"
+  },
+  "p4psearch.1688.com": {
+    "color": "#fe4002",
+    "icon": "/icons/1688.svg",
+    "name": "阿里巴巴"
+  },
+  "pan.baidu.com": {
+    "color": "#fff",
+    "icon": "/icons/pan-baidu.svg",
+    "name": "百度云"
+  },
+  "pan.xunlei.com": {
+    "color": "#5786f8",
+    "icon": "/icons/pan.xunlei.com.svg",
+    "name": "迅雷云盘"
+  },
+  "paper.people.com.cn": {
+    "color": "#fff",
+    "icon": "/icons/paper-people.svg",
+    "name": "人民日报"
+  },
+  "pc.qq.com": {
+    "color": "#ffffff",
+    "icon": "/icons/pc.qq.com.svg",
+    "name": "软件中心"
+  },
+  "pcauto.com.cn": {
+    "color": "#fd7525",
+    "icon": "/icons/pcautocomcn.svg",
+    "name": "太平洋汽车"
+  },
+  "pdfpai.com": {
+    "color": "#317adc",
+    "icon": "/icons/www.pdfpai.com.svg",
+    "name": "PDF派"
+  },
+  "people.com.cn": {
+    "color": "#ffffff",
+    "icon": "/icons/www.people.com.cn.svg",
+    "name": "人民网"
+  },
+  "pexels.com": {
+    "color": "#1ea78b",
+    "icon": "/icons/pexels.svg",
+    "name": "Pexels"
+  },
+  "photos.google.com": {
+    "color": "#fff",
+    "icon": "/icons/google-photos.svg",
+    "name": "GooglePhotos"
+  },
+  "pinduoduo.com": {
+    "color": "#ff0000",
+    "icon": "/icons/pinduoduo.svg",
+    "name": "拼多多"
+  },
+  "pinterest.com": {
+    "color": "#e60019",
+    "icon": "/icons/pinterest.svg",
+    "name": "Pinterest"
+  },
+  "pintia.cn": {
+    "color": "#fff",
+    "icon": "/icons/pintia.cn.svg",
+    "name": "PTA | 程序设计类实验辅助教学平台"
+  },
+  "pixabay.com": {
+    "color": "#14a052",
+    "icon": "/icons/pixabay.svg",
+    "name": "Pixabay"
+  },
+  "pixiv.net": {
+    "color": "#159ef9",
+    "icon": "/icons/pixiv.svg",
+    "name": "Pixiv"
+  },
+  "pixivic.com": {
+    "color": "#fff",
+    "icon": "/icons/pixivic.com.svg",
+    "name": "Pixivic"
+  },
+  "pixso.cn": {
+    "color": "#ffffff",
+    "icon": "/icons/pixso.cn.svg",
+    "name": "Pixso"
+  },
+  "platform.deepseek.com": {
+    "color": "#ffffff",
+    "icon": "/icons/deepseek.svg",
+    "name": "Deepseek开放平台"
+  },
+  "play.google.com": {
+    "color": "#fff",
+    "icon": "/icons/google-play.svg",
+    "name": "Play Store"
+  },
+  "pmcaff.com": {
+    "color": "#8dbb5d",
+    "icon": "/icons/pmcaff.svg",
+    "name": "PMCAFF"
+  },
+  "pomotodo.com": {
+    "color": "#fcfef9",
+    "icon": "/icons/pomotodo.com_app_.svg",
+    "name": "番茄土豆"
+  },
+  "ppt.sotary.com": {
+    "color": "#ed7c21",
+    "icon": "/icons/ppt.sotary.com.svg",
+    "name": "PPT超级市场"
+  },
+  "pptx.cn": {
+    "color": "#ffffff",
+    "icon": "/icons/pptx.cn.svg",
+    "name": "PPT世界"
+  },
+  "producthunt.com": {
+    "color": "#de5f34",
+    "icon": "/icons/producthunt.svg",
+    "name": "Product Hunt"
+  },
+  "pubmed.ncbi.nlm.nih.gov": {
+    "color": "#fff",
+    "icon": "/icons/pubmed.ncbi.nlm.nih.gov.svg",
+    "name": "PubMed"
+  },
+  "qdaily.com": {
+    "color": "#000000",
+    "icon": "/icons/qdaily.svg",
+    "name": "好奇心日报"
+  },
+  "qianwen.com": {
+    "color": "#fffff",
+    "icon": "/icons/qianweb.svg",
+    "name": "通义千问"
+  },
+  "qianwen.coml.cc": {
+    "color": "#fffff",
+    "icon": "/icons/qianweb.svg",
+    "name": "通义千问"
+  },
+  "qichacha.com": {
+    "color": "#2493ed",
+    "icon": "/icons/www.qichacha.com.svg",
+    "name": "企查查"
+  },
+  "qidian.com": {
+    "color": "#ff3333",
+    "icon": "/icons/qidian.svg",
+    "name": "起点中文网"
+  },
+  "qijishow.com": {
+    "color": "#122441",
+    "icon": "/icons/qijishow.svg",
+    "name": "奇迹秀"
+  },
+  "qikan.chaoxing.com": {
+    "color": "#db321d",
+    "icon": "/icons/chaoxing.svg",
+    "name": "\t超星期刊\t\t\t\t\t\t_\t\t\t超星期刊"
+  },
+  "qoder.cn": {
+    "color": "",
+    "icon": "/icons/202611118-3rphsIdf.svg",
+    "name": "研发编程助手"
+  },
+  "quizlet.com": {
+    "color": "#475bfe",
+    "icon": "/icons/quizlet.com.svg",
+    "name": "Quizlet"
+  },
+  "reactjs.org": {
+    "color": "#27333b",
+    "icon": "/icons/react.svg",
+    "name": "React"
+  },
+  "reddit.com": {
+    "color": "#fe4f0e",
+    "icon": "/icons/www.reddit.com.svg",
+    "name": "reddit"
+  },
+  "remove.bg": {
+    "color": "#5da1e8",
+    "icon": "/icons/www.remove.bg.svg",
+    "name": "removebg"
+  },
+  "robo.datayes.com": {
+    "color": "#477fca",
+    "icon": "/icons/robo.datayes.com.svg",
+    "name": "萝卜投研"
+  },
+  "router.vuejs.org": {
+    "color": "#fff",
+    "icon": "/icons/vuejs.svg",
+    "name": "VueRouter"
+  },
+  "runnergo.com": {
+    "color": "#ffffff",
+    "icon": "/icons/runnergo.svg",
+    "name": "RunnerGo"
+  },
+  "runoob.com": {
+    "color": "#90c751",
+    "icon": "/icons/runoob.svg",
+    "name": "菜鸟教程"
+  },
+  "s.gd-share.cn": {
+    "color": "#fff",
+    "icon": "/icons/ke-huaban.svg",
+    "name": "花瓣好课"
+  },
+  "s.qiniu.com": {
+    "color": "#17ade0",
+    "icon": "/icons/qiniu.svg",
+    "name": "七牛云存储"
+  },
+  "scholar.google.com": {
+    "color": "#fff",
+    "icon": "/icons/google-scholar.svg",
+    "name": "Google学术"
+  },
+  "sci-hub.et-fine.com": {
+    "color": "#efebe3",
+    "icon": "/icons/sci-hub.svg",
+    "name": "sci-hub"
+  },
+  "scp-wiki-cn.wikidot.com": {
+    "color": "#090909",
+    "icon": "/icons/scp-wiki-cn.wikidot.com.svg",
+    "name": "SCP基金会"
+  },
+  "segmentfault.com": {
+    "color": "#25a77d",
+    "icon": "/icons/segmentfault.svg",
+    "name": "SegmentFault"
+  },
+  "shenmezhidedu.com": {
+    "color": "#fff",
+    "icon": "/icons/www.shenmezhidedu.com.svg",
+    "name": "什么值得读"
+  },
+  "shihuo.cn": {
+    "color": "#b50303",
+    "icon": "/icons/www.shihuo.cn.svg",
+    "name": "识货"
+  },
+  "shimo.im": {
+    "color": "#fff",
+    "icon": "/icons/shimo.svg",
+    "name": "石墨"
+  },
+  "shuitunapp.com": {
+    "color": "",
+    "icon": "/icons/shuitunapp.svg",
+    "name": "水豚鼠标助手"
+  },
+  "sina.com.cn": {
+    "color": "#e8353b",
+    "icon": "/icons/sina.svg",
+    "name": "新浪"
+  },
+  "smzdm.com": {
+    "color": "#ed1c24",
+    "icon": "/icons/smzdm.svg",
+    "name": "什么值得买"
+  },
+  "space.bilibili.com": {
+    "color": "#01affd",
+    "icon": "/icons/bilibili.svg",
+    "name": "哔哩哔哩个人空间"
+  },
+  "speedtest.cn": {
+    "color": "#1c2132",
+    "icon": "/icons/speedtest.svg",
+    "name": "测速网"
+  },
+  "speedtest.net": {
+    "color": "#101115",
+    "icon": "/icons/www.speedtest.net.svg",
+    "name": "Speedtest"
+  },
+  "sports.qq.com": {
+    "color": "#184fa1",
+    "icon": "/icons/live-nba.stream.svg",
+    "name": "NBA"
+  },
+  "sports.sina.com.cn": {
+    "color": "#e93238",
+    "icon": "/icons/sina.svg",
+    "name": "新浪体育"
+  },
+  "sq688.com": {
+    "color": "#2983be",
+    "icon": "/icons/www.sq688.com.svg",
+    "name": "超高无损音乐"
+  },
+  "squoosh.app": {
+    "color": "#4a494a",
+    "icon": "/icons/squoosh.svg",
+    "name": "谷歌压缩"
+  },
+  "sspai.com": {
+    "color": "#d7191a",
+    "icon": "/icons/sspai.svg",
+    "name": "少数派"
+  },
+  "stackoverflow.com": {
+    "color": "#444444",
+    "icon": "/icons/stackoverflow.svg",
+    "name": "Stack Overflow"
+  },
+  "steamcommunity.com": {
+    "color": "#212121",
+    "icon": "/icons/steam.svg",
+    "name": "Steam"
+  },
+  "steamdb.info": {
+    "color": "#212121",
+    "icon": "/icons/steamdb.info_upcoming_free_.svg.svg",
+    "name": "SteamDB"
+  },
+  "store.steampowered.com": {
+    "color": "#000000",
+    "icon": "/icons/steam.svg",
+    "name": "Steam"
+  },
+  "study.163.com": {
+    "color": "#fdfefa",
+    "icon": "/icons/study163.svg",
+    "name": "网易云课堂"
+  },
+  "suning.com": {
+    "color": "#fbfbec",
+    "icon": "/icons/suning.svg",
+    "name": "苏宁易购"
+  },
+  "swdt.com": {
+    "color": "#8d49d9",
+    "icon": "/icons/zhixi.svg",
+    "name": "知犀AI"
+  },
+  "taobao.coml.cc": {
+    "color": "#ff5c00",
+    "icon": "/icons/taobao.svg",
+    "name": "淘宝网"
+  },
+  "taptap.com": {
+    "color": "#24becb",
+    "icon": "/icons/taptap.svg",
+    "name": "TapTap"
+  },
+  "teambition.com": {
+    "color": "#494949",
+    "icon": "/icons/teambition.svg",
+    "name": "Teambition"
+  },
+  "ted.com": {
+    "color": "#e73529",
+    "icon": "/icons/tedcom.svg",
+    "name": "TED: Ideas worth spreading"
+  },
+  "thenounproject.com": {
+    "color": "#171717",
+    "icon": "/icons/thenounproject.svg",
+    "name": "Noun Project"
+  },
+  "thepaper.cn": {
+    "color": "#fff",
+    "icon": "/icons/www.thepaper.cn.svg",
+    "name": "澎湃新闻"
+  },
+  "tianya.cn": {
+    "color": "#2fadf3",
+    "icon": "/icons/tianyacn.svg",
+    "name": "天涯"
+  },
+  "tieba.baidu.com": {
+    "color": "#306cff",
+    "icon": "/icons/tieba.svg",
+    "name": "百度贴吧"
+  },
+  "time.geekbang.org": {
+    "color": "#fff",
+    "icon": "/icons/geekbang.svg",
+    "name": "极客时间"
+  },
+  "tmall.coml.cc": {
+    "color": "#ff0030",
+    "icon": "/icons/tmall.svg",
+    "name": "天猫精选"
+  },
+  "tool2.cn": {
+    "color": "#fff",
+    "icon": "/icons/tool2.svg",
+    "name": "兔二工具"
+  },
+  "tools.pdf24.org": {
+    "color": "#fff",
+    "icon": "/icons/pdf24.org.svg",
+    "name": "PDF转换工具"
+  },
+  "tophub.today": {
+    "color": "#fff",
+    "icon": "/icons/tophubtopday.svg",
+    "name": "今日热榜"
+  },
+  "toutiao.com": {
+    "color": "#fff",
+    "icon": "/icons/toutiao.svg",
+    "name": "今日头条"
+  },
+  "trae.com.cn": {
+    "color": "#000000",
+    "icon": "/icons/trae.ai.svg",
+    "name": "TraeAi编辑器"
+  },
+  "translate.google.com": {
+    "color": "#fff",
+    "icon": "/icons/translate-google.svg",
+    "name": "Google翻译"
+  },
+  "translate.volcengine.com": {
+    "color": "#fff",
+    "icon": "/icons/translate.volcengine.com.svg",
+    "name": "火山翻译"
+  },
+  "tslang.cn": {
+    "color": "#0b7fcf",
+    "icon": "/icons/typescript.svg",
+    "name": "TypeScript中文网 · TypeScript——JavaScript的超集"
+  },
+  "tv.cctv.com": {
+    "color": "#fff",
+    "icon": "/icons/cctv.svg",
+    "name": "CCTV节目官网"
+  },
+  "tw.iqiyi.com": {
+    "color": "#00cc4c",
+    "icon": "/icons/iqiyi.svg",
+    "name": "爱奇艺台湾站"
+  },
+  "twitch.tv": {
+    "color": "#5c399b",
+    "icon": "/icons/www.twitch.tv.svg",
+    "name": "Twitch"
+  },
+  "twitter.com": {
+    "color": "#000000",
+    "icon": "/icons/x.com.svg",
+    "name": "Twitter"
+  },
+  "typescriptlang.org": {
+    "color": "#0b7fcf",
+    "icon": "/icons/typescript.svg",
+    "name": "TypeScript"
+  },
+  "u.tools": {
+    "color": "#fff",
+    "icon": "/icons/utools.svg",
+    "name": "uTools"
+  },
+  "u.unipus.cn": {
+    "color": "#2392ed",
+    "icon": "/icons/u.unipus.cn.svg",
+    "name": "U校园"
+  },
+  "ui.cn": {
+    "color": "#418af8",
+    "icon": "/icons/uicn.svg",
+    "name": "UI中国"
+  },
+  "ui.figma.cool": {
+    "color": "#161616",
+    "icon": "/icons/figma.svg",
+    "name": "Figma.Cool"
+  },
+  "uidesigndaily.com": {
+    "color": "#fafefe",
+    "icon": "/icons/uidesigndaily.svg",
+    "name": "每日 ui 设计"
+  },
+  "uisdc.com": {
+    "color": "#ee3c17",
+    "icon": "/icons/uisdc.svg",
+    "name": "优设网"
+  },
+  "unbug.github.io": {
+    "color": "#ecb217",
+    "icon": "/icons/codelf.svg",
+    "name": "CODELF"
+  },
+  "uniapp.dcloud.io": {
+    "color": "#419f4e",
+    "icon": "/icons/uniapp.svg",
+    "name": "uniapp"
+  },
+  "unsplash.com": {
+    "color": "#fff",
+    "icon": "/icons/unsplash.svg",
+    "name": "Unsplash"
+  },
+  "unsplash.dogedoge.com": {
+    "color": "#fff",
+    "icon": "/icons/unsplash.svg",
+    "name": "Unsplash加速版"
+  },
+  "v.qq.com": {
+    "color": "#ffffff",
+    "icon": "/icons/qqvideo.svg",
+    "name": "腾讯视频"
+  },
+  "v2ex.com": {
+    "color": "#222222",
+    "icon": "/icons/v2ex.svg",
+    "name": "V2EX"
+  },
+  "v3.cn.vuejs.org": {
+    "color": "#fff",
+    "icon": "/icons/vuejs.svg",
+    "name": "Vue3"
+  },
+  "v7.ffxiv.xin": {
+    "color": "#1b1b1b",
+    "icon": "/icons/v7.ffxiv.xin.svg",
+    "name": "配方计算器V7"
+  },
+  "vgn.cn": {
+    "color": "#131415",
+    "icon": "/icons/vgn.svg",
+    "name": "游戏动力"
+  },
+  "vip.com": {
+    "color": "#e50682",
+    "icon": "/icons/www.vip.com.svg",
+    "name": "唯品会"
+  },
+  "volcengine.com": {
+    "color": "#ffffff",
+    "icon": "/icons/volcengine.svg",
+    "name": "火山引擎"
+  },
+  "vpnbook.com": {
+    "color": "#fff",
+    "icon": "/icons/www.vpnbook.com.svg",
+    "name": "VPN Book"
+  },
+  "vuejs.org": {
+    "color": "#fff",
+    "icon": "/icons/vuejs.svg",
+    "name": "Vue.js"
+  },
+  "vuex.vuejs.org": {
+    "color": "#fff",
+    "icon": "/icons/vuejs.svg",
+    "name": "Vuex"
+  },
+  "w3school.com.cn": {
+    "color": "#cc3333",
+    "icon": "/icons/w3school.svg",
+    "name": "w3school在线教程"
+  },
+  "waimai.meituan.com": {
+    "color": "#ff8400",
+    "icon": "/icons/waimai.meituan.com.svg",
+    "name": "美团外卖"
+  },
+  "wall.alphacoders.com": {
+    "color": "#222222",
+    "icon": "/icons/wall.alphacoders.com__lang=Chinese.svg",
+    "name": "Wallpaper Abyss - 高清壁纸, 桌面背景"
+  },
+  "wallhaven.cc": {
+    "color": "#0c4061",
+    "icon": "/icons/wallhave.svg",
+    "name": "Wallhaven"
+  },
+  "wallls.com": {
+    "color": "#0f8bfe",
+    "icon": "/icons/wallls.svg",
+    "name": "Wallls"
+  },
+  "wallpaperswide.com": {
+    "color": "#fff",
+    "icon": "/icons/wallpaperswide.com.svg",
+    "name": "Wallpapers"
+  },
+  "wanfangdata.com.cn": {
+    "color": "#fff",
+    "icon": "/icons/www.wanfangdata.com.cn_index.html.svg",
+    "name": "万方数据知识服务平台"
+  },
+  "web.okjike.com": {
+    "color": "#f3db2b",
+    "icon": "/icons/okjike.svg",
+    "name": "即刻网页版"
+  },
+  "web.shanbay.com": {
+    "color": "#48dcb7",
+    "icon": "/icons/www.shanbay.com.svg",
+    "name": "扇贝网"
+  },
+  "web.shiguangxu.com": {
+    "color": "#318bfe",
+    "icon": "/icons/web.shiguangxu.com_main.svg",
+    "name": "时光序"
+  },
+  "web.telegram.org": {
+    "color": "#2298d5",
+    "icon": "/icons/web.telegram.org.svg",
+    "name": "Telegram Web"
+  },
+  "web.wechat.com": {
+    "color": "#2cac30",
+    "icon": "/icons/wechat.svg",
+    "name": "WeChat"
+  },
+  "web.woobx.cn": {
+    "color": "#fff",
+    "icon": "/icons/woobx.svg",
+    "name": "一个木函工具箱"
+  },
+  "webgradients.com": {
+    "color": "#fff",
+    "icon": "/icons/webgradients.svg",
+    "name": "WebGradients"
+  },
+  "webofknowledge.com": {
+    "color": "#ffffff",
+    "icon": "/icons/www.webofknowledge.com.svg",
+    "name": "Web of Science"
+  },
+  "weibo.com": {
+    "color": "#ffd850",
+    "icon": "/icons/weibo.svg",
+    "name": "新浪微博"
+  },
+  "wenku.baidu.com": {
+    "color": "#1bc50e",
+    "icon": "/icons/wenku.baidu.com.svg",
+    "name": "百度文库"
+  },
+  "weread.qq.com": {
+    "color": "#fff",
+    "icon": "/icons/weread-qq.svg",
+    "name": "微信读书"
+  },
+  "whee.com": {
+    "color": "#3549ff",
+    "icon": "/icons/whee.com.svg",
+    "name": "WHEE"
+  },
+  "whoer.net": {
+    "color": "#50c2db",
+    "icon": "/icons/whoer.net.svg",
+    "name": "IP地址"
+  },
+  "wikipedia.org": {
+    "color": "#fff",
+    "icon": "/icons/wikipedia.svg",
+    "name": "Wikipedia"
+  },
+  "windicss.org": {
+    "color": "#fff",
+    "icon": "/icons/windicss.org.svg",
+    "name": "Windi CSS"
+  },
+  "wj.qq.com": {
+    "color": "#fff",
+    "icon": "/icons/qq.com.svg",
+    "name": "腾讯问卷"
+  },
+  "wnacg.com": {
+    "color": "#344348",
+    "icon": "/icons/www.wnacg.com_albums.html.svg",
+    "name": "紳士漫畫-專註分享漢化本子|邪惡漫畫绅士漫画"
+  },
+  "wolai.com": {
+    "color": "#fff",
+    "icon": "/icons/www.wolai.com.svg",
+    "name": "我来"
+  },
+  "wondercv.com": {
+    "color": "#fa4d3d",
+    "icon": "/icons/wondercv.com.svg",
+    "name": "超级简历"
+  },
+  "work.weixin.qq.com": {
+    "color": "#fff",
+    "icon": "/icons/work.weixin.qq.com_mail_.svg",
+    "name": "腾讯企业邮箱"
+  },
+  "woshipm.com": {
+    "color": "#fff",
+    "icon": "/icons/woshipm.svg",
+    "name": "人人都是产品经理"
+  },
+  "writingo.net": {
+    "color": "#ffffff",
+    "icon": "/icons/writingo.net.svg",
+    "name": "火山写作"
+  },
+  "wsj.com": {
+    "color": "#fff",
+    "icon": "/icons/wsjcom.svg",
+    "name": "华尔街日报"
+  },
+  "wunderlist.com": {
+    "color": "#dc8f5e",
+    "icon": "/icons/www.wunderlist.com.svg",
+    "name": "奇妙清单 | 待办事项清单、提醒、事项 、任务、备忘- 年度应用！"
+  },
+  "wusunyinyue.cn": {
+    "color": "#fff",
+    "icon": "/icons/wusunyinyue.cn.svg",
+    "name": "无损音乐网"
+  },
+  "wx.qq.com": {
+    "color": "#2cac30",
+    "icon": "/icons/wechat.svg",
+    "name": "微信网页版"
+  },
+  "wx.xiaomiquan.com": {
+    "color": "#fff",
+    "icon": "/icons/wx.xiaomiquan.com.svg",
+    "name": "知识星球"
+  },
+  "x-design.com": {
+    "color": "#000000",
+    "icon": "/icons/x-design.com .svg",
+    "name": "美图设计室"
+  },
+  "xianyuso.com": {
+    "color": "#ffd945",
+    "icon": "/icons/www.xianyuso.com.svg",
+    "name": "咸鱼搜-闲鱼搜索"
+  },
+  "xiaoheihe.cn": {
+    "color": "#fefefe",
+    "icon": "/icons/www.xiaoheihe.cnhome.svg",
+    "name": "小黑盒"
+  },
+  "xiaohongshu.com": {
+    "color": "#ff2442",
+    "icon": "/icons/xiaohongshu.svg",
+    "name": "小红书"
+  },
+  "xiaohuazhuo.com": {
+    "color": "#fff",
+    "icon": "/icons/xiaohuazhuo.svg",
+    "name": "小画桌"
+  },
+  "xiezuocat.com": {
+    "color": "#fefefe",
+    "icon": "/icons/xiezuocat.com.svg",
+    "name": "秘塔写作猫"
+  },
+  "ximalaya.com": {
+    "color": "#f93a15",
+    "icon": "/icons/ximalaya.svg",
+    "name": "喜马拉雅"
+  },
+  "xinpianchang.com": {
+    "color": "#e64a3a",
+    "icon": "/icons/xinpianchang.svg",
+    "name": "新片场"
+  },
+  "xskywalker.org": {
+    "color": "#218cfe",
+    "icon": "/icons/www.xskywalker.org.svg",
+    "name": "天行VPN"
+  },
+  "xtool.cn": {
+    "color": "",
+    "icon": "/icons/20261114PypMH33RaL.svg",
+    "name": "xTool官网"
+  },
+  "xuangubao.cn": {
+    "color": "#ffffff",
+    "icon": "/icons/xuangubao.cn_dingpan.svg",
+    "name": "选股宝"
+  },
+  "xueqiu.com": {
+    "color": "#186fd0",
+    "icon": "/icons/xueqiu.svg",
+    "name": "雪球"
+  },
+  "xueshu.baidu.com": {
+    "color": "#fff",
+    "icon": "/icons/xueshu-baidu.svg",
+    "name": "百度学术 "
+  },
+  "xuexi.cn": {
+    "color": "#ff0000",
+    "icon": "/icons/xuexi.svg",
+    "name": "学习强国"
+  },
+  "xyq.jianying.com": {
+    "color": "",
+    "icon": "/icons/xyq.jianying.com.svg",
+    "name": "小云雀AI 一起创作好故事"
+  },
+  "y.qq.com": {
+    "color": "#fff",
+    "icon": "/icons/qqmusic.svg",
+    "name": "QQ音乐"
+  },
+  "yicai.com": {
+    "color": "#1aa1db",
+    "icon": "/icons/yicaicom.svg",
+    "name": "第一财经"
+  },
+  "yiche.com": {
+    "color": "#fff",
+    "icon": "/icons/yiche.svg",
+    "name": "易车网"
+  },
+  "yikm.net": {
+    "color": "#1499b5",
+    "icon": "/icons/www.yikm.net.svg",
+    "name": "小霸王"
+  },
+  "yinfans.me": {
+    "color": "#101010",
+    "icon": "/icons/www.yinfans.me.svg",
+    "name": "音范丝"
+  },
+  "yinghuacd.com": {
+    "color": "#ee5b7a",
+    "icon": "/icons/yinghuacd.svg",
+    "name": "樱花动漫"
+  },
+  "yingyun.uk": {
+    "color": "#0b0703",
+    "icon": "/icons/yingyun.uk.svg",
+    "name": "樱云 - Sakura Cloud"
+  },
+  "yinxiang.com": {
+    "color": "#32bf62",
+    "icon": "/icons/www.yinxiang.com.svg",
+    "name": "印象笔记"
+  },
+  "yixi.tv": {
+    "color": "#fff",
+    "icon": "/icons/yixi.tv.svg",
+    "name": "一席｜人文.科技."
+  },
+  "yoojia.com": {
+    "color": "#2c2c2c",
+    "icon": "/icons/yoojia.svg",
+    "name": "有驾"
+  },
+  "you.163.com": {
+    "color": "#fe233e",
+    "icon": "/icons/you163.svg",
+    "name": "网易严选"
+  },
+  "youku.com": {
+    "color": "#ffffff",
+    "icon": "/icons/youku.svg",
+    "name": "优酷"
+  },
+  "youtube.com": {
+    "color": "#ff0000",
+    "icon": "/icons/youtube.svg",
+    "name": "YouTube"
+  },
+  "youzan.github.io": {
+    "color": "#fff",
+    "icon": "/icons/youzan.github.io.svg",
+    "name": "Vant"
+  },
+  "ypojie.com": {
+    "color": "#414f5b",
+    "icon": "/icons/ypojie.svg",
+    "name": "电脑软件 | 易破解"
+  },
+  "yuanbao.tencent.com": {
+    "color": "#fff",
+    "icon": "/icons/yuanbao.tencent.com.svg",
+    "name": "腾讯元宝"
+  },
+  "yuketang.cn": {
+    "color": "#4c88e1",
+    "icon": "/icons/www.yuketang.cn_web.svg",
+    "name": "雨课堂"
+  },
+  "yunduanxin.net": {
+    "color": "#ffb42d",
+    "icon": "/icons/yunduanxin.net.svg",
+    "name": "云短信"
+  },
+  "yuque.com": {
+    "color": "#5dbd6a",
+    "icon": "/icons/www.yuque.com.svg",
+    "name": "语雀 "
+  },
+  "yz.chsi.com.cn": {
+    "color": "#fff",
+    "icon": "/icons/yz.chsi.com.cn.svg",
+    "name": "中国研究生招生信息网"
+  },
+  "zcool.com.cn": {
+    "color": "#e6be1c",
+    "icon": "/icons/zcool.svg",
+    "name": "站酷"
+  },
+  "zh-hans.reactjs.org": {
+    "color": "#24262c",
+    "icon": "/icons/react.svg",
+    "name": "React中文"
+  },
+  "zh.booksc.org": {
+    "color": "#fff",
+    "icon": "/icons/zhbooksc.svg",
+    "name": "Zlibrary"
+  },
+  "zh.wikipedia.org": {
+    "color": "#fff",
+    "icon": "/icons/wikipedia.svg",
+    "name": "维基百科"
+  },
+  "zhansousou.com": {
+    "color": "#fff",
+    "icon": "/icons/www.zhansousou.com.svg",
+    "name": "站搜搜导航 - 寻找,收藏,分享网站站搜搜"
+  },
+  "zhaopin.com": {
+    "color": "#1f4bfd",
+    "icon": "/icons/zhaopin.svg",
+    "name": "智联招聘"
+  },
+  "zhibo8.cc": {
+    "color": "#74b5f7",
+    "icon": "/icons/zhibo8.svg",
+    "name": "直播吧"
+  },
+  "zhihu.com": {
+    "color": "#0c6dfe",
+    "icon": "/icons/zhihu.svg",
+    "name": "知乎"
+  },
+  "zhihuishu.com": {
+    "color": "#f4ebc8",
+    "icon": "/icons/zhihuishu.svg",
+    "name": "智慧树"
+  },
+  "zhipin.com": {
+    "color": "#00d7c6",
+    "icon": "/icons/zhipin.svg",
+    "name": "BOSS直聘"
+  },
+  "zhisheji.com": {
+    "color": "#148ff8",
+    "icon": "/icons/zhisheji.svg",
+    "name": "致设计"
+  },
+  "zhixi.com": {
+    "color": "#11b735",
+    "icon": "/icons/zhixi.svg",
+    "name": "知犀思维导图"
+  },
+  "zhongguose.com": {
+    "color": "#dadada",
+    "icon": "/icons/zhongguose.com.svg",
+    "name": "中国色"
+  },
+  "zol.com.cn": {
+    "color": "#084a9e",
+    "icon": "/icons/www.zol.com.cn.svg",
+    "name": "中关村在线"
+  },
+  "zusms.com": {
+    "color": "#17a2b8",
+    "icon": "/icons/www.zusms.com.svg",
+    "name": "临时手机号"
+  }
+}
