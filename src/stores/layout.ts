@@ -1,4 +1,5 @@
 import { loadLayoutRecoveryPoints, type LayoutRecoveryPoint } from '../utils/layoutRecovery'
+import { useWidgetPreferencesStore } from './widgetPreferences'
 import { createAddLink } from '../data/itab'
 import { persistShared } from '../utils/storageCoordinator'
 import { defineStore, storeToRefs } from 'pinia'
@@ -13,7 +14,7 @@ import { getJsonStorage, setJsonStorage } from '../utils/storageAdapter'
 import { createUniqueId } from '../utils/id'
 import {
   getWidgetLayoutDefinition,
-  getPublishedWidget,
+  getAvailableWidget,
   isWidgetInstanceId,
   isOrganizer,
 } from '../widgets/registry'
@@ -28,6 +29,7 @@ const responsiveLayoutsStorageKey = 'itab-layouts-by-tab-responsive'
 const activeTabKey = 'itab-active-tab'
 
 export const useLayoutStore = defineStore('itab-layout', () => {
+  const widgetPreferences = useWidgetPreferencesStore()
   const linkStore = useLinkStore()
   const { linksByTab } = storeToRefs(linkStore)
 
@@ -351,7 +353,11 @@ export const useLayoutStore = defineStore('itab-layout', () => {
   }
 
   function addWidgetToTab(tabId: TabId, widgetId: WidgetId) {
-    if (!isWidgetInstanceId(widgetId) || !getPublishedWidget(widgetId)) return
+    if (
+      !isWidgetInstanceId(widgetId) ||
+      !getAvailableWidget(widgetId, widgetPreferences.experimentalEnabled)
+    )
+      return
     if (
       widgetId.includes('#') &&
       (!removedWidgets.value.includes(widgetId) || activeOrganizers().includes(widgetId))

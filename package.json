@@ -1,6 +1,6 @@
 {
   "name": "vue-tabpure",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,6 +9,7 @@
     "build": "run-p type-check \"build-only {@}\" --",
     "preview": "vite preview",
     "test:unit": "vitest",
+    "test:widgets": "vitest --run src/__tests__/widgetCatalogUpgrade.spec.ts src/__tests__/LazyWidgetHost.spec.ts src/__tests__/WidgetPreviewCard.spec.ts src/__tests__/widgetRelease.spec.ts src/__tests__/answerbookEngine.spec.ts src/__tests__/woodenFishEngine.spec.ts",
     "verify": "npm run type-check && npm run test:unit -- --run && npm run build-only && npm run check:dist",
     "build-only": "vite build",
     "type-check": "vue-tsc --build",

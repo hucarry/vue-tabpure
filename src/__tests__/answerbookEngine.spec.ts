@@ -1,3 +1,4 @@
+import { effectScope } from 'vue'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
 import { useAnswerbookEngine } from '../widgets/answerbook/composables/useAnswerbookEngine'
@@ -76,4 +77,18 @@ describe('answerbookEngine', () => {
     expect(engine.isFlipped.value).toBe(!initialFlipped)
     expect(engine.currentOracle.value.word).toBeTruthy()
   })
+})
+
+it('does not write a pending answer after its instance is unmounted', async () => {
+  vi.useFakeTimers()
+  try {
+    const scope = effectScope()
+    const engine = scope.run(() => useAnswerbookEngine('component:answerbook#cancel'))!
+    const pending = engine.askQuestion('cancel me')
+    scope.stop()
+    await pending
+    expect(engine.history.value).toEqual([])
+  } finally {
+    vi.useRealTimers()
+  }
 })

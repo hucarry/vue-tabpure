@@ -4,7 +4,7 @@
 
 **完全免费、无广告、无内购的现代浏览器新标签页扩展（Manifest V3）**
 
-支持自由拖拽网格布局、23 个小组件模块（当前发布 7 个，含壁纸库）、多标签工作区、个性化壁纸与 WebDAV 手动云备份，为 Microsoft Edge 与 Chromium 内核浏览器打造。
+支持自由拖拽网格布局、23 个小组件模块（7 个稳定发布，2 个实验组件默认关闭）、多标签工作区、个性化壁纸与 WebDAV 手动云备份，为 Microsoft Edge 与 Chromium 内核浏览器打造。
 
 [![Vue](https://img.shields.io/badge/Vue-3.5-4FC08D?style=flat-square&logo=vuedotjs&logoColor=white)](https://vuejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -22,7 +22,7 @@
 ## ✨ 核心特性
 
 - **自由网格布局**：基于 `grid-layout-plus` 实现图标与小组件拖拽排布，支持 `1x1` / `1x2` / `2x1` / `2x2` / `2x4` 多尺寸自适应。
-- **23 个小组件模块，当前发布 7 个**：万年历、下班倒计时、壁纸库、待办事项、备忘录、倒计时与纪念日、番茄时钟；其他组件仍在开发中。
+- **23 个小组件模块**：7 个稳定组件、2 个默认关闭的实验组件（答案之书、电子木鱼），其余组件保持未发布；小组件添加面板支持分类、成熟度、离线能力筛选与搜索。
 - **多标签工作区**：侧边栏支持自定义分类标签、快捷键与滚轮切换，工作与生活互不干扰。
 - **外观与壁纸定制**：支持浅色 / 深色 / 跟随系统主题、在线壁纸切换、本地壁纸与遮罩透明度调节。
 - **本地优先 + 手动云备份**：默认通过 `localStorage` 与 IndexedDB 离线持久化，支持 `.itablink` 备份导入导出（可选口令加密）及 WebDAV（坚果云等）手动上传和恢复；当前没有自动同步或冲突合并。
@@ -38,7 +38,6 @@
 - 编辑主页后，从空白处拖动可框选网站和文件夹；Ctrl / ⌘ 可追加。拖动网站或文件夹到侧栏频道可移动，已选中项目支持一起移动；触屏使用工具栏「移动到频道」。
 - 文件夹可搜索内部网站、调整顺序，或整体移动到其他频道。
 - 恢复点仅保存当前频道、当前列数的位置和尺寸，不是完整数据备份，不复活删除内容。最多保留 20 个，刷新后保留；整理和恢复前会自动保存。完整内容备份请使用 `.itablink` 或 WebDAV。
-
 
 - 点击侧栏「快速搜索」或按 Ctrl/⌘ + Shift + K，跨频道搜索网站、网址或文件夹。用 ↑ ↓ 选择，Enter 打开，Esc 关闭。浏览器占用快捷键时请使用侧栏入口。
 - 编辑主页时可用工具栏或 Ctrl/⌘ + Z 撤销布局调整，Ctrl/⌘ + Shift + Z 或 Ctrl + Y 重做。历史仅保留在当前页面，按频道和列数隔离，最多 50 步；不支持撤销增删项目。
@@ -65,15 +64,15 @@
 
 ## 🧩 内置小组件
 
-源码注册了 **23** 个独立懒加载小组件；目前仅 **万年历（calendar）、下班倒计时（offwork）、壁纸库（wallpaper）、待办事项（todo）、备忘录（notes）、倒计时与纪念日（cutdown）、番茄时钟（pomodoro）** 标记为 `published`。其余 **16** 个为 `unreleased`，仅在开发环境的添加面板展示。正式构建使用 `src/widgets/released.ts`，已保存的未知组件保留实例 ID 并显示占位提示。下表为源码目录清单，不代表全部功能均已发布。
+源码注册了 **23** 个独立懒加载小组件：**7 个稳定组件、2 个默认关闭的实验组件，以及 14 个未发布组件**。生产包仅包含稳定及显式列入 `src/widgets/released.ts` 的实验组件。**稳定组件为万年历（calendar）、下班倒计时（offwork）、壁纸库（wallpaper）、待办事项（todo）、备忘录（notes）、倒计时与纪念日（cutdown）、番茄时钟（pomodoro）** 标记为 `published`；**答案之书和电子木鱼为 `experimental`，默认关闭，须在小组件添加面板明确启用后才可加入桌面**。其余 **14** 个为 `unreleased`。已保存的未知组件保留实例 ID 并显示占位提示。
 
-| 类别 | 小组件 | 说明 |
-| :--- | :--- | :--- |
-| **效率与日程** | `calendar` 万年历 · `todo` 待办事项 · `pomodoro` 番茄时钟 · `notes` 备忘录 · `cutdown` 倒计时与纪念日 · `offwork` 下班倒计时 | 日程、专注计时与重要日期追踪 |
-| **工具与查询** | `translator` 在线翻译 · `converter` 换算器 · `bookmarks` 书签管理 · `clipboard` 剪贴板 · `netspeed` 网速及网络诊断 · `ip` IP 地址 | 常用效率工具与网络状态检测 |
-| **资讯与行情** | `weather` 天气预报 · `hotlist` 热搜榜单 · `gold` 今日金价 · `finance` 股市基金 | 实时天气、热榜与行情数据展示 |
+| 类别           | 小组件                                                                                                                            | 说明                           |
+| :------------- | :-------------------------------------------------------------------------------------------------------------------------------- | :----------------------------- |
+| **效率与日程** | `calendar` 万年历 · `todo` 待办事项 · `pomodoro` 番茄时钟 · `notes` 备忘录 · `cutdown` 倒计时与纪念日 · `offwork` 下班倒计时      | 日程、专注计时与重要日期追踪   |
+| **工具与查询** | `translator` 在线翻译 · `converter` 换算器 · `bookmarks` 书签管理 · `clipboard` 剪贴板 · `netspeed` 网速及网络诊断 · `ip` IP 地址 | 常用效率工具与网络状态检测     |
+| **资讯与行情** | `weather` 天气预报 · `hotlist` 热搜榜单 · `gold` 今日金价 · `finance` 股市基金                                                    | 实时天气、热榜与行情数据展示   |
 | **休闲与灵感** | `music` 音乐播放器 · `soundscape` 白噪音空间 · `woodenfish` 电子木鱼 · `answerbook` 答案之书 · `quote` 每日一言 · `poem` 今日诗词 | 沉浸白噪音、解压互动与每日文案 |
-| **外观** | `wallpaper` 壁纸库 | 壁纸浏览与切换 |
+| **外观**       | `wallpaper` 壁纸库                                                                                                                | 壁纸浏览与切换                 |
 
 ---
 
@@ -114,32 +113,32 @@ npm run build
 
 ## 🛠️ 技术栈
 
-| 领域 | 选型 | 说明 |
-| :--- | :--- | :--- |
-| **前端框架** | Vue 3.5 + Pinia 3.0 | Composition API + 模块化状态管理 |
-| **类型与构建** | TypeScript 6.0 + Vite 8.0 | `vue-tsc` 严格检查 + 分包与产物压缩 |
-| **样式方案** | Tailwind CSS 4.1 | `@tailwindcss/postcss` 按需样式生成 |
-| **布局与工具** | `grid-layout-plus` · `@vueuse/core` · `idb-keyval` | 网格拖拽、组合式工具与本地持久化 |
-| **测试框架** | Vitest 4 + `@vue/test-utils` | 单元测试与组件交互测试 |
-| **云端备份** | WebDAV + `.itablink`（可选） | 手动上传至 WebDAV 网盘及恢复，内置 gzip 与可选 AES-GCM 加密 |
+| 领域           | 选型                                               | 说明                                                        |
+| :------------- | :------------------------------------------------- | :---------------------------------------------------------- |
+| **前端框架**   | Vue 3.5 + Pinia 3.0                                | Composition API + 模块化状态管理                            |
+| **类型与构建** | TypeScript 6.0 + Vite 8.0                          | `vue-tsc` 严格检查 + 分包与产物压缩                         |
+| **样式方案**   | Tailwind CSS 4.1                                   | `@tailwindcss/postcss` 按需样式生成                         |
+| **布局与工具** | `grid-layout-plus` · `@vueuse/core` · `idb-keyval` | 网格拖拽、组合式工具与本地持久化                            |
+| **测试框架**   | Vitest 4 + `@vue/test-utils`                       | 单元测试与组件交互测试                                      |
+| **云端备份**   | WebDAV + `.itablink`（可选）                       | 手动上传至 WebDAV 网盘及恢复，内置 gzip 与可选 AES-GCM 加密 |
 
 ---
 
 ## 📜 常用命令
 
-| 命令 | 作用 |
-| :--- | :--- |
-| `npm run dev` | 启动 Vite 本地开发服务器 |
-| `npm run dev:ext` | 以开发模式监听源码并持续输出到 `dist/` |
-| `npm run build` | 执行类型检查并打包生产版本到 `dist/` |
-| `npm run verify` | 类型检查、单元测试、生产构建与产物检查 |
-| `npm run check:dist` | 检查已有生产构建的清单、入口和资源 |
+| 命令                     | 作用                                                                                 |
+| :----------------------- | :----------------------------------------------------------------------------------- |
+| `npm run dev`            | 启动 Vite 本地开发服务器                                                             |
+| `npm run dev:ext`        | 以开发模式监听源码并持续输出到 `dist/`                                               |
+| `npm run build`          | 执行类型检查并打包生产版本到 `dist/`                                                 |
+| `npm run verify`         | 类型检查、单元测试、生产构建与产物检查                                               |
+| `npm run check:dist`     | 检查已有生产构建的清单、入口和资源                                                   |
 | `npm run test:extension` | 用 Chromium 验证 `dist/` 扩展，首次运行前执行 `npx playwright-core install chromium` |
-| `npm run verify:release` | 依次执行 `verify` 和 `test:extension` |
-| `npm run type-check` | 运行 `vue-tsc --build` 类型检查 |
-| `npm run test:unit` | 运行 Vitest 单元测试 |
-| `npm run format` | 使用 Prettier 格式化 `src/` 代码 |
-| `npm run create-widget` | 交互式生成新小组件模板与测试文件 |
+| `npm run verify:release` | 依次执行 `verify` 和 `test:extension`                                                |
+| `npm run type-check`     | 运行 `vue-tsc --build` 类型检查                                                      |
+| `npm run test:unit`      | 运行 Vitest 单元测试                                                                 |
+| `npm run format`         | 使用 Prettier 格式化 `src/` 代码                                                     |
+| `npm run create-widget`  | 交互式生成新小组件模板与测试文件                                                     |
 
 ---
 
@@ -160,7 +159,7 @@ vue-tabpure/
 │   ├── styles/             # 全局样式
 │   ├── types/              # TypeScript 类型定义
 │   ├── utils/              # 工具函数
-│   ├── widgets/            # 23 个小组件模块（7 个已发布）
+│   ├── widgets/            # 23 个小组件模块（7 个稳定，2 个实验）
 │   └── __tests__/          # Vitest 单元测试
 ├── vite.config.ts          # Vite 与扩展构建配置
 └── package.json            # 依赖与脚本定义
@@ -170,16 +169,16 @@ vue-tabpure/
 
 ## 📖 文档导航
 
-| 文档 | 内容说明 |
-| :--- | :--- |
-| [文档中心](docs/README.md) | 完整文档总览与学习路径 |
-| [快速上手](docs/quick-start.md) | 安装、基础配置与小组件使用说明 |
-| [开发指南](docs/development-guide.md) | 项目架构、核心概念与代码规范 |
-| [小组件开发](docs/widget-development.md) | 脚手架使用、生命周期与规范指南 |
-| [配置说明](docs/configuration.md) | 环境变量、Manifest 权限与构建配置 |
-| [性能优化](docs/performance.md) | 构建拆包、懒加载与运行时优化 |
-| [部署指南](docs/deployment.md) | 打包流程、Edge 商店发布与 CI/CD |
-| [常见问题](docs/FAQ.md) | 安装、开发与数据同步常见疑问 |
+| 文档                                     | 内容说明                          |
+| :--------------------------------------- | :-------------------------------- |
+| [文档中心](docs/README.md)               | 完整文档总览与学习路径            |
+| [快速上手](docs/quick-start.md)          | 安装、基础配置与小组件使用说明    |
+| [开发指南](docs/development-guide.md)    | 项目架构、核心概念与代码规范      |
+| [小组件开发](docs/widget-development.md) | 脚手架使用、生命周期与规范指南    |
+| [配置说明](docs/configuration.md)        | 环境变量、Manifest 权限与构建配置 |
+| [性能优化](docs/performance.md)          | 构建拆包、懒加载与运行时优化      |
+| [部署指南](docs/deployment.md)           | 打包流程、Edge 商店发布与 CI/CD   |
+| [常见问题](docs/FAQ.md)                  | 安装、开发与数据同步常见疑问      |
 
 ---
 

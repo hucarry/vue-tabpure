@@ -350,3 +350,20 @@ it('validates layout lock and recovery points in backup payloads', () => {
     parseBackupPayload(payload('itab-layout-locked', true)).localStorage['itab-layout-locked'],
   ).toBe('true')
 })
+
+it('validates widget feature flags and per-instance pause states in backups', () => {
+  const payload = (value: unknown) => ({
+    version: 2,
+    localStorage: { 'itab-widget-preferences': JSON.stringify(value) },
+    indexedDB: {},
+  })
+  expect(() => parseBackupPayload(payload({ experimentalEnabled: 'yes', disabled: {} }))).toThrow()
+  expect(() =>
+    parseBackupPayload(payload({ experimentalEnabled: true, disabled: { bad: true } })),
+  ).toThrow()
+  expect(() =>
+    parseBackupPayload(
+      payload({ experimentalEnabled: false, disabled: { 'component:notes#1': true } }),
+    ),
+  ).not.toThrow()
+})

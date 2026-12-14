@@ -36,6 +36,14 @@ export function getPublishedWidget(id: string) {
   const widget = registry[getWidgetDefinitionId(id)]
   return widget?.status === 'published' ? widget : undefined
 }
+export function getAvailableWidget(id: string, experimentalEnabled = false) {
+  if (!isWidgetInstanceId(id)) return undefined
+  const widget = registry[getWidgetDefinitionId(id)]
+  return widget?.status === 'published' ||
+    (experimentalEnabled && widget?.status === 'experimental')
+    ? widget
+    : undefined
+}
 export function isWidgetInstanceId(id: unknown): id is WidgetId {
   return typeof id === 'string' && /^component:[^#\s]+(?:#[^#\s]+)?$/.test(id)
 }
@@ -74,7 +82,7 @@ export function getDefaultWidgetsByTab() {
 }
 
 export function getWidgetLayoutDefinition(widgetId: WidgetId) {
-  const widget = getPublishedWidget(widgetId)
+  const widget = registry[getWidgetDefinitionId(widgetId)]
   if (!widget) {
     if (!isWidgetInstanceId(widgetId)) return null
     return { id: getWidgetDefinitionId(widgetId), instanceId: widgetId, ...layoutSizeMap['2x2'] }

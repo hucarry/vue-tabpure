@@ -303,6 +303,9 @@ export default {
   defaultTabs: [],
   // 开发中默认标记为未发布（面板仅展示状态不可添加）；开发完成后改为 'published' 并加入 src/widgets/released.ts
   status: 'unreleased',
+  category: 'tools',
+  network: 'required', // 按实际能力修改：offline / optional / required
+  supportedSizes: ['1x1', '1x2', '2x1', '2x2', '2x4'],
   component: ${componentName},
 } satisfies WidgetModule
 `

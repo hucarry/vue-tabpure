@@ -1,3 +1,5 @@
+import answerbook from './answerbook'
+import woodenfish from './woodenfish'
 import calendar from './calendar'
 import cutdown from './cutdown'
 import notes from './notes'
@@ -7,7 +9,15 @@ import todo from './todo'
 import wallpaper from './wallpaper'
 import type { WidgetModule } from './types'
 
-// Explicit imports keep unpublished async loaders out of the production graph.
-export default [calendar, cutdown, notes, offwork, pomodoro, todo, wallpaper] satisfies Array<
-  WidgetModule & { status: 'published' }
->
+// Only stable and explicitly reviewed experimental loaders enter production.
+export default [
+  calendar,
+  cutdown,
+  notes,
+  offwork,
+  pomodoro,
+  todo,
+  wallpaper,
+  answerbook,
+  woodenfish,
+] satisfies Array<WidgetModule & { status: 'published' | 'experimental' }>

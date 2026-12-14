@@ -141,6 +141,7 @@ function validateDesktop(local: Record<string, string>, db: Record<string, unkno
     }
   }
   for (const key of [
+    'itab-widget-preferences',
     'itab-layout-locked',
     'itab-layout-recovery-points',
     'itab-settings',
@@ -157,6 +158,18 @@ function validateDesktop(local: Record<string, string>, db: Record<string, unkno
       parsed = JSON.parse(raw)
     } catch {
       invalid()
+    }
+    if (key === 'itab-widget-preferences') {
+      if (
+        !isPlainRecord(parsed) ||
+        typeof parsed.experimentalEnabled !== 'boolean' ||
+        !isPlainRecord(parsed.disabled) ||
+        Object.entries(parsed.disabled).some(
+          ([id, value]) => !/^component:[^#\s]+(?:#[^#\s]+)?$/.test(id) || value !== true,
+        )
+      )
+        invalid()
+      continue
     }
     if (key === 'itab-layout-locked') {
       if (typeof parsed !== 'boolean') invalid()

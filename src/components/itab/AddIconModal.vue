@@ -122,7 +122,7 @@ function handleAddWidget(widgetId: WidgetId) {
               type="button"
               @click="activeSidebarTab = 'widget'"
             >
-              <span class="material-symbols-outlined">widgets</span>
+              <span aria-hidden="true" class="material-symbols-outlined">widgets</span>
               <span>小组件</span>
             </button>
             <button
@@ -131,7 +131,7 @@ function handleAddWidget(widgetId: WidgetId) {
               type="button"
               @click="activeSidebarTab = 'nav'"
             >
-              <span class="material-symbols-outlined">explore</span>
+              <span aria-hidden="true" class="material-symbols-outlined">explore</span>
               <span>网址导航</span>
             </button>
             <button
@@ -140,7 +140,7 @@ function handleAddWidget(widgetId: WidgetId) {
               type="button"
               @click="activeSidebarTab = 'custom'"
             >
-              <span class="material-symbols-outlined">edit</span>
+              <span aria-hidden="true" class="material-symbols-outlined">edit</span>
               <span>自定义图标</span>
             </button>
           </aside>
@@ -150,7 +150,7 @@ function handleAddWidget(widgetId: WidgetId) {
             <!-- Header -->
             <header class="modal-top-header">
               <div v-if="activeSidebarTab !== 'custom'" class="search-box-wrapper">
-                <span class="material-symbols-outlined search-icon">search</span>
+                <span aria-hidden="true" class="material-symbols-outlined search-icon">search</span>
                 <input
                   v-model="searchQuery"
                   type="text"
@@ -173,7 +173,7 @@ function handleAddWidget(widgetId: WidgetId) {
                   @click.stop="isDestDropdownOpen = !isDestDropdownOpen"
                 >
                   <span>{{ activeTabName }}</span>
-                  <span class="material-symbols-outlined expand-icon">expand_more</span>
+                  <span aria-hidden="true" class="material-symbols-outlined expand-icon">expand_more</span>
                 </button>
 
                 <!-- Dropdown list -->
@@ -186,7 +186,7 @@ function handleAddWidget(widgetId: WidgetId) {
                       role="menuitem"
                       @click.stop="changeDestTab(item.id)"
                     >
-                      <span class="material-symbols-outlined dropdown-item-icon">{{
+                      <span aria-hidden="true" class="material-symbols-outlined dropdown-item-icon">{{
                         item.icon
                       }}</span>
                       <span class="dropdown-item-label">{{ item.label }}</span>
@@ -202,7 +202,7 @@ function handleAddWidget(widgetId: WidgetId) {
                 aria-label="关闭"
                 @click="emit('close')"
               >
-                <span class="material-symbols-outlined">close</span>
+                <span aria-hidden="true" class="material-symbols-outlined">close</span>
               </button>
             </header>
 

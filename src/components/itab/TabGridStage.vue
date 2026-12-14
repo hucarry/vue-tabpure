@@ -2,6 +2,9 @@
 import { computed, shallowRef, watch, type Component } from 'vue'
 import { GridItem, GridLayout, type Layout } from 'grid-layout-plus'
 import type { LayoutSize, TabId } from '../../types/itab'
+import WidgetInstanceSettings from './WidgetInstanceSettings.vue'
+import { useWidgetPreferencesStore } from '../../stores/widgetPreferences'
+import { widgetDefinitionsById, getWidgetDefinitionId } from '../../widgets/registry'
 import DesktopTools from './DesktopTools.vue'
 import { useItabStore } from '../../stores/itab'
 import LazyWidgetHost from './LazyWidgetHost.vue'
@@ -53,6 +56,8 @@ const emit = defineEmits<{
 
 const store = useItabStore()
 const selected = shallowRef<string[]>([])
+const settingsWidget = shallowRef('')
+const preferences = useWidgetPreferencesStore()
 const folderId = shallowRef('')
 const contextFolder = computed(() => {
   const id = props.contextMenu?.itemId
@@ -65,6 +70,10 @@ function toggleSelection(id: string) {
   selected.value = selected.value.includes(id)
     ? selected.value.filter((item) => item !== id)
     : [...selected.value, id]
+}
+function openWidgetSettings() {
+  settingsWidget.value = props.contextMenu?.itemId ?? ''
+  emit('closeMenu')
 }
 function editIcon() {
   if (contextFolder.value) {
@@ -145,7 +154,7 @@ watch(
           class="office-grid-item"
           :data-desktop-item="String(item.i)"
           v-bind="item"
-          drag-ignore-from=".channel-transfer-handle, .widget-action, input, textarea, select, .layout-context-menu, .add-hover-menu, .add-menu-item, .delete-btn-overlay, .city-config-btn, .inline-search-bar, .close-drawer-btn, .search-confirm-btn, .converter-shortcut-btn, .nav-arrow, .btn-ctrl, .btn-op, .btn-num, .btn-eq, .shortcut-item-link, .grid-shortcut-link, .folder-shortcut-row, .links-shortcut-card, .panel-more-btn, .header-import-btn"
+          drag-ignore-from=".widget-state, .widget-settings-shortcut, .channel-transfer-handle, .widget-action, input, textarea, select, .layout-context-menu, .add-hover-menu, .add-menu-item, .delete-btn-overlay, .city-config-btn, .inline-search-bar, .close-drawer-btn, .search-confirm-btn, .converter-shortcut-btn, .nav-arrow, .btn-ctrl, .btn-op, .btn-num, .btn-eq, .shortcut-item-link, .grid-shortcut-link, .folder-shortcut-row, .links-shortcut-card, .panel-more-btn, .header-import-btn"
           @contextmenu.prevent.stop="
             String(item.i) !== 'app:add' && $emit('openLayoutMenu', $event, String(item.i))
           "
@@ -163,9 +172,25 @@ watch(
             <span class="material-symbols-outlined delete-icon">close</span>
           </button>
 
+          <button
+            v-if="isEditingHomepage && String(item.i).startsWith('component:')"
+            class="widget-settings-shortcut widget-action"
+            type="button"
+            aria-label="设置此组件"
+            @pointerdown.stop
+            @click.stop="settingsWidget = String(item.i)"
+          >
+            ⚙
+          </button>
           <LazyWidgetHost
             v-if="String(item.i).startsWith('component:')"
             :widget-component="getWidgetComponent(String(item.i))"
+            :paused="!!preferences.preferences.disabled[String(item.i)]"
+            :network="widgetDefinitionsById[getWidgetDefinitionId(String(item.i))]?.network"
+            :experimental-blocked="
+              widgetDefinitionsById[getWidgetDefinitionId(String(item.i))]?.status ===
+                'experimental' && !preferences.experimentalEnabled
+            "
             :component-props="getWidgetProps(item)"
             :layout-size="getLayoutSize(item)"
             :icon-size="iconSize"
@@ -191,7 +216,13 @@ watch(
       </GridLayout>
     </Transition>
 
+    <WidgetInstanceSettings
+      v-if="settingsWidget"
+      :widget-id="settingsWidget"
+      @close="settingsWidget = ''"
+    />
     <ContextMenu
+      @widget-settings="openWidgetSettings"
       :layout-locked="store.layoutLocked"
       v-if="contextMenu"
       :x="contextMenu.x"
@@ -209,6 +240,19 @@ watch(
 </template>
 
 <style scoped>
+.widget-settings-shortcut {
+  position: absolute;
+  left: -8px;
+  top: -8px;
+  z-index: 20;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface-strong);
+  color: var(--app-text-primary);
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+}
 .desktop-selection-rectangle {
   position: fixed;
   pointer-events: none;

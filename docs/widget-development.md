@@ -54,6 +54,25 @@ src/widgets/myclock/
 └── index.ts                 # 自动注册入口
 ```
 
+## 小组件目录与成熟度
+
+添加面板按效率、生活、工具、放松分类，并可按名称/关键词搜索、筛选离线能力和成熟度。每个小组件入口应显式声明元数据：
+
+```ts
+category: 'productivity' | 'life' | 'tools' | 'relaxation'
+network: 'offline' | 'optional' | 'required'
+supportedSizes: ['1x1', '2x2']
+status: 'published' | 'experimental' | 'unreleased'
+```
+
+`network: 'offline'` 表示核心交互不依赖网络；`optional` 表示离线仍有本地功能但部分内容联网；`required` 表示无网时显示统一离线占位，不挂载组件。
+
+- `unreleased`：不进入生产包、不能添加。
+- `experimental`：经评估后显式加入 `src/widgets/released.ts`；默认关闭。用户开启“实验性组件”后才能添加，关闭时现有实例保留且暂停渲染。
+- `published`：稳定功能，进入生产包并可添加。
+
+发布清单及 `vite.config.ts` 的构建断言必须同步；永远不要因为组件能构建就标为稳定。
+
 ## 小组件结构
 
 ### 1. 主组件 (`<Widget>Widget.vue`)
@@ -212,7 +231,9 @@ export default {
 
 #### 发布状态说明 (`status`)
 
-- `status: 'unreleased'`（**脚手架默认值**）：小组件在添加面板中会显示 **“未发布”** 徽标且按钮禁用不可添加，同时不会自动挂载到默认桌面。
+- `status: 'unreleased'`（脚手架默认值）：小组件显示“未发布”且不可添加，不进入生产包。
+- `status: 'experimental'`：仅可通过明确启用实验开关后添加；正式包还须加入 `released.ts`。默认不自动放入桌面。
+- `status: 'published'`：稳定发布，须通过单测、生产依赖检查及扩展端到端验证。
 - `status: 'published'` 允许在开发环境添加。正式发布时还要在 `src/widgets/released.ts` 导入并加入发布列表。生产构建仅引用这份列表，并检查构建产物。
 - `defaultTabs: []` 表示仅由用户主动添加。发布状态和默认展示分别配置，新组件默认保持空数组。
 - 添加面板传入 `preview`。有个人数据的组件须使用独立空状态，不读写真实记录。使用 `useWidgetStorageState` 时传入 `widgetId` 与 `preview`，可选择 `syncTabs` 接收其他标签页已保存的数据。详情弹窗使用 `WidgetDialog` 管理焦点和 Esc，卡片快捷控件使用 `widget-action` 类避免触发拖拽。
@@ -252,7 +273,7 @@ npm run create-widget <widget-id> [title] [icon]
 
 3. 测试 5 种布局尺寸（`1x1`、`1x2`、`2x1`、`2x2`、`2x4`）以及双击打开的 `WidgetDialog` 弹窗效果。
 
-4. **提交前状态确认**：提交代码前，若组件尚未开发完成，请将 `status` 改回 `'unreleased'`；已可上线则保留 `'published'`。
+4. **提交前状态确认**：提交前根据成熟度设为 `unreleased`、`experimental` 或 `published`；稳定发布前确认离线声明、尺寸支持及存储隔离准确。
 
 ### 步骤 4: 编写单元测试
 

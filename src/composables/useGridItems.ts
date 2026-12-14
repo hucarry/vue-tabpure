@@ -3,7 +3,8 @@ import type { Layout } from 'grid-layout-plus'
 import AppIconTile from '../components/itab/AppIconTile.vue'
 import { layoutSizeMap } from '../constants/itab'
 import type { AppLink, LayoutSize, TabId } from '../types/itab'
-import { getPublishedWidget } from '../widgets/registry'
+import { useWidgetPreferencesStore } from '../stores/widgetPreferences'
+import { getAvailableWidget } from '../widgets/registry'
 
 interface GridItemsStore {
   activeTab: TabId
@@ -14,6 +15,7 @@ interface GridItemsStore {
 const fallbackLinkCache = new Map<string, AppLink>()
 
 export function useGridItems(store: GridItemsStore) {
+  const preferences = useWidgetPreferencesStore()
   function getAppLink(itemId: string): AppLink | null {
     if (!itemId.startsWith('app:')) {
       return null
@@ -55,7 +57,7 @@ export function useGridItems(store: GridItemsStore) {
 
   function getWidgetComponent(itemId: string): Component | null {
     if (itemId.startsWith('component:')) {
-      return getPublishedWidget(itemId)?.component ?? null
+      return getAvailableWidget(itemId, preferences.experimentalEnabled)?.component ?? null
     }
     return AppIconTile
   }

@@ -40,9 +40,16 @@ export interface PlaceholderTab {
 }
 
 export type WidgetDialogSize = 'sm' | 'md' | 'lg' | 'xl'
-export type WidgetReleaseStatus = 'published' | 'unreleased'
+export type WidgetReleaseStatus = 'published' | 'experimental' | 'unreleased'
+
+export type WidgetCategory = 'productivity' | 'life' | 'tools' | 'relaxation'
+export type WidgetNetwork = 'offline' | 'optional' | 'required'
 
 export interface WidgetDefinition {
+  category?: WidgetCategory
+  network?: WidgetNetwork
+  keywords?: string[]
+  supportedSizes?: LayoutSize[]
   id: WidgetId
   title: string
   description: string

@@ -7,11 +7,15 @@ it('matches the release list to every explicitly published widget exactly once',
   expect(new Set(ids).size).toBe(ids.length)
   expect(released.map((w) => w.id).sort()).toEqual(
     catalog
-      .filter((w) => w.status === 'published')
+      .filter((w) => w.status === 'published' || w.status === 'experimental')
       .map((w) => w.id)
       .sort(),
   )
-  expect(catalog.every((w) => w.status === 'published' || w.status === 'unreleased')).toBe(true)
+  expect(
+    catalog.every(
+      (w) => w.status === 'published' || w.status === 'experimental' || w.status === 'unreleased',
+    ),
+  ).toBe(true)
 })
 
 it('keeps unavailable instances through desktop edits and prevents adding them again', async () => {

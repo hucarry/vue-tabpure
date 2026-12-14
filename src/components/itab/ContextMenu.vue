@@ -16,6 +16,7 @@ const emit = defineEmits<{
   (e: 'selectSize', size: LayoutSize): void
   (e: 'openTab'): void
   (e: 'editIcon'): void
+  (e: 'widgetSettings'): void
   (e: 'editHomepage'): void
   (e: 'deleteItem'): void
 }>()
@@ -78,14 +79,14 @@ onMounted(() => {
       type="button"
       @click="emit('openTab')"
     >
-      <span class="material-symbols-outlined menu-icon">open_in_new</span>
+      <span aria-hidden="true" class="material-symbols-outlined menu-icon">open_in_new</span>
       <span>在新标签页打开</span>
     </button>
 
     <div class="menu-divider"></div>
 
     <div class="context-menu-title">
-      <span class="material-symbols-outlined menu-icon">grid_view</span>
+      <span aria-hidden="true" class="material-symbols-outlined menu-icon">grid_view</span>
       <span>布局</span>
     </div>
     <div class="layout-size-list">
@@ -112,17 +113,20 @@ onMounted(() => {
       type="button"
       @click="emit('editIcon')"
     >
-      <span class="material-symbols-outlined menu-icon">edit</span>
+      <span aria-hidden="true" class="material-symbols-outlined menu-icon">edit</span>
       <span>{{ isFolder ? '管理文件夹' : '编辑图标' }}</span>
     </button>
 
+    <button v-if="isComponent" class="menu-item" type="button" @click="emit('widgetSettings')">
+      <span aria-hidden="true" class="material-symbols-outlined menu-icon">settings</span><span>小组件设置</span>
+    </button>
     <button class="menu-item" type="button" @click="emit('editHomepage')">
-      <span class="material-symbols-outlined menu-icon">edit_square</span>
+      <span aria-hidden="true" class="material-symbols-outlined menu-icon">edit_square</span>
       <span>编辑主页</span>
     </button>
 
     <button class="menu-item menu-item-delete" type="button" @click="emit('deleteItem')">
-      <span class="material-symbols-outlined menu-icon">delete</span>
+      <span aria-hidden="true" class="material-symbols-outlined menu-icon">delete</span>
       <span>删除</span>
     </button>
   </div>

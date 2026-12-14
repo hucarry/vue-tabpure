@@ -5,9 +5,11 @@ import {
   getWidgetDefinitionId,
   widgetDefinitions,
   widgetDefinitionsById,
-  getPublishedWidget,
+  getAvailableWidget,
 } from '../../../widgets/registry'
 import { useItabStore } from '../../../stores/itab'
+import { useWidgetPreferencesStore } from '../../../stores/widgetPreferences'
+import { widgetCategoryLabels, widgetNetworkLabels } from '../../../widgets/metadata'
 import WidgetPreviewCard from '../WidgetPreviewCard.vue'
 
 const props = defineProps<{
@@ -19,14 +21,12 @@ const emit = defineEmits<{
 }>()
 
 const store = useItabStore()
-const selectedWidgetCategory = ref('已发布')
-const widgetCategories = computed(() =>
-  widgetDefinitions.value.some((w) => w.status === 'unreleased')
-    ? ['已发布', '效率', '全部', '开发中']
-    : ['已发布', '效率'],
-)
-
-const sizes: LayoutSize[] = ['1x1', '1x2', '2x1', '2x2', '2x4']
+const preferences = useWidgetPreferencesStore()
+const selectedWidgetCategory = ref('全部')
+const selectedRelease = ref('可用')
+const offlineOnly = ref(false)
+const widgetCategories = ['全部', ...Object.values(widgetCategoryLabels)]
+const releases = ['可用', '已发布', '实验性', '开发中']
 
 function resetTiltPreview(preview: HTMLElement) {
   preview.style.setProperty('--preview-tilt-rotate-x', '0deg')
@@ -46,7 +46,7 @@ function getTiltPreviewFromEvent(event: PointerEvent) {
 let reducedMotionCache: boolean | null = null
 function prefersReducedMotion() {
   if (reducedMotionCache === null) {
-    reducedMotionCache = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    reducedMotionCache = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true
   }
   return reducedMotionCache
 }
@@ -92,24 +92,35 @@ onUnmounted(() => {
 const filteredWidgets = computed(() => {
   const query = props.searchQuery.trim().toLowerCase()
   return widgetDefinitions.value
-    .filter((w) => {
-      if (selectedWidgetCategory.value === '已发布' && w.status !== 'published') return false
-      if (selectedWidgetCategory.value === '开发中' && w.status !== 'unreleased') return false
+    .filter((widget) => {
+      const available = !!getAvailableWidget(widget.id, preferences.experimentalEnabled)
+      if (selectedRelease.value === '可用' && !available) return false
+      if (selectedRelease.value === '已发布' && widget.status !== 'published') return false
+      if (selectedRelease.value === '实验性' && widget.status !== 'experimental') return false
+      if (selectedRelease.value === '开发中' && widget.status !== 'unreleased') return false
       if (
-        selectedWidgetCategory.value === '效率' &&
-        ![
-          'component:calendar',
-          'component:offwork',
-          'component:todo',
-          'component:notes',
-          'component:cutdown',
-          'component:pomodoro',
-        ].includes(w.id)
+        selectedWidgetCategory.value !== '全部' &&
+        widgetCategoryLabels[widget.category ?? 'tools'] !== selectedWidgetCategory.value
       )
         return false
-      return w.title.toLowerCase().includes(query) || w.description.toLowerCase().includes(query)
+      if (offlineOnly.value && widget.network !== 'offline') return false
+      const text = [
+        widget.title,
+        widget.description,
+        widget.id,
+        ...(widget.keywords ?? []),
+        widgetCategoryLabels[widget.category ?? 'tools'],
+        widgetNetworkLabels[widget.network ?? 'required'],
+      ]
+        .join(' ')
+        .toLowerCase()
+      return text.includes(query)
     })
-    .sort((a, b) => Number(b.status === 'published') - Number(a.status === 'published'))
+    .sort(
+      (a, b) =>
+        ({ published: 0, experimental: 1, unreleased: 2 })[a.status ?? 'published'] -
+        { published: 0, experimental: 1, unreleased: 2 }[b.status ?? 'published'],
+    )
 })
 
 function getWidgetStyle(size: LayoutSize) {
@@ -142,7 +153,7 @@ function getWidgetStyle(size: LayoutSize) {
 }
 
 function handleAdd(widgetId: WidgetId) {
-  if (!getPublishedWidget(widgetId)) return
+  if (!getAvailableWidget(widgetId, preferences.experimentalEnabled)) return
   emit('add-widget', widgetId)
 }
 </script>
@@ -163,6 +174,22 @@ function handleAdd(widgetId: WidgetId) {
       </button>
     </nav>
 
+    <div class="widget-filters">
+      <label
+        >发布状态
+        <select v-model="selectedRelease" aria-label="小组件发布状态">
+          <option v-for="release in releases" :key="release">{{ release }}</option>
+        </select></label
+      >
+      <label><input v-model="offlineOnly" type="checkbox" />仅离线可用</label>
+      <label
+        ><input
+          v-model="preferences.preferences.experimentalEnabled"
+          type="checkbox"
+        />启用实验性组件</label
+      >
+      <small>实验性组件默认关闭；关闭后已有实例保留数据并暂停运行。</small>
+    </div>
     <!-- Main section divider / Title -->
     <div class="section-title-row">
       <span class="title-primary">{{
@@ -191,7 +218,10 @@ function handleAdd(widgetId: WidgetId) {
           :title="widget.title"
           :description="widget.description"
           :widget-component="widget.status === 'published' ? widget.component : null"
-          :sizes="sizes"
+          :sizes="widget.supportedSizes ?? [widget.defaultSize]"
+          :available="!!getAvailableWidget(widget.id, preferences.experimentalEnabled)"
+          :network="widget.network"
+          :category="widget.category"
           :status="widget.status"
           :get-widget-style="getWidgetStyle"
           @add="handleAdd"
@@ -202,6 +232,30 @@ function handleAdd(widgetId: WidgetId) {
 </template>
 
 <style scoped>
+.widget-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 8px 32px;
+  color: #374151;
+  font-size: 12px;
+}
+.widget-filters label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.widget-filters select {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 4px;
+  background: #fff;
+  color: #17212b;
+}
+.widget-filters small {
+  width: 100%;
+  color: #64748b;
+}
 .detached {
   margin-bottom: 16px;
   color: var(--app-text-primary);

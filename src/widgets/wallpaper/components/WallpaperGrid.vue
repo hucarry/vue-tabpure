@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import WidgetState from '../../../components/itab/WidgetState.vue'
+import { useNetwork } from '@vueuse/core'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   customSolidColors,
@@ -11,6 +13,7 @@ import {
 } from '../types'
 import { isCssWallpaper, isWallpaperFavorite } from '../composables/useWallpaperLibrary'
 
+const { isOnline } = useNetwork()
 const props = defineProps<{
   category: WallpaperCategory
   items: readonly WallpaperItem[]
@@ -212,11 +215,7 @@ function submitCustomUrl() {
         >
           最热
         </button>
-        <button
-          type="button"
-          class="wp-sort-btn wp-shuffle-btn"
-          @click="handleShuffleOfficial"
-        >
+        <button type="button" class="wp-sort-btn wp-shuffle-btn" @click="handleShuffleOfficial">
           <span class="material-symbols-outlined">refresh</span>
           <span>换一批</span>
         </button>
@@ -266,7 +265,11 @@ function submitCustomUrl() {
 
     <!-- Bing 顶部焦点横幅 -->
     <div v-if="category === 'bing' && items.length > 0" class="wp-bing-hero">
-      <div class="wp-bing-hero-thumb" :style="getCardPreviewStyle(items[0]!)" @click="$emit('apply', items[0]!)">
+      <div
+        class="wp-bing-hero-thumb"
+        :style="getCardPreviewStyle(items[0]!)"
+        @click="$emit('apply', items[0]!)"
+      >
         <span v-if="currentWallpaperUrl === items[0]!.url" class="wp-active-badge">
           <span class="material-symbols-outlined">check</span>
         </span>
@@ -283,11 +286,7 @@ function submitCustomUrl() {
           >
             {{ autoWallpaper === 'daily' ? '已开启每日更新' : '开启每日更新' }}
           </button>
-          <button
-            type="button"
-            class="wp-chip-btn"
-            @click="$emit('download', items[0]!)"
-          >
+          <button type="button" class="wp-chip-btn" @click="$emit('download', items[0]!)">
             下载 4K 高清壁纸
           </button>
         </div>
@@ -319,14 +318,14 @@ function submitCustomUrl() {
     </div>
 
     <!-- 加载 / 错误 / 空状态 -->
-    <div v-if="category === 'bing' && isLoadingBing" class="wp-state-box">
-      <span class="material-symbols-outlined wp-spin">autorenew</span>
-      <span>正在加载必应每日壁纸...</span>
+    <div v-if="category === 'bing' && !isOnline" class="wp-state-box">
+      <WidgetState title="当前处于离线状态" message="本地与纯色壁纸仍可使用，联网后请重试" />
     </div>
-
+    <div v-else-if="category === 'bing' && isLoadingBing" class="wp-state-box">
+      <WidgetState title="正在加载必应每日壁纸…" />
+    </div>
     <div v-else-if="category === 'bing' && bingError" class="wp-state-box">
-      <span>{{ bingError }}</span>
-      <button type="button" class="wp-chip-btn" @click="$emit('retryBing')">重新加载</button>
+      <WidgetState title="壁纸加载失败" :message="bingError" :retry="() => emit('retryBing')" />
     </div>
 
     <div v-else-if="displayItems.length === 0" class="wp-state-box">

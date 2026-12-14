@@ -124,3 +124,48 @@ describe('LazyWidgetHost', () => {
     expect(wrapper.find('.error-title').text()).toBe('组件加载异常')
   })
 })
+
+it('unmounts paused instances, blocks experimental widgets, and remounts on resume', async () => {
+  vi.stubGlobal('IntersectionObserver', undefined)
+  const wrapper = mount(LazyWidgetHost, {
+    props: {
+      widgetComponent: markRaw(DummyWidget),
+      componentProps: { widgetId: 'component:dummy#1' },
+      layoutSize: '1x1',
+      iconSize: 72,
+    },
+  })
+  await nextTick()
+  expect(wrapper.find('.dummy-widget').exists()).toBe(true)
+  await wrapper.setProps({ paused: true })
+  expect(wrapper.text()).toContain('此组件已暂停')
+  expect(wrapper.find('.dummy-widget').exists()).toBe(false)
+  await wrapper.setProps({ paused: false, experimentalBlocked: true })
+  expect(wrapper.text()).toContain('实验性组件已关闭')
+  await wrapper.setProps({ experimentalBlocked: false })
+  expect(wrapper.find('.dummy-widget').exists()).toBe(true)
+  wrapper.unmount()
+  vi.unstubAllGlobals()
+})
+
+it('uses unified offline states for network-required widgets without blocking offline widgets', async () => {
+  vi.stubGlobal('IntersectionObserver', undefined)
+  const wrapper = mount(LazyWidgetHost, {
+    props: {
+      widgetComponent: markRaw(DummyWidget),
+      componentProps: {},
+      layoutSize: '1x1',
+      iconSize: 72,
+      network: 'required',
+    },
+  })
+  window.dispatchEvent(new Event('offline'))
+  await nextTick()
+  expect(wrapper.text()).toContain('当前处于离线状态')
+  expect(wrapper.find('.dummy-widget').exists()).toBe(false)
+  await wrapper.setProps({ network: 'offline' })
+  expect(wrapper.find('.dummy-widget').exists()).toBe(true)
+  window.dispatchEvent(new Event('online'))
+  wrapper.unmount()
+  vi.unstubAllGlobals()
+})

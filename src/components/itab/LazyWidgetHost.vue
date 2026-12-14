@@ -1,14 +1,39 @@
 <script setup lang="ts">
-import { onErrorCaptured, onBeforeUnmount, onMounted, ref, type Component } from 'vue'
-import type { LayoutSize } from '../../types/itab'
+import { onErrorCaptured, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue'
+import { provideWidgetRuntime } from '../../composables/useWidgetRuntime'
+import type { LayoutSize, WidgetNetwork } from '../../types/itab'
+
+import { useNetwork } from '@vueuse/core'
+import WidgetState from './WidgetState.vue'
 
 const props = defineProps<{
   widgetComponent: Component | null
   componentProps: Record<string, unknown>
   layoutSize: LayoutSize
   iconSize: number
+  paused?: boolean
+  network?: WidgetNetwork
+  experimentalBlocked?: boolean
 }>()
 
+const { isOnline } = useNetwork()
+const runtime = provideWidgetRuntime()
+const renderKey = ref(0)
+watch(
+  () => [
+    props.widgetComponent,
+    props.paused,
+    props.experimentalBlocked,
+    props.network === 'required' && !isOnline.value,
+  ],
+  () => {
+    hasError.value = false
+    runtime.loading.value = false
+    runtime.error.value = ''
+    runtime.retry.value = undefined
+    renderKey.value++
+  },
+)
 const hostRef = ref<HTMLElement | null>(null)
 const isMounted = ref(false)
 const hasError = ref(false)
@@ -24,6 +49,9 @@ onErrorCaptured((err) => {
 function retryRender() {
   hasError.value = false
   errorMessage.value = ''
+  runtime.error.value = ''
+  runtime.retry.value = undefined
+  renderKey.value++
 }
 
 onMounted(() => {
@@ -65,25 +93,66 @@ onBeforeUnmount(() => {
     class="lazy-widget-host grid-content"
     :style="{ '--icon-unit-size': `${props.iconSize}px` }"
   >
-    <div v-if="hasError" class="widget-error-fallback">
+    <WidgetState
+      v-if="paused"
+      title="此组件已暂停"
+      message="在小组件设置中恢复；布局和数据已保留"
+    />
+    <WidgetState
+      v-else-if="experimentalBlocked"
+      title="实验性组件已关闭"
+      message="开启实验性开关后可继续使用；数据已保留"
+    />
+    <WidgetState
+      v-else-if="network === 'required' && !isOnline"
+      title="当前处于离线状态"
+      message="网络恢复后自动重新加载"
+    />
+    <div v-else-if="hasError" class="widget-error-fallback" role="status">
       <span class="material-symbols-outlined error-icon">warning</span>
       <span class="error-title">组件加载异常</span>
       <button class="retry-btn" type="button" @click="retryRender">重试</button>
     </div>
-    <div v-else-if="!props.widgetComponent" class="widget-error-fallback widget-unavailable" role="status">
+    <div
+      v-else-if="!props.widgetComponent"
+      class="widget-error-fallback widget-unavailable"
+      role="status"
+    >
       <span>当前版本暂不支持此组件</span>
     </div>
-    <component
-      v-else-if="isMounted && props.widgetComponent"
-      :is="props.widgetComponent"
-      v-bind="props.componentProps"
-      :layout-size="props.layoutSize"
-      class="lazy-widget-content"
-    />
+    <div v-else-if="isMounted && props.widgetComponent" class="widget-content-container">
+      <Suspense>
+        <component
+          :is="props.widgetComponent"
+          :key="renderKey"
+          v-bind="props.componentProps"
+          :layout-size="props.layoutSize"
+          class="lazy-widget-content"
+        />
+        <template #fallback><WidgetState title="正在加载组件…" /></template>
+      </Suspense>
+      <div v-if="runtime.loading.value || runtime.error.value" class="widget-runtime-overlay">
+        <WidgetState
+          :title="runtime.error.value ? '数据存储降级' : '正在加载数据…'"
+          :message="runtime.error.value || undefined"
+          :retry="runtime.error.value ? runtime.retry.value : undefined"
+        />
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
+.widget-content-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+.widget-runtime-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
 .lazy-widget-host,
 .lazy-widget-content {
   width: 100%;

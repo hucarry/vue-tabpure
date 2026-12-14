@@ -24,7 +24,7 @@ function releaseWidgets(): Plugin {
           path.resolve(__dirname, 'src/widgets', name, 'index.ts'),
           'utf8',
         )
-        const published = /^\s*status:\s*['"]published['"]/m.test(entry)
+        const published = /^\s*status:\s*['"](?:published|experimental)['"]/m.test(entry)
         const included = ids.some((id) => id.includes(prefix))
         if (included !== published)
           this.error(`Widget release mismatch: ${name}. Check released.ts and index.ts.`)

@@ -16,6 +16,7 @@ import {
   setWidgetIndexedDbValue,
 } from '../utils/widgetIndexedDb'
 import { logError, logWarn } from '../utils/errorTracking'
+import { useWidgetRuntime } from './useWidgetRuntime'
 
 /**
  * Widget 存储选项
@@ -61,6 +62,7 @@ export function useWidgetStorageState<T>(
   options?: WidgetStorageOptions<T>,
 ) {
   const opened = generation()
+  const runtime = useWidgetRuntime()
   const key = getFinalKey(baseKey, options)
   const migrate = (options?.migrate ?? schemaRegistry[baseKey]?.migrate) as
     | ((value: unknown) => T)
@@ -82,6 +84,7 @@ export function useWidgetStorageState<T>(
     }
   }
   const loading = ref(useDb)
+  if (runtime && useDb) runtime.loading.value = true
   const saving = ref(false)
   const failed = ref(false)
   const status = computed(() =>
@@ -110,6 +113,7 @@ export function useWidgetStorageState<T>(
     try {
       snapshot = JSON.parse(JSON.stringify(data.value)) as T
     } catch (error) {
+      if (runtime) runtime.error.value = '组件数据序列化失败'
       failed.value = true
       saving.value = false
       logError('无法保存小组件', error as Error)
@@ -209,6 +213,7 @@ export function useWidgetStorageState<T>(
           finished()
           return
         } catch (error) {
+          if (runtime) runtime.error.value = '本地数据读取失败'
           database = false
           logWarn(`IndexedDB 写入失败，改用本地存储 ${key}`, { error: String(error) })
         }
@@ -275,6 +280,7 @@ export function useWidgetStorageState<T>(
           rawBase = getStorageItem(key)
         }
       } catch (error) {
+        if (runtime) runtime.error.value = '本地数据读取失败'
         logWarn('无法读取其他标签页的更改', { error: String(error) })
       } finally {
         hydrating = false
@@ -295,6 +301,7 @@ export function useWidgetStorageState<T>(
       save()
     }
     window.addEventListener('pagehide', onPageHide)
+    if (runtime) runtime.loading.value = false
     onScopeDispose(() => {
       readId++
       window.removeEventListener('storage', receive)
@@ -331,6 +338,7 @@ export function useWidgetStorageState<T>(
         save()
       }
     } catch (error) {
+      if (runtime) runtime.error.value = '本地数据读取失败'
       database = false
       logWarn(`IndexedDB 读取失败，改用本地存储 ${key}`, { error: String(error) })
       if (revision) {
@@ -339,14 +347,17 @@ export function useWidgetStorageState<T>(
       }
     } finally {
       loading.value = false
+      if (runtime) runtime.loading.value = false
     }
   }
   if (journal !== null) {
     loading.value = false
+    if (runtime) runtime.loading.value = false
     dirty = true
     saving.value = true
     save()
   } else if (useDb) void hydrate()
+  else if (runtime) runtime.loading.value = false
   return { data, loading, status, flush }
 }
 

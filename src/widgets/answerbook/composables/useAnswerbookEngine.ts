@@ -1,4 +1,4 @@
-import { computed, ref, shallowRef } from 'vue'
+import { computed, ref, shallowRef, onScopeDispose, getCurrentScope } from 'vue'
 import { useWidgetStorage } from '../../../composables/useWidgetStorage'
 import type { AnswerCategory, AnswerRecord, CustomAnswer, OracleWord } from '../types'
 import { builtinAnswers, oracleWords, presetQuestions } from '../data/answers'
@@ -15,6 +15,13 @@ export function useAnswerbookEngine(widgetId?: string) {
     debounce: 200,
   })
 
+  let disposed = false
+  let cancelDraw: (() => void) | undefined
+  if (getCurrentScope())
+    onScopeDispose(() => {
+      disposed = true
+      cancelDraw?.()
+    })
   // 2. 交互状态
   const isFlipped = ref(false)
   const isShuffling = ref(false)
@@ -46,7 +53,17 @@ export function useAnswerbookEngine(widgetId?: string) {
     questionText.value = q || '心中默念的困惑'
 
     isShuffling.value = true
-    await new Promise<void>((resolve) => window.setTimeout(resolve, 240))
+    await new Promise<void>((resolve) => {
+      const timer = window.setTimeout(() => {
+        cancelDraw = undefined
+        resolve()
+      }, 240)
+      cancelDraw = () => {
+        window.clearTimeout(timer)
+        resolve()
+      }
+    })
+    if (disposed) return
 
     // 过滤分类答案
     let pool = builtinAnswers

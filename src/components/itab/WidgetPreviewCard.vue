@@ -1,6 +1,14 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import type { LayoutSize, WidgetId, WidgetReleaseStatus } from '../../types/itab'
+import { computed, ref, watch } from 'vue'
+import type {
+  LayoutSize,
+  WidgetId,
+  WidgetReleaseStatus,
+  WidgetCategory,
+  WidgetNetwork,
+} from '../../types/itab'
+
+import { widgetCategoryLabels, widgetNetworkLabels } from '../../widgets/metadata'
 
 const props = withDefaults(
   defineProps<{
@@ -10,12 +18,16 @@ const props = withDefaults(
     widgetComponent: any
     sizes: LayoutSize[]
     status?: WidgetReleaseStatus
+    available?: boolean
+    category?: WidgetCategory
+    network?: WidgetNetwork
     initialSizeIndex?: number
     hotCount?: string
     getWidgetStyle: (size: LayoutSize) => Record<string, string>
   }>(),
   {
     status: 'published',
+    available: undefined,
   },
 )
 
@@ -23,10 +35,17 @@ const emit = defineEmits<{
   add: [widgetId: WidgetId]
 }>()
 
-const sizeIndex = ref(props.initialSizeIndex ?? 3)
+const sizeIndex = ref(Math.min(props.initialSizeIndex ?? 3, Math.max(0, props.sizes.length - 1)))
+watch(
+  () => props.sizes,
+  () => {
+    sizeIndex.value = Math.min(sizeIndex.value, Math.max(0, props.sizes.length - 1))
+  },
+)
+const canAdd = computed(() => props.available ?? props.status === 'published')
 
 const isUnreleased = computed(() => props.status === 'unreleased')
-const currentSize = computed(() => props.sizes[sizeIndex.value] as LayoutSize)
+const currentSize = computed(() => props.sizes[sizeIndex.value] ?? '2x2')
 
 function cycleSize(currentIndex: number, direction: number): number {
   const next = currentIndex + direction
@@ -46,7 +65,7 @@ function handleDotClick(index: number) {
 }
 
 function handleAdd() {
-  if (isUnreleased.value) return
+  if (!canAdd.value) return
   emit('add', props.widgetId)
 }
 </script>
@@ -56,8 +75,13 @@ function handleAdd() {
     <div class="promo-card-info">
       <div class="promo-title-row">
         <h4 class="promo-title">{{ title }}</h4>
+        <span v-if="status === 'experimental'" class="unreleased-badge">实验性</span>
         <span v-if="isUnreleased" class="unreleased-badge">未发布</span>
       </div>
+      <small class="widget-metadata"
+        >{{ category ? widgetCategoryLabels[category] : '工具' }} ·
+        {{ network ? widgetNetworkLabels[network] : '网络能力未声明' }}</small
+      >
       <p class="promo-desc">{{ description }}</p>
     </div>
 
@@ -81,7 +105,13 @@ function handleAdd() {
           </div>
           <div v-else class="unreleased-placeholder">
             <span class="material-symbols-outlined">construction</span>
-            <span>开发中，敬请期待</span>
+            <span>{{
+              status === 'experimental'
+                ? canAdd
+                  ? '实验组件，添加后体验'
+                  : '启用实验性开关后可添加'
+                : '开发中，敬请期待'
+            }}</span>
           </div>
         </div>
       </div>
@@ -109,19 +139,18 @@ function handleAdd() {
         <span>{{ hotCount }}</span>
       </span>
       <span v-else class="fire-hot">{{ currentSize }}</span>
-      <button
-        class="add-widget-promo-btn"
-        type="button"
-        :disabled="isUnreleased"
-        @click="handleAdd"
-      >
-        {{ isUnreleased ? '未发布' : '添加' }}
+      <button class="add-widget-promo-btn" type="button" :disabled="!canAdd" @click="handleAdd">
+        {{ canAdd ? '添加' : status === 'experimental' ? '未启用' : '未发布' }}
       </button>
     </div>
   </div>
 </template>
 
 <style scoped>
+.widget-metadata {
+  font-size: 11px;
+  color: #475569;
+}
 /* =============================================
    Widget Preview Card — iOS Frosted Glass Style
    ============================================= */
