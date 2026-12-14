@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DesktopManager from './components/itab/DesktopManager.vue'
 import StorageWarning from './components/itab/StorageWarning.vue'
 import DesktopQuickSearch from './components/itab/DesktopQuickSearch.vue'
 import { isOrganizer } from './widgets/registry'
@@ -33,6 +34,7 @@ const SettingsModal = defineAsyncComponent(() => import('./components/itab/Setti
 const officeGridRowHeight = 88
 const isSettingsModalOpen = shallowRef(false)
 const isQuickSearchOpen = shallowRef(false)
+const isDesktopManagerOpen = shallowRef(false)
 const hasLoadedAddIconModal = shallowRef(false)
 const hasLoadedSettingsModal = shallowRef(false)
 
@@ -92,8 +94,10 @@ useGlobalShortcuts({
   isAddModalOpen,
   isQuickSearchOpen,
   openQuickSearch: () => (isQuickSearchOpen.value = true),
-  undoLayout: layoutHistory.undo,
-  redoLayout: layoutHistory.redo,
+  isDesktopManagerOpen,
+  openDesktopManager: () => (isDesktopManagerOpen.value = true),
+  undoLayout: () => !itabStore.layoutLocked && layoutHistory.undo(),
+  redoLayout: () => !itabStore.layoutLocked && layoutHistory.redo(),
   closeContextMenu: closeLayoutMenu,
 })
 
@@ -232,6 +236,7 @@ const effectiveGridSpacing = computed(() =>
       @create-item="itabStore.createSidebarNavItem"
       @open-settings="isSettingsModalOpen = true"
       @open-quick-search="isQuickSearchOpen = true"
+      @open-desktop-manager="isDesktopManagerOpen = true"
       :style="{
         order: itabStore.settings.sidebarPosition === 'right' ? 1 : 0,
         '--sidebar-opacity': itabStore.settings.sidebarOpacity,
@@ -287,8 +292,8 @@ const effectiveGridSpacing = computed(() =>
         @edit-icon="handleEditIcon"
         @close-menu="closeLayoutMenu"
         @edit-homepage="startEditing"
-        @undo-layout="layoutHistory.undo"
-        @redo-layout="layoutHistory.redo"
+        @undo-layout="!itabStore.layoutLocked && layoutHistory.undo()"
+        @redo-layout="!itabStore.layoutLocked && layoutHistory.redo()"
       />
 
       <footer v-if="itabStore.settings.showQuote" class="footer-quote">
@@ -322,6 +327,12 @@ const effectiveGridSpacing = computed(() =>
       @add-link="handleAddLink"
       @update-link="handleUpdateLink"
       @add-component="handleAddComponent"
+    />
+
+    <DesktopManager
+      :open="isDesktopManagerOpen"
+      @close="isDesktopManagerOpen = false"
+      @edit="startEditing"
     />
 
     <DesktopQuickSearch :open="isQuickSearchOpen" @close="isQuickSearchOpen = false" />

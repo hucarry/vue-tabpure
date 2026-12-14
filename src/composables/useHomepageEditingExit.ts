@@ -15,7 +15,7 @@ export function useHomepageEditingExit(store: HomepageEditingStore) {
       const clickedGridItem = target?.closest?.('.office-grid-item')
       const clickedContextMenu = target?.closest?.('.itab-context-menu')
       const clickedModal = target?.closest?.(
-        '.modal-container, .desktop-tools, [data-desktop-search]',
+        '.modal-container, .desktop-tools, [data-desktop-search], [data-desktop-manager]',
       )
 
       if (!clickedGridItem && !clickedContextMenu && !clickedModal) {

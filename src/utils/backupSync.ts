@@ -1,3 +1,4 @@
+import { loadLayoutRecoveryPoints } from './layoutRecovery'
 import { nextTick } from 'vue'
 import { drainWrites, exclusive, restoreKey } from './storageCoordinator'
 import { createUniqueId } from './id'
@@ -140,6 +141,8 @@ function validateDesktop(local: Record<string, string>, db: Record<string, unkno
     }
   }
   for (const key of [
+    'itab-layout-locked',
+    'itab-layout-recovery-points',
     'itab-settings',
     linksStorageKey,
     'itab-widgets-by-tab',
@@ -154,6 +157,19 @@ function validateDesktop(local: Record<string, string>, db: Record<string, unkno
       parsed = JSON.parse(raw)
     } catch {
       invalid()
+    }
+    if (key === 'itab-layout-locked') {
+      if (typeof parsed !== 'boolean') invalid()
+      continue
+    }
+    if (key === 'itab-layout-recovery-points') {
+      if (
+        !Array.isArray(parsed) ||
+        parsed.length > 20 ||
+        loadLayoutRecoveryPoints(parsed).length !== parsed.length
+      )
+        invalid()
+      continue
     }
     if (key === 'itab-sidebar-nav-items') {
       if (

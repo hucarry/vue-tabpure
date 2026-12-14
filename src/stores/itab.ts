@@ -18,8 +18,16 @@ export const useItabStore = defineStore('itab', () => {
   const { settings } = storeToRefs(settingsStore)
   const { sidebarNavItems } = storeToRefs(sidebarStore)
   const { linksByTab } = storeToRefs(linkStore)
-  const { activeTab, isEditingHomepage, widgetsByTab, layouts, removedWidgets } =
-    storeToRefs(layoutStore)
+  const {
+    activeTab,
+    isEditingHomepage,
+    widgetsByTab,
+    layouts,
+    removedWidgets,
+    layoutLocked,
+    layoutRecoveryPoints,
+    currentCols,
+  } = storeToRefs(layoutStore)
 
   function resetSelectedTabs(tabIds: TabId[], actions: Record<TabId, 'clear' | 'delete'>) {
     const tabsToDelete = tabIds.filter((id) => actions[id] === 'delete')
@@ -73,6 +81,14 @@ export const useItabStore = defineStore('itab', () => {
     removedWidgets,
     widgetsByTab,
     layouts,
+
+    layoutLocked,
+    layoutRecoveryPoints,
+    currentCols,
+    saveLayoutRecoveryPoint: layoutStore.saveLayoutRecoveryPoint,
+    arrangeLayout: layoutStore.arrangeLayout,
+    restoreLayoutRecoveryPoint: layoutStore.restoreLayoutRecoveryPoint,
+    deleteLayoutRecoveryPoint: layoutStore.deleteLayoutRecoveryPoint,
 
     // Settings Actions
     resetSettings: settingsStore.resetSettings,

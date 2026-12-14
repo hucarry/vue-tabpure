@@ -323,3 +323,30 @@ describe('backupSync', () => {
     expect(localStorage.getItem('itab-settings')).toBe('{"theme":"dark"}')
   })
 })
+
+it('validates layout lock and recovery points in backup payloads', () => {
+  const payload = (key: string, data: unknown) => ({
+    version: 2,
+    localStorage: { [key]: JSON.stringify(data) },
+    indexedDB: {},
+  })
+  expect(() => parseBackupPayload(payload('itab-layout-locked', 'yes'))).toThrow()
+  expect(() => parseBackupPayload(payload('itab-layout-recovery-points', [{}]))).toThrow()
+  expect(() =>
+    parseBackupPayload(
+      payload('itab-layout-recovery-points', [
+        {
+          id: 'x',
+          tab: 'office',
+          cols: 12,
+          label: 'p',
+          createdAt: 1,
+          layout: [{ i: 'x', x: 0, y: 0, w: NaN, h: 1 }],
+        },
+      ]),
+    ),
+  ).toThrow()
+  expect(
+    parseBackupPayload(payload('itab-layout-locked', true)).localStorage['itab-layout-locked'],
+  ).toBe('true')
+})

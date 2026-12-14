@@ -1,3 +1,4 @@
+import { loadLayoutRecoveryPoints, type LayoutRecoveryPoint } from '../utils/layoutRecovery'
 import { createAddLink } from '../data/itab'
 import { persistShared } from '../utils/storageCoordinator'
 import { defineStore, storeToRefs } from 'pinia'
@@ -51,6 +52,14 @@ export const useLayoutStore = defineStore('itab-layout', () => {
       if (ids[0] && !ids.includes(activeTab.value)) activeTab.value = ids[0]
     },
   )
+  const lockedKey = 'itab-layout-locked'
+  const recoveryKey = 'itab-layout-recovery-points'
+  const readLocked = () => getJsonStorage<unknown>(lockedKey, false) === true
+  const layoutLocked = ref(readLocked())
+  persistShared(lockedKey, layoutLocked, readLocked)
+  const readPoints = () => loadLayoutRecoveryPoints(getJsonStorage<unknown>(recoveryKey, []))
+  const layoutRecoveryPoints = ref<LayoutRecoveryPoint[]>(readPoints())
+  persistShared(recoveryKey, layoutRecoveryPoints, readPoints)
   const isEditingHomepage = ref(false)
   const widgetsByTab = ref<Record<TabId, WidgetId[]>>(loadWidgetsByTab())
 
@@ -286,16 +295,50 @@ export const useLayoutStore = defineStore('itab-layout', () => {
   }
 
   function setItemSize(tabId: TabId, itemId: string, size: LayoutSize) {
+    if (layoutLocked.value) return
     repackLayout(tabId, { ids: new Set([itemId]), size })
   }
 
   function updateLayout(tabId: TabId, newLayout: Layout) {
+    if (layoutLocked.value) return
     layouts.value[tabId] = generateLayout(
       linksByTab.value[tabId] ?? [],
       currentCols.value,
       getWidgetLayouts(tabId),
       newLayout,
     )
+  }
+
+  // Recovery points store geometry only: restoring never resurrects deleted content.
+  function saveLayoutRecoveryPoint(tabId: TabId, label = '手动保存') {
+    if (!sidebar.sidebarNavItems.some((item) => item.id === tabId)) return
+    const point: LayoutRecoveryPoint = {
+      id: createUniqueId('layout'),
+      tab: tabId,
+      cols: currentCols.value,
+      label: label.trim().slice(0, 40) || '手动保存',
+      createdAt: Date.now(),
+      layout: (layouts.value[tabId] ?? []).map(({ i, x, y, w, h }) => ({ i, x, y, w, h })),
+    }
+    layoutRecoveryPoints.value = [point, ...layoutRecoveryPoints.value].slice(0, 20)
+    return point.id
+  }
+  function arrangeLayout(tabId: TabId) {
+    if (layoutLocked.value) return false
+    saveLayoutRecoveryPoint(tabId, '整理前自动保存')
+    layouts.value[tabId] = compactLayoutFlow(layouts.value[tabId] ?? [], currentCols.value)
+    return true
+  }
+  function restoreLayoutRecoveryPoint(id: string) {
+    if (layoutLocked.value) return false
+    const point = layoutRecoveryPoints.value.find((point) => point.id === id)
+    if (!point || point.cols !== currentCols.value || point.tab !== activeTab.value) return false
+    saveLayoutRecoveryPoint(point.tab, '恢复前自动保存')
+    updateLayout(point.tab, point.layout)
+    return true
+  }
+  function deleteLayoutRecoveryPoint(id: string) {
+    layoutRecoveryPoints.value = layoutRecoveryPoints.value.filter((point) => point.id !== id)
   }
 
   function removeItem(tabId: TabId, itemId: string) {
@@ -324,6 +367,7 @@ export const useLayoutStore = defineStore('itab-layout', () => {
   }
 
   function forgetTab(tabId: TabId) {
+    layoutRecoveryPoints.value = layoutRecoveryPoints.value.filter((point) => point.tab !== tabId)
     delete layouts.value[tabId]
     delete responsiveLayouts.value[tabId]
     delete widgetsByTab.value[tabId]
@@ -346,6 +390,8 @@ export const useLayoutStore = defineStore('itab-layout', () => {
   }
 
   function resetAllLayoutsAndWidgets(defaultTabs: TabId[]) {
+    layoutRecoveryPoints.value = []
+    layoutLocked.value = false
     // 1. Clear widgets
     const cleanedWidgets = {} as Record<TabId, WidgetId[]>
     defaultTabs.forEach((tabId) => {
@@ -378,6 +424,12 @@ export const useLayoutStore = defineStore('itab-layout', () => {
   }
 
   return {
+    layoutLocked,
+    layoutRecoveryPoints,
+    saveLayoutRecoveryPoint,
+    arrangeLayout,
+    restoreLayoutRecoveryPoint,
+    deleteLayoutRecoveryPoint,
     activeTab,
     isEditingHomepage,
     widgetsByTab,

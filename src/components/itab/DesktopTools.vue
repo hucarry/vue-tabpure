@@ -27,12 +27,23 @@ const existing = ref('')
 const size = ref<LayoutSize | ''>('')
 const creating = ref(false)
 const name = ref('')
+const folderQuery = ref('')
+const folderDestination = ref<TabId | ''>('')
+const folderChildren = computed(() =>
+  (folder.value?.children ?? []).filter((link) =>
+    `${link.label} ${websiteUrl(link) ?? ''}`
+      .toLowerCase()
+      .includes(folderQuery.value.trim().toLowerCase()),
+  ),
+)
 const dialogOpen = computed(() => creating.value || !!folder.value)
 const { dialogRef, handleDialogKeydown } = useDialogFocus(dialogOpen)
 watch(
   folder,
   (f) => {
     name.value = f?.label ?? ''
+    folderQuery.value = ''
+    folderDestination.value = ''
   },
   { immediate: true },
 )
@@ -85,7 +96,9 @@ function remove() {
   clear()
 }
 function move() {
-  if (destination.value) {
+  if (destination.value && !store.layoutLocked) {
+    store.saveLayoutRecoveryPoint(store.activeTab, '移动前自动保存')
+    store.saveLayoutRecoveryPoint(destination.value, '接收移动前')
     store.moveLinks(store.activeTab, selected.value, destination.value)
     clear()
   }
@@ -102,6 +115,18 @@ function group() {
     clear()
   }
 }
+function moveFolder() {
+  if (!folder.value || !folderDestination.value || store.layoutLocked) return
+  store.moveLinks(store.activeTab, [folder.value.id], folderDestination.value)
+  close()
+}
+function reorderChild(id: string, delta: number) {
+  if (!folder.value?.children) return
+  const list = folder.value.children
+  const index = list.findIndex((link) => link.id === id)
+  if (index < 0 || !list[index + delta]) return
+  list.splice(index + delta, 0, ...list.splice(index, 1))
+}
 function extract(id?: string) {
   if (!folder.value) return
   store.extractFromFolder(store.activeTab, folder.value.id, id)
@@ -117,12 +142,19 @@ function extract(id?: string) {
       aria-label="批量管理图标"
       @click.stop
     >
+      <button
+        type="button"
+        :aria-pressed="store.layoutLocked"
+        @click="store.layoutLocked = !store.layoutLocked"
+      >
+        {{ store.layoutLocked ? '解锁布局' : '锁定布局' }}
+      </button>
       <span aria-live="polite">已选 {{ selected.length }} 项</span>
       <button
         type="button"
         aria-label="撤销布局调整"
         title="撤销布局调整（Ctrl/⌘+Z）"
-        :disabled="!$props.canUndoLayout"
+        :disabled="store.layoutLocked || !$props.canUndoLayout"
         @click="emit('undoLayout')"
       >
         <span class="material-symbols-outlined" aria-hidden="true">undo</span>
@@ -131,7 +163,7 @@ function extract(id?: string) {
         type="button"
         aria-label="重做布局调整"
         title="重做布局调整（Ctrl/⌘+Shift+Z）"
-        :disabled="!$props.canRedoLayout"
+        :disabled="store.layoutLocked || !$props.canRedoLayout"
         @click="emit('redoLayout')"
       >
         <span class="material-symbols-outlined" aria-hidden="true">redo</span>
@@ -155,7 +187,7 @@ function extract(id?: string) {
       <select
         v-model="destination"
         aria-label="移动到频道"
-        :disabled="!selected.length || store.sidebarNavItems.length < 2"
+        :disabled="store.layoutLocked || !selected.length || store.sidebarNavItems.length < 2"
         @change="move"
       >
         <option value="" disabled>移动到频道</option>
@@ -170,7 +202,7 @@ function extract(id?: string) {
       <select
         v-model="size"
         aria-label="批量调整尺寸"
-        :disabled="!selected.length"
+        :disabled="store.layoutLocked || !selected.length"
         @change="resize"
       >
         <option value="" disabled>调整尺寸</option>
@@ -212,8 +244,33 @@ function extract(id?: string) {
           </button>
         </form>
         <template v-if="folder">
+          <input v-model="folderQuery" aria-label="搜索文件夹内网站" placeholder="搜索名称或网址" />
+          <div class="folder-transfer">
+            <select
+              v-model="folderDestination"
+              aria-label="文件夹目标频道"
+              :disabled="store.layoutLocked"
+            >
+              <option value="" disabled>移动整个文件夹到…</option>
+              <option
+                v-for="tab in store.sidebarNavItems.filter((tab) => tab.id !== store.activeTab)"
+                :key="tab.id"
+                :value="tab.id"
+              >
+                {{ tab.label }}
+              </option>
+            </select>
+            <button
+              type="button"
+              :disabled="store.layoutLocked || !folderDestination"
+              @click="moveFolder"
+            >
+              移动文件夹
+            </button>
+          </div>
+          <p v-if="!folderChildren.length">没有匹配的网站</p>
           <div class="folder-list">
-            <div v-for="link in folder.children" :key="link.id" class="folder-row">
+            <div v-for="(link, index) in folderChildren" :key="link.id" class="folder-row">
               <button
                 class="folder-website"
                 :title="websiteUrl(link)"
@@ -231,6 +288,22 @@ function extract(id?: string) {
                   :icon-text="link.iconText"
                 />
                 <span>{{ link.label }}</span>
+              </button>
+              <button
+                type="button"
+                :disabled="!!folderQuery || index === 0"
+                :aria-label="`上移${link.label}`"
+                @click="reorderChild(link.id, -1)"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                :disabled="!!folderQuery || index === folderChildren.length - 1"
+                :aria-label="`下移${link.label}`"
+                @click="reorderChild(link.id, 1)"
+              >
+                ↓
               </button>
               <button :aria-label="`将${link.label}移出文件夹`" @click="extract(link.id)">
                 移出
@@ -306,6 +379,11 @@ function extract(id?: string) {
 }
 .desktop-tools .danger {
   color: #fecaca;
+}
+.folder-transfer {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 .folder-backdrop {
   inset: 0;

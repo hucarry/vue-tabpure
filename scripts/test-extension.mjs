@@ -76,6 +76,24 @@ async function exercise(restart) {
     await page.keyboard.press('Control+Shift+k')
     await search.waitFor()
     await search.press('Escape')
+    await page.keyboard.press('?')
+    const manager = page.getByRole('dialog', { name: '桌面管理与快捷键' })
+    await manager.waitFor()
+    await manager.getByLabel('恢复点名称').fill('E2E initial')
+    await manager.getByRole('button', { name: '保存布局恢复点', exact: true }).click()
+    await manager.getByRole('button', { name: '锁定布局', exact: true }).click()
+    await manager
+      .getByRole('button', { name: '一键整理', exact: true })
+      .isDisabled()
+      .then((value) => assert.equal(value, true))
+    await manager.getByRole('button', { name: '关闭桌面管理' }).click()
+    await page.reload()
+    await page.getByRole('button', { name: '桌面管理与快捷键', exact: true }).click()
+    await manager.getByRole('button', { name: '解锁布局', exact: true }).click()
+    await manager.getByRole('button', { name: '恢复E2E initial', exact: true }).click()
+    await manager.getByRole('status').filter({ hasText: '布局已恢复' }).waitFor()
+    await manager.getByRole('button', { name: '一键整理', exact: true }).click()
+    await manager.getByRole('button', { name: '关闭桌面管理' }).click()
     const other = await openTab(context)
     for (const tab of [page, other]) await tab.getByLabel('切换到 程序员 内容区').click()
     await other.setViewportSize({ width: 480, height: 900 })
@@ -107,6 +125,39 @@ async function exercise(restart) {
     await waitForSize(true)
     await page.keyboard.press('Control+z')
     await waitForSize(false)
+    // Rectangle selection starts on empty grid space and excludes widgets/add tiles.
+    await page
+      .getByRole('button', { name: '取消全选', exact: true })
+      .count()
+      .then(async (count) => {
+        if (count) await page.getByRole('button', { name: '取消全选', exact: true }).click()
+      })
+    const rect = await googleTile.boundingBox()
+    await page.mouse.move(rect.x + 2, rect.y - 4)
+    await page.mouse.down()
+    await page.mouse.move(rect.x + rect.width - 2, rect.y + rect.height - 2, { steps: 12 })
+    await page.mouse.up()
+    await page.locator('button[aria-label="Google"][aria-pressed="true"]').waitFor()
+    // An unselected website is transferred alone, even when others are selected.
+    const bing = await page.locator('button[aria-label="Bing"]').boundingBox()
+    const destination = await page.locator('[data-desktop-channel="favorite"]').boundingBox()
+    await page.mouse.move(bing.x + bing.width / 2, bing.y + bing.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(
+      destination.x + destination.width / 2,
+      destination.y + destination.height / 2,
+      { steps: 24 },
+    )
+    await page
+      .locator('[data-desktop-channel="favorite"][data-desktop-drop-active="true"]')
+      .waitFor()
+    await page.mouse.up()
+    await page.locator('button[aria-label="Bing"]').waitFor({ state: 'detached' })
+    await page.getByLabel('切换到 产品 内容区').click()
+    await page.locator('button[aria-label="Bing"]').waitFor()
+    await page.getByLabel('切换到 程序员 内容区').click()
+    await page.locator('.tab-slide-enter-active').waitFor({ state: 'detached' })
+    await page.locator('button[aria-label="Google"]').click({ modifiers: ['Control'] })
     // Icons continuously wobble in selection mode.
     await page.locator('button[aria-label="百度"]').click({ force: true })
     await page.getByRole('button', { name: '新建文件夹', exact: true }).click()
@@ -119,6 +170,14 @@ async function exercise(restart) {
         'TabPure test',
       ),
     )
+    await page.keyboard.press('Escape')
+    await folder.click({ force: true })
+    await page.getByLabel('搜索文件夹内网站').fill('Google')
+    assert.equal(await page.locator('.folder-row').count(), 1)
+    await page.getByLabel('搜索文件夹内网站').fill('')
+    await page.getByRole('button', { name: '下移Google', exact: true }).click()
+    assert.match(await page.locator('.folder-row').first().innerText(), /百度/)
+    await page.getByRole('button', { name: '关闭文件夹', exact: true }).click()
     await other.close()
     await page.getByRole('button', { name: '设置', exact: true }).click()
     await page.getByText('备份与恢复', { exact: true }).first().click()

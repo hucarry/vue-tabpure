@@ -13,6 +13,8 @@ describe('useGlobalShortcuts', () => {
   const undoLayout = vi.fn(() => true)
   const redoLayout = vi.fn(() => true)
   const openQuickSearch = vi.fn()
+  const openDesktopManager = vi.fn()
+  const isDesktopManagerOpen = ref(false)
   const TestComponent = defineComponent({
     setup() {
       useGlobalShortcuts({
@@ -23,6 +25,8 @@ describe('useGlobalShortcuts', () => {
         undoLayout,
         redoLayout,
         openQuickSearch,
+        openDesktopManager,
+        isDesktopManagerOpen,
       })
       return () => null
     },
@@ -100,5 +104,20 @@ describe('useGlobalShortcuts', () => {
       input.remove()
       wrapper.unmount()
     }
+  })
+
+  it('opens help outside inputs, respects locked layouts, and closes help before leaving edit mode', () => {
+    const wrapper = mount(TestComponent)
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: '?' }))
+    expect(openDesktopManager).toHaveBeenCalledTimes(1)
+    mockStore.isEditingHomepage = true
+    mockStore.layoutLocked = true
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true }))
+    expect(undoLayout).not.toHaveBeenCalled()
+    isDesktopManagerOpen.value = true
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    expect(isDesktopManagerOpen.value).toBe(false)
+    expect(mockStore.isEditingHomepage).toBe(true)
+    wrapper.unmount()
   })
 })

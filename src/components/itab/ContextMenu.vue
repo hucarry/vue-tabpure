@@ -9,6 +9,7 @@ const props = defineProps<{
   activeSize: LayoutSize
   isComponent: boolean
   isFolder?: boolean
+  layoutLocked?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -95,6 +96,7 @@ onMounted(() => {
         :class="{ 'layout-size-button-active': option === props.activeSize }"
         type="button"
         role="menuitem"
+        :disabled="layoutLocked"
         @click="emit('selectSize', option)"
       >
         {{ option }}

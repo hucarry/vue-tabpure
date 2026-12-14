@@ -8,6 +8,8 @@ export interface GlobalShortcutsOptions {
   closeContextMenu?: () => void
   isQuickSearchOpen?: { value: boolean }
   openQuickSearch?: () => void
+  isDesktopManagerOpen?: { value: boolean }
+  openDesktopManager?: () => void
   undoLayout?: () => boolean
   redoLayout?: () => boolean
 }
@@ -20,6 +22,8 @@ export function useGlobalShortcuts(options: GlobalShortcutsOptions) {
     closeContextMenu,
     isQuickSearchOpen,
     openQuickSearch,
+    isDesktopManagerOpen,
+    openDesktopManager,
     undoLayout,
     redoLayout,
   } = options
@@ -36,6 +40,10 @@ export function useGlobalShortcuts(options: GlobalShortcutsOptions) {
 
     // 1. Esc: Close open modals, context menu, or exit editing
     if (event.key === 'Escape') {
+      if (isDesktopManagerOpen?.value) {
+        isDesktopManagerOpen.value = false
+        return
+      }
       if (isQuickSearchOpen?.value) {
         isQuickSearchOpen.value = false
         return
@@ -57,9 +65,28 @@ export function useGlobalShortcuts(options: GlobalShortcutsOptions) {
       return
     }
 
-    if (isSettingsModalOpen.value || isAddModalOpen.value || isQuickSearchOpen?.value) return
+    if (
+      isSettingsModalOpen.value ||
+      isAddModalOpen.value ||
+      isQuickSearchOpen?.value ||
+      isDesktopManagerOpen?.value
+    )
+      return
 
     if (document.querySelector('[role="dialog"][aria-modal="true"]')) return
+    if (
+      openDesktopManager &&
+      !isInputActive &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey &&
+      event.key === '?'
+    ) {
+      event.preventDefault()
+      closeContextMenu?.()
+      openDesktopManager()
+      return
+    }
     const command = event.ctrlKey || event.metaKey
     if (
       openQuickSearch &&
@@ -80,6 +107,7 @@ export function useGlobalShortcuts(options: GlobalShortcutsOptions) {
       !event.altKey &&
       !isInputActive &&
       itabStore.isEditingHomepage &&
+      !itabStore.layoutLocked &&
       (event.key.toLowerCase() === 'z' || (!event.shiftKey && event.key.toLowerCase() === 'y'))
     ) {
       event.preventDefault()
@@ -89,7 +117,7 @@ export function useGlobalShortcuts(options: GlobalShortcutsOptions) {
     }
 
     // 2. Alt + 1 ~ 8: Switch tabs
-    if (event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+    if (!isInputActive && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
       const num = parseInt(event.key, 10)
       if (num >= 1 && num <= 8) {
         const item = itabStore.sidebarNavItems[num - 1]

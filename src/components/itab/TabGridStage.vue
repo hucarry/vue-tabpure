@@ -6,6 +6,7 @@ import DesktopTools from './DesktopTools.vue'
 import { useItabStore } from '../../stores/itab'
 import LazyWidgetHost from './LazyWidgetHost.vue'
 import ContextMenu from './ContextMenu.vue'
+import { useDesktopSelection } from '../../composables/useDesktopSelection'
 
 interface ContextMenuState {
   itemId: string
@@ -72,6 +73,7 @@ function editIcon() {
   } else emit('editIcon')
 }
 const tabStageRef = shallowRef<HTMLElement | null>(null)
+const { selectionStyle } = useDesktopSelection(tabStageRef, selected, store)
 
 const layoutModel = computed<Layout>({
   get() {
@@ -101,6 +103,13 @@ watch(
     :style="{ maxWidth: `${iconMaxWidth}${iconUnit}` }"
     @wheel="!isEditingHomepage && $emit('wheel', $event)"
   >
+    <Teleport to="body"
+      ><div
+        v-if="selectionStyle"
+        class="desktop-selection-rectangle"
+        :style="selectionStyle"
+        aria-hidden="true"
+    /></Teleport>
     <DesktopTools
       v-model:selected="selected"
       v-model:folder-id="folderId"
@@ -125,7 +134,7 @@ watch(
           '--app-icon-text-size': `${iconTextSize}px`,
         }"
         :is-bounded="true"
-        :is-draggable="true"
+        :is-draggable="!store.layoutLocked"
         :is-resizable="false"
         :vertical-compact="true"
         :use-css-transforms="true"
@@ -134,8 +143,9 @@ watch(
           v-for="item in layoutModel"
           :key="item.i"
           class="office-grid-item"
+          :data-desktop-item="String(item.i)"
           v-bind="item"
-          drag-ignore-from=".widget-action, input, textarea, select, .layout-context-menu, .add-hover-menu, .add-menu-item, .delete-btn-overlay, .city-config-btn, .inline-search-bar, .close-drawer-btn, .search-confirm-btn, .converter-shortcut-btn, .nav-arrow, .btn-ctrl, .btn-op, .btn-num, .btn-eq, .shortcut-item-link, .grid-shortcut-link, .folder-shortcut-row, .links-shortcut-card, .panel-more-btn, .header-import-btn"
+          drag-ignore-from=".channel-transfer-handle, .widget-action, input, textarea, select, .layout-context-menu, .add-hover-menu, .add-menu-item, .delete-btn-overlay, .city-config-btn, .inline-search-bar, .close-drawer-btn, .search-confirm-btn, .converter-shortcut-btn, .nav-arrow, .btn-ctrl, .btn-op, .btn-num, .btn-eq, .shortcut-item-link, .grid-shortcut-link, .folder-shortcut-row, .links-shortcut-card, .panel-more-btn, .header-import-btn"
           @contextmenu.prevent.stop="
             String(item.i) !== 'app:add' && $emit('openLayoutMenu', $event, String(item.i))
           "
@@ -182,6 +192,7 @@ watch(
     </Transition>
 
     <ContextMenu
+      :layout-locked="store.layoutLocked"
       v-if="contextMenu"
       :x="contextMenu.x"
       :y="contextMenu.y"
@@ -198,6 +209,17 @@ watch(
 </template>
 
 <style scoped>
+.desktop-selection-rectangle {
+  position: fixed;
+  pointer-events: none;
+  z-index: 90000;
+  background: rgb(var(--theme-accent-rgb) / 0.16);
+  border: 1px solid var(--theme-accent);
+  border-radius: 4px;
+}
+.tab-stage.editing {
+  user-select: none;
+}
 .tab-stage.editing {
   padding-bottom: clamp(108px, 30dvh, 240px);
 }

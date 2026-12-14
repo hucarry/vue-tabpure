@@ -39,6 +39,7 @@ const emit = defineEmits<{
   moveItem: [tabId: TabId, direction: -1 | 1]
   createItem: [fields: { icon: string; label: string }]
   'open-quick-search': []
+  'open-desktop-manager': []
   'open-settings': []
 }>()
 
@@ -236,6 +237,7 @@ onBeforeUnmount(() => {
       <button
         v-for="item in items"
         :key="item.id"
+        :data-desktop-channel="item.id"
         class="nav-button nav-button-with-label"
         :class="{ 'nav-button-active': item.id === activeTab }"
         :aria-label="`切换到 ${item.label} 内容区`"
@@ -262,6 +264,15 @@ onBeforeUnmount(() => {
     </nav>
 
     <div class="bottom-actions">
+      <button
+        class="nav-button"
+        aria-label="桌面管理与快捷键"
+        title="桌面管理与快捷键（?）"
+        type="button"
+        @click="emit('open-desktop-manager')"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">dashboard_customize</span>
+      </button>
       <button
         class="nav-button"
         aria-label="快速搜索"
@@ -325,6 +336,10 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+[data-desktop-drop-active='true'] {
+  outline: 2px solid var(--theme-accent);
+  background: rgb(var(--theme-accent-rgb) / 0.3) !important;
+}
 .sidebar-rail {
   position: relative;
   z-index: 20;

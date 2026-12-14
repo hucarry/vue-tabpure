@@ -42,6 +42,7 @@ export function desktopActions(
       items.splice(from + delta, 0, ...items.splice(from, 1))
     },
     moveLinks(tab: TabId, ids: string[], target: TabId) {
+      if (layout.layoutLocked) return
       if (tab === target || !sidebar.sidebarNavItems.some((n) => n.id === target)) return
       const chosen = selection(tab, ids)
       if (!chosen.length) return
@@ -53,6 +54,7 @@ export function desktopActions(
       replace(tab, selection(tab, ids))
     },
     resizeLinks(tab: TabId, ids: string[], size: LayoutSize) {
+      if (layout.layoutLocked) return
       layout.repackLayout(tab, {
         ids: new Set(selection(tab, ids).map((item) => 'app:' + item.id)),
         size,
