@@ -105,3 +105,26 @@ it('retains images while moving and grouping and releases the last saved referen
   await nextTick()
   await vi.waitFor(async () => expect(await resolveIconImage(key)).toBe(''))
 })
+
+it('skips scanned revisions and migrates inline images after a restore', async () => {
+  const { setJsonStorage } = await import('../utils/storageAdapter')
+  setJsonStorage(linksStorageKey, { office: [] })
+  await migrateInlineIcons()
+  const read = vi.spyOn(Storage.prototype, 'getItem')
+  try {
+    await migrateInlineIcons()
+    expect(read).not.toHaveBeenCalledWith(linksStorageKey)
+  } finally {
+    read.mockRestore()
+  }
+  await restoreBackupData({
+    version: 1,
+    localStorage: {
+      [linksStorageKey]: JSON.stringify({
+        office: [{ id: 'x', className: 'icon', label: 'x', image }],
+      }),
+    },
+  })
+  await migrateInlineIcons()
+  expect(isStoredIcon(loadLinksByTab().office[0]?.image)).toBe(true)
+})

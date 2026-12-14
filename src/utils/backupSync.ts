@@ -201,6 +201,7 @@ export async function restoreBackupData(payload: unknown) {
     try {
       // Change the generation first so no other store observes staged data.
       write(restoreKey, createUniqueId('restore'))
+      if (local[linksStorageKey] !== undefined) write('tabpure:inline-icons:v1', null)
       for (const [key, value] of entries) {
         current = key
         write(key, value)

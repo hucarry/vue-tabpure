@@ -24,6 +24,7 @@ export type StorageFallback<T> = T | (() => T)
 export const appStoragePrefixes = ['itab-', 'itab:', 'pomodoro-'] as const
 
 type ChromeStorageArea = {
+  getKeys?(): Promise<string[]>
   get(keys?: string | string[] | Record<string, unknown> | null): Promise<Record<string, unknown>>
   set(items: Record<string, unknown>): Promise<void>
 }
@@ -94,6 +95,7 @@ export function setStorageItem(key: string, value: string, retryable = false): b
   const updatedAt = Date.now()
 
   try {
+    if (key === 'itab-links-by-tab') localStorage.removeItem('tabpure:inline-icons:v1')
     localStorage.setItem(key, value)
     if (isAppStorageKey(key)) {
       writeLocalUpdatedAt(key, updatedAt)
@@ -197,6 +199,23 @@ export function collectAppStorage() {
   return data
 }
 
+// Fetch small revision records first. A missing timestamp or local key always
+// needs the full value. Older browsers keep the full hydration path.
+async function readExtensionChanges(area: ChromeStorageArea) {
+  if (!area.getKeys) return area.get(null)
+  const keys = (await area.getKeys()).filter(
+    (key) =>
+      isAppStorageKey(key) && !key.startsWith('itab-sync-meta:') && key !== 'itab-webdav-config',
+  )
+  if (!keys.length) return {}
+  const revisions = await area.get(keys.map(getSyncMetaKey))
+  const changed = keys.filter((key) => {
+    const remote = readRemoteUpdatedAt(revisions[getSyncMetaKey(key)])
+    return remote === null || remote !== readLocalUpdatedAt(key) || getStorageItem(key) === null
+  })
+  return changed.length ? area.get(changed.flatMap((key) => [key, getSyncMetaKey(key)])) : {}
+}
+
 export async function hydrateStorageFromExtension() {
   const extensionStorage = getChromeStorageLocal()
   if (!extensionStorage) {
@@ -204,7 +223,9 @@ export async function hydrateStorageFromExtension() {
   }
 
   try {
-    const data = await extensionStorage.get(null)
+    const data = await readExtensionChanges(extensionStorage).catch(() =>
+      extensionStorage.get(null),
+    )
     Object.entries(data).forEach(([key, value]) => {
       if (
         key === 'itab-webdav-config' ||
@@ -236,6 +257,7 @@ export async function hydrateStorageFromExtension() {
       }
 
       try {
+        if (key === 'itab-links-by-tab') localStorage.removeItem('tabpure:inline-icons:v1')
         localStorage.setItem(key, value)
         if (remoteUpdatedAt !== null) {
           writeLocalUpdatedAt(key, remoteUpdatedAt)

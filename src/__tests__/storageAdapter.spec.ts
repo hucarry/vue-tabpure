@@ -161,3 +161,34 @@ it('reports failed mirrors separately and retries the latest local value', async
     vi.unstubAllGlobals()
   }
 })
+
+it('reads only changed and missing extension values when key enumeration is available', async () => {
+  const meta = { updatedAt: 10 }
+  localStorage.setItem('itab-settings', '{}')
+  localStorage.setItem('itab-sync-meta:itab-settings', JSON.stringify(meta))
+  const get = vi
+    .fn()
+    .mockResolvedValueOnce({
+      'itab-sync-meta:itab-settings': meta,
+      'itab-sync-meta:itab-notes': meta,
+    })
+    .mockResolvedValueOnce({ 'itab-notes': '[]', 'itab-sync-meta:itab-notes': meta })
+  vi.stubGlobal('chrome', {
+    storage: {
+      local: {
+        getKeys: async () => ['itab-settings', 'itab-notes', 'itab-webdav-config', 'other'],
+        get,
+      },
+    },
+  })
+  try {
+    await hydrateStorageFromExtension()
+    expect(get.mock.calls).toEqual([
+      [['itab-sync-meta:itab-settings', 'itab-sync-meta:itab-notes']],
+      [['itab-notes', 'itab-sync-meta:itab-notes']],
+    ])
+    expect(localStorage.getItem('itab-notes')).toBe('[]')
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})

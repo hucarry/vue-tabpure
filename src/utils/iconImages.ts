@@ -1,6 +1,6 @@
 import { exclusive } from './storageCoordinator'
 import { createUniqueId } from './id'
-import { getStorageItem, setStorageItem } from './storageAdapter'
+import { getStorageItem, setStorageItem, getSyncMetaKey } from './storageAdapter'
 import { linksStorageKey } from './linkStorage'
 import {
   getWidgetIndexedDbValue,
@@ -51,8 +51,15 @@ export async function discardUnusedImages(keys: Iterable<string>) {
 
 // Commit references only after every image is durable. Never overwrite a newer tab's changes.
 export async function migrateInlineIcons() {
+  const marker = 'tabpure:inline-icons:v1'
+  const stamp = getStorageItem(getSyncMetaKey(linksStorageKey))
+  if (stamp && getStorageItem(marker) === stamp) return
   const original = getStorageItem(linksStorageKey)
-  if (!original?.includes('data:image/')) return
+  if (!original) return
+  if (!original.includes('data:image/')) {
+    if (stamp) setStorageItem(marker, stamp)
+    return
+  }
   const staged: string[] = []
   try {
     const tabs = JSON.parse(original)

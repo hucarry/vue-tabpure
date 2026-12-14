@@ -13,8 +13,11 @@ async function bootstrap() {
   // 设置全局错误捕获
   setupGlobalErrorHandler()
 
+  performance.mark('tabpure:startup')
   await exclusive(hydrateStorageFromExtension)
+  performance.mark('tabpure:hydrated')
   await migrateInlineIcons()
+  performance.mark('tabpure:icons-ready')
 
   const opened = generation()
   window.addEventListener('storage', async (event) => {
@@ -31,6 +34,7 @@ async function bootstrap() {
   app.use(createPinia())
 
   app.mount('#app')
+  performance.mark('tabpure:mounted')
 }
 
 void bootstrap()
