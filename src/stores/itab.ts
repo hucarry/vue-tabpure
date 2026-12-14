@@ -4,10 +4,9 @@ import { useSettingsStore } from './settings'
 import { useSidebarStore } from './sidebar'
 import { useLinkStore } from './links'
 import { useLayoutStore } from './layout'
-import type { AppLink, TabId, WidgetId } from '../types/itab'
+import type { AppLink, TabId } from '../types/itab'
 import { navItems } from '../data/itab'
 import { createUniqueId } from '../utils/id'
-import type { Layout } from 'grid-layout-plus'
 
 export const useItabStore = defineStore('itab', () => {
   const settingsStore = useSettingsStore()
@@ -21,6 +20,50 @@ export const useItabStore = defineStore('itab', () => {
   const { linksByTab } = storeToRefs(linkStore)
   const { activeTab, isEditingHomepage, widgetsByTab, layouts, removedWidgets } =
     storeToRefs(layoutStore)
+
+  function resetSelectedTabs(tabIds: TabId[], actions: Record<TabId, 'clear' | 'delete'>) {
+    const tabsToDelete = tabIds.filter((id) => actions[id] === 'delete')
+    const tabsToClear = tabIds.filter((id) => actions[id] === 'clear')
+
+    if (tabsToDelete.length > 0) {
+      const remainingItems = sidebarStore.sidebarNavItems.filter(
+        (item) => !tabsToDelete.includes(item.id),
+      )
+      if (remainingItems.length > 0) {
+        sidebarStore.sidebarNavItems = remainingItems
+        const nextActiveTab = remainingItems[0]?.id ?? 'office'
+        if (tabsToDelete.includes(activeTab.value)) {
+          activeTab.value = nextActiveTab
+        }
+      } else {
+        const keepId = sidebarStore.sidebarNavItems[0]?.id ?? 'office'
+        sidebarStore.sidebarNavItems = sidebarStore.sidebarNavItems.filter(
+          (item) => item.id === keepId,
+        )
+        if (tabsToDelete.includes(activeTab.value)) {
+          activeTab.value = keepId
+        }
+        tabsToClear.push(keepId)
+      }
+    }
+
+    const allResetTabs = Array.from(new Set([...tabsToClear, ...tabsToDelete]))
+    allResetTabs.forEach((tabId) => {
+      linkStore.linksByTab[tabId] = [
+        { id: 'add', label: '添加图标', symbol: 'add', className: 'icon-add', isAdd: true },
+      ]
+      widgetsByTab.value[tabId] = []
+    })
+
+    allResetTabs.forEach((tabId) => {
+      if (tabId.startsWith('custom:') && !sidebarNavItems.value.some((n) => n.id === tabId)) {
+        delete linksByTab.value[tabId]
+        layoutStore.forgetTab(tabId)
+        return
+      }
+      layoutStore.repackLayout(tabId)
+    })
+  }
 
   return {
     // 原始响应式 Refs 导出
@@ -91,6 +134,7 @@ export const useItabStore = defineStore('itab', () => {
     setItemSize: layoutStore.setItemSize,
     updateLayout: layoutStore.updateLayout,
     removeItem(tabId: TabId, itemId: string) {
+      if (itemId === 'app:add') return
       if (itemId.startsWith('app:')) {
         const appId = itemId.replace('app:', '')
         linkStore.removeLinkFromTab(tabId, appId)
@@ -122,54 +166,12 @@ export const useItabStore = defineStore('itab', () => {
       layoutStore.resetAllLayoutsAndWidgets(defaultTabs)
     },
     clearAllChannelsAndLayouts() {
-      sidebarStore.sidebarNavItems = []
-      activeTab.value = '' as TabId
-      linkStore.linksByTab = {} as Record<TabId, AppLink[]>
-      widgetsByTab.value = {} as Record<TabId, WidgetId[]>
-      layouts.value = {} as Record<TabId, Layout>
+      const ids = sidebarNavItems.value.map((item) => item.id)
+      resetSelectedTabs(
+        ids,
+        Object.fromEntries(ids.map((id) => [id, 'delete'])) as Record<TabId, 'delete'>,
+      )
     },
-    resetSelectedTabs(tabIds: TabId[], actions: Record<TabId, 'clear' | 'delete'>) {
-      const tabsToDelete = tabIds.filter((id) => actions[id] === 'delete')
-      const tabsToClear = tabIds.filter((id) => actions[id] === 'clear')
-
-      if (tabsToDelete.length > 0) {
-        const remainingItems = sidebarStore.sidebarNavItems.filter(
-          (item) => !tabsToDelete.includes(item.id),
-        )
-        if (remainingItems.length > 0) {
-          sidebarStore.sidebarNavItems = remainingItems
-          const nextActiveTab = remainingItems[0]?.id ?? 'office'
-          if (tabsToDelete.includes(activeTab.value)) {
-            activeTab.value = nextActiveTab
-          }
-        } else {
-          const keepId = sidebarStore.sidebarNavItems[0]?.id ?? 'office'
-          sidebarStore.sidebarNavItems = sidebarStore.sidebarNavItems.filter(
-            (item) => item.id === keepId,
-          )
-          if (tabsToDelete.includes(activeTab.value)) {
-            activeTab.value = keepId
-          }
-          tabsToClear.push(keepId)
-        }
-      }
-
-      const allResetTabs = Array.from(new Set([...tabsToClear, ...tabsToDelete]))
-      allResetTabs.forEach((tabId) => {
-        linkStore.linksByTab[tabId] = [
-          { id: 'add', label: '添加图标', symbol: 'add', className: 'icon-add', isAdd: true },
-        ]
-        widgetsByTab.value[tabId] = []
-      })
-
-      allResetTabs.forEach((tabId) => {
-        if (tabId.startsWith('custom:') && !sidebarNavItems.value.some((n) => n.id === tabId)) {
-          delete linksByTab.value[tabId]
-          layoutStore.forgetTab(tabId)
-          return
-        }
-        layoutStore.repackLayout(tabId)
-      })
-    },
+    resetSelectedTabs,
   }
 })

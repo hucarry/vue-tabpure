@@ -176,6 +176,7 @@ export function useCustomIconForm() {
     const payload: LinkPayload = {
       label: customName.value,
       url: normalizedHref,
+      symbol: undefined,
     }
 
     if (iconType.value === 'text') {

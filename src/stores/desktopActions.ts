@@ -16,18 +16,20 @@ export function desktopActions(
       (item) => !item.isAdd && item.id !== 'add' && selected.has(item.id),
     )
   }
-  function replace(tab: TabId, removed: AppLink[], inserted: AppLink[] = []) {
+  function replace(tab: TabId, removed: AppLink[], inserted: AppLink[] = [], source?: TabId) {
     const items = (links.linksByTab[tab] ?? []).filter((item) => !removed.includes(item))
     const addIndex = items.findIndex((item) => item.isAdd)
     const occupied = new Set(items.map((item) => item.id))
+    const moved = new Map<string, string>()
     const incoming = inserted.map((item) => {
       const id = occupied.has(item.id) ? createUniqueId('custom') : item.id
+      if (source) moved.set('app:' + id, 'app:' + item.id)
       occupied.add(id)
       return { ...item, id }
     })
     items.splice(addIndex < 0 ? items.length : addIndex, 0, ...incoming)
     links.linksByTab[tab] = items
-    layout.repackLayout(tab)
+    layout.repackLayout(tab, source ? { source, moved } : undefined)
   }
   function folder(tab: TabId, id: string) {
     return links.linksByTab[tab]?.find((item) => item.id === id && item.children)
@@ -44,7 +46,7 @@ export function desktopActions(
       const chosen = selection(tab, ids)
       if (!chosen.length) return
       if (!links.linksByTab[target]) links.initializeCustomTab(target)
-      replace(target, [], chosen)
+      replace(target, [], chosen, tab)
       replace(tab, chosen)
     },
     deleteLinks(tab: TabId, ids: string[]) {

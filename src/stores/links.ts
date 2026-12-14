@@ -32,18 +32,8 @@ export const useLinkStore = defineStore('itab-links', () => {
   ) {
     if (linksByTab.value[tabId]) {
       linksByTab.value[tabId] = linksByTab.value[tabId].map((l) => {
-        if (l.id === linkId) {
-          return {
-            ...l,
-            className: 'icon-image',
-            label: updatedFields.label,
-            url: updatedFields.url,
-            iconText: updatedFields.iconText,
-            symbol: updatedFields.symbol,
-            image: updatedFields.image,
-            imageBgColor: updatedFields.imageBgColor,
-            imageFit: updatedFields.imageFit,
-          }
+        if (l.id === linkId && !l.isAdd && !l.children) {
+          return { ...l, ...updatedFields, id: l.id, className: 'icon-image' }
         }
         return l
       })

@@ -38,7 +38,14 @@ export const useLayoutStore = defineStore('itab-layout', () => {
   watch(activeTab, (id) => setJsonStorage(activeTabKey, id))
   watch(
     () => sidebar.sidebarNavItems.map((n) => n.id),
-    (ids) => {
+    (ids, previous) => {
+      // Sidebar and layout storage events may arrive in either order.
+      for (const id of previous) {
+        if (id.startsWith('custom:') && !ids.includes(id)) {
+          delete layouts.value[id]
+          delete responsiveLayouts.value[id]
+        }
+      }
       if (ids[0] && !ids.includes(activeTab.value)) activeTab.value = ids[0]
     },
   )
@@ -175,7 +182,15 @@ export const useLayoutStore = defineStore('itab-layout', () => {
     (value, external) => {
       if (external)
         for (const id of Object.keys(value) as TabId[]) {
-          const items = value[id]![currentCols.value]
+          const cached = value[id]![currentCols.value]
+          const items = cached.length
+            ? cached
+            : generateLayout(
+                linksByTab.value[id] ?? [],
+                currentCols.value,
+                getWidgetLayouts(id),
+                value[id]![12],
+              )
           if (JSON.stringify(layouts.value[id]) !== JSON.stringify(items))
             layouts.value[id] = cloneLayout(items)
         }
@@ -237,7 +252,10 @@ export const useLayoutStore = defineStore('itab-layout', () => {
   }
 
   // Membership is shared across breakpoints. Coordinates belong to each breakpoint.
-  function repackLayout(tabId: TabId, resize?: { ids: Set<string>; size: LayoutSize }) {
+  function repackLayout(
+    tabId: TabId,
+    resize?: { ids: Set<string>; size: LayoutSize } | { source: TabId; moved: Map<string, string> },
+  ) {
     const caches = (responsiveLayouts.value[tabId] ??= createEmptyResponsiveLayout())
     const widgets = getWidgetLayouts(tabId)
     const links = linksByTab.value[tabId] ?? []
@@ -247,9 +265,18 @@ export const useLayoutStore = defineStore('itab-layout', () => {
       const previous = cols === current ? (layouts.value[tabId] ?? []) : caches[cols]
       let next = generateLayout(links, cols, widgets, previous)
       if (resize) {
-        const resized = next.map((item) =>
-          resize.ids.has(String(item.i)) ? { ...item, ...layoutSizeMap[resize.size] } : item,
-        )
+        const resized = next.map((item) => {
+          const id = String(item.i)
+          if ('ids' in resize)
+            return resize.ids.has(id) ? { ...item, ...layoutSizeMap[resize.size] } : item
+          const sourceId = resize.moved.get(id)
+          if (!sourceId) return item
+          const source = responsiveLayouts.value[resize.source]
+          const original =
+            source?.[cols].find((tile) => tile.i === sourceId) ??
+            source?.[12].find((tile) => tile.i === sourceId)
+          return original ? { ...item, w: original.w, h: original.h } : item
+        })
         next = generateLayout(links, cols, widgets, resized)
       }
       caches[cols] = next
