@@ -82,6 +82,8 @@ npm run verify:release
 
 `verify:release` 先执行 `verify`，再运行 `npm run test:extension`。浏览器测试加载 `dist/`，使用独立临时配置并拦截外部 HTTP 请求。它通过界面创建文件夹，检查宽窄两个页面间的同步与扩展存储副本，重启浏览器后打开并解散文件夹。
 
+默认运行 Chromium。可设置 `TABPURE_BROWSER=msedge` 测试 Edge，或单独设置 `TABPURE_BROWSER_PATH` 指向 Chrome for Testing 的可执行文件。每次换浏览器后执行 `npm run test:extension`。
+
 脚本报告同一页面连续 5 次刷新时，从导航开始到检测到首个网格项的耗时和中位数。可在同一设备上比较不同提交。这个指标不包含浏览器冷启动和全部组件加载时间。
 
 ## 版本管理
@@ -416,7 +418,10 @@ deploy:
 
 - [ ] 更新版本号（`package.json`）
 - [ ] 更新 CHANGELOG.md
-- [ ] 运行 `npm run verify` 全部通过
+- [ ] 运行 `npm run verify:release` 全部通过
+- [ ] 用旧版导出的普通和加密备份校验链接、图标、待办和备忘录
+- [ ] 复测 Edge 与 Chrome for Testing 的新标签页、跨页同步和重启恢复
+- [ ] 解压发布包，确认根目录含 `manifest.json`，文件与 `dist/` 一致
 - [ ] 测试生产构建在浏览器中运行正常
 - [ ] 检查 `dist/manifest.json` 版本号正确
 - [ ] 审查代码改动，确保没有敏感信息

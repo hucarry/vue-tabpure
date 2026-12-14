@@ -16,7 +16,8 @@ async function openTab(context) {
 }
 async function exercise(restart) {
   const context = await chromium.launchPersistentContext(profile, {
-    channel: 'chromium',
+    channel: process.env.TABPURE_BROWSER || 'chromium',
+    executablePath: process.env.TABPURE_BROWSER_PATH,
     headless: true,
     viewport: { width: 1920, height: 1080 },
     args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`],
@@ -57,8 +58,14 @@ async function exercise(restart) {
     const other = await openTab(context)
     for (const tab of [page, other]) await tab.getByLabel('切换到 程序员 内容区').click()
     await other.setViewportSize({ width: 480, height: 900 })
-    await other.locator('button[aria-label="Google"]').waitFor()
+    // Both home and search have Google. Wait for the incoming grid on each page.
+    for (const tab of [other, page]) {
+      await tab.locator('button[aria-label="Bing"]').waitFor()
+      await tab.locator('.tab-slide-enter-active').waitFor({ state: 'detached' })
+    }
+    await page.bringToFront()
     await page.locator('button[aria-label="Google"]').click({ modifiers: ['Control'] })
+    await page.locator('button[aria-label="Google"][aria-pressed="true"]').waitFor()
     // Icons continuously wobble in selection mode.
     await page.locator('button[aria-label="百度"]').click({ force: true })
     await page.getByRole('button', { name: '新建文件夹', exact: true }).click()
