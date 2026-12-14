@@ -1,63 +1,45 @@
-import { type Component, shallowReactive } from 'vue'
+import { computed, shallowReactive, shallowReadonly } from 'vue'
+import builtins from '@widget-catalog'
 import { layoutSizeMap } from '../constants/itab'
-import type { TabId, WidgetDefinition, WidgetId } from '../types/itab'
+import type { TabId, WidgetId } from '../types/itab'
 import type { WidgetPluginManifest } from './types'
 
-import builtins from '@widget-catalog'
-
-// 2. 导出所有组件的元数据定义列表
-export const widgetDefinitions: WidgetDefinition[] = builtins.map((def) => {
-  return {
-    id: def.id,
-    title: def.title,
-    description: def.description,
-    icon: def.icon,
-    defaultSize: def.defaultSize,
-    defaultTabs: def.defaultTabs,
-    dialogSize: def.dialogSize,
-    status: def.status ?? 'published',
-  }
-})
-
-// 3. 导出所有组件的异步/同步渲染组件映射表
-export const widgetComponentRegistry: Record<WidgetId, Component> = Object.fromEntries(
-  builtins.map((mod) => [mod.id, mod.component]),
+const registry = shallowReactive<Partial<Record<WidgetId, WidgetPluginManifest>>>({})
+const builtinIds = new Set<string>()
+export const widgetDefinitionsById = shallowReadonly(registry)
+export const widgetDefinitions = computed(() =>
+  Object.values(registry).filter((w): w is WidgetPluginManifest => !!w),
 )
 
-export const widgetDefinitionsById = Object.fromEntries(
-  widgetDefinitions.map((widget) => [widget.id, widget]),
-) as Record<WidgetId, WidgetDefinition>
+function put(plugin: WidgetPluginManifest) {
+  if (!/^component:[^#\s]+$/.test(plugin.id)) throw new Error(`Invalid widget id: ${plugin.id}`)
+  if (builtinIds.has(plugin.id)) throw new Error(`Reserved widget id: ${plugin.id}`)
+  registry[plugin.id] = Object.freeze({ ...plugin, status: plugin.status ?? 'published' })
+}
+for (const widget of builtins) {
+  put(widget)
+  builtinIds.add(widget.id)
+}
 
-// 4. 运行时插件系统 (Runtime Plugin Registry for external or dynamic extensions)
-const dynamicPlugins = shallowReactive<Map<string, WidgetPluginManifest>>(new Map())
-
+// Re-registering a dynamic ID replaces the entire manifest in one reactive update.
 export function registerWidgetPlugin(plugin: WidgetPluginManifest) {
-  dynamicPlugins.set(plugin.id, plugin)
-  widgetComponentRegistry[plugin.id as WidgetId] = plugin.component
-  widgetDefinitionsById[plugin.id as WidgetId] = {
-    id: plugin.id as WidgetId,
-    title: plugin.title,
-    description: plugin.description,
-    icon: plugin.icon,
-    defaultSize: plugin.defaultSize,
-    defaultTabs: plugin.defaultTabs,
-    dialogSize: plugin.dialogSize,
-    status: plugin.status ?? 'published',
-  }
-  if (!widgetDefinitions.some((w) => w.id === plugin.id)) {
-    widgetDefinitions.push(widgetDefinitionsById[plugin.id as WidgetId]!)
-  }
+  put(plugin)
+}
+export function getWidgetPlugin(id: string) {
+  return !isWidgetInstanceId(id) || builtinIds.has(id) ? undefined : registry[id]
+}
+export function getAllWidgetPlugins() {
+  return widgetDefinitions.value.filter((w) => !builtinIds.has(w.id))
+}
+export function getPublishedWidget(id: string) {
+  if (!isWidgetInstanceId(id)) return undefined
+  const widget = registry[getWidgetDefinitionId(id)]
+  return widget?.status === 'published' ? widget : undefined
+}
+export function isWidgetInstanceId(id: unknown): id is WidgetId {
+  return typeof id === 'string' && /^component:[^#\s]+(?:#[^#\s]+)?$/.test(id)
 }
 
-export function getWidgetPlugin(id: string): WidgetPluginManifest | undefined {
-  return dynamicPlugins.get(id)
-}
-
-export function getAllWidgetPlugins(): WidgetPluginManifest[] {
-  return Array.from(dynamicPlugins.values())
-}
-
-// Generate precise union type for all registered widget IDs
 export type RegisteredWidgetId = WidgetId
 
 export function getWidgetDefinitionId(widgetInstanceId: string) {
@@ -76,8 +58,8 @@ export function getDefaultWidgetsByTab() {
     school: [],
   } as Record<TabId, WidgetId[]>
 
-  widgetDefinitions.forEach((widget) => {
-    if (widget.status === 'unreleased') return
+  widgetDefinitions.value.forEach((widget) => {
+    if (widget.status !== 'published') return
     widget.defaultTabs?.forEach((tabId) => {
       widgetsByTab[tabId] ??= []
       widgetsByTab[tabId].push(widget.id)
@@ -88,9 +70,10 @@ export function getDefaultWidgetsByTab() {
 }
 
 export function getWidgetLayoutDefinition(widgetId: WidgetId) {
-  const widget = widgetDefinitionsById[getWidgetDefinitionId(widgetId)]
+  const widget = getPublishedWidget(widgetId)
   if (!widget) {
-    return null
+    if (!isWidgetInstanceId(widgetId)) return null
+    return { id: getWidgetDefinitionId(widgetId), instanceId: widgetId, ...layoutSizeMap['2x2'] }
   }
 
   return {

@@ -13,3 +13,19 @@ it('matches the release list to every explicitly published widget exactly once',
   )
   expect(catalog.every((w) => w.status === 'published' || w.status === 'unreleased')).toBe(true)
 })
+
+it('keeps unavailable instances through desktop edits and prevents adding them again', async () => {
+  const { createPinia } = await import('pinia')
+  const { useItabStore } = await import('../stores/itab')
+  const { widgetsStorageKey } = await import('../utils/widgetStorage')
+  localStorage.clear()
+  localStorage.setItem(widgetsStorageKey, JSON.stringify({ office: ['component:future#42'] }))
+  const store = useItabStore(createPinia())
+  store.addWidgetToTab('office', 'component:weather')
+  store.addWidgetToTab('office', 'component:future')
+  store.addWidgetToTab('office', 'component:todo')
+  expect(useItabStore(createPinia()).widgetsByTab.office).toEqual([
+    'component:future#42',
+    expect.stringMatching(/^component:todo#/),
+  ])
+})

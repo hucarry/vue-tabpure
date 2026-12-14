@@ -5,7 +5,7 @@ import {
   getWidgetDefinitionId,
   widgetDefinitions,
   widgetDefinitionsById,
-  widgetComponentRegistry,
+  getPublishedWidget,
 } from '../../../widgets/registry'
 import { useItabStore } from '../../../stores/itab'
 import WidgetPreviewCard from '../WidgetPreviewCard.vue'
@@ -21,7 +21,7 @@ const emit = defineEmits<{
 const store = useItabStore()
 const selectedWidgetCategory = ref('已发布')
 const widgetCategories = computed(() =>
-  widgetDefinitions.some((w) => w.status === 'unreleased')
+  widgetDefinitions.value.some((w) => w.status === 'unreleased')
     ? ['已发布', '效率', '全部', '开发中']
     : ['已发布', '效率'],
 )
@@ -91,7 +91,7 @@ onUnmounted(() => {
 
 const filteredWidgets = computed(() => {
   const query = props.searchQuery.trim().toLowerCase()
-  return widgetDefinitions
+  return widgetDefinitions.value
     .filter((w) => {
       if (selectedWidgetCategory.value === '已发布' && w.status !== 'published') return false
       if (selectedWidgetCategory.value === '开发中' && w.status !== 'unreleased') return false
@@ -142,7 +142,7 @@ function getWidgetStyle(size: LayoutSize) {
 }
 
 function handleAdd(widgetId: WidgetId) {
-  if (widgetDefinitionsById[widgetId]?.status === 'unreleased') return
+  if (!getPublishedWidget(widgetId)) return
   emit('add-widget', widgetId)
 }
 </script>
@@ -190,9 +190,7 @@ function handleAdd(widgetId: WidgetId) {
           :widget-id="widget.id"
           :title="widget.title"
           :description="widget.description"
-          :widget-component="
-            widget.status === 'published' ? widgetComponentRegistry[widget.id] : null
-          "
+          :widget-component="widget.status === 'published' ? widget.component : null"
           :sizes="sizes"
           :status="widget.status"
           :get-widget-style="getWidgetStyle"

@@ -54,7 +54,7 @@
 
 ## 🧩 内置小组件
 
-源码注册了 **23** 个独立懒加载小组件；目前仅 **万年历（calendar）、下班倒计时（offwork）、壁纸库（wallpaper）、待办事项（todo）、备忘录（notes）、倒计时与纪念日（cutdown）、番茄时钟（pomodoro）** 标记为 `published`。其余 **16** 个为 `unreleased`，添加面板禁用添加，部分在线能力仍使用演示数据。下表为源码目录清单，不代表全部功能均已发布。
+源码注册了 **23** 个独立懒加载小组件；目前仅 **万年历（calendar）、下班倒计时（offwork）、壁纸库（wallpaper）、待办事项（todo）、备忘录（notes）、倒计时与纪念日（cutdown）、番茄时钟（pomodoro）** 标记为 `published`。其余 **16** 个为 `unreleased`，仅在开发环境的添加面板展示。正式构建使用 `src/widgets/released.ts`，已保存的未知组件保留实例 ID 并显示占位提示。下表为源码目录清单，不代表全部功能均已发布。
 
 | 类别 | 小组件 | 说明 |
 | :--- | :--- | :--- |

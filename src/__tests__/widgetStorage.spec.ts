@@ -46,16 +46,16 @@ describe('widgetStorage', () => {
     expect(loadWidgetsByTab().office).toEqual([])
   })
 
-  it('filters unknown widget ids from saved storage', () => {
+  it('keeps unknown widget ids for later versions and excludes malformed ids', () => {
     localStorage.setItem(
       widgetsStorageKey,
       JSON.stringify({
-        office: ['component:notes', 'component:not-real'],
+        office: ['component:notes', 'component:not-real', 'bad', 'component:todo#1#2'],
       }),
     )
 
     expect(loadWidgetsByTab().office).toContain('component:notes')
-    expect(loadWidgetsByTab().office).not.toContain('component:not-real')
+    expect(loadWidgetsByTab().office).toEqual(['component:notes', 'component:not-real'])
   })
 
   it('falls back to defaults when storage is invalid', () => {

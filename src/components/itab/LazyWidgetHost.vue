@@ -70,6 +70,9 @@ onBeforeUnmount(() => {
       <span class="error-title">组件加载异常</span>
       <button class="retry-btn" type="button" @click="retryRender">重试</button>
     </div>
+    <div v-else-if="!props.widgetComponent" class="widget-error-fallback widget-unavailable" role="status">
+      <span>当前版本暂不支持此组件</span>
+    </div>
     <component
       v-else-if="isMounted && props.widgetComponent"
       :is="props.widgetComponent"
@@ -103,6 +106,11 @@ onBeforeUnmount(() => {
   color: #fca5a5;
   text-align: center;
   box-sizing: border-box;
+}
+
+.widget-unavailable {
+  color: var(--app-text-secondary);
+  font-size: 12px;
 }
 
 .error-icon {

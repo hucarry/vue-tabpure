@@ -9,7 +9,11 @@ import { saveLayoutsByTab } from '../utils/layoutStorage'
 import { loadWidgetsByTab, widgetsStorageKey } from '../utils/widgetStorage'
 import { getJsonStorage, setJsonStorage } from '../utils/storageAdapter'
 import { createUniqueId } from '../utils/id'
-import { getWidgetLayoutDefinition } from '../widgets/registry'
+import {
+  getWidgetLayoutDefinition,
+  getPublishedWidget,
+  isWidgetInstanceId,
+} from '../widgets/registry'
 import { useSidebarStore } from './sidebar'
 import { useLinkStore } from './links'
 
@@ -276,6 +280,12 @@ export const useLayoutStore = defineStore('itab-layout', () => {
   }
 
   function addWidgetToTab(tabId: TabId, widgetId: WidgetId) {
+    if (!isWidgetInstanceId(widgetId) || !getPublishedWidget(widgetId)) return
+    if (
+      widgetId.includes('#') &&
+      (!removedWidgets.value.includes(widgetId) || activeOrganizers().includes(widgetId))
+    )
+      return
     const instanceId: WidgetId =
       removedWidgets.value.includes(widgetId) && !activeOrganizers().includes(widgetId)
         ? widgetId

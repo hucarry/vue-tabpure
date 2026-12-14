@@ -1,9 +1,5 @@
 import type { TabId, WidgetId } from '../types/itab'
-import {
-  getDefaultWidgetsByTab,
-  getWidgetDefinitionId,
-  widgetDefinitionsById,
-} from '../widgets/registry'
+import { getDefaultWidgetsByTab, isWidgetInstanceId } from '../widgets/registry'
 import { getJsonStorage, setJsonStorage } from './storageAdapter'
 
 export const widgetsStorageKey = 'itab-widgets-by-tab'
@@ -12,13 +8,6 @@ export function cloneWidgetsByTab(widgetsByTab: Record<TabId, WidgetId[]>) {
   return Object.fromEntries(
     Object.entries(widgetsByTab).map(([tabId, widgets]) => [tabId, [...widgets]]),
   ) as Record<TabId, WidgetId[]>
-}
-
-function isKnownWidgetId(widgetId: string): widgetId is WidgetId {
-  return (
-    widgetId.startsWith('component:') &&
-    Boolean(widgetDefinitionsById[getWidgetDefinitionId(widgetId)])
-  )
 }
 
 function sanitizeSavedWidgets(value: unknown) {
@@ -30,10 +19,7 @@ function sanitizeSavedWidgets(value: unknown) {
     Object.entries(value as Partial<Record<TabId, unknown>>).map(([tabId, widgets]) => [
       tabId,
       Array.isArray(widgets)
-        ? widgets.filter(
-            (widgetId): widgetId is WidgetId =>
-              typeof widgetId === 'string' && isKnownWidgetId(widgetId),
-          )
+        ? widgets.filter((widgetId): widgetId is WidgetId => isWidgetInstanceId(widgetId))
         : [],
     ]),
   ) as Partial<Record<TabId, WidgetId[]>>

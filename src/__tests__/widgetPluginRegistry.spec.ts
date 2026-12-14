@@ -5,7 +5,9 @@ import {
   getWidgetPlugin,
   getAllWidgetPlugins,
   widgetDefinitionsById,
-  widgetComponentRegistry,
+  widgetDefinitions,
+  getPublishedWidget,
+  getWidgetLayoutDefinition,
 } from '../widgets/registry'
 import type { WidgetPluginManifest } from '../widgets/types'
 import type { WidgetId } from '../types/itab'
@@ -33,6 +35,12 @@ describe('Widget Plugin Registry Tests', () => {
     registerWidgetPlugin(samplePlugin)
 
     const retrieved = getWidgetPlugin('component:custom-sample-plugin')
+    expect(() => registerWidgetPlugin({ ...samplePlugin, id: 'component:calendar' })).toThrow(
+      'Reserved',
+    )
+    expect(() => registerWidgetPlugin({ ...samplePlugin, id: 'component:sample#1' })).toThrow(
+      'Invalid',
+    )
     expect(retrieved).toBeDefined()
     expect(retrieved?.title).toBe('自定义插件')
 
@@ -42,8 +50,23 @@ describe('Widget Plugin Registry Tests', () => {
     expect(widgetDefinitionsById['component:custom-sample-plugin' as WidgetId]?.title).toBe(
       '自定义插件',
     )
-    expect(widgetComponentRegistry['component:custom-sample-plugin' as WidgetId]).toBe(
-      dummyComponent,
-    )
+    expect(getPublishedWidget(samplePlugin.id)?.component).toBe(dummyComponent)
+    const replacement = defineComponent({ render: () => h('div', 'Updated') })
+    registerWidgetPlugin({
+      ...samplePlugin,
+      title: '更新',
+      component: replacement,
+      defaultSize: '1x1',
+    })
+    const matches = widgetDefinitions.value.filter((w) => w.id === samplePlugin.id)
+    expect(matches).toHaveLength(1)
+    expect(matches[0]).toBe(getWidgetPlugin(samplePlugin.id))
+    expect(matches[0]?.title).toBe('更新')
+    expect(getPublishedWidget(`${samplePlugin.id}#xyz`)?.component).toBe(replacement)
+    expect(getWidgetLayoutDefinition(`${samplePlugin.id}#xyz`)).toMatchObject({ w: 1, h: 1 })
+    expect(getPublishedWidget('component:weather')).toBeUndefined()
+    expect(getWidgetLayoutDefinition('component:future#42')).toMatchObject({
+      instanceId: 'component:future#42',
+    })
   })
 })
