@@ -1,4 +1,4 @@
-import type { Component } from 'vue'
+import { computed, type Component } from 'vue'
 import type { Layout } from 'grid-layout-plus'
 import AppIconTile from '../components/itab/AppIconTile.vue'
 import { layoutSizeMap } from '../constants/itab'
@@ -16,14 +16,16 @@ const fallbackLinkCache = new Map<string, AppLink>()
 
 export function useGridItems(store: GridItemsStore) {
   const preferences = useWidgetPreferencesStore()
+  const activeLinks = computed(
+    () => new Map((store.linksByTab?.[store.activeTab] ?? []).map((link) => [link.id, link])),
+  )
   function getAppLink(itemId: string): AppLink | null {
     if (!itemId.startsWith('app:')) {
       return null
     }
 
     const id = itemId.replace('app:', '')
-    const activeLinks = store.linksByTab?.[store.activeTab]
-    const found = activeLinks?.find((link) => link.id === id)
+    const found = activeLinks.value.get(id)
     if (found) {
       return found
     }

@@ -172,7 +172,7 @@ function selectSearchEngine(engineId: string) {
       v-if="itabStore.settings.showTime"
       class="clock-title"
       :style="{
-        fontSize: `${itabStore.settings.timeSize}px`,
+        fontSize: `min(${itabStore.settings.timeSize}px, ${displayClock.length > 8 ? 13 : displayClock.length > 5 ? 18 : 29}cqw, 13dvh)`,
         fontFamily:
           itabStore.settings.timeFont === 'system-ui' ? 'system-ui' : itabStore.settings.timeFont,
         color: clockColor,
@@ -257,6 +257,7 @@ function selectSearchEngine(engineId: string) {
 
 <style scoped>
 .clock-search {
+  container-type: inline-size;
   position: relative;
   z-index: 40;
   display: flex;
@@ -452,7 +453,7 @@ function selectSearchEngine(engineId: string) {
 
 @media (max-width: 720px) {
   .clock-search {
-    margin-bottom: 44px;
+    margin-bottom: 0;
   }
 
   .clock-title {
@@ -460,7 +461,7 @@ function selectSearchEngine(engineId: string) {
   }
 
   .date-label {
-    margin-bottom: 34px;
+    margin-bottom: 12px;
     font-size: 16px;
   }
 }

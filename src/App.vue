@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import DesktopManager from './components/itab/DesktopManager.vue'
+import { rememberWelcome } from './utils/welcome'
 import StorageWarning from './components/itab/StorageWarning.vue'
-import DesktopQuickSearch from './components/itab/DesktopQuickSearch.vue'
+
 import { isOrganizer } from './widgets/registry'
 import ClockSearch from './components/itab/ClockSearch.vue'
 import SidebarRail from './components/itab/SidebarRail.vue'
@@ -28,6 +28,21 @@ import type { Layout } from 'grid-layout-plus'
 import type { TabId, WidgetId } from './types/itab'
 import { computed, defineAsyncComponent, shallowRef, watch } from 'vue'
 
+const props = defineProps<{ firstVisit?: boolean }>()
+const showWelcome = shallowRef(props.firstVisit ?? false)
+const WelcomeGuide = defineAsyncComponent(() => import('./components/itab/WelcomeGuide.vue'))
+const DesktopManager = defineAsyncComponent(() => import('./components/itab/DesktopManager.vue'))
+const DesktopQuickSearch = defineAsyncComponent(
+  () => import('./components/itab/DesktopQuickSearch.vue'),
+)
+function finishWelcome() {
+  rememberWelcome()
+  showWelcome.value = false
+}
+function replayWelcome() {
+  isSettingsModalOpen.value = false
+  showWelcome.value = true
+}
 const AddIconModal = defineAsyncComponent(() => import('./components/itab/AddIconModal.vue'))
 const SettingsModal = defineAsyncComponent(() => import('./components/itab/SettingsModal.vue'))
 
@@ -212,12 +227,15 @@ const pageStyle = computed(() => {
 })
 
 const effectiveGridSpacing = computed(() =>
-  itabStore.settings.syncSpacing ? itabStore.settings.iconSpacing : officeGridGap.value,
+  itabStore.settings.syncSpacing
+    ? Math.min(itabStore.settings.iconSpacing, officeGridGap.value)
+    : officeGridGap.value,
 )
 </script>
 
 <template>
   <div class="itab-page grid h-dvh w-screen overflow-hidden relative z-10" :style="pageStyle">
+    <a class="skip-desktop" href="#desktop-main">跳到桌面</a>
     <StorageWarning />
     <WallpaperLayer
       :wallpaper-background-style="wallpaperBackgroundStyle"
@@ -248,6 +266,9 @@ const effectiveGridSpacing = computed(() =>
     />
 
     <main
+      id="desktop-main"
+      tabindex="-1"
+      aria-label="桌面"
       class="main-canvas relative grid min-h-0 overflow-hidden"
       @contextmenu="handleDesktopContextMenu"
     >
@@ -269,6 +290,7 @@ const effectiveGridSpacing = computed(() =>
         :col-num="colNum"
         :row-height="officeGridRowHeight"
         :spacing="effectiveGridSpacing"
+        :row-gap="Math.max(effectiveGridSpacing, itabStore.settings.iconTextSize + 12)"
         :icon-size="itabStore.settings.iconSize"
         :icon-name-color="itabStore.settings.iconNameColor"
         :icon-text-size="itabStore.settings.iconTextSize"
@@ -329,15 +351,22 @@ const effectiveGridSpacing = computed(() =>
       @add-component="handleAddComponent"
     />
 
+    <WelcomeGuide v-if="showWelcome" @done="finishWelcome" />
     <DesktopManager
+      v-if="isDesktopManagerOpen"
       :open="isDesktopManagerOpen"
       @close="isDesktopManagerOpen = false"
       @edit="startEditing"
     />
 
-    <DesktopQuickSearch :open="isQuickSearchOpen" @close="isQuickSearchOpen = false" />
+    <DesktopQuickSearch
+      v-if="isQuickSearchOpen"
+      :open="isQuickSearchOpen"
+      @close="isQuickSearchOpen = false"
+    />
 
     <SettingsModal
+      @welcome="replayWelcome"
       v-if="hasLoadedSettingsModal"
       :is-open="isSettingsModalOpen"
       @close="isSettingsModalOpen = false"
@@ -346,6 +375,20 @@ const effectiveGridSpacing = computed(() =>
 </template>
 
 <style scoped>
+.skip-desktop {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 200000;
+  padding: 10px 18px;
+  background: var(--app-surface-strong);
+  color: var(--app-text-primary);
+  border-radius: 12px;
+  transform: translateY(-160%);
+}
+.skip-desktop:focus {
+  transform: none;
+}
 .itab-page {
   font-family:
     system-ui,
@@ -359,6 +402,7 @@ const effectiveGridSpacing = computed(() =>
 .main-canvas {
   position: relative;
   z-index: 3;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows:
     4dvh
     28dvh
@@ -382,6 +426,9 @@ const effectiveGridSpacing = computed(() =>
   margin: 0;
   max-width: 760px;
   border-radius: 999px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   padding: 4px 24px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(255, 255, 255, 0.04);

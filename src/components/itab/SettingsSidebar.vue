@@ -27,6 +27,7 @@ const sidebarItems: { tab: SettingsTab; icon: string; label: string }[] = [
   <aside class="modal-sidebar">
     <button
       class="user-profile-header"
+      aria-label="本地用户"
       :class="{ active: props.activeTab === 'user' }"
       type="button"
       @click="emit('select', 'user')"
@@ -43,12 +44,15 @@ const sidebarItems: { tab: SettingsTab; icon: string; label: string }[] = [
       <button
         v-for="item in sidebarItems"
         :key="item.tab"
+        :aria-label="item.label"
+        :title="item.label"
+        :aria-current="props.activeTab === item.tab ? 'page' : undefined"
         class="sidebar-item"
         :class="{ active: props.activeTab === item.tab }"
         type="button"
         @click="emit('select', item.tab)"
       >
-        <span class="material-symbols-outlined">{{ item.icon }}</span>
+        <span aria-hidden="true" class="material-symbols-outlined">{{ item.icon }}</span>
         <span>{{ item.label }}</span>
       </button>
     </div>
@@ -177,7 +181,7 @@ const sidebarItems: { tab: SettingsTab; icon: string; label: string }[] = [
 
 @media (max-width: 640px) {
   .modal-sidebar {
-    width: 72px;
+    width: 62px;
   }
 
   .user-profile-header,

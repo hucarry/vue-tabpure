@@ -50,7 +50,9 @@ const {
   --widget-w-4: calc(
     min(3, var(--col-num) - 1) * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w)
   );
-  --widget-h-2: calc(1 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
+  --widget-h-2: calc(
+    1 * (var(--icon-base-h) + var(--grid-vertical-gap, var(--grid-row-gap))) + var(--icon-w)
+  );
 
   --tile-w: var(--icon-w);
   --tile-h: var(--icon-w);

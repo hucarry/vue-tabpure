@@ -1,5 +1,11 @@
 <script setup lang="ts">
 import { version } from '../../../package.json'
+import privacy from '../../../docs/PRIVACY.md?raw'
+defineEmits<{ welcome: [] }>()
+const sections = privacy
+  .split('\n## ')
+  .slice(1)
+  .map((text) => text.trim().split('\n'))
 </script>
 
 <template>
@@ -13,30 +19,21 @@ import { version } from '../../../package.json'
         <span class="text-xs text-gray-400">Version {{ version }}</span>
       </div>
       <p class="text-xs text-gray-500 leading-relaxed max-w-[260px]">
-        完全免费、无广告、无内购订阅的轻量级主页扩展，支持自由网格布局、实用小组件、壁纸库与 WebDAV 加密备份。
+        完全免费、无广告、无内购订阅的轻量级主页扩展，支持自由网格布局、实用小组件、壁纸库与 WebDAV
+        加密备份。
       </p>
     </div>
 
-    <div class="settings-card p-5 flex flex-col gap-4">
-      <div class="meta-row">
-        <span class="text-gray-500 font-medium">项目名称</span>
-        <span class="text-gray-700 font-semibold">vue-tabpure</span>
-      </div>
-      <div class="card-inner-divider"></div>
-      <div class="meta-row">
-        <span class="text-gray-500 font-medium">技术栈</span>
-        <span class="text-gray-700 font-semibold">Vue 3 + Vite + Pinia</span>
-      </div>
-      <div class="card-inner-divider"></div>
-      <div class="meta-row">
-        <span class="text-gray-500 font-medium">开源协议</span>
-        <span class="text-gray-700 font-semibold">MIT License</span>
-      </div>
+    <div class="settings-card p-5">
+      <button class="replay" type="button" @click="$emit('welcome')">重新查看使用引导</button>
     </div>
-
-    <div class="settings-card p-5 text-xs text-gray-500 leading-relaxed">
-      项目支持本地配置、组件布局和云备份。仓库与反馈地址尚未配置，发布前请在关于面板中补充真实链接。
-    </div>
+    <details class="settings-card p-5">
+      <summary>隐私说明</summary>
+      <section v-for="[title, ...lines] in sections" :key="title">
+        <h3>{{ title }}</h3>
+        <p>{{ lines.join('\n').trim() }}</p>
+      </section>
+    </details>
   </div>
 </template>
 
@@ -66,15 +63,29 @@ import { version } from '../../../package.json'
   box-shadow: 0 8px 18px rgba(59, 130, 246, 0.22);
 }
 
-.meta-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 12px;
+summary,
+.replay {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
 }
-
-.card-inner-divider {
-  height: 1px;
-  background: rgba(0, 0, 0, 0.05);
+.replay {
+  padding: 10px;
+  width: 100%;
+  background: #e8efff;
+  color: #20469b;
+  border-radius: 10px;
+}
+h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 18px 0 6px;
+}
+section p {
+  white-space: pre-line;
+  color: #41516b;
+  line-height: 1.75;
+  font-size: 13px;
+  overflow-wrap: anywhere;
 }
 </style>

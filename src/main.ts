@@ -1,4 +1,5 @@
 import { exclusive, generation, restoreKey, hasQueuedWrites } from './utils/storageCoordinator'
+import { needsWelcome } from './utils/welcome'
 import { hasUnsavedChanges } from './utils/storageAdapter'
 import { hasWidgetEdits } from './composables/useWidgetStorage'
 import { migrateInlineIcons } from './utils/iconImages'
@@ -29,12 +30,13 @@ async function bootstrap() {
       } else window.location.reload()
     })
   })
-  const app = createApp(App)
+  const app = createApp(App, { firstVisit: needsWelcome() })
 
   app.use(createPinia())
 
   app.mount('#app')
   performance.mark('tabpure:mounted')
+  performance.measure('tabpure:bootstrap', 'tabpure:startup', 'tabpure:mounted')
 }
 
 void bootstrap()

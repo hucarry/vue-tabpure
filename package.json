@@ -1,6 +1,6 @@
 {
   "name": "vue-tabpure",
-  "version": "0.5.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -17,7 +17,8 @@
     "create-widget": "node scripts/create-widget.mjs",
     "check:dist": "node scripts/check-dist.mjs",
     "test:extension": "node scripts/test-extension.mjs",
-    "verify:release": "npm run verify && npm run test:extension"
+    "verify:release": "npm run verify && npm run test:extension",
+    "release": "npm run verify:release && python scripts/package-release.py"
   },
   "dependencies": {
     "@floating-ui/dom": "^1.8.0",

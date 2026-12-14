@@ -463,6 +463,16 @@ onBeforeUnmount(() => {
   gap: 8px;
 }
 
+.nav-list {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.nav-list > button,
+.bottom-actions,
+.avatar-button {
+  flex-shrink: 0;
+}
 .bottom-actions {
   margin-top: auto;
 }

@@ -43,8 +43,136 @@ async function exercise(restart) {
       await page.getByText('解散文件夹并保留网站').click()
       await page.locator('button[aria-label="Google"]').waitFor()
       await folder.waitFor({ state: 'detached' })
+      await page.evaluate(() => localStorage.removeItem('tabpure:welcome:v1'))
+      await page.reload()
+      await page.locator('button[aria-label="Google"]').waitFor()
+      assert.equal(await page.getByRole('dialog', { name: 'TabPure 使用引导' }).count(), 0)
+      // Import an old uncompressed ITBL container without a checksum.
+      const header = Buffer.from(
+        JSON.stringify({ app: 'iTabLink', version: 1, compressed: 'none', encrypted: false }),
+      )
+      const prefix = Buffer.from([73, 84, 66, 76, 1, 0, 0, 0, 0])
+      prefix.writeUInt32BE(header.length, 5)
+      const body = Buffer.from(
+        JSON.stringify({
+          version: 1,
+          localStorage: {
+            'itab-active-tab': '"office"',
+            'itab-links-by-tab': JSON.stringify({
+              office: [
+                {
+                  id: 'legacy',
+                  label: 'Legacy site',
+                  url: 'https://example.org/',
+                  className: 'icon-image',
+                },
+              ],
+            }),
+          },
+        }),
+      )
+      await page.getByRole('button', { name: '设置', exact: true }).click()
+      await page.getByRole('button', { name: '备份与恢复', exact: true }).click()
+      await page
+        .locator('input[accept*=".itablink"]')
+        .setInputFiles({
+          name: 'legacy.itablink',
+          mimeType: 'application/octet-stream',
+          buffer: Buffer.concat([prefix, header, body]),
+        })
+      await page.getByText(/旧版无摘要/).waitFor()
+      page.once('dialog', (dialog) => dialog.accept())
+      await Promise.all([
+        page.waitForEvent('load'),
+        page.getByRole('button', { name: '确认恢复' }).click(),
+      ])
+      await page.getByRole('button', { name: 'Legacy site', exact: true }).waitFor()
+      assert.equal(await page.locator('.welcome').count(), 0)
+      console.log('Upgrade and legacy v1 backup restore checks passed')
       return
     }
+    const guide = page.getByRole('dialog', { name: 'TabPure 使用引导' })
+    await guide.waitFor()
+    await page.setViewportSize({ width: 390, height: 844 })
+
+    await guide.getByRole('button', { name: '浅色' }).click()
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'light')
+    await guide.getByRole('button', { name: '下一步' }).click()
+    await page.keyboard.press('Enter')
+    await guide.getByRole('button', { name: '进入桌面' }).click()
+    await page.reload()
+    await page.locator('.office-grid-item').first().waitFor()
+    assert.equal(await guide.count(), 0)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    for (const [width, height, columns] of [
+      [390, 844, 3],
+      [640, 720, 4],
+      [900, 720, 6],
+      [1200, 800, 8],
+      [1920, 1080, 12],
+    ]) {
+      await page.setViewportSize({ width, height })
+      await page.waitForFunction(
+        (cols) =>
+          document.querySelector('.office-layout')?.style.getPropertyValue('--col-num').trim() ===
+          String(cols),
+        columns,
+      )
+      await page.evaluate(async () => {
+        await new Promise(requestAnimationFrame)
+        await new Promise(requestAnimationFrame)
+        await Promise.allSettled(
+          Array.from(document.querySelectorAll('.office-grid-item')).flatMap((tile) =>
+            tile.getAnimations().map((animation) => animation.finished),
+          ),
+        )
+      })
+      const rect = await page.locator('.tab-stage').boundingBox()
+      const labelClearance = await page.evaluate(() => {
+        const nodes = Array.from(document.querySelectorAll('.office-grid-item'))
+        const boxes = nodes.map((node) => node.getBoundingClientRect())
+        return nodes.every((node, index) => {
+          const label = node
+            .querySelector('.app-label,.widget-shell-label')
+            ?.getBoundingClientRect()
+          if (!label?.width) return true
+          return boxes.every(
+            (box) =>
+              box.top <= boxes[index].top + 1 ||
+              box.right <= label.left ||
+              box.left >= label.right ||
+              box.top >= label.bottom - 1,
+          )
+        })
+      })
+      assert.ok(labelClearance, `Labels overlap at ${width}`)
+
+      assert.ok(
+        rect &&
+          rect.width > 0 &&
+          rect.height > 0 &&
+          rect.x >= 0 &&
+          rect.x + rect.width <= width + 1,
+      )
+      assert.equal(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        true,
+      )
+      if (width === 390) {
+        await page.getByRole('button', { name: '设置', exact: true }).click()
+        const about = page.getByRole('button', { name: '关于', exact: true })
+        await about.click()
+        assert.equal(await about.getAttribute('aria-current'), 'page')
+        await page.getByText('隐私说明', { exact: true }).click()
+        await page.getByRole('heading', { name: '联网功能' }).waitFor()
+        await page.getByRole('button', { name: '重新查看使用引导' }).click()
+        await guide.waitFor()
+        await page.keyboard.press('Escape')
+        await guide.waitFor({ state: 'detached' })
+      }
+    }
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    console.log('Welcome, privacy, keyboard and 3/4/6/8/12-column checks passed')
     const samples = []
     for (let i = 0; i < 5; i++) {
       await page.reload({ waitUntil: 'commit' })
@@ -218,7 +346,8 @@ async function exercise(restart) {
       ),
     )
     await page.keyboard.press('Escape')
-    await folder.click({ force: true })
+    await page.locator('.tools-bar').waitFor({ state: 'detached' })
+    await folder.click()
     await page.getByLabel('搜索文件夹内网站').fill('Google')
     assert.equal(await page.locator('.folder-row').count(), 1)
     await page.getByLabel('搜索文件夹内网站').fill('')

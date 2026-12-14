@@ -10,6 +10,7 @@
 }
 
 :root {
+  --panel-radius: 16px;
   --app-sidebar-width: 56px;
   --app-main-padding-x: 56px;
   --app-main-padding-top: 28px;
@@ -144,7 +145,7 @@ textarea {
   caret-color: var(--theme-accent);
 }
 
-:where(button, a, select, [tabindex]):focus-visible {
+:where(button, a, input, textarea, select, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--app-focus-ring) !important;
   outline-offset: 3px;
 }
@@ -344,6 +345,14 @@ textarea {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
   .widget-list-move,
   .widget-list-enter-active,
   .widget-list-leave-active {

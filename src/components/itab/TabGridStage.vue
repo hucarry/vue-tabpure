@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, shallowRef, watch, type Component } from 'vue'
+import { computed, defineAsyncComponent, shallowRef, watch, type Component } from 'vue'
 import { GridItem, GridLayout, type Layout } from 'grid-layout-plus'
 import type { LayoutSize, TabId } from '../../types/itab'
-import WidgetInstanceSettings from './WidgetInstanceSettings.vue'
+const WidgetInstanceSettings = defineAsyncComponent(() => import('./WidgetInstanceSettings.vue'))
 import { useWidgetPreferencesStore } from '../../stores/widgetPreferences'
 import { widgetDefinitionsById, getWidgetDefinitionId } from '../../widgets/registry'
 import DesktopTools from './DesktopTools.vue'
@@ -23,6 +23,7 @@ const props = defineProps<{
   colNum: number
   rowHeight: number
   spacing: number
+  rowGap: number
   iconSize: number
   iconNameColor: string
   iconTextSize: number
@@ -134,8 +135,9 @@ watch(
         class="office-layout"
         :col-num="colNum"
         :row-height="rowHeight"
-        :margin="[spacing, spacing]"
+        :margin="[spacing, rowGap]"
         :style="{
+          '--grid-vertical-gap': `${rowGap}px`,
           '--grid-row-gap': `${spacing}px`,
           '--col-num': colNum,
           '--icon-unit-size': `${iconSize}px`,
@@ -310,8 +312,12 @@ watch(
   --widget-w-4: calc(
     min(3, var(--col-num) - 1) * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w)
   );
-  --widget-h-2: calc(1 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
-  --widget-h-4: calc(3 * (var(--icon-base-h) + var(--grid-row-gap)) + var(--icon-w));
+  --widget-h-2: calc(
+    1 * (var(--icon-base-h) + var(--grid-vertical-gap, var(--grid-row-gap))) + var(--icon-w)
+  );
+  --widget-h-4: calc(
+    3 * (var(--icon-base-h) + var(--grid-vertical-gap, var(--grid-row-gap))) + var(--icon-w)
+  );
 }
 
 .office-grid-item {

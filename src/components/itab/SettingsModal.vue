@@ -27,6 +27,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   close: []
+  welcome: []
 }>()
 
 const activeSidebarTab = ref<SettingsTab>('openMethod')
@@ -76,9 +77,10 @@ function openClearPanel() {
       <!-- Left overlay close button -->
       <button
         class="overlay-close-btn"
+        tabindex="-1"
+        aria-hidden="true"
         type="button"
         aria-label="关闭设置"
-        data-dialog-initial-focus
         @click="handleClose"
       >
         <span class="material-symbols-outlined">close</span>
@@ -109,6 +111,7 @@ function openClearPanel() {
             <!-- Close Button -->
             <button
               class="modal-close-btn"
+              data-dialog-initial-focus
               type="button"
               aria-label="关闭设置"
               @click="handleClose"
@@ -145,7 +148,7 @@ function openClearPanel() {
               @open-clear-panel="openClearPanel"
             />
 
-            <AboutPanel v-else-if="activeSidebarTab === 'about'" />
+            <AboutPanel @welcome="emit('welcome')" v-else-if="activeSidebarTab === 'about'" />
 
             <div v-else class="fallback-card">
               <span class="material-symbols-outlined text-[48px] opacity-30">construction</span>
@@ -173,7 +176,7 @@ function openClearPanel() {
 /* Overlay close button on the left of the drawer */
 .overlay-close-btn {
   position: absolute;
-  left: calc(100vw - 520px - 64px);
+  left: max(8px, calc(100vw - 580px - 64px));
   top: 24px;
   background: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.18);
@@ -202,8 +205,7 @@ function openClearPanel() {
 
 @media (max-width: 640px) {
   .overlay-close-btn {
-    left: 16px;
-    top: 16px;
+    display: none;
     background: rgba(0, 0, 0, 0.4);
     z-index: 10001;
   }
@@ -211,7 +213,8 @@ function openClearPanel() {
 
 .modal-container {
   position: relative;
-  width: 520px;
+  width: 580px;
+  color-scheme: light;
   max-width: 100%;
   height: 100vh;
   background: rgba(243, 244, 246, 0.96);
@@ -277,7 +280,6 @@ function openClearPanel() {
   transition:
     background-color 150ms ease,
     color 150ms ease;
-  display: none;
 }
 
 @media (max-width: 640px) {
@@ -336,5 +338,23 @@ function openClearPanel() {
 }
 .drawer-leave-to .modal-container {
   transform: translateX(100%);
+}
+@media (max-width: 640px) {
+  .modal-content-area {
+    padding: 12px;
+  }
+  .modal-container {
+    width: 100%;
+    border-radius: 0;
+  }
+}
+.modal-container :deep(.settings-card) {
+  border-radius: var(--panel-radius);
+  border-color: #dde4ed;
+  box-shadow: 0 3px 12px #0f172a06;
+}
+.modal-container :deep(.backup-row-desc),
+.modal-container :deep(.text-gray-400) {
+  color: #526079;
 }
 </style>
