@@ -121,7 +121,10 @@ npm run build
 | `npm run dev` | 启动 Vite 本地开发服务器 |
 | `npm run dev:ext` | 以开发模式监听源码并持续输出到 `dist/` |
 | `npm run build` | 执行类型检查并打包生产版本到 `dist/` |
-| `npm run verify` | 一键执行 `type-check` + `test:unit` + `build-only` |
+| `npm run verify` | 类型检查、单元测试、生产构建与产物检查 |
+| `npm run check:dist` | 检查已有生产构建的清单、入口和资源 |
+| `npm run test:extension` | 用 Chromium 验证 `dist/` 扩展，首次运行前执行 `npx playwright-core install chromium` |
+| `npm run verify:release` | 依次执行 `verify` 和 `test:extension` |
 | `npm run type-check` | 运行 `vue-tsc --build` 类型检查 |
 | `npm run test:unit` | 运行 Vitest 单元测试 |
 | `npm run format` | 使用 Prettier 格式化 `src/` 代码 |

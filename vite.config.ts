@@ -36,30 +36,23 @@ function releaseWidgets(): Plugin {
 function syncManifestVersionPlugin(): Plugin {
   return {
     name: 'sync-manifest-version',
-    closeBundle() {
-      try {
-        const pkgPath = path.resolve(__dirname, 'package.json')
-        const manifestDistPath = path.resolve(__dirname, 'dist', 'manifest.json')
-        if (fs.existsSync(pkgPath) && fs.existsSync(manifestDistPath)) {
-          const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8'))
-          const manifest = JSON.parse(fs.readFileSync(manifestDistPath, 'utf-8'))
-          manifest.version = pkg.version
-          fs.writeFileSync(manifestDistPath, JSON.stringify(manifest, null, 2) + '\n', 'utf-8')
-        }
-      } catch (err) {
-        console.warn('Failed to sync manifest version:', err)
-      }
+    writeBundle(options) {
+      const file = path.resolve(options.dir ?? 'dist', 'manifest.json')
+      const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf8'))
+      const manifest = JSON.parse(fs.readFileSync(file, 'utf8'))
+      manifest.version = pkg.version
+      fs.writeFileSync(file, JSON.stringify(manifest, null, 2) + '\n')
     },
   }
 }
 
 // https://vite.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig(({ mode, command }) => ({
   base: './',
   plugins: [
     mode === 'production' && releaseWidgets(),
     vue(),
-    vueDevTools(),
+    command === 'serve' && mode === 'development' && vueDevTools(),
     removeConsolePlugin(mode === 'production'),
     syncManifestVersionPlugin(),
   ],

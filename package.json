@@ -9,11 +9,14 @@
     "build": "run-p type-check \"build-only {@}\" --",
     "preview": "vite preview",
     "test:unit": "vitest",
-    "verify": "npm run type-check && npm run test:unit -- --run && npm run build-only",
+    "verify": "npm run type-check && npm run test:unit -- --run && npm run build-only && npm run check:dist",
     "build-only": "vite build",
     "type-check": "vue-tsc --build",
     "format": "prettier --write --experimental-cli src/",
-    "create-widget": "node scripts/create-widget.mjs"
+    "create-widget": "node scripts/create-widget.mjs",
+    "check:dist": "node scripts/check-dist.mjs",
+    "test:extension": "node scripts/test-extension.mjs",
+    "verify:release": "npm run verify && npm run test:extension"
   },
   "dependencies": {
     "@floating-ui/dom": "^1.8.0",
@@ -37,6 +40,7 @@
     "fake-indexeddb": "^6.2.9",
     "jsdom": "^29.0.2",
     "npm-run-all2": "^8.0.4",
+    "playwright-core": "1.56.1",
     "postcss": "^8.5.15",
     "prettier": "3.8.3",
     "tailwindcss": "^4.1.18",

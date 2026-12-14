@@ -36,7 +36,7 @@ npm run build
 
 特点：
 - 代码压缩（esbuild）
-- 移除所有 `console.*` 语句
+- 清理应用调试日志，保留 `console.error`
 - Tree-shaking 移除未使用代码
 - 代码分割和 chunk 优化
 - 自动同步版本号到 manifest.json
@@ -51,7 +51,7 @@ dist/
 │   ├── index-{hash}.js        # 主应用代码
 │   ├── vendor-vue-{hash}.js   # Vue + Pinia
 │   ├── vendor-grid-{hash}.js  # grid-layout-plus
-│   ├── vendor-icons-{hash}.js # Material Icons
+├── theme-init.js              # 首屏主题初始化
 ├── index.html
 ├── manifest.json
 └── favicon.ico
@@ -68,9 +68,21 @@ npm run verify
 此命令会：
 1. 执行 TypeScript 类型检查
 2. 运行所有单元测试
-3. 执行生产构建
+3. 执行生产构建并检查已发布组件列表
+4. 用 `npm run check:dist` 检查清单版本、新标签页入口、HTML 引用的资源及源码映射
 
-确保所有步骤通过后再发布。
+### 扩展端到端验证
+
+首次在开发机安装对应的 Chromium，之后可直接运行发布检查。
+
+```bash
+npx playwright-core install chromium
+npm run verify:release
+```
+
+`verify:release` 先执行 `verify`，再运行 `npm run test:extension`。浏览器测试加载 `dist/`，使用独立临时配置并拦截外部 HTTP 请求。它通过界面创建文件夹，检查宽窄两个页面间的同步与扩展存储副本，重启浏览器后打开并解散文件夹。
+
+脚本报告同一页面连续 5 次刷新时，从导航开始到检测到首个网格项的耗时和中位数。可在同一设备上比较不同提交。这个指标不包含浏览器冷启动和全部组件加载时间。
 
 ## 版本管理
 
