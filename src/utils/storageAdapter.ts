@@ -24,6 +24,7 @@ export type StorageFallback<T> = T | (() => T)
 export const appStoragePrefixes = ['itab-', 'itab:', 'pomodoro-'] as const
 
 type ChromeStorageArea = {
+  remove(keys: string[]): Promise<void>
   getKeys?(): Promise<string[]>
   get(keys?: string | string[] | Record<string, unknown> | null): Promise<Record<string, unknown>>
   set(items: Record<string, unknown>): Promise<void>
@@ -39,7 +40,7 @@ function resolveFallback<T>(fallback: StorageFallback<T>): T {
   return typeof fallback === 'function' ? (fallback as () => T)() : fallback
 }
 
-function getChromeStorageLocal() {
+export function getChromeStorageLocal() {
   const chromeApi = (globalThis as { chrome?: ChromeApi }).chrome
   return chromeApi?.storage?.local ?? null
 }
@@ -116,7 +117,10 @@ export function hasMirrorFailures() {
   return mirrorFailures.size > 0
 }
 export function retryMirrors() {
-  for (const key of [...mirrorFailures]) mirrorStoredValue(key)
+  for (const key of [...mirrorFailures]) {
+    if (key === restoreMirrorKey) void reconcileRestoreMirror()
+    else mirrorStoredValue(key)
+  }
 }
 
 // Re-read after the previous write settles, including on retries from a stale tab.
@@ -216,7 +220,46 @@ async function readExtensionChanges(area: ChromeStorageArea) {
   return changed.length ? area.get(changed.flatMap((key) => [key, getSyncMetaKey(key)])) : {}
 }
 
+// Do not hydrate stale values if a previous restore could not update the mirror.
+export const restoreMirrorKey = 'tabpure:restore-mirror-pending'
+export async function reconcileRestoreMirror(): Promise<boolean> {
+  const area = getChromeStorageLocal()
+  const marker = getStorageItem(restoreMirrorKey)
+  if (!marker) return true
+  if (!area) return false
+  try {
+    await Promise.all(inFlight.values())
+    const remote = area.getKeys ? await area.getKeys() : Object.keys(await area.get(null))
+    const local = collectAppStorage()
+    delete local['itab-webdav-config']
+    const stale = remote.filter((key) => {
+      const base = key.startsWith('itab-sync-meta:') ? key.slice('itab-sync-meta:'.length) : key
+      return (
+        isAppStorageKey(base) &&
+        base !== 'itab-webdav-config' &&
+        !Object.prototype.hasOwnProperty.call(local, base)
+      )
+    })
+    if (stale.length) await area.remove(stale)
+    const items: Record<string, unknown> = {}
+    for (const [key, value] of Object.entries(local)) {
+      items[key] = value
+      items[getSyncMetaKey(key)] = { updatedAt: readLocalUpdatedAt(key) ?? Date.now() }
+    }
+    if (Object.keys(items).length) await area.set(items)
+    if (getStorageItem(restoreMirrorKey) === marker) {
+      localStorage.removeItem(restoreMirrorKey)
+      mirrorFailures.clear()
+    }
+    return true
+  } catch {
+    mirrorFailures.add(restoreMirrorKey)
+    return false
+  }
+}
+
 export async function hydrateStorageFromExtension() {
+  if (getStorageItem(restoreMirrorKey)) return reconcileRestoreMirror()
   const extensionStorage = getChromeStorageLocal()
   if (!extensionStorage) {
     return

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "TabPure · 纯净新标签页",
   "description": "免费、无广告、无内购的新标签页。支持拖拽布局、图标文件夹、批量管理、万年历、下班倒计时、壁纸库、待办事项、备忘录、倒计时与纪念日、番茄时钟和 WebDAV 手动备份。",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "chrome_url_overrides": {
     "newtab": "index.html"
   },

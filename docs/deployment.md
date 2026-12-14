@@ -80,7 +80,7 @@ npx playwright-core install chromium
 npm run verify:release
 ```
 
-`verify:release` 先执行 `verify`，再运行 `npm run test:extension`。浏览器测试加载 `dist/`，使用独立临时配置并拦截外部 HTTP 请求。它通过界面创建文件夹，检查宽窄两个页面间的同步与扩展存储副本，重启浏览器后打开并解散文件夹。
+`verify:release` 先执行 `verify`，再运行 `npm run test:extension`。浏览器测试加载 `dist/`，使用独立临时配置并拦截外部 HTTP 请求。它通过界面创建文件夹，检查宽窄两个页面间的同步与扩展存储副本；还会导出并完整恢复备份，核对旧数据从本地与扩展镜像清除，并在浏览器重启后复验。
 
 默认运行 Chromium。可设置 `TABPURE_BROWSER=msedge` 测试 Edge，或单独设置 `TABPURE_BROWSER_PATH` 指向 Chrome for Testing 的可执行文件。每次换浏览器后执行 `npm run test:extension`。
 

@@ -17,7 +17,9 @@ describe('real IndexedDB storage path', () => {
     await setWidgetIndexedDbValue(key, [{ content: 'saved' }])
     const scope = effectScope()
     try {
-      const data = scope.run(() => useWidgetStorage(key, [{ content: 'default' }], { driver: 'indexedDB' }))!
+      const data = scope.run(() =>
+        useWidgetStorage(key, [{ content: 'default' }], { driver: 'indexedDB' }),
+      )!
       await vi.waitFor(() => expect(data.value[0]?.content).toBe('saved'))
       data.value[0]!.content = 'edited'
       await flushPromises()
@@ -40,10 +42,22 @@ describe('real IndexedDB storage path', () => {
     expect(await getWidgetIndexedDbValue('itab-idb-backup')).toEqual([{ content: 'backup note' }])
   })
 
+  it('replaces stale app-owned records atomically and preserves unrelated IndexedDB records', async () => {
+    await setWidgetIndexedDbValue('itab-restore-obsolete', 'old')
+    await setWidgetIndexedDbValue('unrelated-restore-data', 'keep')
+    await setWidgetIndexedDbValue('itab-restore-current', 'old')
+    await restoreWidgetIndexedDbData({ 'itab-restore-current': 'new' })
+    expect(await getWidgetIndexedDbValue('itab-restore-obsolete')).toBeUndefined()
+    expect(await getWidgetIndexedDbValue('itab-restore-current')).toBe('new')
+    expect(await getWidgetIndexedDbValue('unrelated-restore-data')).toBe('keep')
+  })
+
   it('rejects restoration when IndexedDB is unavailable instead of silently skipping data', async () => {
     vi.stubGlobal('indexedDB', undefined)
     try {
-      await expect(restoreWidgetIndexedDbData({ 'itab-notes': [] })).rejects.toThrow('无法恢复小组件数据')
+      await expect(restoreWidgetIndexedDbData({ 'itab-notes': [] })).rejects.toThrow(
+        '无法恢复小组件数据',
+      )
       await expect(restoreWidgetIndexedDbData({})).resolves.toBeUndefined()
     } finally {
       vi.unstubAllGlobals()
@@ -52,10 +66,12 @@ describe('real IndexedDB storage path', () => {
 
   it('restores all values atomically when a value cannot be cloned', async () => {
     await setWidgetIndexedDbValue('itab-idb-atomic', 'before')
-    await expect(restoreWidgetIndexedDbData({
-      'itab-idb-atomic': 'after',
-      'itab-idb-invalid': () => undefined,
-    })).rejects.toThrow()
+    await expect(
+      restoreWidgetIndexedDbData({
+        'itab-idb-atomic': 'after',
+        'itab-idb-invalid': () => undefined,
+      }),
+    ).rejects.toThrow()
     expect((await collectWidgetIndexedDbData())['itab-idb-atomic']).toBe('before')
   })
 })

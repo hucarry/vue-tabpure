@@ -32,9 +32,7 @@ function handleSaveOnly() {
       <span class="card-section-title px-1">WebDAV 网盘同步</span>
       <div class="settings-card p-5 flex flex-col gap-4">
         <div class="flex items-start gap-3">
-          <span class="material-symbols-outlined text-[22px] text-blue-500 mt-0.5"
-            >cloud_sync</span
-          >
+          <span class="material-symbols-outlined text-[22px] text-blue-500 mt-0.5">cloud_sync</span>
           <div class="flex flex-col gap-0.5 flex-1">
             <span class="font-semibold text-[14px] text-gray-800"
               >WebDAV 云同步（坚果云 / NAS / Alist）</span
@@ -161,7 +159,7 @@ function handleSaveOnly() {
           <div class="backup-action-row">
             <div class="backup-row-info">
               <span class="backup-row-title">从 WebDAV 恢复历史数据</span>
-              <span class="backup-row-desc">拉取网盘中的最新备份快照并覆盖当前设备</span>
+              <span class="backup-row-desc">完整恢复网盘备份，移除本机独有的桌面与小组件数据</span>
             </div>
             <button
               class="backup-row-btn btn-outline"
@@ -201,7 +199,9 @@ function handleSaveOnly() {
         <div class="backup-action-row">
           <div class="backup-row-info">
             <span class="backup-row-title">导入备份数据 (.itablink)</span>
-            <span class="backup-row-desc">选择之前导出的 .itablink 备份文件以覆盖当前浏览器的配置</span>
+            <span class="backup-row-desc"
+              >完整恢复 .itablink 文件，移除本机独有的桌面与小组件数据</span
+            >
           </div>
           <button
             class="backup-row-btn btn-outline"

@@ -46,7 +46,7 @@ export async function collectWidgetIndexedDbData() {
 
 export async function restoreWidgetIndexedDbData(data: Record<string, unknown>) {
   const safeEntries = Object.entries(data).filter(([key]) => isAppStorageKey(key))
-  if (safeEntries.length === 0) return
+  if (!isWidgetIndexedDbSupported() && !safeEntries.length) return
 
   const store = getCustomStore()
   if (!isWidgetIndexedDbSupported() || !store) {
@@ -61,12 +61,23 @@ export async function restoreWidgetIndexedDbData(data: Record<string, unknown>) 
         transaction.onabort = () =>
           reject(transaction.error ?? new Error('IndexedDB 恢复事务已中止'))
         transaction.onerror = () => reject(transaction.error ?? new Error('IndexedDB 恢复失败'))
-        try {
-          for (const [key, value] of safeEntries) objectStore.put(value, key)
-        } catch (error) {
-          // put() 的同步异常不会自动中止事务，必须显式回滚已排队的写入。
-          transaction.abort()
-          reject(error)
+        // Delete and insert in the same transaction, even for an empty snapshot.
+        const keys = objectStore.getAllKeys()
+        keys.onsuccess = () => {
+          try {
+            for (const key of keys.result) {
+              if (
+                typeof key === 'string' &&
+                isAppStorageKey(key) &&
+                !Object.prototype.hasOwnProperty.call(data, key)
+              )
+                objectStore.delete(key)
+            }
+            for (const [key, value] of safeEntries) objectStore.put(value, key)
+          } catch (error) {
+            transaction.abort()
+            reject(error)
+          }
         }
       }),
   )

@@ -29,6 +29,15 @@ async function exercise(restart) {
     const page = await openTab(context)
     const folder = page.getByRole('button', { name: 'TabPure test', exact: true })
     if (restart) {
+      await page.evaluate(async () => {
+        const mirror = await chrome.storage.local.get(['itab-stale', 'itab-sync-meta:itab-stale'])
+        if (
+          localStorage.getItem('itab-stale') !== null ||
+          mirror['itab-stale'] !== undefined ||
+          mirror['itab-sync-meta:itab-stale'] !== undefined
+        )
+          throw new Error('Stale data after restart')
+      })
       await folder.click()
       assert.equal(await page.locator('.folder-row').count(), 2)
       await page.getByText('解散文件夹并保留网站').click()
@@ -78,6 +87,34 @@ async function exercise(restart) {
         'TabPure test',
       ),
     )
+    await other.close()
+    await page.getByRole('button', { name: '设置', exact: true }).click()
+    await page.getByText('备份与恢复', { exact: true }).first().click()
+    const download = page.waitForEvent('download')
+    await page.getByRole('button', { name: '导出', exact: true }).click()
+    const file = join(profile, 'restore.itablink')
+    await (await download).saveAs(file)
+    await page.evaluate(async () => {
+      localStorage.setItem('itab-stale', 'old')
+      await chrome.storage.local.set({
+        'itab-stale': 'old',
+        'itab-sync-meta:itab-stale': { updatedAt: 1 },
+      })
+    })
+    const input = page.locator('input[accept*=".itablink"]')
+    page.once('dialog', async (dialog) => {
+      assert.equal(dialog.type(), 'confirm')
+      await dialog.accept()
+    })
+    await Promise.all([page.waitForEvent('load'), input.setInputFiles(file)])
+    await folder.waitFor()
+    assert.equal(await page.evaluate(() => localStorage.getItem('itab-stale')), null)
+    const mirror = await page.evaluate(() =>
+      chrome.storage.local.get(['itab-stale', 'itab-sync-meta:itab-stale']),
+    )
+    assert.equal(mirror['itab-stale'], undefined)
+    assert.equal(mirror['itab-sync-meta:itab-stale'], undefined)
+    console.log('Backup export and full restore local/mirror checks passed')
   } finally {
     await context.close()
   }

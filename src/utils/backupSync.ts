@@ -10,7 +10,9 @@ import {
   hasUnsavedChanges,
   isAppStorageKey,
   getSyncMetaKey,
-  mirrorStoredValue,
+  getChromeStorageLocal,
+  reconcileRestoreMirror,
+  restoreMirrorKey,
 } from './storageAdapter'
 import { collectWidgetIndexedDbData, restoreWidgetIndexedDbData } from './widgetIndexedDb'
 
@@ -53,6 +55,8 @@ export function parseBackupPayload(value: unknown): ItabBackupPayload {
     throw new Error('备份数据格式不正确')
   }
 
+  if (!Object.keys(localStorageData).length && !Object.keys(indexedDBData).length)
+    throw new Error('备份中没有可恢复的数据')
   validateDesktop(localStorageData, indexedDBData)
   return {
     version: 2,
@@ -66,16 +70,56 @@ function validateDesktop(local: Record<string, string>, db: Record<string, unkno
   function invalid(): never {
     throw new Error('备份数据格式不正确')
   }
+  function checkItems(key: string, value: unknown) {
+    if (!Array.isArray(value)) invalid()
+    for (const item of value) {
+      if (!isPlainRecord(item)) invalid()
+      if (key.startsWith('itab-notes')) {
+        if (typeof item.title !== 'string' && typeof item.content !== 'string') invalid()
+        if (item.title !== undefined && typeof item.title !== 'string') invalid()
+        if (item.content !== undefined && typeof item.content !== 'string') invalid()
+      } else if (key.startsWith('itab-todo-list')) {
+        if (typeof item.text !== 'string' || !item.text.trim()) invalid()
+        if (item.completed !== undefined && typeof item.completed !== 'boolean') invalid()
+      } else {
+        if (
+          typeof item.id !== 'string' ||
+          typeof item.title !== 'string' ||
+          typeof item.targetDate !== 'string'
+        )
+          invalid()
+        const date = new Date(`${item.targetDate}T00:00:00Z`)
+        if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== item.targetDate)
+          invalid()
+      }
+    }
+  }
+  const listKey = /^itab-(notes|todo-list|cutdown-items)(?:-|$)/
   for (const [key, raw] of Object.entries(local)) {
-    if (!/^itab-(notes|todo-list|cutdown-items)(?:-|$)/.test(key)) continue
+    if (!listKey.test(key)) continue
     try {
-      if (!Array.isArray(JSON.parse(raw))) invalid()
+      checkItems(key, JSON.parse(raw))
     } catch {
       invalid()
     }
   }
   for (const [key, value] of Object.entries(db)) {
-    if (/^itab-notes(?:-|$)/.test(key) && !Array.isArray(value)) invalid()
+    if (listKey.test(key)) checkItems(key, value)
+  }
+  function checkLayout(list: unknown) {
+    if (!Array.isArray(list)) invalid()
+    for (const item of list) {
+      if (!isPlainRecord(item) || typeof item.i !== 'string') invalid()
+      for (const field of ['x', 'y', 'w', 'h']) {
+        const v = item[field]
+        if (
+          typeof v !== 'number' ||
+          !Number.isFinite(v) ||
+          v < (field === 'x' || field === 'y' ? 0 : 1)
+        )
+          invalid()
+      }
+    }
   }
   function checkLink(link: unknown, child = false) {
     if (
@@ -128,10 +172,12 @@ function validateDesktop(local: Record<string, string>, db: Record<string, unkno
     if (key === 'itab-settings') continue
     for (const list of Object.values(parsed)) {
       if (key === 'itab-layouts-by-tab-responsive') {
-        if (!isPlainRecord(list) || Object.values(list).some((v) => !Array.isArray(v))) invalid()
+        if (!isPlainRecord(list)) invalid()
+        Object.values(list).forEach(checkLayout)
         continue
       }
       if (!Array.isArray(list)) invalid()
+      if (key === 'itab-layouts-by-tab') checkLayout(list)
       if (key === linksStorageKey) list.forEach((item) => checkLink(item))
       if (key === 'itab-widgets-by-tab' && list.some((id) => typeof id !== 'string')) invalid()
     }
@@ -167,10 +213,10 @@ async function collectSnapshot(): Promise<ItabBackupPayload> {
   }
 }
 
-export async function restoreBackupData(payload: unknown) {
+export async function restoreBackupData(payload: unknown): Promise<boolean> {
   const safePayload = parseBackupPayload(payload)
   await flushEdits()
-  await exclusive(async () => {
+  return exclusive(async () => {
     if (hasUnsavedChanges()) throw new Error('有更改尚未保存，请先重试保存再恢复')
     const local = safePayload.localStorage
     const db = safePayload.indexedDB
@@ -195,20 +241,31 @@ export async function restoreBackupData(payload: unknown) {
       if (value === previous) return
       if (value === null) localStorage.removeItem(key)
       else localStorage.setItem(key, value)
-      undo.set(key, previous)
+      if (!undo.has(key)) undo.set(key, previous)
       if (localStorage.getItem(key) !== value) throw new Error('写入校验失败')
     }
     try {
       // Change the generation first so no other store observes staged data.
-      write(restoreKey, createUniqueId('restore'))
-      if (local[linksStorageKey] !== undefined) write('tabpure:inline-icons:v1', null)
+      const generation = createUniqueId('restore')
+      write(restoreKey, generation)
+      if (getChromeStorageLocal()) write(restoreMirrorKey, generation)
+      write('tabpure:inline-icons:v1', null)
+      for (const key of Object.keys(localStorage)) {
+        if (key === WEBDAV_CONFIG_STORAGE_KEY || key === getSyncMetaKey(WEBDAV_CONFIG_STORAGE_KEY))
+          continue
+        if (
+          (isAppStorageKey(key) && !Object.prototype.hasOwnProperty.call(local, key)) ||
+          key.startsWith('tabpure:pending:')
+        ) {
+          current = key
+          write(key, null)
+        }
+      }
       for (const [key, value] of entries) {
         current = key
         write(key, value)
         write(getSyncMetaKey(key), JSON.stringify({ updatedAt: Date.now() }))
       }
-      for (const key of new Set([...Object.keys(db), ...notes]))
-        write(`tabpure:pending:${key}`, null)
       current = ''
       // All DB puts share one transaction. No fallible local writes after commit.
       await restoreWidgetIndexedDbData(safePayload.indexedDB)
@@ -234,7 +291,7 @@ export async function restoreBackupData(payload: unknown) {
           : ''
       throw new Error(`备份恢复未完成。${reason}。${recovery}`)
     }
-    await Promise.all(entries.map(([key]) => mirrorStoredValue(key)))
+    return reconcileRestoreMirror()
   })
 }
 
@@ -261,5 +318,5 @@ export async function exportBackupFile(passphrase = '') {
 export async function importBackupFile(file: File, passphrase = '') {
   const buffer = await file.arrayBuffer()
   const parsed = await unpackBackupContainer(buffer, passphrase)
-  await restoreBackupData(parsed)
+  return restoreBackupData(parsed)
 }

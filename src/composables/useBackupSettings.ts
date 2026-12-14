@@ -14,6 +14,12 @@ function getErrorMessage(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback
 }
 
+function confirmRestore() {
+  return window.confirm(
+    '恢复将替换本机的桌面、设置和小组件数据，删除备份中没有的内容。WebDAV 连接设置会保留。建议先导出当前数据。确定恢复吗？',
+  )
+}
+
 function reloadAfterRestore() {
   window.setTimeout(() => {
     window.location.reload()
@@ -78,6 +84,7 @@ export function useBackupSettings() {
   }
 
   async function handleRestoreCloudBackup() {
+    if (!confirmRestore()) return
     saveCurrentWebDavConfig()
     isBackupBusy.value = true
     setStatus('正在从 WebDAV 拉取并恢复数据...', 'info')
@@ -85,7 +92,12 @@ export function useBackupSettings() {
       const result = await restoreWebDavBackup({ ...webdavConfig })
       webdavConfig.lastSyncedAt = result.updatedAt
       backupLastUpdatedAt.value = result.updatedAt
-      setStatus('WebDAV 备份已恢复，正在刷新页面...', 'success')
+      setStatus(
+        result.mirrorSynced
+          ? 'WebDAV 备份已恢复，正在刷新页面...'
+          : '本地数据已恢复，扩展副本同步待重试，正在刷新页面...',
+        result.mirrorSynced ? 'success' : 'error',
+      )
       reloadAfterRestore()
     } catch (error) {
       setStatus(getErrorMessage(error, '从 WebDAV 恢复失败'), 'error')
@@ -109,14 +121,20 @@ export function useBackupSettings() {
   async function handleImportBackupFile(event: Event) {
     const input = event.target as HTMLInputElement
     const file = input.files?.[0]
-    if (!file) {
+    if (!file || !confirmRestore()) {
+      input.value = ''
       return
     }
 
     isBackupBusy.value = true
     try {
-      await importBackupFile(file, webdavConfig.encryptionPassphrase ?? '')
-      setStatus('本地备份文件已导入，正在刷新页面...', 'success')
+      const mirrorSynced = await importBackupFile(file, webdavConfig.encryptionPassphrase ?? '')
+      setStatus(
+        mirrorSynced
+          ? '本地备份文件已导入，正在刷新页面...'
+          : '本地数据已恢复，扩展副本同步待重试，正在刷新页面...',
+        mirrorSynced ? 'success' : 'error',
+      )
       reloadAfterRestore()
     } catch (error) {
       setStatus(getErrorMessage(error, '导入备份文件失败，请确认文件格式'), 'error')

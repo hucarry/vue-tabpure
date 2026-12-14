@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { packBackupContainer } from '../utils/backupCrypto'
+import { hydrateStorageFromExtension, restoreMirrorKey } from '../utils/storageAdapter'
 import {
   collectBackupData,
   importBackupFile,
@@ -35,7 +36,7 @@ describe('backupSync', () => {
     localStorage.setItem('itab:netspeed:settings', '{"unit":"Mbps"}')
     localStorage.setItem('pomodoro-focus-time', '1500')
     localStorage.setItem('other-key', 'ignore me')
-    indexedDbMocks.collect.mockResolvedValue({ 'itab-notes': [{ id: 'note-1' }] })
+    indexedDbMocks.collect.mockResolvedValue({ 'itab-notes': [{ id: 'note-1', content: 'note' }] })
 
     await expect(collectBackupData()).resolves.toMatchObject({
       version: 2,
@@ -44,7 +45,7 @@ describe('backupSync', () => {
         'itab:netspeed:settings': '{"unit":"Mbps"}',
         'pomodoro-focus-time': '1500',
       },
-      indexedDB: { 'itab-notes': [{ id: 'note-1' }] },
+      indexedDB: { 'itab-notes': [{ id: 'note-1', content: 'note' }] },
     })
   })
 
@@ -88,6 +89,44 @@ describe('backupSync', () => {
     })
   })
 
+  it('validates and restores a large dataset without truncation', async () => {
+    const todos = Array.from({ length: 1000 }, (_, index) => ({
+      id: `todo-${index}`,
+      text: `Task ${index}`,
+      completed: false,
+      priority: 'medium',
+      order: index,
+      createdAt: index,
+      updatedAt: index,
+    }))
+    const notes = Array.from({ length: 1000 }, (_, index) => ({
+      id: `note-${index}`,
+      title: `Note ${index}`,
+      content: `Body ${index}`,
+    }))
+    const parsed = parseBackupPayload({
+      version: 2,
+      localStorage: { 'itab-todo-list': JSON.stringify(todos) },
+      indexedDB: { 'itab-notes': notes },
+    })
+    await restoreBackupData(parsed)
+    expect(JSON.parse(localStorage.getItem('itab-todo-list')!)).toHaveLength(1000)
+    expect(indexedDbMocks.restore).toHaveBeenCalledWith({ 'itab-notes': notes })
+  })
+
+  it('rejects structurally invalid widget and layout rows before writing', () => {
+    for (const payload of [
+      { version: 2, localStorage: { 'itab-todo-list': '[null]' }, indexedDB: {} },
+      { version: 2, indexedDB: { 'itab-notes': [null] } },
+      {
+        version: 2,
+        localStorage: { 'itab-layouts-by-tab': '{"office":[{"i":"x","x":-1,"y":0,"w":1,"h":1}]}' },
+      },
+    ])
+      expect(() => parseBackupPayload(payload)).toThrow('备份数据格式不正确')
+    expect(indexedDbMocks.restore).not.toHaveBeenCalled()
+  })
+
   it('restores validated localStorage and IndexedDB data', async () => {
     const payload: ItabBackupPayload = {
       version: 2,
@@ -96,7 +135,7 @@ describe('backupSync', () => {
         'itab-settings': '{"showSearch":false}',
       },
       indexedDB: {
-        'itab-notes': [{ id: 'note-1' }],
+        'itab-notes': [{ id: 'note-1', content: 'note' }],
       },
     }
 
@@ -104,7 +143,7 @@ describe('backupSync', () => {
 
     expect(localStorage.getItem('itab-settings')).toBe('{"showSearch":false}')
     expect(indexedDbMocks.restore).toHaveBeenCalledWith({
-      'itab-notes': [{ id: 'note-1' }],
+      'itab-notes': [{ id: 'note-1', content: 'note' }],
     })
   })
 
@@ -135,6 +174,33 @@ describe('backupSync', () => {
       'itab-settings': '{"showSearch":true}',
       'itab-sync-meta:itab-settings': { updatedAt: expect.any(Number) },
     })
+  })
+
+  it('keeps failed extension mirrors locked out of startup hydration until retry succeeds', async () => {
+    const remove = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('quota'))
+      .mockRejectedValueOnce(new Error('quota'))
+      .mockResolvedValue(undefined)
+    const set = vi.fn().mockResolvedValue(undefined)
+    const getKeys = vi
+      .fn()
+      .mockResolvedValue(['itab-obsolete-remote', 'itab-sync-meta:itab-obsolete-remote'])
+    vi.stubGlobal('chrome', {
+      storage: { local: { get: vi.fn().mockResolvedValue({}), getKeys, remove, set } },
+    })
+
+    await expect(
+      restoreBackupData({ version: 2, localStorage: { 'itab-settings': '{}' }, indexedDB: {} }),
+    ).resolves.toBe(false)
+    expect(localStorage.getItem(restoreMirrorKey)).toBeTruthy()
+    await hydrateStorageFromExtension()
+    expect(localStorage.getItem('itab-obsolete-remote')).toBeNull()
+    expect(localStorage.getItem(restoreMirrorKey)).toBeTruthy()
+    await hydrateStorageFromExtension()
+    expect(localStorage.getItem(restoreMirrorKey)).toBeNull()
+    expect(remove).toHaveBeenCalledTimes(3)
+    expect(set).toHaveBeenCalled()
   })
 
   it('rejects localStorage write failures instead of reporting a successful restore', async () => {
@@ -203,13 +269,25 @@ describe('backupSync', () => {
     expect(localStorage.length).toBe(0)
     expect(indexedDbMocks.restore).not.toHaveBeenCalled()
   })
+  it('removes app data absent from the snapshot while retaining WebDAV and unrelated data', async () => {
+    localStorage.setItem('itab-obsolete', 'old')
+    localStorage.setItem('itab-sync-meta:itab-obsolete', '{"updatedAt":1}')
+    localStorage.setItem('itab-webdav-config', '{"serverUrl":"https://dav.example"}')
+    localStorage.setItem('other-key', 'keep')
+    await restoreBackupData({ version: 2, localStorage: { 'itab-settings': '{}' }, indexedDB: {} })
+    expect(localStorage.getItem('itab-obsolete')).toBeNull()
+    expect(localStorage.getItem('itab-sync-meta:itab-obsolete')).toBeNull()
+    expect(localStorage.getItem('itab-webdav-config')).toBe('{"serverUrl":"https://dav.example"}')
+    expect(localStorage.getItem('other-key')).toBe('keep')
+  })
   it('retains unknown widget ids without importing connection settings', async () => {
+    localStorage.setItem('itab-webdav-config', '{"serverUrl":"https://dav.example"}')
     const widgets = JSON.stringify({ office: ['component:future#1'] })
     await restoreBackupData({
       version: 1,
       localStorage: { 'itab-widgets-by-tab': widgets, 'itab-webdav-config': '{}' },
     })
-    expect(localStorage.getItem('itab-webdav-config')).toBeNull()
+    expect(localStorage.getItem('itab-webdav-config')).toBe('{"serverUrl":"https://dav.example"}')
     expect(localStorage.getItem('itab-widgets-by-tab')).toBe(widgets)
   })
   it('prefers restored local-only notes over existing DB rows and pagehide drafts', async () => {

@@ -139,7 +139,7 @@ describe('webdavSync', () => {
         'itab-settings': '{"theme":"light"}',
       },
       indexedDB: {
-        'itab-notes': [{ id: 'n1' }],
+        'itab-notes': [{ id: 'n1', content: 'note' }],
       },
     }
     const container = await packBackupContainer(remotePayload, 'pass-123')
@@ -155,6 +155,8 @@ describe('webdavSync', () => {
     })
 
     expect(localStorage.getItem('itab-settings')).toBe('{"theme":"light"}')
-    expect(indexedDbMocks.restore).toHaveBeenCalledWith({ 'itab-notes': [{ id: 'n1' }] })
+    expect(indexedDbMocks.restore).toHaveBeenCalledWith({
+      'itab-notes': [{ id: 'n1', content: 'note' }],
+    })
   })
 })

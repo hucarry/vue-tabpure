@@ -304,7 +304,12 @@ export async function uploadWebDavBackup(config: WebDavConfig): Promise<{ update
   // 优先直接 PUT，减少 3 次目录探测往返；仅在目录不存在 (404/409) 时按级创建后重试
   let response = await putBackup()
   if (response.status === 404 || response.status === 409) {
-    await ensureWebDavDirectories(config.serverUrl, config.remotePath, authHeader, permissionGranted)
+    await ensureWebDavDirectories(
+      config.serverUrl,
+      config.remotePath,
+      authHeader,
+      permissionGranted,
+    )
     response = await putBackup()
   }
   assertWebDavOk(response, '上传备份')
@@ -318,7 +323,9 @@ export async function uploadWebDavBackup(config: WebDavConfig): Promise<{ update
   return { updatedAt }
 }
 
-export async function restoreWebDavBackup(config: WebDavConfig): Promise<{ updatedAt: string }> {
+export async function restoreWebDavBackup(
+  config: WebDavConfig,
+): Promise<{ updatedAt: string; mirrorSynced: boolean }> {
   validateCredentials(config)
   const fileUrl = buildWebDavFileUrl(config.serverUrl, config.remotePath)
   const permissionGranted = await ensureHostPermission(fileUrl)
@@ -338,11 +345,11 @@ export async function restoreWebDavBackup(config: WebDavConfig): Promise<{ updat
   const buffer = await response.arrayBuffer()
   const parsed = await unpackBackupContainer(buffer, config.encryptionPassphrase)
 
-  await restoreBackupData(parsed)
+  const mirrorSynced = await restoreBackupData(parsed)
   const updatedAt = new Date().toISOString()
   saveWebDavConfig({
     ...config,
     lastSyncedAt: updatedAt,
   })
-  return { updatedAt }
+  return { updatedAt, mirrorSynced }
 }
