@@ -13,6 +13,7 @@ import {
   hasUnsavedChanges,
   isAppStorageKey,
   getSyncMetaKey,
+  schemaVersionPrefix,
   getChromeStorageLocal,
   reconcileRestoreMirror,
   restoreMirrorKey,
@@ -49,7 +50,12 @@ export function parseBackupPayload(value: unknown): ItabBackupPayload {
     if (!isAppStorageKey(key) || typeof storedValue !== 'string') {
       throw new Error('备份数据格式不正确')
     }
-    if (key.startsWith('itab-sync-meta:') || key === WEBDAV_CONFIG_STORAGE_KEY) return
+    if (
+      key.startsWith('itab-sync-meta:') ||
+      key.startsWith(schemaVersionPrefix) ||
+      key === WEBDAV_CONFIG_STORAGE_KEY
+    )
+      return
     localStorageData[key] = storedValue
   })
 

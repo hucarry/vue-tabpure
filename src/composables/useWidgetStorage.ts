@@ -8,7 +8,7 @@ import {
 import { mergeNotes } from '../utils/mergeNotes'
 import { deferWrite, clearPending } from '../utils/storageAdapter'
 import { computed, ref, watch, getCurrentScope, onScopeDispose, type Ref } from 'vue'
-import { schemaRegistry } from '../utils/schemaRegistry'
+import { migrateStoredWidgetValue } from '../utils/schemaRegistry'
 import { getStorageItem, setJsonStorage, hasPendingWrite } from '../utils/storageAdapter'
 import {
   getWidgetIndexedDbValue,
@@ -64,12 +64,11 @@ export function useWidgetStorageState<T>(
   const opened = generation()
   const runtime = useWidgetRuntime()
   const key = getFinalKey(baseKey, options)
-  const migrate = (options?.migrate ?? schemaRegistry[baseKey]?.migrate) as
-    | ((value: unknown) => T)
-    | undefined
+  const migrate = options?.migrate
+  const readData = (value: unknown) => migrateStoredWidgetValue<T>(baseKey, value, migrate, key)
   const preview = options?.preview === true
   const useDb = !preview && options?.driver === 'indexedDB' && isWidgetIndexedDbSupported()
-  const data = ref(preview ? defaultValue : loadFromStorage(key, defaultValue, migrate)) as Ref<T>
+  const data = ref(preview ? defaultValue : loadFromStorage(key, defaultValue, readData)) as Ref<T>
   let rawBase = getStorageItem(key)
   let base = options?.syncTabs ? cloneSnapshot(data.value) : defaultValue
   // A page can disappear before its last asynchronous transaction commits.
@@ -78,7 +77,7 @@ export function useWidgetStorageState<T>(
   if (journal !== null) {
     try {
       const draft = JSON.parse(journal) as T
-      data.value = migrate ? migrate(draft) : draft
+      data.value = readData(draft)
     } catch {
       journal = null
     }
@@ -271,10 +270,10 @@ export function useWidgetStorageState<T>(
         const value =
           database && getStorageItem(fallbackKey) !== 'true'
             ? await getWidgetIndexedDbValue<T>(key)
-            : loadFromStorage(key, defaultValue)
+            : loadFromStorage(key, defaultValue, readData)
         if (id !== readId || before !== revision || value === undefined) return
         hydrating = true
-        data.value = migrate ? migrate(value) : value
+        data.value = readData(value)
         if (options?.syncTabs) {
           base = cloneSnapshot(data.value)
           rawBase = getStorageItem(key)
@@ -319,7 +318,7 @@ export function useWidgetStorageState<T>(
       if (value !== undefined) {
         hydrating = true
         try {
-          data.value = migrate ? migrate(value) : value
+          data.value = readData(value)
           if (options?.syncTabs) {
             base = cloneSnapshot(data.value)
             rawBase = getStorageItem(key)

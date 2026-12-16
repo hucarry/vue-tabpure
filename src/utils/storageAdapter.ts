@@ -22,6 +22,11 @@ export function retrySaving() {
 export type StorageFallback<T> = T | (() => T)
 
 export const appStoragePrefixes = ['itab-', 'itab:', 'pomodoro-'] as const
+export const schemaVersionPrefix = 'itab-schema-version:'
+
+export function getSchemaVersionKey(storageKey: string) {
+  return schemaVersionPrefix + storageKey
+}
 
 type ChromeStorageArea = {
   remove(keys: string[]): Promise<void>
@@ -175,7 +180,7 @@ export function collectStorageByPrefix(prefix: string) {
       if (!key || !key.startsWith(prefix)) {
         continue
       }
-      if (key.startsWith('itab-sync-meta:')) {
+      if (key.startsWith('itab-sync-meta:') || key.startsWith(schemaVersionPrefix)) {
         continue
       }
 
@@ -191,12 +196,18 @@ export function collectStorageByPrefix(prefix: string) {
   return data
 }
 
-export function collectAppStorage() {
+export function collectAppStorage(includeSchemaVersions = false) {
   const data: Record<string, string> = {}
 
   for (let index = 0; index < localStorage.length; index++) {
     const key = localStorage.key(index)
-    if (!key || !isAppStorageKey(key) || key.startsWith('itab-sync-meta:')) continue
+    if (
+      !key ||
+      !isAppStorageKey(key) ||
+      key.startsWith('itab-sync-meta:') ||
+      (!includeSchemaVersions && key.startsWith(schemaVersionPrefix))
+    )
+      continue
     const value = localStorage.getItem(key)
     if (value !== null) data[key] = value
   }
@@ -230,7 +241,7 @@ export async function reconcileRestoreMirror(): Promise<boolean> {
   try {
     await Promise.all(inFlight.values())
     const remote = area.getKeys ? await area.getKeys() : Object.keys(await area.get(null))
-    const local = collectAppStorage()
+    const local = collectAppStorage(true)
     delete local['itab-webdav-config']
     const stale = remote.filter((key) => {
       const base = key.startsWith('itab-sync-meta:') ? key.slice('itab-sync-meta:'.length) : key

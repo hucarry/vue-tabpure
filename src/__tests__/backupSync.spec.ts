@@ -36,6 +36,7 @@ describe('backupSync', () => {
     localStorage.setItem('itab-settings', '{"showSearch":true}')
     localStorage.setItem('itab:netspeed:settings', '{"unit":"Mbps"}')
     localStorage.setItem('pomodoro-focus-time', '1500')
+    localStorage.setItem('itab-schema-version:itab-notes', '2')
     localStorage.setItem('other-key', 'ignore me')
     indexedDbMocks.collect.mockResolvedValue({ 'itab-notes': [{ id: 'note-1', content: 'note' }] })
 
@@ -49,6 +50,24 @@ describe('backupSync', () => {
       },
       indexedDB: { 'itab-notes': [{ id: 'note-1', content: 'note' }] },
     })
+    expect((await collectBackupData()).localStorage).not.toHaveProperty(
+      'itab-schema-version:itab-notes',
+    )
+  })
+
+  it('drops schema sidecars for a restored data group while preserving raw backup values', async () => {
+    localStorage.setItem('itab-schema-version:itab-notes', '2')
+    await restoreBackupData(
+      {
+        version: 2,
+        localStorage: { 'itab-todo-list': '[]' },
+        indexedDB: {},
+      },
+      ['widgets'],
+    )
+
+    expect(localStorage.getItem('itab-schema-version:itab-notes')).toBeNull()
+    expect(localStorage.getItem('itab-todo-list')).toBe('[]')
   })
 
   it('rejects backup payloads containing non-itab keys', () => {

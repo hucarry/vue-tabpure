@@ -7,6 +7,8 @@ export const labels = {
 export type BackupGroup = keyof typeof labels
 export const groups = Object.keys(labels) as BackupGroup[]
 export function groupOf(key: string): BackupGroup {
+  const schemaPrefix = 'itab-schema-version:'
+  if (key.startsWith(schemaPrefix)) return groupOf(key.slice(schemaPrefix.length))
   if (/^itab-(settings$|wallpaper-|bing-wallpapers-)/.test(key)) return 'settings'
   if (
     /^itab-(active-tab$|sidebar-|links-by-tab$|layout|icon-image:|widgets-by-tab$|removed-organizers$|widget-preferences$)/.test(

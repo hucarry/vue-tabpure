@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  collectAppStorage,
   getStorageItem,
   hydrateStorageFromExtension,
+  reconcileRestoreMirror,
+  restoreMirrorKey,
   setStorageItem,
 } from '../utils/storageAdapter'
 
@@ -191,4 +194,28 @@ it('reads only changed and missing extension values when key enumeration is avai
   } finally {
     vi.unstubAllGlobals()
   }
+})
+
+it('keeps schema sidecars out of backups but includes them during mirror reconciliation', async () => {
+  const sidecar = 'itab-schema-version:itab-notes'
+  localStorage.setItem(sidecar, '2')
+  localStorage.setItem(restoreMirrorKey, 'restore-1')
+  expect(collectAppStorage()).not.toHaveProperty(sidecar)
+  expect(collectAppStorage(true)).toHaveProperty(sidecar, '2')
+
+  const remove = vi.fn().mockResolvedValue(undefined)
+  const set = vi.fn().mockResolvedValue(undefined)
+  vi.stubGlobal('chrome', {
+    storage: {
+      local: {
+        getKeys: vi.fn().mockResolvedValue([sidecar, 'itab-sync-meta:' + sidecar]),
+        remove,
+        set,
+      },
+    },
+  })
+
+  await expect(reconcileRestoreMirror()).resolves.toBe(true)
+  expect(remove).not.toHaveBeenCalledWith(expect.arrayContaining([sidecar]))
+  expect(set).toHaveBeenCalledWith(expect.objectContaining({ [sidecar]: '2' }))
 })
