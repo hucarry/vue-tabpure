@@ -7,6 +7,7 @@ import offwork from './offwork'
 import pomodoro from './pomodoro'
 import todo from './todo'
 import wallpaper from './wallpaper'
+import weather from './weather'
 import type { WidgetModule } from './types'
 
 // Only stable and explicitly reviewed experimental loaders enter production.
@@ -20,4 +21,5 @@ export default [
   wallpaper,
   answerbook,
   woodenfish,
+  weather,
 ] satisfies Array<WidgetModule & { status: 'published' | 'experimental' }>
