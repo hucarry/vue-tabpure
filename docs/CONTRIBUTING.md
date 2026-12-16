@@ -90,7 +90,7 @@ npm run type-check
 
 ```bash
 git add .
-git commit -m "feat: add new feature"
+git commit -m "feat: 新增功能"
 ```
 
 遵循[提交规范](#提交规范)。
@@ -211,14 +211,14 @@ npm run format
 
 ## 提交规范
 
-遵循 [Conventional Commits](https://www.conventionalcommits.org/) 规范：
+遵循 [Conventional Commits](https://www.conventionalcommits.org/) 规范，且**提交信息必须使用中文**（`type` 和 `scope` 保留英文标识，`<subject>` 与正文 `<body>` 必须使用中文描述）：
 
 ### 格式
 
 ```
-<type>(<scope>): <subject>
+<type>(<scope>): <中文描述>
 
-<body>
+<中文正文（可选）>
 
 <footer>
 ```
@@ -227,16 +227,16 @@ npm run format
 
 | Type | 说明 | 示例 |
 |------|------|------|
-| `feat` | 新功能 | `feat(weather): add weather alert feature` |
-| `fix` | Bug 修复 | `fix(calendar): fix lunar date display` |
-| `docs` | 文档更新 | `docs: update installation guide` |
-| `style` | 代码格式（不影响功能） | `style: format code with prettier` |
-| `refactor` | 重构 | `refactor(store): simplify state management` |
-| `perf` | 性能优化 | `perf: optimize widget loading` |
-| `test` | 测试相关 | `test: add unit tests for utils` |
-| `chore` | 构建/工具链 | `chore: update dependencies` |
-| `ci` | CI/CD 相关 | `ci: add GitHub Actions workflow` |
-| `revert` | 回滚 | `revert: revert commit abc123` |
+| `feat` | 新功能 | `feat(weather): 新增天气预警功能` |
+| `fix` | Bug 修复 | `fix(calendar): 修复农历日期显示异常` |
+| `docs` | 文档更新 | `docs: 更新安装与使用指南` |
+| `style` | 代码格式（不影响功能） | `style: 使用 Prettier 格式化代码` |
+| `refactor` | 重构 | `refactor(store): 拆分并简化状态管理` |
+| `perf` | 性能优化 | `perf: 优化小组件按需加载性能` |
+| `test` | 测试相关 | `test: 补充工具函数单元测试` |
+| `chore` | 构建/工具链 | `chore: 更新项目依赖` |
+| `ci` | CI/CD 相关 | `ci: 新增 GitHub Actions 工作流` |
+| `revert` | 回滚 | `revert: 回滚提交 abc123` |
 
 ### Scope（可选）
 
@@ -251,17 +251,17 @@ npm run format
 
 ```bash
 # 简单提交
-git commit -m "feat: add dark mode support"
+git commit -m "feat: 支持深色模式"
 
 # 带 scope
-git commit -m "fix(weather): correct temperature unit conversion"
+git commit -m "fix(weather): 修正温度单位换算"
 
 # 详细描述
-git commit -m "feat(todo): add drag and drop support
+git commit -m "feat(todo): 支持待办事项拖拽排序
 
-- Implement drag handle for todo items
-- Add visual feedback during dragging
-- Persist order after dropping
+- 为待办项添加拖拽手柄
+- 拖拽过程中提供视觉反馈
+- 拖拽结束后持久化排序结果
 
 Closes #123"
 ```
@@ -270,10 +270,10 @@ Closes #123"
 
 ### 1. PR 标题
 
-使用与提交信息相同的格式：
+使用与提交信息相同的中文格式：
 
 ```
-feat(weather): add weather alert feature
+feat(weather): 新增天气预警功能
 ```
 
 ### 2. PR 描述模板
