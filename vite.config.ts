@@ -33,6 +33,19 @@ function releaseWidgets(): Plugin {
   }
 }
 
+function devExtensionStampPlugin(): Plugin {
+  return {
+    name: 'dev-extension-stamp',
+    writeBundle(options) {
+      const dir = path.resolve(options.dir ?? 'dist')
+      fs.writeFileSync(
+        path.join(dir, 'dev-stamp.json'),
+        JSON.stringify({ buildTime: Date.now() }) + '\n',
+      )
+    },
+  }
+}
+
 function syncManifestVersionPlugin(): Plugin {
   return {
     name: 'sync-manifest-version',
@@ -60,6 +73,7 @@ export default defineConfig(({ mode, command }) => ({
     command === 'serve' && mode === 'development' && vueDevTools(),
     removeConsolePlugin(mode === 'production'),
     syncManifestVersionPlugin(),
+    mode === 'development' && devExtensionStampPlugin(),
   ],
   server: {
     host: '0.0.0.0',
@@ -74,7 +88,7 @@ export default defineConfig(({ mode, command }) => ({
   },
   build: {
     outDir: process.env.TABPURE_DIST_DIR || 'dist',
-    emptyOutDir: true,
+    emptyOutDir: mode !== 'development',
     // 开发模式保留源码映射以便调试
     sourcemap: mode === 'development' ? 'inline' : false,
     // 开发模式不压缩代码
@@ -88,6 +102,13 @@ export default defineConfig(({ mode, command }) => ({
         : null,
     rollupOptions: {
       output: {
+        ...(mode === 'development'
+          ? {
+              entryFileNames: 'assets/[name].js',
+              chunkFileNames: 'assets/[name].js',
+              assetFileNames: 'assets/[name].[ext]',
+            }
+          : {}),
         // Keep stable third-party chunks cacheable between extension updates.
         // This also prevents application edits from invalidating Vue/grid code.
         manualChunks(id) {

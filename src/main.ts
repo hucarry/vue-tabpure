@@ -37,6 +37,28 @@ async function bootstrap() {
   app.mount('#app')
   performance.mark('tabpure:mounted')
   performance.measure('tabpure:bootstrap', 'tabpure:startup', 'tabpure:mounted')
+
+  if (import.meta.env.DEV && window.location.protocol === 'chrome-extension:') {
+    let currentBuildTime: number | null = null
+    const checkReload = async () => {
+      if (document.hidden) return
+      try {
+        const res = await fetch(`./dev-stamp.json?t=${Date.now()}`, { cache: 'no-store' })
+        if (!res.ok) return
+        const data = (await res.json()) as { buildTime?: number }
+        if (!data.buildTime) return
+        if (currentBuildTime === null) {
+          currentBuildTime = data.buildTime
+        } else if (data.buildTime !== currentBuildTime) {
+          window.location.reload()
+        }
+      } catch {
+        // Ignore transient read errors while Vite is rebuilding
+      }
+    }
+    void checkReload()
+    window.setInterval(() => void checkReload(), 1000)
+  }
 }
 
 void bootstrap()
