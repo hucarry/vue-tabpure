@@ -356,7 +356,7 @@ textarea {
   .widget-list-move,
   .widget-list-enter-active,
   .widget-list-leave-active {
-    transition-duration: 120ms;
+    transition-duration: 0.01ms !important;
   }
 
   .jiggle-animation,

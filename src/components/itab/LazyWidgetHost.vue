@@ -108,10 +108,12 @@ onBeforeUnmount(() => {
       title="当前处于离线状态"
       message="网络恢复后自动重新加载"
     />
-    <div v-else-if="hasError" class="widget-error-fallback" role="status">
-      <span class="material-symbols-outlined error-icon">warning</span>
+    <div v-else-if="hasError" class="widget-error-fallback" role="alert">
+      <span class="material-symbols-outlined error-icon" aria-hidden="true">warning</span>
       <span class="error-title">组件加载异常</span>
-      <button class="retry-btn" type="button" @click="retryRender">重试</button>
+      <button class="retry-btn" type="button" aria-label="重试加载组件" @click="retryRender">
+        重试
+      </button>
     </div>
     <div
       v-else-if="!props.widgetComponent"

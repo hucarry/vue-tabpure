@@ -25,6 +25,13 @@ const {
   zenTitle,
   thump,
 } = useWoodenFishEngine(props.widgetId)
+
+function handleKeyboardThump(event: KeyboardEvent) {
+  if (event.target !== event.currentTarget) return
+  if (event.key !== 'Enter' && event.key !== ' ') return
+  event.preventDefault()
+  thump()
+}
 </script>
 
 <template>
@@ -32,6 +39,10 @@ const {
     :layout-size="layoutSize"
     title="电子木鱼"
     :class="[`theme-${config.theme}`]"
+    role="group"
+    tabindex="0"
+    :aria-label="`电子木鱼，按 Enter 或空格敲击，累计 ${totalCount} 次`"
+    @keydown="handleKeyboardThump"
     @click="thump($event)"
   >
     <article class="woodenfish-widget" :class="[`woodenfish-widget-${layoutSize}`]">
@@ -55,6 +66,8 @@ const {
           class="action-icon-btn"
           type="button"
           :class="{ active: config.autoplay }"
+          :aria-label="config.autoplay ? '停止自动敲击' : '开始自动敲击'"
+          :aria-pressed="config.autoplay"
           title="自动敲击"
           @click.stop="config.autoplay = !config.autoplay"
         >
@@ -65,6 +78,7 @@ const {
         <button
           class="action-icon-btn"
           type="button"
+          aria-label="木鱼设置"
           title="设置"
           @click.stop="showSettings = true"
         >

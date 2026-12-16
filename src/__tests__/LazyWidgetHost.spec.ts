@@ -121,6 +121,8 @@ describe('LazyWidgetHost', () => {
 
     await nextTick()
     expect(wrapper.find('.widget-error-fallback').exists()).toBe(true)
+    expect(wrapper.get('[role="alert"]').attributes('role')).toBe('alert')
+    expect(wrapper.get('button[aria-label="重试加载组件"]').text()).toContain('重试')
     expect(wrapper.find('.error-title').text()).toBe('组件加载异常')
   })
 })
