@@ -16,6 +16,7 @@
 
 ### 进阶文档
 - [性能优化](performance.md) - 性能优化技巧
+- [优化执行计划](optimization-plan.md) - 优先级、实施范围与验收标准
 - [部署指南](deployment.md) - 构建和发布
 - [贡献指南](CONTRIBUTING.md) - 参与贡献
 
