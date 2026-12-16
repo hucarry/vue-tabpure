@@ -1,6 +1,6 @@
 import { computed, effectScope, nextTick, ref } from 'vue'
 import { afterEach, expect, it, vi } from 'vitest'
-import type { Layout } from 'grid-layout-plus'
+import type { DesktopLayout as Layout } from '../types/itab'
 import type { TabId } from '../types/itab'
 import { useLayoutHistory } from '../composables/useLayoutHistory'
 

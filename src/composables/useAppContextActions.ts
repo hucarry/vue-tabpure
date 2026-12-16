@@ -1,6 +1,6 @@
 import { websiteUrl } from '../data/websites'
 import { computed, type ComputedRef, type Ref } from 'vue'
-import type { Layout } from 'grid-layout-plus'
+import type { DesktopLayout as Layout } from '../types/itab'
 import type { AppLink, LayoutSize, TabId } from '../types/itab'
 import { safeOpenUrl } from '../utils/url'
 

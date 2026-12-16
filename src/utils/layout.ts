@@ -5,7 +5,7 @@
  * 2. 提前计算并缓存常用值
  * 3. 减少不必要的数组操作
  */
-import type { Layout } from 'grid-layout-plus'
+import type { DesktopLayout as Layout } from '../types/itab'
 import { sizeFromGrid } from '../constants/itab'
 import type { AppLink, WidgetId, LayoutSize } from '../types/itab'
 
@@ -276,29 +276,19 @@ export function generateLayout(
  * 流式顺序补位：按视觉阅读顺序（先上后下、先左后右，app:add 始终置于末尾）
  * 重新紧凑排布网格，消除删除图标或小组件后留下的空洞。
  */
-export function compactLayoutFlow(layout: Layout, cols: number): Layout {
-  if (layout.length === 0 || cols <= 0) {
-    return []
-  }
 
-  const ordered = [...layout].sort((a, b) => {
-    const aIsAdd = a.i === 'app:add'
-    const bIsAdd = b.i === 'app:add'
-    if (aIsAdd !== bIsAdd) {
-      return aIsAdd ? 1 : -1
-    }
-    return a.y - b.y || a.x - b.x
-  })
-
+function packLayoutFlow(ordered: Layout, cols: number): Layout {
+  if (ordered.length === 0 || cols <= 0) return []
   const occupied = new OccupancyGrid(cols)
   const compacted: Layout = []
-
+  const cursors = new Map<string, number>()
   ordered.forEach((item) => {
     const w = Math.max(1, Math.min(cols, item.w))
     const h = Math.max(1, item.h)
-
-    let targetX = 0
-    let targetY = 0
+    const key = w + 'x' + h
+    const cursor = cursors.get(key) ?? 0
+    let targetX = cursor % cols
+    let targetY = Math.floor(cursor / cols)
     while (occupied.isAreaOccupied(targetX, targetY, w, h)) {
       targetX++
       if (targetX + w > cols) {
@@ -306,16 +296,116 @@ export function compactLayoutFlow(layout: Layout, cols: number): Layout {
         targetY++
       }
     }
-
+    cursors.set(key, targetY * cols + targetX + 1)
     occupied.occupyArea(targetX, targetY, w, h)
-    compacted.push({
-      ...item,
-      x: targetX,
-      y: targetY,
-      w,
-      h,
-    })
+    compacted.push({ ...item, x: targetX, y: targetY, w, h })
   })
-
   return compacted
+}
+
+export function compactLayoutFlow(layout: Layout, cols: number): Layout {
+  const ordered = [...layout].sort((a, b) => {
+    const aIsAdd = String(a.i) === 'app:add'
+    const bIsAdd = String(b.i) === 'app:add'
+    if (aIsAdd !== bIsAdd) return aIsAdd ? 1 : -1
+    return a.y - b.y || a.x - b.x
+  })
+  return packLayoutFlow(ordered, cols)
+}
+
+export function reorderLayoutFlow(
+  layout: Layout,
+  cols: number,
+  movingIds: string[],
+  targetId: string,
+  after: boolean,
+): Layout {
+  const ordered = [...layout].sort(
+    (a, b) => Number(a.i === 'app:add') - Number(b.i === 'app:add') || a.y - b.y || a.x - b.x,
+  )
+  const moving = new Set(movingIds)
+  moving.delete('app:add')
+  const group = ordered.filter((item) => moving.has(String(item.i)))
+  if (!group.length || moving.has(targetId)) return layout.map((item) => ({ ...item }))
+  const remaining = ordered.filter((item) => !moving.has(String(item.i)))
+  const targetIndex = remaining.findIndex((item) => String(item.i) === targetId)
+  if (targetIndex < 0) return layout.map((item) => ({ ...item }))
+  remaining.splice(targetIndex + (after && targetId !== 'app:add' ? 1 : 0), 0, ...group)
+  return packLayoutFlow(remaining, cols)
+}
+
+// Free placement reserves the moving tiles first. Only displaced neighbours move.
+export function placeDesktopGroup(
+  layout: Layout,
+  cols: number,
+  ids: string[],
+  x: number,
+  y: number,
+): Layout {
+  const moving = new Set(ids)
+  const ordered = [...layout].sort((a, b) => a.y - b.y || a.x - b.x)
+  const occupied = new OccupancyGrid(cols)
+  const placed = new Map<string | number, Layout[number]>()
+  function place(item: Layout[number], start: number) {
+    let slot = start
+    while (occupied.isAreaOccupied(slot % cols, Math.floor(slot / cols), item.w, item.h)) slot++
+    const tile = { ...item, x: slot % cols, y: Math.floor(slot / cols) }
+    occupied.occupyArea(tile.x, tile.y, tile.w, tile.h)
+    placed.set(item.i, tile)
+    return slot + tile.w
+  }
+  if (cols < 1 || layout.some((i) => i.w > cols)) return layout
+  let slot = y * cols + x
+  for (const item of ordered) if (moving.has(String(item.i))) slot = place(item, slot)
+  for (const item of ordered)
+    if (!moving.has(String(item.i)) && !occupied.isAreaOccupied(item.x, item.y, item.w, item.h))
+      place(item, item.y * cols + item.x)
+  for (const item of ordered) if (!placed.has(item.i)) place(item, item.y * cols + item.x)
+  return layout.map((item) => placed.get(item.i)!)
+}
+
+export function previewDesktopDrop(
+  layout: Layout,
+  cols: number,
+  ids: string[],
+  x: number,
+  y: number,
+  edge: -1 | 0 | 1,
+  free: boolean,
+) {
+  const target = layout.find((t) => x >= t.x && x < t.x + t.w && y >= t.y && y < t.y + t.h)
+  const first = layout.find((t) => String(t.i) === ids[0])
+  if (
+    !first ||
+    !ids.length ||
+    (target && ids.includes(String(target.i)) && (!free || (first.x === x && first.y === y)))
+  )
+    return layout
+  if (
+    target &&
+    !edge &&
+    ids.length === 1 &&
+    target.i !== 'app:add' &&
+    first.w === target.w &&
+    first.h === target.h
+  )
+    return layout.map((t) =>
+      t === target
+        ? { ...t, x: first.x, y: first.y }
+        : t === first
+          ? { ...t, x: target.x, y: target.y }
+          : t,
+    )
+  if (free) return placeDesktopGroup(layout, cols, ids, Math.min(x, cols - first.w), y)
+  const last = layout.reduce((a, b) =>
+    a.i === 'app:add' || (b.i !== 'app:add' && a.y * cols + a.x > b.y * cols + b.x) ? a : b,
+  )
+  const hit = target ?? last
+  return reorderLayoutFlow(
+    layout,
+    cols,
+    ids,
+    String(hit.i),
+    !target || edge > 0 || (!edge && first.y * cols + first.x < hit.y * cols + hit.x),
+  )
 }

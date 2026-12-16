@@ -7,6 +7,12 @@ export function useDesktopSelection(
   stage: Ref<HTMLElement | null>,
   selected: Ref<string[]>,
   store: ReturnType<typeof useItabStore>,
+  drag?: {
+    start: (tile: HTMLElement, x: number, y: number) => void
+    move: (x: number, y: number) => void
+    drop: () => void
+    cancel: () => void
+  },
 ) {
   type Gesture = {
     pointer: number
@@ -18,6 +24,7 @@ export function useDesktopSelection(
     tab: TabId
     base: string[]
     tile?: string
+    node?: HTMLElement
     moved: boolean
   }
   let gesture: Gesture | undefined
@@ -31,6 +38,7 @@ export function useDesktopSelection(
     hovered?.setAttribute('data-desktop-drop-active', 'true')
   }
   function reset() {
+    drag?.cancel()
     gesture = undefined
     box.value = undefined
     cancelAnimationFrame(frame)
@@ -39,7 +47,9 @@ export function useDesktopSelection(
   function update(g: Gesture) {
     const node = stage.value
     if (!node) return
-    if (g.tile) {
+    if (g.node) {
+      drag?.move(g.clientX, g.clientY)
+      if (!g.tile || !store.isEditingHomepage) return
       const target =
         document
           .elementFromPoint?.(g.clientX, g.clientY)
@@ -79,11 +89,17 @@ export function useDesktopSelection(
       node = stage.value
     if (!g?.moved || !node) return
     const r = node.getBoundingClientRect()
-    if (g.clientX >= r.left && g.clientX <= r.right) {
+    if (
+      g.clientX >= r.left &&
+      g.clientX <= r.right &&
+      g.clientY >= r.top &&
+      g.clientY <= r.bottom
+    ) {
       const dy = g.clientY < r.top + 36 ? -12 : g.clientY > r.bottom - 36 ? 12 : 0
       if (dy) {
+        const before = node.scrollTop
         node.scrollTop += dy
-        update(g)
+        if (before !== node.scrollTop) update(g)
       }
     }
     frame = requestAnimationFrame(autoScroll)
@@ -93,23 +109,19 @@ export function useDesktopSelection(
     'pointerdown',
     (event: PointerEvent) => {
       reset()
-      if (
-        !store.isEditingHomepage ||
-        store.layoutLocked ||
-        event.button !== 0 ||
-        event.pointerType === 'touch'
-      )
-        return
+      if (event.isPrimary === false || store.layoutLocked || event.button !== 0) return
       const target = event.target as HTMLElement
       if (
         target.closest(
-          '.delete-btn-overlay,.itab-context-menu,input,textarea,select,[contenteditable]',
+          '[data-no-drag],button:not([data-drag-handle]),a,input,textarea,select,form,[contenteditable],.itab-context-menu',
         )
       )
         return
       const tile = target.closest<HTMLElement>('[data-desktop-item]')
       const id = tile?.dataset.desktopItem
-      if (id && (!id.startsWith('app:') || id === 'app:add')) return
+      if (id === 'app:add' || (!id && (!store.isEditingHomepage || event.pointerType === 'touch')))
+        return
+      suppressClick = false
       if (
         !id &&
         target.closest('button,input,textarea,select,[contenteditable],.itab-context-menu')
@@ -125,7 +137,8 @@ export function useDesktopSelection(
         clientY: event.clientY,
         tab: store.activeTab,
         base: event.ctrlKey || event.metaKey ? [...selected.value] : [],
-        tile: id?.slice(4),
+        node: tile ?? undefined,
+        tile: id?.startsWith('app:') ? id.slice(4) : undefined,
         moved: false,
       }
       if (!id) {
@@ -147,12 +160,22 @@ export function useDesktopSelection(
       if (!g.moved && distance < 6) return
       if (!g.moved) {
         g.moved = true
+        if (g.node) {
+          drag?.start(g.node, g.x, g.originY)
+          if (g.node.hasPointerCapture?.(g.pointer) === false && event.pointerId !== undefined) {
+            try {
+              g.node.setPointerCapture(g.pointer)
+            } catch {
+              /* synthesized events */
+            }
+          }
+        }
         frame = requestAnimationFrame(autoScroll)
       }
-      if (!g.tile) event.preventDefault()
+      if (event.cancelable) event.preventDefault()
       update(g)
     },
-    { passive: false },
+    { passive: false, capture: true },
   )
   useEventListener(
     window,
@@ -162,6 +185,9 @@ export function useDesktopSelection(
       if (!g || g.pointer !== event.pointerId) return
       if (g.moved) {
         suppressClick = true
+        g.clientX = event.clientX
+        g.clientY = event.clientY
+        update(g)
         const target = hovered?.dataset.desktopChannel as TabId | undefined
         if (g.tile && target && !store.layoutLocked) {
           const ids = selected.value.includes(g.tile) ? [...selected.value] : [g.tile]
@@ -169,7 +195,7 @@ export function useDesktopSelection(
           store.saveLayoutRecoveryPoint(target, '接收移动前')
           store.moveLinks(g.tab, ids, target)
           selected.value = []
-        }
+        } else if (g.node && !store.layoutLocked) drag?.drop()
       }
       reset()
     },
@@ -194,9 +220,39 @@ export function useDesktopSelection(
     },
     { capture: true },
   )
-  useEventListener(window, 'pointercancel', reset)
-  useEventListener(window, 'blur', reset)
-  watch(() => [store.activeTab, store.isEditingHomepage, store.layoutLocked], reset)
+  function cancel() {
+    if (gesture?.moved) suppressClick = true
+    reset()
+  }
+  useEventListener(
+    window,
+    'keydown',
+    (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && gesture?.moved) {
+        e.preventDefault()
+        cancel()
+      }
+    },
+    { capture: true },
+  )
+  useEventListener(window, 'dragstart', (e: DragEvent) => {
+    if (gesture?.node) e.preventDefault()
+  })
+  useEventListener(window, 'pointercancel', cancel)
+  useEventListener(window, 'resize', cancel)
+  useEventListener(window, 'contextmenu', cancel)
+  useEventListener(window, 'blur', cancel)
+  watch(
+    () => [
+      store.activeTab,
+      store.isEditingHomepage,
+      store.layoutLocked,
+      store.currentCols,
+      store.freeLayout,
+      store.layouts[store.activeTab],
+    ],
+    cancel,
+  )
   onScopeDispose(reset)
   return {
     selectionStyle: computed(() =>

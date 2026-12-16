@@ -1,4 +1,4 @@
-import type { Layout } from 'grid-layout-plus'
+import type { DesktopLayout as Layout } from '../types/itab'
 import type { LayoutSize, TabId } from '../types/itab'
 
 export const tabDisplayNames: Record<TabId, string> = {

@@ -149,6 +149,15 @@ function extract(id?: string) {
       >
         {{ store.layoutLocked ? '解锁布局' : '锁定布局' }}
       </button>
+      <button
+        type="button"
+        :aria-pressed="store.freeLayout"
+        :disabled="store.layoutLocked"
+        title="开启后拖到空位可保留间隔，关闭后按顺序插入"
+        @click="store.freeLayout = !store.freeLayout"
+      >
+        {{ store.freeLayout ? '自由留白' : '紧凑排列' }}
+      </button>
       <span aria-live="polite">已选 {{ selected.length }} 项</span>
       <button
         type="button"

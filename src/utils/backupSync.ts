@@ -175,6 +175,7 @@ function validateDesktop(local: Record<string, string>, db: Record<string, unkno
   }
   for (const key of [
     'itab-widget-preferences',
+    'itab-layout-free',
     'itab-layout-locked',
     'itab-layout-recovery-points',
     'itab-settings',
@@ -204,7 +205,7 @@ function validateDesktop(local: Record<string, string>, db: Record<string, unkno
         invalid()
       continue
     }
-    if (key === 'itab-layout-locked') {
+    if (key === 'itab-layout-locked' || key === 'itab-layout-free') {
       if (typeof parsed !== 'boolean') invalid()
       continue
     }

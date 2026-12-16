@@ -117,3 +117,20 @@ export interface ItabSettings {
   sidebarOpacity: number
   sidebarWidth: number
 }
+
+export interface DesktopLayoutItem {
+  i: string | number
+  x: number
+  y: number
+  w: number
+  h: number
+  minW?: number
+  minH?: number
+  maxW?: number
+  maxH?: number
+  static?: boolean
+  moved?: boolean
+  isDraggable?: boolean
+  isResizable?: boolean
+}
+export type DesktopLayout = DesktopLayoutItem[]

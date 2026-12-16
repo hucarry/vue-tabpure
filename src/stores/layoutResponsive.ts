@@ -1,4 +1,4 @@
-import type { Layout } from 'grid-layout-plus'
+import type { DesktopLayout as Layout } from '../types/itab'
 import type { AppLink, LayoutSize, TabId, WidgetId } from '../types/itab'
 import { layoutSizeMap } from '../constants/itab'
 import { generateLayout } from '../utils/layout'

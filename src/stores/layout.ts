@@ -4,7 +4,7 @@ import { createAddLink } from '../data/itab'
 import { persistShared } from '../utils/storageCoordinator'
 import { defineStore, storeToRefs } from 'pinia'
 import { ref, watch } from 'vue'
-import type { Layout } from 'grid-layout-plus'
+import type { DesktopLayout as Layout } from '../types/itab'
 import type { AppLink, LayoutSize, TabId, WidgetId } from '../types/itab'
 import { compactLayoutFlow, generateLayout } from '../utils/layout'
 import { saveLayoutsByTab } from '../utils/layoutStorage'
@@ -49,6 +49,10 @@ export const useLayoutStore = defineStore('itab-layout', () => {
       if (ids[0] && !ids.includes(activeTab.value)) activeTab.value = ids[0]
     },
   )
+  const freeKey = 'itab-layout-free'
+  const readFree = () => getJsonStorage<unknown>(freeKey, false) === true
+  const freeLayout = ref(readFree())
+  persistShared(freeKey, freeLayout, readFree)
   const lockedKey = 'itab-layout-locked'
   const recoveryKey = 'itab-layout-recovery-points'
   const readLocked = () => getJsonStorage<unknown>(lockedKey, false) === true
@@ -199,7 +203,8 @@ export const useLayoutStore = defineStore('itab-layout', () => {
   function removeItem(tabId: TabId, itemId: string) {
     removeWidgetFromTab(tabId, itemId)
     repackLayout(tabId)
-    layouts.value[tabId] = compactLayoutFlow(layouts.value[tabId] ?? [], currentCols.value)
+    if (!freeLayout.value)
+      layouts.value[tabId] = compactLayoutFlow(layouts.value[tabId] ?? [], currentCols.value)
   }
 
   function forgetTab(tabId: TabId) {
@@ -246,6 +251,7 @@ export const useLayoutStore = defineStore('itab-layout', () => {
   }
 
   return {
+    freeLayout,
     layoutLocked,
     layoutRecoveryPoints,
     saveLayoutRecoveryPoint,

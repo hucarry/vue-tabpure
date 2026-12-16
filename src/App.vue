@@ -24,7 +24,7 @@ import { useTheme } from './composables/useTheme'
 import { useAppContextActions } from './composables/useAppContextActions'
 import { useItabStore } from './stores/itab'
 import { storeToRefs } from 'pinia'
-import type { Layout } from 'grid-layout-plus'
+import type { DesktopLayout as Layout } from './types/itab'
 import type { LayoutSize, TabId, WidgetId } from './types/itab'
 import { computed, defineAsyncComponent, shallowRef, watch } from 'vue'
 
@@ -285,7 +285,8 @@ const effectiveGridSpacing = computed(() =>
 
       <TabGridStage
         v-if="itabStore.settings.layoutMode === 'widget'"
-        v-model:layout="currentLayout"
+        :layout="currentLayout"
+        @update:layout="layoutHistory.recordDrop"
         :active-tab="itabStore.activeTab"
         :col-num="colNum"
         :row-height="officeGridRowHeight"

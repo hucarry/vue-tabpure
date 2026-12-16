@@ -2,7 +2,7 @@
 defineProps<{ title: string; message?: string; retry?: () => void }>()
 </script>
 <template>
-  <div class="widget-state" role="status">
+  <div data-no-drag class="widget-state" role="status">
     <strong>{{ title }}</strong
     ><span v-if="message">{{ message }}</span
     ><button v-if="retry" type="button" class="widget-action" @pointerdown.stop @click.stop="retry">

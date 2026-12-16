@@ -51,6 +51,21 @@ describe('webdavSync', () => {
     expect(() => buildWebDavFileUrl('javascript:alert(1)', 'backup.json')).toThrow('http 或 https')
   })
 
+  it('keeps remote paths inside the configured server directory and encodes URL syntax', () => {
+    expect(buildWebDavFileUrl('https://dav.example/dav/', 'folder name/a#b?.itablink')).toBe(
+      'https://dav.example/dav/folder%20name/a%23b%3F.itablink',
+    )
+    expect(buildWebDavFileUrl('https://dav.example/dav/', 'https://evil.example/steal')).toBe(
+      'https://dav.example/dav/https%3A/evil.example/steal',
+    )
+    expect(() => buildWebDavFileUrl('https://dav.example/dav/', '../steal')).toThrow(
+      '远程路径格式不正确',
+    )
+    expect(() => buildWebDavFileUrl('https://dav.example/dav/', '%2e%2e/steal')).toThrow(
+      '远程路径格式不正确',
+    )
+  })
+
   it('encodes UTF-8 Basic Auth headers properly', () => {
     const header = buildBasicAuthHeader('用户', '密码123')
     expect(header.startsWith('Basic ')).toBe(true)

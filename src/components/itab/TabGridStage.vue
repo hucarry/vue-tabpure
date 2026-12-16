@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, shallowRef, watch, type Component } from 'vue'
-import { GridItem, GridLayout, type Layout } from 'grid-layout-plus'
-import type { LayoutSize, TabId } from '../../types/itab'
+import DesktopGrid from './DesktopGrid.vue'
+import type { DesktopLayout, LayoutSize, TabId } from '../../types/itab'
 const WidgetInstanceSettings = defineAsyncComponent(() => import('./WidgetInstanceSettings.vue'))
 import { useWidgetPreferencesStore } from '../../stores/widgetPreferences'
 import { widgetDefinitionsById, getWidgetDefinitionId } from '../../widgets/registry'
@@ -10,6 +10,7 @@ import { useItabStore } from '../../stores/itab'
 import LazyWidgetHost from './LazyWidgetHost.vue'
 import ContextMenu from './ContextMenu.vue'
 import { useDesktopSelection } from '../../composables/useDesktopSelection'
+import { useDesktopDrag } from '../../composables/useDesktopDrag'
 
 interface ContextMenuState {
   itemId: string
@@ -19,7 +20,7 @@ interface ContextMenuState {
 
 const props = defineProps<{
   activeTab: TabId
-  layout: Layout
+  layout: DesktopLayout
   colNum: number
   rowHeight: number
   spacing: number
@@ -35,12 +36,12 @@ const props = defineProps<{
   contextMenu: ContextMenuState | null
   activeLayoutSize: LayoutSize
   getWidgetComponent: (itemId: string) => Component | null
-  getWidgetProps: (item: Layout[number]) => Record<string, unknown>
-  getLayoutSize: (item: Layout[number]) => LayoutSize
+  getWidgetProps: (item: DesktopLayout[number]) => Record<string, unknown>
+  getLayoutSize: (item: DesktopLayout[number]) => LayoutSize
 }>()
 
 const emit = defineEmits<{
-  'update:layout': [value: Layout]
+  'update:layout': [value: DesktopLayout]
   wheel: [event: WheelEvent]
   openLayoutMenu: [event: MouseEvent, itemId: string]
   deleteItem: [itemId?: string]
@@ -83,16 +84,11 @@ function editIcon() {
   } else emit('editIcon')
 }
 const tabStageRef = shallowRef<HTMLElement | null>(null)
-const { selectionStyle } = useDesktopSelection(tabStageRef, selected, store)
-
-const layoutModel = computed<Layout>({
-  get() {
-    return props.layout
-  },
-  set(val) {
-    emit('update:layout', val)
-  },
-})
+const drag = useDesktopDrag(tabStageRef, selected, store, props, (layout) =>
+  emit('update:layout', layout),
+)
+const { selectionStyle } = useDesktopSelection(tabStageRef, selected, store, drag)
+const { preview, dragging, folderTarget, group, indicator } = drag
 
 watch(
   () => props.activeTab,
@@ -111,7 +107,7 @@ watch(
     :class="{ editing: isEditingHomepage }"
     aria-live="polite"
     :style="{ maxWidth: `${iconMaxWidth}${iconUnit}` }"
-    @wheel="!isEditingHomepage && $emit('wheel', $event)"
+    @wheel="dragging ? $event.preventDefault() : !isEditingHomepage && $emit('wheel', $event)"
   >
     <Teleport to="body"
       ><div
@@ -129,9 +125,14 @@ watch(
       @redo-layout="$emit('redoLayout')"
     />
     <Transition name="tab-slide" mode="out-in">
-      <GridLayout
+      <DesktopGrid
         :key="activeTab"
-        v-model:layout="layoutModel"
+        :layout="preview ?? layout"
+        :dragging="dragging"
+        :group="group"
+        :folder-target="folderTarget"
+        :indicator="indicator"
+        @menu="(event, id) => emit('openLayoutMenu', event, id)"
         class="office-layout"
         :col-num="colNum"
         :row-height="rowHeight"
@@ -144,23 +145,8 @@ watch(
           '--app-icon-name-color': iconNameColor,
           '--app-icon-text-size': `${iconTextSize}px`,
         }"
-        :is-bounded="true"
-        :is-draggable="!store.layoutLocked"
-        :is-resizable="false"
-        :vertical-compact="true"
-        :use-css-transforms="true"
       >
-        <GridItem
-          v-for="item in layoutModel"
-          :key="item.i"
-          class="office-grid-item"
-          :data-desktop-item="String(item.i)"
-          v-bind="item"
-          drag-ignore-from=".widget-state, .widget-settings-shortcut, .channel-transfer-handle, .widget-action, input, textarea, select, .layout-context-menu, .add-hover-menu, .add-menu-item, .delete-btn-overlay, .city-config-btn, .inline-search-bar, .close-drawer-btn, .search-confirm-btn, .converter-shortcut-btn, .nav-arrow, .btn-ctrl, .btn-op, .btn-num, .btn-eq, .shortcut-item-link, .grid-shortcut-link, .folder-shortcut-row, .links-shortcut-card, .panel-more-btn, .header-import-btn"
-          @contextmenu.prevent.stop="
-            String(item.i) !== 'app:add' && $emit('openLayoutMenu', $event, String(item.i))
-          "
-        >
+        <template #default="{ item }">
           <!-- Delete/Close Button for Edit Homepage mode -->
           <button
             v-if="isEditingHomepage && String(item.i) !== 'app:add'"
@@ -214,8 +200,8 @@ watch(
             @add-url="$emit('addUrl')"
             @add-component="$emit('addComponent')"
           />
-        </GridItem>
-      </GridLayout>
+        </template>
+      </DesktopGrid>
     </Transition>
 
     <WidgetInstanceSettings
@@ -321,27 +307,6 @@ watch(
   );
 }
 
-.office-grid-item {
-  display: flex;
-  overflow: visible;
-  border-radius: 24px;
-}
-
-.office-grid-item :deep(.grid-content) {
-  width: 100%;
-  height: 100%;
-}
-
-.office-layout :deep(.vgl-item--placeholder) {
-  border: 1px dashed rgba(255, 255, 255, 0.34);
-  border-radius: var(--widget-radius-1x1, 18px);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(160, 208, 203, 0.08));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 12px 28px rgba(0, 0, 0, 0.14);
-  backdrop-filter: blur(10px);
-}
-
 @media (max-width: 1120px) {
   .tab-stage {
     width: min(var(--app-content-max-width), 100%);
@@ -418,12 +383,12 @@ watch(
   animation: jiggle 0.24s ease-in-out infinite;
 }
 
-.office-grid-item:nth-child(even) .jiggle-animation {
+:deep(.office-grid-item:nth-child(even) .jiggle-animation) {
   animation-duration: 0.27s;
   animation-delay: -0.06s;
 }
 
-.office-grid-item:nth-child(3n) .jiggle-animation {
+:deep(.office-grid-item:nth-child(3n) .jiggle-animation) {
   animation-duration: 0.22s;
   animation-delay: -0.15s;
 }

@@ -67,7 +67,6 @@ for (const file of files) {
   const kind = file.endsWith('.js') ? 'js' : 'css'
   compressedBytes[kind] += gzipSync(readFileSync(resolve(root, file))).byteLength
 }
-// Baseline measured on this checkout: 270 KiB JavaScript gzip and 54 KiB CSS gzip.
 assert.ok(
   compressedBytes.js <= 310 * 1024,
   'JavaScript gzip output exceeds 310 KiB: ' + compressedBytes.js + ' bytes',
@@ -87,16 +86,16 @@ for (const file of files) {
   const normalized = file.replaceAll('\\', '/')
   assert.doesNotMatch(
     normalized,
-    /(?:^|\/)(?:\.env(?:\.|$)|[^/]*\.(?:pem|key|p12|pfx|crx|zip|map))$/i,
+    /(?:^|\/)(?:\.env(?:\.|$)|\.npmrc$|credentials?\.json$|secrets?\.json$|service-account\.json$|id_(?:rsa|ed25519)$|[^/]*\.(?:pem|key|p12|pfx|crx|zip|map))$/i,
     `Sensitive or non-release file in dist: ${file}`,
   )
   const absolute = resolve(root, file)
   if (!statSync(absolute).isFile()) continue
-  if (file.endsWith('.js'))
+  if (file.endsWith('.js') || file.endsWith('.css'))
     assert.doesNotMatch(
       readFileSync(absolute, 'utf8'),
-      /\/\/# sourceMappingURL=data:/,
-      `Inline sourcemap: ${file}`,
+      /sourceMappingURL=/,
+      `Unexpected source map reference: ${file}`,
     )
 }
 console.log(

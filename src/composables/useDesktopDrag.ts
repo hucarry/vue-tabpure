@@ -1,0 +1,164 @@
+import { shallowRef, type Ref } from 'vue'
+import type { DesktopLayout, TabId } from '../types/itab'
+import type { useItabStore } from '../stores/itab'
+import { previewDesktopDrop } from '../utils/layout'
+
+type Grid = {
+  layout: DesktopLayout
+  colNum: number
+  spacing: number
+  rowHeight: number
+  rowGap: number
+  activeTab: TabId
+  iconSize: number
+}
+
+export function useDesktopDrag(
+  stage: Ref<HTMLElement | null>,
+  selected: Ref<string[]>,
+  store: ReturnType<typeof useItabStore>,
+  props: Grid,
+  commit: (value: DesktopLayout) => void,
+) {
+  const preview = shallowRef<DesktopLayout>()
+  const dragging = shallowRef('')
+  const group = shallowRef<string[]>([])
+  const indicator = shallowRef('')
+  const folderTarget = shallowRef('')
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let source: HTMLElement | undefined
+  let origin: DesktopLayout = []
+  let grabX = 0,
+    grabY = 0,
+    last = ''
+  let canMerge = false
+  function cancel() {
+    if (!source) return
+    clearTimeout(timer)
+    source.style.removeProperty('--lift-x')
+    source.style.removeProperty('--lift-y')
+    source = undefined
+    preview.value = undefined
+    dragging.value = indicator.value = folderTarget.value = last = ''
+    group.value = []
+    origin = []
+  }
+  function start(tile: HTMLElement, x: number, y: number) {
+    const id = tile.dataset.desktopItem!
+    const item = props.layout.find((t) => t.i === id)
+    if (!item || item.static || item.isDraggable === false) return
+    const rect = tile.getBoundingClientRect()
+    grabX = x - rect.left
+    grabY = y - rect.top
+    source = tile
+    dragging.value = id
+    origin = props.layout.map((t) => ({ ...t }))
+    const ids =
+      id.startsWith('app:') && selected.value.includes(id.slice(4))
+        ? selected.value.map((i) => 'app:' + i)
+        : [id]
+    group.value = [id, ...ids.filter((i) => i !== id && origin.some((t) => t.i === i))]
+    canMerge = group.value.every(
+      (i) =>
+        i.startsWith('app:') &&
+        store.linksByTab[props.activeTab]?.some(
+          (l) => l.id === i.slice(4) && !l.children && !l.isAdd,
+        ),
+    )
+  }
+  function move(px: number, py: number) {
+    const node = stage.value
+    if (!node || !source?.parentElement) return
+    const bounds = node.getBoundingClientRect()
+    const grid = source.parentElement.getBoundingClientRect()
+    const { spacing, rowGap, rowHeight, colNum, iconSize } = props
+    const dx = px - grid.left,
+      dy = py - grid.top
+    source.style.setProperty('--lift-x', dx - grabX + 'px')
+    source.style.setProperty('--lift-y', dy - grabY + 'px')
+    if (
+      px < bounds.left ||
+      px > bounds.right ||
+      py < bounds.top ||
+      py > bounds.bottom ||
+      grid.width <= spacing
+    ) {
+      clearTimeout(timer)
+      last = folderTarget.value = indicator.value = ''
+      preview.value = undefined
+      return
+    }
+    // Hit-test the original slots, so moving neighbours never change the target under a stationary pointer.
+    const pitch = (grid.width - spacing) / colNum
+    const step = rowHeight + rowGap
+    const x = Math.max(0, Math.min(colNum - 1, Math.floor((dx - spacing / 2) / pitch)))
+    const y = Math.max(0, Math.floor((dy - rowGap / 2) / step))
+    const target = origin.find((t) => x >= t.x && x < t.x + t.w && y >= t.y && y < t.y + t.h)
+    const tx = target?.x ?? x,
+      ty = target?.y ?? y
+    const width = ((target?.w ?? 1) - 1) * pitch + Math.min(iconSize * 0.9, pitch)
+    const height = ((target?.h ?? 1) - 1) * step + iconSize * 0.9
+    const fraction = (dx - spacing - tx * pitch) / width
+    const centerY = (dy - rowGap - ty * step) / height
+    const edge = fraction < 0.23 ? -1 : fraction > 0.77 ? 1 : 0
+    const targetId = String(target?.i ?? '')
+    const merge =
+      canMerge &&
+      targetId.startsWith('app:') &&
+      targetId !== 'app:add' &&
+      !group.value.includes(targetId) &&
+      !edge &&
+      centerY > 0.18 &&
+      centerY < 0.82
+    const key = [x, y, edge, merge].join('/')
+    if (key === last) return
+    last = key
+    clearTimeout(timer)
+    folderTarget.value = ''
+    const next = previewDesktopDrop(origin, colNum, group.value, x, y, edge, store.freeLayout)
+    preview.value = next
+    const anchor = origin.find((t) => t.i === dragging.value)!
+    const swap =
+      target &&
+      !edge &&
+      targetId !== 'app:add' &&
+      group.value.length === 1 &&
+      target.w === anchor.w &&
+      target.h === anchor.h
+    indicator.value =
+      next === origin
+        ? '原位置'
+        : swap
+          ? '交换'
+          : store.freeLayout
+            ? '移动'
+            : edge < 0
+              ? '插到前面'
+              : '插入'
+    if (merge)
+      timer = setTimeout(() => {
+        folderTarget.value = targetId
+        preview.value = origin
+        indicator.value = store.linksByTab[props.activeTab]?.find((l) => l.id === targetId.slice(4))
+          ?.children
+          ? '移入文件夹'
+          : '创建文件夹'
+      }, 650)
+  }
+  function drop() {
+    if (!source || !preview.value || store.layoutLocked || store.activeTab !== props.activeTab)
+      return
+    const tab = props.activeTab
+    if (folderTarget.value) {
+      const target = folderTarget.value.slice(4)
+      const ids = group.value.map((i) => i.slice(4))
+      const links = store.linksByTab[tab] ?? []
+      const link = links.find((l) => l.id === target)
+      if (!link || ids.some((id) => !links.some((l) => l.id === id && !l.children))) return
+      if (link.children) store.addToFolder(tab, ids, target)
+      else store.createFolder(tab, [target, ...ids], '新建文件夹', target)
+      selected.value = []
+    } else if (preview.value !== origin) commit(preview.value)
+  }
+  return { preview, dragging, group, indicator, folderTarget, start, move, drop, cancel }
+}

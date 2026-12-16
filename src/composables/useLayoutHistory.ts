@@ -7,7 +7,7 @@ import {
   type Ref,
   type WritableComputedRef,
 } from 'vue'
-import type { Layout } from 'grid-layout-plus'
+import type { DesktopLayout as Layout } from '../types/itab'
 import type { TabId } from '../types/itab'
 
 type History = { baseline: Layout; undo: Layout[]; redo: Layout[] }
@@ -88,6 +88,13 @@ export function useLayoutHistory(
     return true
   }
   return {
+    recordDrop(next: Layout) {
+      observe(key.value, capture())
+      commit()
+      layout.value = next
+      observe(key.value, capture())
+      commit()
+    },
     canUndo: computed(() => !!current.value?.undo.length),
     canRedo: computed(() => !!current.value?.redo.length),
     undo: () => apply('undo'),

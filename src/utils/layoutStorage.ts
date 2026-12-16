@@ -1,4 +1,4 @@
-import type { Layout } from 'grid-layout-plus'
+import type { DesktopLayout as Layout } from '../types/itab'
 import type { TabId } from '../types/itab'
 import { getJsonStorage, setJsonStorage } from './storageAdapter'
 

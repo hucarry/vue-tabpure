@@ -24,6 +24,7 @@ export const useItabStore = defineStore('itab', () => {
     widgetsByTab,
     layouts,
     removedWidgets,
+    freeLayout,
     layoutLocked,
     layoutRecoveryPoints,
     currentCols,
@@ -82,6 +83,7 @@ export const useItabStore = defineStore('itab', () => {
     widgetsByTab,
     layouts,
 
+    freeLayout,
     layoutLocked,
     layoutRecoveryPoints,
     currentCols,

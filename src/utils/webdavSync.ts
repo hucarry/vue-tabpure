@@ -135,9 +135,37 @@ export function buildWebDavFileUrl(serverUrl: string, remotePath: string): strin
     throw new Error('WebDAV 服务器地址仅支持 http 或 https 协议')
   }
 
-  const base = trimmedServer.endsWith('/') ? trimmedServer : `${trimmedServer}/`
+  const base = new URL(trimmedServer)
+  // Keep credentials scoped to the configured DAV endpoint. Encode each path
+  // segment as data so remotePath cannot replace the host or escape its root.
+  base.search = ''
+  base.hash = ''
+  if (!base.pathname.endsWith('/')) base.pathname += '/'
+  const segments = getRemotePathSegments(remotePath)
+  const result = new URL(segments.map(encodeURIComponent).join('/'), base)
+  if (result.origin !== base.origin || !result.pathname.startsWith(base.pathname)) {
+    throw new Error('WebDAV 远程路径必须位于服务器地址目录内')
+  }
+  return result.toString()
+}
+
+function getRemotePathSegments(remotePath: string) {
   const cleanPath = (remotePath.trim() || defaultWebDavConfig.remotePath).replace(/^\/+/, '')
-  return new URL(cleanPath, base).toString()
+  return cleanPath
+    .split('/')
+    .filter(Boolean)
+    .map((segment) => {
+      let decoded: string
+      try {
+        decoded = decodeURIComponent(segment)
+      } catch {
+        throw new Error('WebDAV 远程路径格式不正确')
+      }
+      if (decoded === '.' || decoded === '..' || /[\\/]/.test(decoded)) {
+        throw new Error('WebDAV 远程路径格式不正确')
+      }
+      return decoded
+    })
 }
 
 export function buildWebDavDirectoryUrl(serverUrl: string): string {
@@ -353,8 +381,7 @@ async function ensureWebDavDirectories(
   permissionGranted: boolean | null,
   options: WebDavRequestOptions = {},
 ): Promise<void> {
-  const cleanPath = (remotePath.trim() || defaultWebDavConfig.remotePath).replace(/^\/+/, '')
-  const segments = cleanPath.split('/').filter(Boolean)
+  const segments = getRemotePathSegments(remotePath)
   if (segments.length <= 1) {
     return
   }

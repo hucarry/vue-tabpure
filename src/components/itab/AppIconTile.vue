@@ -100,6 +100,7 @@ const emit = defineEmits<{
 <template>
   <div class="app-link-container" :class="{ 'has-hover-menu': safeLink.isAdd }">
     <button
+      data-drag-handle
       class="app-link"
       :class="[`app-link-${layoutSize}`, { 'is-selected': selected }]"
       :aria-label="safeLink.label"
@@ -166,7 +167,13 @@ const emit = defineEmits<{
     </button>
 
     <!-- Hover menu for Add button -->
-    <div v-if="safeLink.isAdd" class="add-hover-menu" @pointerdown.stop @mousedown.stop>
+    <div
+      v-if="safeLink.isAdd"
+      data-no-drag
+      class="add-hover-menu"
+      @pointerdown.stop
+      @mousedown.stop
+    >
       <button class="add-menu-item" type="button" @click.stop.prevent="emit('add-component')">
         <span class="material-symbols-outlined menu-item-icon">widgets</span>
         <span>添加组件</span>

@@ -14,6 +14,85 @@ async function openTab(context) {
   assert.match(page.url(), /^chrome-extension:\/\//)
   return page
 }
+async function checkDesktopDrag(page, folders = false) {
+  const tile = (id) => page.locator('[data-desktop-item="app:' + id + '"]')
+  const point = async (id, fraction = 0.5) => {
+    const box = await tile(id).locator('.app-icon').boundingBox()
+    return [box.x + box.width * fraction, box.y + box.height / 2]
+  }
+  const position = (id) => tile(id).evaluate((el) => el.style.transform)
+  async function drag(from, to, fraction) {
+    await page
+      .locator('.office-grid-item')
+      .evaluateAll((nodes) =>
+        Promise.allSettled(nodes.flatMap((n) => n.getAnimations().map((a) => a.finished))),
+      )
+    const origin = await point(from)
+    const end = await point(to, fraction)
+    await page.mouse.move(...origin)
+    await page.mouse.down()
+    await page.mouse.move(...end, { steps: 8 })
+    await page.locator('.lifted .drag-label').waitFor()
+  }
+  if (folders) {
+    const anchor = await position('bilibili')
+    await drag('github', 'bilibili')
+    await tile('bilibili').locator('..').locator('[data-folder-drop-active]').waitFor()
+    await page.mouse.up()
+    const created = page.locator('[data-desktop-item]:has(.folder-preview)').first()
+    await created.waitFor()
+    const id = (await created.getAttribute('data-desktop-item')).slice(4)
+    assert.equal(await position(id), anchor)
+    await drag('zhihu', id)
+    await page.getByText('移入文件夹', { exact: true }).waitFor()
+    await page.mouse.up()
+    await page.waitForFunction(
+      (id) =>
+        JSON.parse(localStorage.getItem('itab-links-by-tab')).favorite.find((l) => l.id === id)
+          ?.children?.length === 3,
+      id,
+    )
+    await page.reload()
+    await page.getByLabel('切换到 产品 内容区').click()
+    await tile(id).locator('.folder-preview').waitFor()
+    await tile(id).locator('.app-link').click()
+    await page.locator('.folder-row').nth(2).waitFor()
+    assert.equal(await page.locator('.folder-row').count(), 3)
+    await page.getByRole('button', { name: '关闭文件夹', exact: true }).click()
+    console.log('Dwell creation, folder placement, adding and reload passed')
+    return
+  }
+  const before = await position('google')
+  const target = await position('bing')
+  assert.notEqual(before, target)
+  await drag('google', 'bing')
+  assert.equal(await page.locator('.drag-label').textContent(), '交换')
+  await page.keyboard.press('Escape')
+  await page.mouse.up()
+  assert.equal(await position('google'), before)
+  await drag('google', 'bing')
+  await page.mouse.up()
+  await page.waitForFunction(
+    (value) => document.querySelector('[data-desktop-item="app:google"]').style.transform === value,
+    target,
+  )
+  assert.equal(await position('bing'), before)
+  await tile('google')
+    .locator('.app-link')
+    .click({ modifiers: ['Control'] })
+  await page.keyboard.press('Control+z')
+  await page.waitForFunction(
+    (value) => document.querySelector('[data-desktop-item="app:google"]').style.transform === value,
+    before,
+  )
+  await tile('baidu').locator('.app-link').click({ force: true })
+  await drag('google', 'bing', 0.91)
+  assert.match(await page.locator('.drag-label').textContent(), /2 项/)
+  await page.mouse.up()
+  await page.keyboard.press('Control+z')
+  await page.keyboard.press('Escape')
+  console.log('Desktop drag cancellation, exchange, undo and group insertion passed')
+}
 async function exercise(restart) {
   const context = await chromium.launchPersistentContext(profile, {
     channel: process.env.TABPURE_BROWSER || 'chromium',
@@ -289,6 +368,7 @@ async function exercise(restart) {
       await tab.locator('.tab-slide-enter-active').waitFor({ state: 'detached' })
     }
     await page.bringToFront()
+    await checkDesktopDrag(page)
     await page.locator('button[aria-label="Google"]').click({ modifiers: ['Control'] })
     await page.locator('button[aria-label="Google"][aria-pressed="true"]').waitFor()
     const googleTile = page.locator('.office-grid-item:has(button[aria-label="Google"])')
@@ -366,6 +446,10 @@ async function exercise(restart) {
     assert.match(await page.locator('.folder-row').first().innerText(), /百度/)
     await page.getByRole('button', { name: '关闭文件夹', exact: true }).click()
     await other.close()
+    await page.getByLabel('切换到 产品 内容区').click()
+    await page.locator('[data-desktop-item="app:zhihu"]').waitFor()
+    await page.locator('.tab-slide-enter-active').waitFor({ state: 'detached' })
+    await checkDesktopDrag(page, true)
     await page.getByRole('button', { name: '设置', exact: true }).click()
     await page.getByText('备份与恢复', { exact: true }).first().click()
     const download = page.waitForEvent('download')

@@ -154,7 +154,7 @@ chore: 构建/工具链
 - 解决：安装 Node.js >= 20.19.0
 
 **依赖安装失败**
-- 解决：删除 `node_modules` 和 `package-lock.json`，重新运行 `npm install`
+- 解决：优先运行 `npm ci` 按 `package-lock.json` 安装锁定依赖；检查 Node.js 版本和网络错误，不要删除锁文件来绕过问题。
 
 ### 开发问题
 
@@ -170,7 +170,7 @@ chore: 构建/工具链
 ### 部署问题
 
 **版本号不同步**
-- 解决：构建会自动同步 `package.json` 到 `manifest.json`
+- 解决：同步更新 `package.json`、`package-lock.json` 和 `public/manifest.json`；构建只会将 `package.json` 版本写入生成的 `dist/manifest.json`。
 
 **包体积过大**
 - 解决：查看[性能优化](performance.md)进行优化

@@ -1,5 +1,5 @@
 import { computed, type Component } from 'vue'
-import type { Layout } from 'grid-layout-plus'
+import type { DesktopLayout as Layout } from '../types/itab'
 import AppIconTile from '../components/itab/AppIconTile.vue'
 import { sizeFromGrid } from '../constants/itab'
 import type { AppLink, LayoutSize, TabId } from '../types/itab'

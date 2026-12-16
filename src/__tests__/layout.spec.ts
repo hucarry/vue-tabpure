@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Layout } from 'grid-layout-plus'
+import type { DesktopLayout as Layout } from '../types/itab'
 import type { AppLink } from '../types/itab'
 import { compactLayoutFlow, generateLayout, type WidgetLayoutDefinition } from '../utils/layout'
 

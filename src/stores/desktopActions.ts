@@ -60,10 +60,14 @@ export function desktopActions(
         size,
       })
     },
-    createFolder(tab: TabId, ids: string[], name: string) {
+    createFolder(tab: TabId, ids: string[], name: string, anchor?: string) {
       const children = selection(tab, ids)
       if (!name.trim() || !children.length || children.some((item) => item.children)) return
       const id = createUniqueId('folder')
+      if (anchor && children.some((c) => c.id === anchor)) {
+        const tile = layout.layouts[tab]?.find((t) => t.i === 'app:' + anchor)
+        if (tile) tile.i = 'app:' + id
+      }
       replace(tab, children, [{ id, label: name.trim(), className: 'icon-folder', children }])
       return id
     },
