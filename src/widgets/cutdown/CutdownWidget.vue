@@ -34,16 +34,24 @@ watch(
   { immediate: true },
 )
 const large = computed(() => ['2x2', '2x4'].includes(props.layoutSize))
+const cardStyle = computed(() => settings.value.cardStyle || 'illustration')
 const theme = computed(
   () => themeOptions.find((t) => t.id === item.value?.theme) ?? themeOptions[2]!,
 )
+const accentColor = computed(
+  () => item.value?.color || theme.value.bg.match(/#[a-f0-9]{6}/i)?.[0] || '#2563eb',
+)
 const background = computed(() => {
-  const color = item.value?.color || theme.value.bg.match(/#[a-f0-9]{6}/i)?.[0] || '#2563eb'
-  if (settings.value.cardStyle === 'glass') return 'var(--app-surface)'
-  if (settings.value.cardStyle === 'minimal') return color
+  if (cardStyle.value === 'glass' && !photo.value) return 'var(--app-surface)'
+  if (cardStyle.value === 'calendar' && !photo.value) return 'var(--app-surface-strong)'
+  if (cardStyle.value === 'minimal') return accentColor.value
   return item.value?.color
-    ? `linear-gradient(140deg,${color},color-mix(in srgb,${color} 55%,#15213d))`
+    ? `linear-gradient(140deg,${accentColor.value},color-mix(in srgb,${accentColor.value} 55%,#15213d))`
     : theme.value.bg
+})
+const flipDigits = computed(() => {
+  if (!stats.value) return []
+  return stats.value.isToday ? ['今', '天'] : String(stats.value.diffDays).split('')
 })
 const other = computed(() =>
   items.value
@@ -59,7 +67,14 @@ function open() {
   <WidgetShell :layout-size="layoutSize" title="倒计时" @click="open" @dblclick="open">
     <article
       class="cutdown-widget"
-      :class="['date-' + layoutSize, { glass: settings.cardStyle === 'glass' && !photo }]"
+      :class="[
+        'date-' + layoutSize,
+        'style-' + cardStyle,
+        {
+          glass: cardStyle === 'glass' && !photo,
+          'calendar-light': cardStyle === 'calendar' && !photo,
+        },
+      ]"
       :style="{ background }"
       :tabindex="preview ? -1 : 0"
       aria-label="管理倒计时与纪念日"
@@ -67,6 +82,12 @@ function open() {
       @keydown.space.self.prevent="open"
     >
       <img v-if="photo" :src="photo" alt="" class="photo" draggable="false" />
+      <template v-if="cardStyle === 'frame' && item && stats">
+        <span class="frame-corner tl" aria-hidden="true" />
+        <span class="frame-corner tr" aria-hidden="true" />
+        <span class="frame-corner bl" aria-hidden="true" />
+        <span class="frame-corner br" aria-hidden="true" />
+      </template>
       <div v-if="!item" class="no-date">
         <span class="material-symbols-outlined">event</span
         ><strong>{{ layoutSize === '1x1' ? '添加' : '添加纪念日' }}</strong>
@@ -74,11 +95,24 @@ function open() {
       <div v-else-if="!stats" class="no-date">请检查日期</div>
       <template v-else>
         <div class="date-content">
-          <div class="headline">
+          <div
+            class="headline"
+            :class="{ 'cal-header': cardStyle === 'calendar' && large }"
+            :style="cardStyle === 'calendar' && large ? { background: accentColor } : undefined"
+          >
             <span v-if="item.icon">{{ item.icon }}</span
             ><strong :title="item.title">{{ item.title }}</strong>
           </div>
-          <div class="number">
+          <div v-if="cardStyle === 'flip' && large" class="flip-row">
+            <small v-if="!stats.isToday" class="flip-prefix">{{ stats.prefix }}</small>
+            <div class="flip-digits">
+              <span v-for="(digit, idx) in flipDigits" :key="idx" class="flip-digit">{{
+                digit
+              }}</span>
+            </div>
+            <small v-if="!stats.isToday" class="flip-unit">天</small>
+          </div>
+          <div v-else class="number">
             <small v-if="layoutSize !== '1x1' && !stats.isToday">{{ stats.prefix }}</small
             ><b :class="{ long: stats.diffDays >= 1000 }">{{
               stats.isToday ? '今天' : stats.diffDays
@@ -156,9 +190,97 @@ function open() {
   filter: brightness(0.56);
   z-index: -2;
 }
-.widget-shell .glass {
+.widget-shell .glass,
+.widget-shell .calendar-light {
   color: var(--app-text-primary);
   text-shadow: none;
+}
+.cutdown-widget.calendar-light::before {
+  display: none;
+}
+.cutdown-widget.style-calendar.date-2x2,
+.cutdown-widget.style-calendar.date-2x4 {
+  padding-top: 0;
+}
+.headline.cal-header {
+  margin: 0 -14px 4px;
+  padding: 7px 14px;
+  color: #fff;
+  font-size: 13px;
+  justify-content: center;
+  border-radius: 0;
+}
+.cutdown-widget.style-calendar .number b {
+  color: var(--app-text-primary);
+}
+.flip-row {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.flip-digits {
+  display: inline-flex;
+  gap: 4px;
+}
+.flip-digit {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 34px;
+  padding: 0 5px;
+  border-radius: 7px;
+  background: rgba(12, 18, 34, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+.flip-digit::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.18);
+  pointer-events: none;
+}
+.frame-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: rgba(255, 255, 255, 0.72);
+  border-style: solid;
+  pointer-events: none;
+}
+.frame-corner.tl {
+  top: 8px;
+  left: 8px;
+  border-width: 2px 0 0 2px;
+  border-top-left-radius: 4px;
+}
+.frame-corner.tr {
+  top: 8px;
+  right: 8px;
+  border-width: 2px 2px 0 0;
+  border-top-right-radius: 4px;
+}
+.frame-corner.bl {
+  bottom: 8px;
+  left: 8px;
+  border-width: 0 0 2px 2px;
+  border-bottom-left-radius: 4px;
+}
+.frame-corner.br {
+  bottom: 8px;
+  right: 8px;
+  border-width: 0 2px 2px 0;
+  border-bottom-right-radius: 4px;
 }
 .no-date {
   display: grid;

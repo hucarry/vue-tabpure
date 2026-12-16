@@ -75,6 +75,16 @@ export function useCutdownEngine(widgetId?: string, preview = false) {
     if (settings.value.activeId === id) settings.value.activeId = items.value[0]?.id ?? ''
     void cleanPhoto(old?.photo)
   }
+  function togglePin(id: string) {
+    const target = items.value.find((i) => i.id === id)
+    if (!target) return
+    const nextPinned = !target.isPinned
+    items.value = items.value.map((i) => ({
+      ...i,
+      isPinned: i.id === id ? nextPinned : false,
+    }))
+    if (nextPinned) setActiveItem(id)
+  }
   function step(direction: number, auto = false) {
     const size = items.value.length
     if (size < 2) return
@@ -97,10 +107,15 @@ export function useCutdownEngine(widgetId?: string, preview = false) {
       )
     }
     refresh()
-    document.addEventListener('visibilitychange', refresh)
+    const handleVisibility = () => {
+      if (!document.hidden) refresh()
+    }
+    document.addEventListener('visibilitychange', handleVisibility)
+    window.addEventListener('focus', refresh)
     onScopeDispose(() => {
       window.clearTimeout(midnight)
-      document.removeEventListener('visibilitychange', refresh)
+      document.removeEventListener('visibilitychange', handleVisibility)
+      window.removeEventListener('focus', refresh)
     })
     watch(
       () => settings.value.rotateSeconds,
@@ -128,6 +143,7 @@ export function useCutdownEngine(widgetId?: string, preview = false) {
     addItem,
     updateItem,
     removeItem,
+    togglePin,
     switchNextItem: () => step(1),
     switchPrevItem: () => step(-1),
   }

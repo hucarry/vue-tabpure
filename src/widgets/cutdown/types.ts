@@ -56,7 +56,7 @@ export interface CutdownItem {
 
 export interface CutdownSettings {
   activeId?: string
-  cardStyle?: 'glass' | 'gradient' | 'minimal' | 'illustration'
+  cardStyle?: 'glass' | 'gradient' | 'minimal' | 'illustration' | 'flip' | 'calendar' | 'frame'
   rotateSeconds?: number
 }
 
