@@ -63,24 +63,7 @@ import { useDebounceFn } from '@vueuse/core'
 
 ### 3. 移除 Console
 
-生产构建自动移除所有 `console.*` 语句：
-
-```typescript
-// vite-plugin-remove-console.ts
-export function removeConsolePlugin(): Plugin {
-  return {
-    name: 'remove-console',
-    transform(code, id) {
-      if (process.env.NODE_ENV === 'production') {
-        return code.replace(
-          /console\.(log|debug|info|warn|error)\(.*?\);?/g,
-          ''
-        )
-      }
-    }
-  }
-}
-```
+生产构建通过 generateBundle 钩子调用 esbuild 解析生成代码，移除 console.log/warn/info/debug，保留 console.error。仅生产构建启用，不使用正则直接修改源码。实现见 vite-plugin-remove-console.ts。
 
 ### 4. 压缩优化
 
@@ -88,7 +71,7 @@ export function removeConsolePlugin(): Plugin {
 
 ```typescript
 build: {
-  minify: 'esbuild',  // 比 terser 快 20-40 倍
+  minify: 'esbuild',  // 构建压缩
   target: 'es2020',   // 现代浏览器语法，体积更小
 }
 ```
@@ -106,9 +89,7 @@ export default {
 }
 ```
 
-**效果**：
-- 未优化的 CSS：~3MB
-- 优化后的 CSS：~50KB
+CSS 体积由生产产物检查统计，预算为 gzip 65 KiB。具体优化收益需使用相同构建配置进行前后对比，不能从示例推断。
 
 ## 运行时优化
 
@@ -245,58 +226,21 @@ function handleDelegatedClick(event: MouseEvent) {
 
 ### 1. 请求缓存
 
-使用 `useCachedFetch` 缓存 API 请求：
+useCachedFetch 接收选项对象，提供 TTL、本地缓存回退与并发请求去重。fetcher 应使用带超时和取消的请求工具：
 
 ```typescript
 import { useCachedFetch } from '@/composables/useCachedFetch'
+import { fetchWithRetry } from '@/utils/fetchWithRetry'
 
-// 自动缓存，避免重复请求
-const { data, isLoading } = useCachedFetch(
-  'https://api.example.com/data',
-  'cache-key',
-  30 * 60 * 1000  // 缓存 30 分钟
-)
+const { data, isLoading, error, refresh } = useCachedFetch({
+  key: 'example-items',
+  fetcher: () => fetchWithRetry<string[]>('https://api.example.com/items'),
+  initialData: [],
+  ttl: 30 * 60 * 1000,
+})
 ```
 
-**实现原理**：
-
-```typescript
-export function useCachedFetch<T>(
-  url: string,
-  cacheKey: string,
-  ttl: number
-) {
-  const data = ref<T | null>(null)
-  const isLoading = ref(true)
-
-  async function fetchData() {
-    // 1. 检查缓存
-    const cached = await chrome.storage.local.get(cacheKey)
-    if (cached[cacheKey] && Date.now() - cached.timestamp < ttl) {
-      data.value = cached[cacheKey]
-      isLoading.value = false
-      return
-    }
-
-    // 2. 请求新数据
-    const response = await fetch(url)
-    const result = await response.json()
-    
-    // 3. 更新缓存
-    await chrome.storage.local.set({
-      [cacheKey]: result,
-      [`${cacheKey}:timestamp`]: Date.now()
-    })
-    
-    data.value = result
-    isLoading.value = false
-  }
-
-  onMounted(fetchData)
-
-  return { data, isLoading, refresh: fetchData }
-}
-```
+缓存通过统一存储适配器写入；请求失败时可回退到旧缓存。refresh 将缓存标为过期后发起请求，已有同键请求仍会去重。实现见 src/composables/useCachedFetch.ts。
 
 ### 2. 请求合并
 
@@ -537,6 +481,8 @@ export default defineConfig({
 这些是全部构建资源的压缩体积，用于比较构建间的变化；它们不代表 ZIP 下载大小、浏览器传输量或运行时性能分数。扩展端到端检查会在无头 Chromium 中重复 5 次导航，并输出桌面首个网格项出现的中位耗时；本次验证样本为 179 ms。该读数受设备、浏览器和测试环境影响，适合在同一环境比较，不等同于 FCP、LCP 或交互延迟。其他浏览器指标和内存占用仍需在明确的设备环境中重复测量。
 
 项目使用异步组件导入、按视口延迟加载小组件和有选择的响应式状态管理。只有在可重复的优化前后测量后，才应报告这些做法带来的性能收益。
+
+本轮新增三组数据集、120 次启动观测和交替测量的布局算法微基准，原始报告与限制见 [性能测量结果](performance-results.md)。本地复现、变更文件格式检查及 CI 配置见 [验证说明](verification.md)。
 
 ## 进阶资源
 

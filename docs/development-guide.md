@@ -456,8 +456,13 @@ npm run type-check -- --watch
 
 4. **网络请求优化**
    ```typescript
-   // 使用 useCachedFetch 缓存请求结果
-   const { data } = useCachedFetch(url, cacheKey, ttl)
+   // fetcher 使用统一超时与重试工具 fetchWithRetry
+   const { data, isLoading, error, refresh } = useCachedFetch({
+     key: cacheKey,
+     fetcher: () => fetchWithRetry<unknown>(url),
+     initialData: null,
+     ttl,
+   })
    ```
 
 详见 [性能优化指南](performance.md)。

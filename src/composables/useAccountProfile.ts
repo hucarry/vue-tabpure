@@ -18,10 +18,10 @@ export function useAccountProfile(
   const initials = computed(() => displayName.value.trim().slice(0, 2).toUpperCase() || 'IT')
   const statusLabel = computed(() => {
     if (!currentUser.value || currentUser.value.mode === 'guest') return '未登录'
-    return currentUser.value.mode === 'web' ? '网页账号' : '本地登录'
+    return currentUser.value.mode === 'web' ? '开发演示（未认证）' : '本地资料'
   })
   const syncLabel = computed(() =>
-    hasWebDavSync?.value ? 'WebDAV 网盘同步已配置' : '可在备份页配置 WebDAV 云同步',
+    hasWebDavSync?.value ? 'WebDAV 手动备份已配置' : '可在备份页配置 WebDAV 手动备份',
   )
 
   return {

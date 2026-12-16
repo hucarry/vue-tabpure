@@ -253,20 +253,24 @@ async function flushEdits() {
 }
 export async function collectBackupData(): Promise<ItabBackupPayload> {
   await flushEdits()
-  return exclusive(collectSnapshot)
+  return exclusive(() => collectSnapshot())
 }
-async function collectSnapshot(keepUnusedImages = false): Promise<ItabBackupPayload> {
+async function collectSnapshot(
+  options: { keepUnusedImages?: boolean; rawRecovery?: boolean } = {},
+): Promise<ItabBackupPayload> {
   if (hasUnsavedChanges()) throw new Error('有更改尚未保存，请先重试保存再备份')
-  const localStorage = collectAppStorage()
+  const localStorage = collectAppStorage(options.rawRecovery === true)
   delete localStorage[WEBDAV_CONFIG_STORAGE_KEY]
   const indexedDB = await collectWidgetIndexedDbData()
   delete indexedDB[WEBDAV_CONFIG_STORAGE_KEY]
-  validateDesktop(localStorage, indexedDB)
+  // Only the restore rollback point may contain damaged source data. Normal
+  // exports and manual points must still pass the complete backup validation.
+  if (!options.rawRecovery) validateDesktop(localStorage, indexedDB)
   // Replaced or deleted images must not travel with local or WebDAV backups.
   const links = localStorage[linksStorageKey] ?? ''
   for (const key of Object.keys(indexedDB)) {
     if (
-      !keepUnusedImages &&
+      !options.keepUnusedImages &&
       key.startsWith(iconImagePrefix) &&
       !links.includes(JSON.stringify(key))
     )
@@ -300,10 +304,12 @@ export async function restoreBackupData(
   await flushEdits()
   return exclusive(async () => {
     if (hasUnsavedChanges()) throw new Error('有更改尚未保存，请先重试保存再恢复')
-    const before = await collectSnapshot(true)
-    const safePayload = groups
-      ? parseBackupPayload(mergeSelection(before, incoming, groups))
-      : incoming
+    // A valid backup must be able to repair an unreadable local record. Preserve
+    // its exact source (including schema sidecars) before replacing any groups.
+    const before = await collectSnapshot({ keepUnusedImages: true, rawRecovery: true })
+    // Incoming data was fully validated above. Untouched groups may contain the
+    // damaged records being diagnosed and must remain byte-for-byte unchanged.
+    const safePayload = groups ? mergeSelection(before, incoming, groups) : incoming
     if (Object.keys(before.localStorage).length || Object.keys(before.indexedDB).length) {
       await savePoint(before, '恢复前自动保存')
     }

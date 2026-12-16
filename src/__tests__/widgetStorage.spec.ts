@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { useWidgetStorage } from '../composables/useWidgetStorage'
+import { useWidgetStorage, useWidgetStorageState } from '../composables/useWidgetStorage'
+import { clearPending, hasPendingWrite, retrySaving } from '../utils/storageAdapter'
 import { nextTick } from 'vue'
 import { getDefaultWidgetsByTab } from '../widgets/registry'
 import {
@@ -102,7 +103,7 @@ describe('useWidgetStorage', () => {
     ])
   })
 
-  it('falls back to memory store when localStorage throws quota or access errors', async () => {
+  it('protects data when localStorage cannot be read', async () => {
     const setItemSpy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('QuotaExceededError')
     })
@@ -115,9 +116,142 @@ describe('useWidgetStorage', () => {
     await nextTick()
 
     const data2 = useWidgetStorage('test-key-fallback', 'fallback-default')
-    expect(data2.value).toBe('fallback-updated')
+    expect(data2.value).toBe('fallback-default')
 
     setItemSpy.mockRestore()
     getItemSpy.mockRestore()
   })
+
+  it('protects newer-schema data from replacement and direct edits', async () => {
+    const key = 'itab-todo-list'
+    const original = JSON.stringify([{ id: 'future', text: 'keep me' }])
+    localStorage.setItem(key, original)
+    localStorage.setItem('itab-schema-version:' + key, '3')
+
+    const state = useWidgetStorage<{ id: string }[]>(key, [{ id: 'default' }])
+    expect(state.value).toEqual([{ id: 'default' }])
+    state.value = [{ id: 'replacement' }]
+    await nextTick()
+
+    expect(localStorage.getItem(key)).toBe(original)
+    expect(localStorage.getItem('itab-schema-version:' + key)).toBe('3')
+  })
+
+  it('protects malformed stored JSON instead of replacing it with defaults on edit', async () => {
+    const key = 'itab-todo-list'
+    const original = '{broken-json'
+    localStorage.setItem(key, original)
+
+    const state = useWidgetStorage<{ id: string }[]>(key, [])
+    state.value = [{ id: 'replacement' }]
+    await nextTick()
+
+    expect(localStorage.getItem(key)).toBe(original)
+  })
+
+  it('rechecks the schema after a queued write obtains the cross-tab lock', async () => {
+    const pending: Array<() => void> = []
+    Object.defineProperty(navigator, 'locks', {
+      configurable: true,
+      value: {
+        request: vi.fn(
+          (_name, callback) =>
+            new Promise((resolve, reject) => {
+              pending.push(() => Promise.resolve(callback()).then(resolve, reject))
+            }),
+        ),
+      },
+    })
+    try {
+      const key = 'itab-todo-list'
+      const raw = JSON.stringify([{ id: 'future', text: 'keep me' }])
+      localStorage.setItem(key, raw)
+      const state = useWidgetStorage<{ id: string }[]>(key, [], { syncTabs: true })
+      state.value = [{ id: 'mine' }]
+      await nextTick()
+      expect(pending).toHaveLength(1)
+
+      localStorage.setItem('itab-schema-version:' + key, '3')
+      pending.splice(0).forEach((run) => run())
+      await nextTick()
+      expect(localStorage.getItem(key)).toBe(raw)
+      expect(localStorage.getItem('itab-schema-version:' + key)).toBe('3')
+    } finally {
+      Reflect.deleteProperty(navigator, 'locks')
+    }
+  })
+
+  it('does not let a deferred schema marker downgrade a version updated by another page', () => {
+    const key = 'itab-todo-list-version-retry'
+    const versionKey = 'itab-schema-version:' + key
+    const original = JSON.stringify([
+      {
+        id: 'saved',
+        text: 'keep',
+        completed: false,
+        priority: 'medium',
+        order: 0,
+        createdAt: 1,
+        updatedAt: 1,
+      },
+    ])
+    localStorage.setItem(key, original)
+    const write = Storage.prototype.setItem
+    const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (
+      this: Storage,
+      name,
+      value,
+    ) {
+      if (name === versionKey) throw new Error('quota for schema marker')
+      write.call(this, name, value)
+    })
+    const state = useWidgetStorageState<unknown[]>('itab-todo-list', [], {
+      widgetId: 'version-retry',
+    })
+    spy.mockRestore()
+    try {
+      localStorage.setItem(versionKey, '3')
+      state.data.value = [{ text: 'replacement' }]
+      expect(state.protected.value).toBe(true)
+      retrySaving()
+      expect(localStorage.getItem(versionKey)).toBe('3')
+      expect(localStorage.getItem(key)).toBe(original)
+      expect(hasPendingWrite(versionKey)).toBe(false)
+    } finally {
+      clearPending(key)
+      clearPending(versionKey)
+    }
+  })
+
+  it.each(['{broken', '"3"', '-1', '1.5', '{}'])(
+    'protects an invalid schema marker and allows a fresh instance after repair (%s)',
+    async (marker) => {
+      const key = 'itab-todo-list-invalid-version'
+      const versionKey = 'itab-schema-version:' + key
+      const original = JSON.stringify([{ text: 'kept original' }])
+      localStorage.setItem(key, original)
+      localStorage.setItem(versionKey, marker)
+      const protectedState = useWidgetStorageState<{ text: string }[]>('itab-todo-list', [], {
+        widgetId: 'invalid-version',
+      })
+      expect(protectedState.protected.value).toBe(true)
+      expect(protectedState.readError.value).toContain('有效备份恢复')
+      const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      protectedState.data.value.push({ text: 'nested replacement' })
+      warning.mockRestore()
+      await protectedState.flush()
+      expect(localStorage.getItem(key)).toBe(original)
+      expect(localStorage.getItem(versionKey)).toBe(marker)
+
+      localStorage.removeItem(versionKey)
+      const repairedState = useWidgetStorageState<{ text: string }[]>('itab-todo-list', [], {
+        widgetId: 'invalid-version',
+      })
+      expect(repairedState.protected.value).toBe(false)
+      repairedState.data.value[0]!.text = 'fresh instance can edit'
+      await repairedState.flush()
+      expect(localStorage.getItem(key)).toContain('fresh instance can edit')
+      expect(protectedState.protected.value).toBe(true)
+    },
+  )
 })

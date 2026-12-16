@@ -3,9 +3,12 @@ import { packBackupContainer, unpackBackupContainer } from '../utils/backupCrypt
 import {
   buildBasicAuthHeader,
   buildWebDavFileUrl,
+  downloadWebDavBackup,
   restoreWebDavBackup,
   testWebDavConnection,
   uploadWebDavBackup,
+  WebDavCancelledError,
+  WebDavTimeoutError,
   webdavConfigStorageKey,
   type WebDavConfig,
 } from '../utils/webdavSync'
@@ -36,6 +39,8 @@ describe('webdavSync', () => {
   })
 
   afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
     vi.unstubAllGlobals()
   })
 
@@ -164,6 +169,107 @@ describe('webdavSync', () => {
     expect(indexedDbMocks.restore).toHaveBeenCalledWith({
       'itab-notes': [{ id: 'n1', content: 'note' }],
     })
+  })
+
+  it('times out while the response body is still pending', async () => {
+    vi.useFakeTimers()
+    const cancel = vi.fn()
+    const pendingBody = new ReadableStream<Uint8Array>({ cancel })
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(pendingBody, { status: 200 })))
+    const request = downloadWebDavBackup(sampleConfig)
+    const rejected = expect(request).rejects.toBeInstanceOf(WebDavTimeoutError)
+    await vi.advanceTimersByTimeAsync(12000)
+    await rejected
+    expect(cancel).toHaveBeenCalledOnce()
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('cancels a pending response body and reports the operation as cancelled', async () => {
+    vi.useFakeTimers()
+    const cancel = vi.fn()
+    const pendingBody = new ReadableStream<Uint8Array>({ cancel })
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(pendingBody, { status: 200 })))
+    const controller = new AbortController()
+    const request = downloadWebDavBackup(sampleConfig, { signal: controller.signal })
+    await vi.advanceTimersByTimeAsync(0)
+    controller.abort()
+    await expect(request).rejects.toBeInstanceOf(WebDavCancelledError)
+    expect(cancel).toHaveBeenCalledOnce()
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('releases the deadline and caller listener after a complete download', async () => {
+    const container = await packBackupContainer({
+      version: 2,
+      localStorage: { 'itab-settings': '{}' },
+      indexedDB: {},
+    })
+    vi.useFakeTimers()
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(container as BodyInit)))
+    const controller = new AbortController()
+    const add = vi.spyOn(controller.signal, 'addEventListener')
+    const remove = vi.spyOn(controller.signal, 'removeEventListener')
+    await expect(
+      downloadWebDavBackup(sampleConfig, { signal: controller.signal }),
+    ).resolves.toMatchObject({
+      payload: { localStorage: { 'itab-settings': '{}' } },
+    })
+    expect(vi.getTimerCount()).toBe(0)
+    expect(remove).toHaveBeenCalledWith('abort', add.mock.calls[0]?.[1])
+  })
+
+  it('keeps HTTP errors distinct from transport failures during download', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 401 })))
+    await expect(downloadWebDavBackup(sampleConfig)).rejects.toThrow('WebDAV 认证失败')
+  })
+
+  it('does not request a host or send a request for an already cancelled operation', async () => {
+    const fetch = vi.fn()
+    const contains = vi.fn()
+    vi.stubGlobal('fetch', fetch)
+    vi.stubGlobal('chrome', { permissions: { contains } })
+    const controller = new AbortController()
+    controller.abort()
+    await expect(
+      testWebDavConnection(sampleConfig, { signal: controller.signal }),
+    ).rejects.toBeInstanceOf(WebDavCancelledError)
+    expect(fetch).not.toHaveBeenCalled()
+    expect(contains).not.toHaveBeenCalled()
+  })
+
+  it('reports an uncertain remote result when a PUT is cancelled', async () => {
+    localStorage.setItem('itab-settings', '{}')
+    const controller = new AbortController()
+    let putStarted: () => void = () => {}
+    const started = new Promise<void>((resolve) => {
+      putStarted = resolve
+    })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url, init) => {
+        if (init.method === 'HEAD') return new Response(null, { status: 404 })
+        putStarted()
+        return new Promise<Response>(() => {})
+      }),
+    )
+    const request = uploadWebDavBackup(sampleConfig, undefined, { signal: controller.signal })
+    await started
+    controller.abort()
+    await expect(request).rejects.toThrow('服务器可能已保存备份，请重新检查远端版本')
+    expect(localStorage.getItem(webdavConfigStorageKey)).toBeNull()
+  })
+
+  it('still refuses host permission before any WebDAV request', async () => {
+    const fetch = vi.fn()
+    vi.stubGlobal('fetch', fetch)
+    vi.stubGlobal('chrome', {
+      permissions: {
+        contains: vi.fn().mockResolvedValue(false),
+        request: vi.fn().mockResolvedValue(false),
+      },
+    })
+    await expect(downloadWebDavBackup(sampleConfig)).rejects.toThrow('未授予')
+    expect(fetch).not.toHaveBeenCalled()
   })
 })
 

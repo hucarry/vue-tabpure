@@ -102,6 +102,7 @@ export function generateLayout(
       return { ...item, x, w }
     })
   if (!needsReflow && seen.size === expected.size) return existingLayout
+  const existingById = new Map(existingLayout.map((item) => [String(item.i), item]))
 
   const layoutItems: Layout = []
   const occupied = new OccupancyGrid(cols)
@@ -115,10 +116,13 @@ export function generateLayout(
   }[] = []
   const newItemsToPlace: LayoutItemToPlace[] = []
   let addItemToPlace: LayoutItemToPlace | null = null
+  const collectedIds = new Set<string>()
 
   widgets.forEach((widget) => {
     const itemId = widget.instanceId ?? widget.id
-    const existing = existingLayout?.find((item) => item.i === itemId)
+    if (collectedIds.has(itemId)) return
+    collectedIds.add(itemId)
+    const existing = existingById.get(itemId)
     if (existing) {
       existingItemsToPlace.push({
         id: itemId,
@@ -140,7 +144,9 @@ export function generateLayout(
 
   links.forEach((link) => {
     const itemId = `app:${link.id}`
-    const existing = existingLayout?.find((item) => item.i === itemId)
+    if (collectedIds.has(itemId)) return
+    collectedIds.add(itemId)
+    const existing = existingById.get(itemId)
     const itemData: LayoutItemToPlace = {
       id: itemId,
       w: existing?.w ?? 1,

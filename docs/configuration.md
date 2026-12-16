@@ -12,11 +12,17 @@
 
 ## 环境变量
 
+### 开发认证演示
+
+正式版本只提供本地资料。需要调试原型时，在本地环境文件中设置 VITE_ENABLE_AUTH_DEMO=true 并运行开发服务器。该开关只有开发模式生效，生产构建始终禁用演示网页登录。演示不发送短信、不连接微信，不应输入真实密码。
+
 ### WebDAV 手动备份
 
 项目无需服务端环境变量。打开「设置 → 备份恢复」，填写 WebDAV 地址、账号、应用密码、远程路径与可选加密口令，测试连接后手动上传或恢复。默认支持坚果云 https://dav.jianguoyun.com/dav/；其他域名按需请求浏览器访问权限。
 
 当前没有自动同步或冲突合并。支持本地 `.itablink` 文件导入导出，包含 localStorage 与小组件 IndexedDB 数据；WebDAV 账号配置不进入导出文件。未设置口令的容器只压缩，设置口令后使用 PBKDF2-SHA256 + AES-GCM 加密。
+
+备份页可取消正在进行的连接测试、上传或下载。单次请求的 12 秒超时包含下载响应体读取；上传超时或取消后，服务器可能已经保存文件，重新上传前应先检查远端版本。恢复预览和错误状态统一在备份页显示，资料页快捷入口会转到该页。
 
 恢复会完整替换应用数据并删除备份中不存在的应用记录，非应用数据和当前 WebDAV 连接配置会保留。恢复前建议导出当前数据；本地写入失败会尝试回滚，扩展镜像失败会保留重试标记。旧的 Supabase 环境变量不再被使用。
 
@@ -25,9 +31,8 @@
 创建 `.env.local`（不会提交到 Git）用于本地开发：
 
 ```bash
-# 开发环境专用配置
-VITE_API_URL=http://localhost:3001
-VITE_DEBUG=true
+# 可选的开发认证演示，默认关闭；生产构建始终禁用
+VITE_ENABLE_AUTH_DEMO=false
 ```
 
 ### 环境变量优先级
@@ -171,19 +176,7 @@ build: {
 
 **移除 console 插件**：
 
-```typescript
-// vite-plugin-remove-console.ts
-export function removeConsolePlugin(): Plugin {
-  return {
-    name: 'remove-console',
-    transform(code, id) {
-      if (id.endsWith('.ts') || id.endsWith('.vue')) {
-        return code.replace(/console\.(log|debug|info|warn|error)/g, '(() => {})')
-      }
-    }
-  }
-}
-```
+生产构建使用 vite-plugin-remove-console.ts 的 generateBundle 钩子，借助 esbuild 解析生成代码，清理 console.log/warn/info/debug，保留 console.error；不使用正则替换 TypeScript 或 Vue 源码。仅生产模式启用。
 
 **同步版本号插件**：
 

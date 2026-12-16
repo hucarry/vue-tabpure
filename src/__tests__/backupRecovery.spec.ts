@@ -1,6 +1,8 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, expect, it } from 'vitest'
-import { packBackupContainer } from '../utils/backupCrypto'
+import { effectScope } from 'vue'
+import { inspectContainer, packBackupContainer } from '../utils/backupCrypto'
+import { useWidgetStorageState } from '../composables/useWidgetStorage'
 import {
   collectBackupData,
   createLocalPoint,
@@ -69,4 +71,69 @@ it('checks plaintext integrity, accepts legacy no-digest files and rejects futur
   ).rejects.toThrow()
   await expect(restoreBackupData(data, [])).rejects.toThrow()
   expect(await listPoints()).toHaveLength(0)
+})
+
+it('restores valid data over damaged originals while retaining exact source in the recovery point', async () => {
+  const scope = effectScope()
+  const key = 'itab-todo-list-repair'
+  const versionKey = 'itab-schema-version:' + key
+  const raw = '{broken original JSON'
+  localStorage.setItem(key, raw)
+  localStorage.setItem(versionKey, '3')
+  await restoreWidgetIndexedDbData({ 'itab-notes-damaged': { unrecoverable: 'keep this source' } })
+  const blocked = scope.run(() =>
+    useWidgetStorageState<unknown[]>('itab-todo-list', [], { widgetId: 'repair' }),
+  )!
+  expect(blocked.protected.value).toBe(true)
+
+  try {
+    await expect(collectBackupData()).rejects.toThrow('备份数据格式不正确')
+    await restoreBackupData({
+      version: 2,
+      localStorage: { [key]: '[{"text":"restored"}]' },
+      indexedDB: {},
+    })
+
+    const point = (await listPoints())[0]!
+    const original = (await inspectContainer(await readPoint(point.id))).data as {
+      localStorage: Record<string, string>
+      indexedDB: Record<string, unknown>
+    }
+    expect(original.localStorage[key]).toBe(raw)
+    expect(original.localStorage[versionKey]).toBe('3')
+    expect(original.indexedDB['itab-notes-damaged']).toEqual({ unrecoverable: 'keep this source' })
+    expect(localStorage.getItem(versionKey)).toBeNull()
+    expect(await collectWidgetIndexedDbData()).toEqual({})
+
+    const repaired = scope.run(() =>
+      useWidgetStorageState<{ text: string }[]>('itab-todo-list', [], { widgetId: 'repair' }),
+    )!
+    expect(repaired.protected.value).toBe(false)
+    expect(repaired.data.value).toMatchObject([{ text: 'restored' }])
+    repaired.data.value[0]!.text = 'editable after restore'
+    await repaired.flush()
+    expect(localStorage.getItem(key)).toContain('editable after restore')
+    blocked.data.value = [{ text: 'stale blocked editor' }]
+    await blocked.flush()
+    expect(localStorage.getItem(key)).not.toContain('stale blocked editor')
+  } finally {
+    scope.stop()
+  }
+})
+
+it('allows selective repair without validating or altering damaged records in an untouched group', async () => {
+  const raw = '{damaged tasks'
+  const sidecar = 'invalid original schema'
+  localStorage.setItem('itab-todo-list', raw)
+  localStorage.setItem('itab-schema-version:itab-todo-list', sidecar)
+  await restoreWidgetIndexedDbData({ 'itab-notes-damaged': { raw: true } })
+  await restoreBackupData(
+    { version: 2, localStorage: { 'itab-settings': '{"showSearch":false}' }, indexedDB: {} },
+    ['settings'],
+  )
+  expect(localStorage.getItem('itab-settings')).toBe('{"showSearch":false}')
+  expect(localStorage.getItem('itab-todo-list')).toBe(raw)
+  expect(localStorage.getItem('itab-schema-version:itab-todo-list')).toBe(sidecar)
+  expect(await collectWidgetIndexedDbData()).toEqual({ 'itab-notes-damaged': { raw: true } })
+  await expect(collectBackupData()).rejects.toThrow('备份数据格式不正确')
 })

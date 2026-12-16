@@ -2,6 +2,7 @@ import { defineComponent, markRaw, nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import LazyWidgetHost from '../components/itab/LazyWidgetHost.vue'
+import { useWidgetStorage } from '../composables/useWidgetStorage'
 
 const DummyWidget = defineComponent({
   props: {
@@ -16,6 +17,13 @@ const FailingWidget = defineComponent({
     throw new Error('Test render failure')
   },
   template: '<div>Should not render</div>',
+})
+
+const ProtectedWidget = defineComponent({
+  setup() {
+    useWidgetStorage('itab-todo-list', [])
+  },
+  template: '<div>不可编辑数据</div>',
 })
 
 describe('LazyWidgetHost', () => {
@@ -124,6 +132,28 @@ describe('LazyWidgetHost', () => {
     expect(wrapper.get('[role="alert"]').attributes('role')).toBe('alert')
     expect(wrapper.get('button[aria-label="重试加载组件"]').text()).toContain('重试')
     expect(wrapper.find('.error-title').text()).toBe('组件加载异常')
+  })
+
+  it('shows the protected data state and does not mount the widget editor', async () => {
+    localStorage.setItem('itab-todo-list', JSON.stringify([{ text: 'saved' }]))
+    localStorage.setItem('itab-schema-version:itab-todo-list', '3')
+    vi.stubGlobal('IntersectionObserver', undefined)
+
+    const wrapper = mount(LazyWidgetHost, {
+      props: {
+        widgetComponent: markRaw(ProtectedWidget),
+        componentProps: {},
+        layoutSize: '1x1',
+        iconSize: 72,
+      },
+    })
+
+    await nextTick()
+    expect(wrapper.find('.widget-protected-state').text()).toContain('组件数据已保护')
+    expect(wrapper.find('.widget-protected-state').text()).toContain('升级 TabPure')
+    expect(wrapper.find('.dummy-widget').exists()).toBe(false)
+    wrapper.unmount()
+    vi.unstubAllGlobals()
   })
 })
 

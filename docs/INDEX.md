@@ -17,6 +17,8 @@
 ### 进阶文档
 - [性能优化](performance.md) - 性能优化技巧
 - [优化执行计划](optimization-plan.md) - 优先级、实施范围与验收标准
+- [性能实测](performance-results.md) - 数据集、原始观测与性能边界
+- [验证与 CI](verification.md) - 提交、发布回归与隔离构建
 - [部署指南](deployment.md) - 构建和发布
 - [贡献指南](CONTRIBUTING.md) - 参与贡献
 

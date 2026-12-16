@@ -75,6 +75,47 @@ describe('generateLayout', () => {
       y: 2,
     })
   })
+
+  it('reconciles large layouts once per unique instance while preserving size and position', () => {
+    const largeLinks: AppLink[] = Array.from({ length: 480 }, (_, index) => ({
+      id: 'site-' + index,
+      label: 'Site ' + index,
+      className: 'icon-image',
+    }))
+    const largeWidgets: WidgetLayoutDefinition[] = Array.from({ length: 48 }, (_, index) => ({
+      id: 'component:notes',
+      instanceId: 'component:notes#instance-' + index,
+      w: index % 2 === 0 ? 2 : 1,
+      h: index % 3 === 0 ? 2 : 1,
+    }))
+    const previous = generateLayout(largeLinks, 12, largeWidgets)
+    const previousById = new Map(previous.map((tile) => [tile.i, tile]))
+    const appended: AppLink = { id: 'site-new', label: 'New site', className: 'icon-image' }
+    const next = generateLayout(
+      [...largeLinks, largeLinks[20]!, appended],
+      12,
+      [...largeWidgets, largeWidgets[10]!],
+      previous,
+    )
+    const seen = new Set<string>()
+    const cells = new Set<string>()
+
+    expect(next).toHaveLength(previous.length + 1)
+    for (const tile of next) {
+      expect(seen.has(String(tile.i))).toBe(false)
+      seen.add(String(tile.i))
+      const prior = previousById.get(tile.i)
+      if (prior) expect(tile).toMatchObject({ x: prior.x, y: prior.y, w: prior.w, h: prior.h })
+      expect(tile.x + tile.w).toBeLessThanOrEqual(12)
+      for (let x = tile.x; x < tile.x + tile.w; x++)
+        for (let y = tile.y; y < tile.y + tile.h; y++) {
+          const cell = x + ',' + y
+          expect(cells.has(cell)).toBe(false)
+          cells.add(cell)
+        }
+    }
+    expect(next.find((tile) => tile.i === 'app:site-new')).toBeDefined()
+  })
 })
 
 describe('compactLayoutFlow', () => {

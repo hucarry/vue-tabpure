@@ -21,6 +21,8 @@ const {
   backupStatusType,
   backupLastUpdatedAt,
   isBackupBusy,
+  isWebDavRequestActive,
+  cancelWebDavRequest,
   handleExportBackupFile,
   saveCurrentWebDavConfig,
   handleTestWebDav,
@@ -106,6 +108,15 @@ function handleSaveOnly() {
             : 'info'
       }}</span>
       <span>{{ backupStatusText }}</span>
+      <button
+        v-if="isWebDavRequestActive"
+        class="backup-row-btn btn-outline"
+        type="button"
+        aria-label="取消 WebDAV 操作"
+        @click="cancelWebDavRequest"
+      >
+        取消
+      </button>
     </div>
 
     <section v-if="!preview" class="settings-card data-card">

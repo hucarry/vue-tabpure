@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 
-const extension = resolve('dist')
+const extension = resolve(process.env.TABPURE_DIST_DIR || 'dist')
 const profile = await mkdtemp(join(tmpdir(), 'tabpure-e2e-'))
 const errors = []
 async function openTab(context) {
@@ -38,6 +38,7 @@ async function exercise(restart) {
         )
           throw new Error('Stale data after restart')
       })
+      await page.getByLabel('切换到 程序员 内容区').click()
       await folder.click()
       assert.equal(await page.locator('.folder-row').count(), 2)
       await page.getByText('解散文件夹并保留网站').click()
@@ -45,6 +46,7 @@ async function exercise(restart) {
       await folder.waitFor({ state: 'detached' })
       await page.evaluate(() => localStorage.removeItem('tabpure:welcome:v1'))
       await page.reload()
+      await page.getByLabel('切换到 程序员 内容区').click()
       await page.locator('button[aria-label="Google"]').waitFor()
       assert.equal(await page.getByRole('dialog', { name: 'TabPure 使用引导' }).count(), 0)
       // Import an old uncompressed ITBL container without a checksum.
@@ -73,13 +75,11 @@ async function exercise(restart) {
       )
       await page.getByRole('button', { name: '设置', exact: true }).click()
       await page.getByRole('button', { name: '备份与恢复', exact: true }).click()
-      await page
-        .locator('input[accept*=".itablink"]')
-        .setInputFiles({
-          name: 'legacy.itablink',
-          mimeType: 'application/octet-stream',
-          buffer: Buffer.concat([prefix, header, body]),
-        })
+      await page.locator('input[accept*=".itablink"]').setInputFiles({
+        name: 'legacy.itablink',
+        mimeType: 'application/octet-stream',
+        buffer: Buffer.concat([prefix, header, body]),
+      })
       await page.getByText(/旧版无摘要/).waitFor()
       page.once('dialog', (dialog) => dialog.accept())
       await Promise.all([
@@ -103,6 +103,15 @@ async function exercise(restart) {
     await page.reload()
     await page.locator('.office-grid-item').first().waitFor()
     assert.equal(await guide.count(), 0)
+    await page.getByRole('button', { name: '设置本地资料', exact: true }).click()
+    const profileDialog = page.getByRole('dialog', { name: 'TabPure 本地资料', exact: true })
+    await profileDialog.waitFor()
+    assert.equal(await profileDialog.locator('input[type="password"]').count(), 0)
+    assert.equal(await profileDialog.getByText('网页登录演示', { exact: true }).count(), 0)
+    assert.equal(await profileDialog.getByText('模拟扫码确认登录', { exact: true }).count(), 0)
+    await profileDialog.getByRole('button', { name: '关闭登录弹窗' }).click()
+    await profileDialog.waitFor({ state: 'detached' })
+    console.log('Production profile exposes local settings only')
     await page.emulateMedia({ reducedMotion: 'reduce' })
     for (const [width, height, columns] of [
       [390, 844, 3],
@@ -384,6 +393,7 @@ async function exercise(restart) {
       page.waitForEvent('load'),
       page.getByRole('button', { name: '确认恢复' }).click(),
     ])
+    await page.getByLabel('切换到 程序员 内容区').click()
     await folder.waitFor()
     assert.equal(await page.evaluate(() => localStorage.getItem('itab-stale')), null)
     const mirror = await page.evaluate(() =>
@@ -402,6 +412,7 @@ async function exercise(restart) {
       page.waitForEvent('load'),
       page.getByRole('button', { name: '确认恢复' }).click(),
     ])
+    await page.getByLabel('切换到 程序员 内容区').click()
     await folder.waitFor()
     assert.equal(await page.evaluate(() => localStorage.getItem('itab-stale')), 'old')
     await page.getByRole('button', { name: '设置', exact: true }).click()
@@ -412,6 +423,7 @@ async function exercise(restart) {
       page.waitForEvent('load'),
       page.getByRole('button', { name: '确认恢复' }).click(),
     ])
+    await page.getByLabel('切换到 程序员 内容区').click()
     await folder.waitFor()
     console.log(
       'Backup preview, cancellation, selective recovery point and full restore checks passed',

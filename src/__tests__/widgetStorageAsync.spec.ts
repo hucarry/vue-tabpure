@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { effectScope, type EffectScope } from 'vue'
 import { flushPromises } from '@vue/test-utils'
-import { useWidgetStorage } from '../composables/useWidgetStorage'
+import { useWidgetStorage, useWidgetStorageState } from '../composables/useWidgetStorage'
+import { clearPending, hasPendingWrite, retrySaving } from '../utils/storageAdapter'
 
 const db = vi.hoisted(() => ({
   supported: vi.fn(() => true),
@@ -65,11 +66,11 @@ describe('asynchronous widget storage', () => {
     )!
     data.value.count = 1
     await flushPromises()
+    read.resolve({ count: 0 })
+    await flushPromises()
     data.value.count = 2
     await flushPromises()
-    expect(db.set.mock.calls).toEqual([['itab-order', { count: 1 }]])
     firstWrite.resolve()
-    read.resolve({ count: -1 })
     await flushPromises()
     expect(db.set.mock.calls).toEqual([
       ['itab-order', { count: 1 }],
@@ -97,7 +98,7 @@ describe('asynchronous widget storage', () => {
     expect(data.value).toBe('latest')
   })
 
-  it('keeps user input and uses localStorage after an asynchronous read failure', async () => {
+  it('protects data when an asynchronous read fails instead of overwriting it with new input', async () => {
     const read = deferred<unknown>()
     db.get.mockReturnValue(read.promise)
     const data = scope.run(() => useWidgetStorage('itab-fail-read', '', { driver: 'indexedDB' }))!
@@ -105,9 +106,9 @@ describe('asynchronous widget storage', () => {
     read.reject(new Error('database unavailable'))
     await flushPromises()
     expect(data.value).toBe('typed')
-    expect(localStorage.getItem('itab-fail-read')).toBe(JSON.stringify('typed'))
+    expect(localStorage.getItem('itab-fail-read')).toBeNull()
     data.value = 'next edit'
-    expect(localStorage.getItem('itab-fail-read')).toBe(JSON.stringify('next edit'))
+    expect(localStorage.getItem('itab-fail-read')).toBeNull()
   })
 
   it('migrates legacy localStorage values into IndexedDB', async () => {
@@ -146,5 +147,99 @@ describe('asynchronous widget storage', () => {
     await flushPromises()
     expect(localStorage.getItem('tabpure:pending:itab-journal')).toBeNull()
     expect(db.set).toHaveBeenLastCalledWith('itab-journal', ['latest'])
+  })
+
+  it('retains a damaged journal and does not write on flush, pagehide or scope disposal', async () => {
+    const key = 'itab-journal-damaged'
+    const journalKey = 'tabpure:pending:' + key
+    localStorage.setItem(journalKey, '{broken')
+    const state = scope.run(() =>
+      useWidgetStorageState<string[]>(key, [], { driver: 'indexedDB', debounce: 100 }),
+    )!
+    expect(state.protected.value).toBe(true)
+    expect(state.status.value).toBe('数据已保护')
+    state.data.value = ['replacement']
+    await state.flush()
+    window.dispatchEvent(new Event('pagehide'))
+    scope.stop()
+    await flushPromises()
+
+    expect(localStorage.getItem(journalKey)).toBe('{broken')
+    expect(localStorage.getItem(key)).toBeNull()
+    expect(db.set).not.toHaveBeenCalled()
+  })
+
+  it('protects invalid IndexedDB rows without degrading into writable localStorage', async () => {
+    const key = 'itab-notes-broken'
+    db.get.mockResolvedValue({ invalid: true })
+    const state = scope.run(() =>
+      useWidgetStorageState<unknown[]>('itab-notes', [], {
+        driver: 'indexedDB',
+        widgetId: 'broken',
+      }),
+    )!
+    await flushPromises()
+    expect(state.protected.value).toBe(true)
+    await state.flush()
+    window.dispatchEvent(new Event('pagehide'))
+    expect(db.set).not.toHaveBeenCalled()
+    expect(localStorage.getItem(key)).toBeNull()
+  })
+
+  it('leaves another instance writable when one instance has newer-version data', async () => {
+    localStorage.setItem('itab-schema-version:itab-todo-list-blocked', '3')
+    const blocked = scope.run(() =>
+      useWidgetStorageState<unknown[]>('itab-todo-list', [], { widgetId: 'blocked' }),
+    )!
+    const healthy = scope.run(() =>
+      useWidgetStorageState<unknown[]>('itab-todo-list', [], { widgetId: 'healthy' }),
+    )!
+    blocked.data.value = [{ text: 'blocked edit' }]
+    healthy.data.value = [{ text: 'saved edit' }]
+    await healthy.flush()
+
+    expect(blocked.protected.value).toBe(true)
+    expect(localStorage.getItem('itab-todo-list-blocked')).toBeNull()
+    expect(localStorage.getItem('itab-todo-list-healthy')).toContain('saved edit')
+  })
+
+  it('retries a failed fallback marker through the guarded save instead of a stale plain flag', async () => {
+    const key = 'itab-notes-routing-retry'
+    const marker = 'itab-widget-local:' + key
+    db.get.mockResolvedValue(undefined)
+    db.set.mockRejectedValue(new Error('IndexedDB quota'))
+    const write = Storage.prototype.setItem
+    const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (
+      this: Storage,
+      name,
+      value,
+    ) {
+      if (name === marker) throw new Error('routing marker quota')
+      write.call(this, name, value)
+    })
+    const state = scope.run(() =>
+      useWidgetStorageState<unknown[]>('itab-notes', [], {
+        driver: 'indexedDB',
+        widgetId: 'routing-retry',
+      }),
+    )!
+    state.data.value = [{ content: 'saved locally' }]
+    await flushPromises()
+    expect(hasPendingWrite(key)).toBe(true)
+    expect(hasPendingWrite(marker)).toBe(false)
+    spy.mockRestore()
+
+    try {
+      localStorage.setItem('itab-schema-version:' + key, '3')
+      retrySaving()
+      await flushPromises()
+      expect(state.protected.value).toBe(true)
+      expect(localStorage.getItem(marker)).toBeNull()
+      expect(localStorage.getItem('itab-schema-version:' + key)).toBe('3')
+      expect(hasPendingWrite(key)).toBe(false)
+    } finally {
+      clearPending(key)
+      clearPending(marker)
+    }
   })
 })

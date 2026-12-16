@@ -212,11 +212,11 @@ onBeforeUnmount(() => {
     <button
       class="avatar-button"
       :aria-label="
-        activeSession.mode === 'guest' ? '登录账号' : `当前账号：${activeSession.displayName}`
+        activeSession.mode === 'guest' ? '设置本地资料' : `当前身份：${activeSession.displayName}`
       "
       :title="
         activeSession.mode === 'guest'
-          ? '点击登录（支持本地/网页登录）'
+          ? '设置本地昵称，无需注册'
           : `${activeSession.displayName}（${activeSession.badge}）`
       "
       type="button"

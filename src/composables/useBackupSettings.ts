@@ -2,7 +2,7 @@ import { listPoints, readPoint, deletePoint } from '../utils/backupPoints'
 import { collectAppStorage } from '../utils/storageAdapter'
 import { collectWidgetIndexedDbData } from '../utils/widgetIndexedDb'
 import { bytes, countGroups, labels, type BackupGroup } from '../utils/backupGroups'
-import { computed, reactive, ref, shallowRef, onMounted, nextTick } from 'vue'
+import { computed, reactive, ref, shallowRef, onMounted, onScopeDispose, nextTick } from 'vue'
 import {
   exportBackupFile,
   inspectBackup,
@@ -16,6 +16,8 @@ import {
   saveWebDavConfig,
   testWebDavConnection,
   uploadWebDavBackup,
+  WebDavCancelledError,
+  type WebDavRequestOptions,
   type WebDavConfig,
 } from '../utils/webdavSync'
 
@@ -35,6 +37,10 @@ export function useBackupSettings() {
   const backupStatusType = ref<'info' | 'success' | 'error'>('info')
   const backupLastUpdatedAt = ref(webdavConfig.lastSyncedAt || '')
   const isBackupBusy = ref(false)
+  const isWebDavRequestActive = ref(false)
+  let activeWebDavController: AbortController | undefined
+
+  onScopeDispose(() => activeWebDavController?.abort())
 
   const isWebDavConfigured = computed(() =>
     Boolean(webdavConfig.serverUrl.trim() && webdavConfig.username.trim() && webdavConfig.password),
@@ -56,36 +62,63 @@ export function useBackupSettings() {
     })
   }
 
-  async function handleTestWebDav() {
-    saveCurrentWebDavConfig()
+  async function runWebDavRequest<T>(action: (options: WebDavRequestOptions) => Promise<T>) {
+    if (isBackupBusy.value) return undefined
+    const controller = new AbortController()
+    activeWebDavController = controller
+    isWebDavRequestActive.value = true
     isBackupBusy.value = true
-    setStatus('正在测试 WebDAV 连接...', 'info')
     try {
-      await testWebDavConnection({ ...webdavConfig })
-      setStatus('WebDAV 连接成功，账号认证通过', 'success')
+      return await action({ signal: controller.signal })
     } catch (error) {
-      setStatus(getErrorMessage(error, 'WebDAV 连接测试失败'), 'error')
+      const cancelled =
+        error instanceof WebDavCancelledError ||
+        (error !== null &&
+          typeof error === 'object' &&
+          'name' in error &&
+          error.name === 'AbortError')
+      setStatus(
+        getErrorMessage(error, cancelled ? 'WebDAV 操作已取消' : 'WebDAV 操作失败'),
+        cancelled ? 'info' : 'error',
+      )
+      return undefined
     } finally {
-      isBackupBusy.value = false
+      if (activeWebDavController === controller) {
+        activeWebDavController = undefined
+        isWebDavRequestActive.value = false
+        isBackupBusy.value = false
+      }
     }
   }
 
-  async function handleUploadBackup() {
+  function cancelWebDavRequest() {
+    activeWebDavController?.abort()
+  }
+
+  async function handleTestWebDav() {
+    if (isBackupBusy.value) return
     saveCurrentWebDavConfig()
-    isBackupBusy.value = true
+    setStatus('正在测试 WebDAV 连接...', 'info')
+    await runWebDavRequest(async (options) => {
+      await testWebDavConnection({ ...webdavConfig }, options)
+      setStatus('WebDAV 连接成功，账号认证通过', 'success')
+    })
+  }
+
+  async function handleUploadBackup() {
+    if (isBackupBusy.value) return
+    saveCurrentWebDavConfig()
     setStatus('正在打包并上传备份至 WebDAV...', 'info')
-    try {
-      const result = await uploadWebDavBackup({ ...webdavConfig }, (warning) =>
-        window.confirm(warning),
+    await runWebDavRequest(async (options) => {
+      const result = await uploadWebDavBackup(
+        { ...webdavConfig },
+        (warning) => window.confirm(warning),
+        options,
       )
       webdavConfig.lastSyncedAt = result.updatedAt
       backupLastUpdatedAt.value = result.updatedAt
       setStatus('已成功备份到 WebDAV 网盘', 'success')
-    } catch (error) {
-      setStatus(getErrorMessage(error, 'WebDAV 上传备份失败'), 'error')
-    } finally {
-      isBackupBusy.value = false
-    }
+    })
   }
 
   const points = shallowRef<Awaited<ReturnType<typeof listPoints>>>([])
@@ -154,14 +187,17 @@ export function useBackupSettings() {
     )
   }
   function handleRestoreCloudBackup() {
+    if (isBackupBusy.value) return
     saveCurrentWebDavConfig()
-    return run(async () =>
-      showPreview({
-        ...(await downloadWebDavBackup({ ...webdavConfig })),
+    setStatus('正在从 WebDAV 下载备份...', 'info')
+    return runWebDavRequest(async (options) => {
+      const result = await downloadWebDavBackup({ ...webdavConfig }, options)
+      await showPreview({
+        ...result,
         source: 'WebDAV',
         cloud: true,
-      }),
-    )
+      })
+    })
   }
   function applyPreview() {
     const value = preview.value
@@ -190,6 +226,7 @@ export function useBackupSettings() {
   }
 
   async function handleExportBackupFile() {
+    if (isBackupBusy.value) return
     isBackupBusy.value = true
     try {
       await exportBackupFile(webdavConfig.encryptionPassphrase ?? '')
@@ -244,6 +281,8 @@ export function useBackupSettings() {
     backupStatusType,
     backupLastUpdatedAt,
     isBackupBusy,
+    isWebDavRequestActive,
+    cancelWebDavRequest,
     handleExportBackupFile,
     saveCurrentWebDavConfig,
     handleTestWebDav,

@@ -39,15 +39,17 @@ describe('desktop state', () => {
     await nextTick()
     expect(boot().layouts.office.some((i) => i.i === id)).toBe(false)
   })
-  it('restores a valid tab after removing home and remembers the last user selection', async () => {
+  it('opens the first available channel each time, including after removing home', async () => {
     const s = boot()
     s.deleteSidebarNavItem('office')
     await nextTick()
     const restored = boot()
-    expect(restored.sidebarNavItems.map((n) => n.id)).toContain(restored.activeTab)
+    expect(restored.activeTab).toBe(restored.sidebarNavItems[0]?.id)
     restored.activeTab = 'games'
     await nextTick()
-    expect(boot().activeTab).toBe('games')
+    expect(restored.activeTab).toBe('games')
+    localStorage.setItem('itab-active-tab', JSON.stringify('games'))
+    expect(boot().activeTab).toBe(restored.sidebarNavItems[0]?.id)
   })
   it('keeps dragged coordinates independently for each width, even on reload', async () => {
     const s = boot()

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useAccountProfile, type AccountPreviewUser } from '../../composables/useAccountProfile'
 import { useAuthSession } from '../../composables/useAuthSession'
 import { useBackupSettings } from '../../composables/useBackupSettings'
@@ -13,22 +13,10 @@ const emit = defineEmits<{
   openBackup: []
 }>()
 
-const backupFileInputRef = ref<HTMLInputElement | null>(null)
-const {
-  isWebDavConfigured,
-  backupLastUpdatedAt,
-  isBackupBusy,
-  handleExportBackupFile,
-  handleUploadBackup,
-  handleRestoreCloudBackup,
-  handleImportBackupFile,
-  formatBackupTime,
-} = useBackupSettings()
+const { isWebDavConfigured, backupLastUpdatedAt, formatBackupTime } = useBackupSettings()
 const { activeSession, logout } = useAuthSession()
 
-const hasPreviewUser = computed(() =>
-  Object.prototype.hasOwnProperty.call(props, 'previewUser'),
-)
+const hasPreviewUser = computed(() => props.previewUser !== undefined)
 const profileUser = computed<AccountPreviewUser | null>(() =>
   hasPreviewUser.value
     ? (props.previewUser ?? null)
@@ -75,7 +63,7 @@ const { account, displayName, initials, statusLabel, syncLabel } = useAccountPro
         <span class="info-action action-dim">本地</span>
       </div>
       <div class="info-row">
-        <span class="info-label">同步</span>
+        <span class="info-label">备份</span>
         <span class="info-value" :class="{ 'value-dim': !isWebDavConfigured }">
           {{ syncLabel }}
         </span>
@@ -96,37 +84,22 @@ const { account, displayName, initials, statusLabel, syncLabel } = useAccountPro
     <div class="backup-label">上次备份: {{ formatBackupTime(visibleBackupLastUpdatedAt) }}</div>
 
     <div class="settings-card action-list-card">
-      <button
-        class="action-list-button"
-        type="button"
-        :disabled="isBackupBusy || !isWebDavConfigured"
-        @click="handleUploadBackup"
-      >
-        立即备份
+      <button class="action-list-button" type="button" @click="emit('openBackup')">
+        前往 WebDAV 备份
       </button>
       <div class="card-inner-divider"></div>
-      <button
-        class="action-list-button"
-        type="button"
-        :disabled="isBackupBusy || !isWebDavConfigured"
-        @click="handleRestoreCloudBackup"
-      >
-        恢复云端数据
+      <button class="action-list-button" type="button" @click="emit('openBackup')">
+        前往 WebDAV 恢复
       </button>
     </div>
 
     <div class="settings-card action-list-card">
-      <button class="action-list-button" type="button" @click="handleExportBackupFile">
-        导出本地数据
+      <button class="action-list-button" type="button" @click="emit('openBackup')">
+        前往导出本地数据
       </button>
       <div class="card-inner-divider"></div>
-      <button
-        class="action-list-button"
-        type="button"
-        :disabled="isBackupBusy"
-        @click="backupFileInputRef?.click()"
-      >
-        导入备份数据
+      <button class="action-list-button" type="button" @click="emit('openBackup')">
+        前往导入备份数据
       </button>
     </div>
 
@@ -134,19 +107,10 @@ const { account, displayName, initials, statusLabel, syncLabel } = useAccountPro
       v-if="profileUser"
       class="settings-card action-single-card text-red-500"
       type="button"
-      :disabled="isBackupBusy"
       @click="logout"
     >
-      退出登录
+      清除当前本地资料
     </button>
-
-    <input
-      ref="backupFileInputRef"
-      type="file"
-      accept=".itablink,application/octet-stream"
-      class="hidden"
-      @change="handleImportBackupFile"
-    />
   </div>
 </template>
 

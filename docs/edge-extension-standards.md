@@ -36,9 +36,10 @@
 1. **模块化与零侵入扩展**
    - 小组件应在 `src/widgets/<widget-id>/` 目录内闭环开发，入口 `index.ts` 必须使用 `defineAsyncComponent` 实现异步分包懒加载。
    - `WidgetId` 支持任意 `component:<id>` 格式，新增小组件不得随意修改主应用路由或无关全局文件。
-2. **发布状态流转（`published` / `unreleased`）**
+2. **发布状态流转（`published` / `experimental` / `unreleased`）**
    - 新建或尚未完成的小组件必须标记 `status: 'unreleased'`（添加面板显示“未发布”且禁用添加，不挂载到默认桌面）。
-   - 本地调试可临时改为 `'published'`；确认功能完备且通过验证后再正式保留 `'published'`，未完成前提交必须保持 `'unreleased'`。
+   - 实验组件使用 `status: 'experimental'`，默认关闭，须由用户主动启用后才可添加；关闭后已有实例保留数据并暂停。
+   - 生产构建只打包显式列入 `src/widgets/released.ts` 的稳定与实验组件。注册表状态和发布清单须保持一致，未完成组件保持 `'unreleased'`。
 3. **双击弹窗 4 挡位规范**
    - 所有小组件双击详情弹窗统一使用 `WidgetDialog`（或 `WidgetPanel` 的 `size` 属性），按内容密度选择：
      - `sm`：轻量设置 / 单卡确认（`min(440px, calc(100vw - 32px))` × 自适应）

@@ -1,0 +1,26 @@
+{
+  "scenario": "reconcile 500 sites and 12 widgets after adding a site",
+  "metric": "milliseconds per call averaged over each 100-call round; not UI latency",
+  "runOrder": "alternating baseline-first and optimized-first rounds",
+  "warmupsPerSample": 100,
+  "iterationsPerRound": 100,
+  "rounds": 25,
+  "baselineCommit": "b1a78bde76340fb0cae84eedf6d947d835c57502",
+  "comparisonRef": "HEAD",
+  "baseline": {
+    "medianMs": 0.923,
+    "p95Ms": 1.102,
+    "minMs": 0.89,
+    "maxMs": 1.125
+  },
+  "optimized": {
+    "medianMs": 0.427,
+    "p95Ms": 0.512,
+    "minMs": 0.409,
+    "maxMs": 0.66
+  },
+  "medianChangePercent": -53.7,
+  "baselineSourceSha256": "d5aef31770823c2928b8b77716bf7a9e6997ecd1536519a7cb5e55e84df04170",
+  "sourceSha256": "da65be81e97201485f92d9d71f4b6ac6f73a6f18e1ce312a8af7a6a4a197a91f",
+  "node": "v24.22.1"
+}

@@ -24,6 +24,74 @@ export const defaultWebDavConfig: WebDavConfig = {
 
 const WEBDAV_TIMEOUT_MS = 12000
 
+export interface WebDavRequestOptions {
+  signal?: AbortSignal
+}
+
+export class WebDavCancelledError extends Error {
+  constructor() {
+    super('WebDAV 操作已取消')
+    this.name = 'AbortError'
+  }
+}
+
+export class WebDavTimeoutError extends Error {
+  constructor() {
+    super('WebDAV 请求超时，请检查网络连接或服务器地址')
+    this.name = 'TimeoutError'
+  }
+}
+
+function throwIfCancelled(options: WebDavRequestOptions) {
+  if (options.signal?.aborted) throw new WebDavCancelledError()
+}
+
+async function awaitWebDavStep<T>(value: Promise<T>, options: WebDavRequestOptions): Promise<T> {
+  let abort: () => void = () => {}
+  const cancelled = new Promise<never>((_, reject) => {
+    abort = () => reject(new WebDavCancelledError())
+    options.signal?.addEventListener('abort', abort, { once: true })
+    if (options.signal?.aborted) abort()
+  })
+  try {
+    const result = await Promise.race([value, cancelled])
+    throwIfCancelled(options)
+    return result
+  } finally {
+    options.signal?.removeEventListener('abort', abort)
+  }
+}
+
+async function readResponseBody(response: Response, signal: AbortSignal): Promise<ArrayBuffer> {
+  if (!response.body) return new ArrayBuffer(0)
+  const reader = response.body.getReader()
+  const abort = () => {
+    void reader.cancel().catch(() => undefined)
+  }
+  signal.addEventListener('abort', abort, { once: true })
+  const chunks: Uint8Array[] = []
+  let length = 0
+  try {
+    for (;;) {
+      if (signal.aborted) throw new DOMException('The operation was aborted', 'AbortError')
+      const { done, value } = await reader.read()
+      if (done) break
+      chunks.push(value)
+      length += value.byteLength
+    }
+    const bytes = new Uint8Array(length)
+    let offset = 0
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset)
+      offset += chunk.byteLength
+    }
+    return bytes.buffer
+  } finally {
+    signal.removeEventListener('abort', abort)
+    reader.releaseLock()
+  }
+}
+
 export function loadWebDavConfig(): WebDavConfig {
   const saved = getJsonStorage<Partial<WebDavConfig> | null>(webdavConfigStorageKey, null)
   if (!saved || typeof saved !== 'object') {
@@ -105,7 +173,10 @@ function validateCredentials(config: WebDavConfig) {
   }
 }
 
-async function ensureHostPermission(url: string): Promise<boolean | null> {
+async function ensureHostPermission(
+  url: string,
+  options: WebDavRequestOptions,
+): Promise<boolean | null> {
   const chromeApi = (
     globalThis as {
       chrome?: {
@@ -124,9 +195,15 @@ async function ensureHostPermission(url: string): Promise<boolean | null> {
 
   const originPattern = `${new URL(url).origin}/*`
   try {
-    const granted = await permissions.contains({ origins: [originPattern] })
+    const granted = await awaitWebDavStep(
+      permissions.contains({ origins: [originPattern] }),
+      options,
+    )
     if (!granted) {
-      const accepted = await permissions.request({ origins: [originPattern] })
+      const accepted = await awaitWebDavStep(
+        permissions.request({ origins: [originPattern] }),
+        options,
+      )
       if (!accepted) {
         throw new Error('未授予该 WebDAV 域名的网络访问权限')
       }
@@ -134,6 +211,7 @@ async function ensureHostPermission(url: string): Promise<boolean | null> {
     }
     return true
   } catch (error) {
+    if (error instanceof WebDavCancelledError) throw error
     if (error instanceof Error && error.message.includes('权限')) {
       throw error
     }
@@ -145,21 +223,64 @@ async function fetchWebDav(
   url: string,
   init: RequestInit,
   permissionGranted: boolean | null,
-): Promise<Response> {
+  options?: WebDavRequestOptions,
+): Promise<Response>
+async function fetchWebDav<T>(
+  url: string,
+  init: RequestInit,
+  permissionGranted: boolean | null,
+  options: WebDavRequestOptions,
+  consume: (response: Response, signal: AbortSignal) => Promise<T> | T,
+): Promise<T>
+async function fetchWebDav<T>(
+  url: string,
+  init: RequestInit,
+  permissionGranted: boolean | null,
+  options: WebDavRequestOptions = {},
+  consume?: (response: Response, signal: AbortSignal) => Promise<T> | T,
+): Promise<Response | T> {
+  throwIfCancelled(options)
   const controller = new AbortController()
-  const timeoutId = window.setTimeout(() => controller.abort(), WEBDAV_TIMEOUT_MS)
+  let timedOut = false
+  let response: Response | undefined
+  const abortFromCaller = () => controller.abort()
+  if (options.signal?.aborted) abortFromCaller()
+  else options.signal?.addEventListener('abort', abortFromCaller, { once: true })
+  const timeoutId = window.setTimeout(() => {
+    timedOut = true
+    controller.abort()
+  }, WEBDAV_TIMEOUT_MS)
+  let rejectAbort: () => void = () => {}
+  const aborted = new Promise<never>((_, reject) => {
+    rejectAbort = () => reject(new DOMException('The operation was aborted', 'AbortError'))
+    controller.signal.addEventListener('abort', rejectAbort, { once: true })
+  })
 
   try {
-    return await fetch(url, {
-      ...init,
-      signal: controller.signal,
-      credentials: 'omit',
-      cache: 'no-store',
-    })
-  } catch (error) {
-    if (error && typeof error === 'object' && 'name' in error && error.name === 'AbortError') {
-      throw new Error('WebDAV 请求超时，请检查网络连接或服务器地址')
+    response = await Promise.race([
+      fetch(url, {
+        ...init,
+        signal: controller.signal,
+        credentials: 'omit',
+        cache: 'no-store',
+      }),
+      aborted,
+    ])
+    if (consume) {
+      const value = await Promise.race([
+        Promise.resolve(consume(response, controller.signal)),
+        aborted,
+      ])
+      throwIfCancelled(options)
+      return value
     }
+    // These callers only need status and headers. Release unread PROPFIND bodies.
+    void response.body?.cancel().catch(() => undefined)
+    throwIfCancelled(options)
+    return response
+  } catch (error) {
+    if (options.signal?.aborted) throw new WebDavCancelledError()
+    if (timedOut) throw new WebDavTimeoutError()
     const isExtensionEnv = Boolean(
       (globalThis as { chrome?: { runtime?: { id?: string } } }).chrome?.runtime?.id,
     )
@@ -180,6 +301,10 @@ async function fetchWebDav(
     )
   } finally {
     window.clearTimeout(timeoutId)
+    options.signal?.removeEventListener('abort', abortFromCaller)
+    controller.signal.removeEventListener('abort', rejectAbort)
+    if (controller.signal.aborted && response?.body && !response.body.locked)
+      void response.body.cancel().catch(() => undefined)
   }
 }
 
@@ -196,10 +321,15 @@ function assertWebDavOk(response: Response, actionLabel: string) {
   throw new Error(`${actionLabel}失败 (HTTP ${response.status})`)
 }
 
-export async function testWebDavConnection(config: WebDavConfig): Promise<void> {
+export async function testWebDavConnection(
+  config: WebDavConfig,
+  options: WebDavRequestOptions = {},
+): Promise<void> {
+  throwIfCancelled(options)
   validateCredentials(config)
   const dirUrl = buildWebDavDirectoryUrl(config.serverUrl)
-  const permissionGranted = await ensureHostPermission(dirUrl)
+  const permissionGranted = await ensureHostPermission(dirUrl, options)
+  throwIfCancelled(options)
 
   const response = await fetchWebDav(
     dirUrl,
@@ -211,6 +341,7 @@ export async function testWebDavConnection(config: WebDavConfig): Promise<void> 
       },
     },
     permissionGranted,
+    options,
   )
   assertWebDavOk(response, '连接测试')
 }
@@ -220,6 +351,7 @@ async function ensureWebDavDirectories(
   remotePath: string,
   authHeader: string,
   permissionGranted: boolean | null,
+  options: WebDavRequestOptions = {},
 ): Promise<void> {
   const cleanPath = (remotePath.trim() || defaultWebDavConfig.remotePath).replace(/^\/+/, '')
   const segments = cleanPath.split('/').filter(Boolean)
@@ -242,6 +374,7 @@ async function ensureWebDavDirectories(
         },
       },
       permissionGranted,
+      options,
     )
     if (checkRes.status === 401 || checkRes.status === 403) {
       throw new Error('WebDAV 认证失败，请检查账号或应用专用密码')
@@ -259,6 +392,7 @@ async function ensureWebDavDirectories(
         },
       },
       permissionGranted,
+      options,
     )
     if (res.status === 401 || res.status === 403) {
       throw new Error('WebDAV 认证失败，请检查账号或应用专用密码')
@@ -273,16 +407,20 @@ async function ensureWebDavDirectories(
 export async function uploadWebDavBackup(
   config: WebDavConfig,
   confirmOverwrite?: (warning: string) => boolean,
+  options: WebDavRequestOptions = {},
 ): Promise<{ updatedAt: string }> {
+  throwIfCancelled(options)
   validateCredentials(config)
   const fileUrl = buildWebDavFileUrl(config.serverUrl, config.remotePath)
-  const permissionGranted = await ensureHostPermission(fileUrl)
+  const permissionGranted = await ensureHostPermission(fileUrl, options)
+  throwIfCancelled(options)
   const authHeader = buildBasicAuthHeader(config.username.trim(), config.password)
 
   const probe = await fetchWebDav(
     fileUrl,
     { method: 'HEAD', headers: { Authorization: authHeader } },
     permissionGranted,
+    options,
   )
   const condition: Record<string, string> = {}
   if (probe.status === 404) condition['If-None-Match'] = '*'
@@ -301,7 +439,8 @@ export async function uploadWebDavBackup(
     if (!confirmOverwrite?.(warning + '确定覆盖远端文件吗？'))
       throw new Error('已停止上传，远端备份未覆盖')
   }
-  const payload = await collectBackupData()
+  const payload = await awaitWebDavStep(collectBackupData(), options)
+  throwIfCancelled(options)
   // 安全隔离：不将 WebDAV 明文应用密码随备份上传
   const sanitizedLocalStorage = { ...payload.localStorage }
   delete sanitizedLocalStorage[webdavConfigStorageKey]
@@ -310,22 +449,36 @@ export async function uploadWebDavBackup(
     localStorage: sanitizedLocalStorage,
   }
 
-  const packed = await packBackupContainer(safePayload, config.encryptionPassphrase)
+  const packed = await awaitWebDavStep(
+    packBackupContainer(safePayload, config.encryptionPassphrase),
+    options,
+  )
+  throwIfCancelled(options)
 
-  const putBackup = () =>
-    fetchWebDav(
-      fileUrl,
-      {
-        method: 'PUT',
-        headers: {
-          Authorization: authHeader,
-          ...condition,
-          'Content-Type': 'application/octet-stream',
+  const putBackup = async () => {
+    throwIfCancelled(options)
+    try {
+      return await fetchWebDav(
+        fileUrl,
+        {
+          method: 'PUT',
+          headers: {
+            Authorization: authHeader,
+            ...condition,
+            'Content-Type': 'application/octet-stream',
+          },
+          body: packed as BodyInit,
         },
-        body: packed as BodyInit,
-      },
-      permissionGranted,
-    )
+        permissionGranted,
+        options,
+      )
+    } catch (error) {
+      if (error instanceof WebDavCancelledError || error instanceof WebDavTimeoutError) {
+        error.message += '；服务器可能已保存备份，请重新检查远端版本'
+      }
+      throw error
+    }
+  }
 
   // 优先直接 PUT，减少 3 次目录探测往返；仅在目录不存在 (404/409) 时按级创建后重试
   let response = await putBackup()
@@ -335,6 +488,7 @@ export async function uploadWebDavBackup(
       config.remotePath,
       authHeader,
       permissionGranted,
+      options,
     )
     response = await putBackup()
   }
@@ -350,12 +504,17 @@ export async function uploadWebDavBackup(
   return { updatedAt }
 }
 
-export async function downloadWebDavBackup(config: WebDavConfig) {
+export async function downloadWebDavBackup(
+  config: WebDavConfig,
+  options: WebDavRequestOptions = {},
+) {
+  throwIfCancelled(options)
   validateCredentials(config)
   const fileUrl = buildWebDavFileUrl(config.serverUrl, config.remotePath)
-  const permissionGranted = await ensureHostPermission(fileUrl)
+  const permissionGranted = await ensureHostPermission(fileUrl, options)
+  throwIfCancelled(options)
 
-  const response = await fetchWebDav(
+  const { buffer, response } = await fetchWebDav(
     fileUrl,
     {
       method: 'GET',
@@ -364,16 +523,31 @@ export async function downloadWebDavBackup(config: WebDavConfig) {
       },
     },
     permissionGranted,
+    options,
+    async (response, signal) => {
+      if (!(response.ok || response.status === 207)) {
+        void response.body?.cancel().catch(() => undefined)
+        return { buffer: undefined, response }
+      }
+      return { buffer: await readResponseBody(response, signal), response }
+    },
   )
   assertWebDavOk(response, '拉取备份')
-
-  const buffer = await response.arrayBuffer()
-  const preview = await inspectBackup(buffer, config.encryptionPassphrase)
+  throwIfCancelled(options)
+  const preview = await awaitWebDavStep(
+    inspectBackup(buffer!, config.encryptionPassphrase),
+    options,
+  )
+  throwIfCancelled(options)
   const modified = response.headers.get('Last-Modified') || preview.payload.exportedAt
   return { ...preview, modified, conflict: Date.parse(modified) > Date.parse(config.lastSyncedAt) }
 }
-export async function restoreWebDavBackup(config: WebDavConfig) {
-  const preview = await downloadWebDavBackup(config)
+export async function restoreWebDavBackup(
+  config: WebDavConfig,
+  options: WebDavRequestOptions = {},
+) {
+  const preview = await downloadWebDavBackup(config, options)
+  throwIfCancelled(options)
   if (preview.conflict) throw new Error('远端备份已变化，请先预览并确认恢复')
   const mirrorSynced = await restoreBackupData(preview.payload)
   const updatedAt = new Date().toISOString()

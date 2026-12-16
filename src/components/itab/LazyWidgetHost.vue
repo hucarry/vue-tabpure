@@ -29,8 +29,10 @@ watch(
   () => {
     hasError.value = false
     runtime.loading.value = false
-    runtime.error.value = ''
-    runtime.retry.value = undefined
+    if (!runtime.protected.value) {
+      runtime.error.value = ''
+      runtime.retry.value = undefined
+    }
     renderKey.value++
   },
 )
@@ -121,6 +123,12 @@ onBeforeUnmount(() => {
       role="status"
     >
       <span>当前版本暂不支持此组件</span>
+    </div>
+    <div v-else-if="runtime.protected.value" class="widget-protected-state">
+      <WidgetState
+        title="组件数据已保护"
+        :message="runtime.error.value || '数据无法安全读取，请升级程序或从有效备份恢复。'"
+      />
     </div>
     <div v-else-if="isMounted && props.widgetComponent" class="widget-content-container">
       <Suspense>

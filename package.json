@@ -14,9 +14,11 @@
     "build-only": "vite build",
     "type-check": "vue-tsc --build",
     "format": "prettier --write --experimental-cli src/",
+    "format:check": "node scripts/format-check.mjs",
     "create-widget": "node scripts/create-widget.mjs",
     "check:dist": "node scripts/check-dist.mjs",
     "test:extension": "node scripts/test-extension.mjs",
+    "measure:performance": "node scripts/measure-performance.mjs",
     "verify:release": "npm run verify && npm run test:extension",
     "release": "npm run verify:release && python scripts/package-release.py"
   },

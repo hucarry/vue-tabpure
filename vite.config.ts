@@ -73,7 +73,7 @@ export default defineConfig(({ mode, command }) => ({
     },
   },
   build: {
-    outDir: 'dist',
+    outDir: process.env.TABPURE_DIST_DIR || 'dist',
     emptyOutDir: true,
     // 开发模式保留源码映射以便调试
     sourcemap: mode === 'development' ? 'inline' : false,

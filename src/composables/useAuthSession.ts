@@ -20,12 +20,19 @@ export interface WebAuthSession {
 const localProfileStorageKey = 'itab-local-profile'
 const webSessionStorageKey = 'itab-web-session'
 
+// Web account UI is a development-only shell until a real authentication service exists.
+// A production build can never enable this path, even if the flag is configured.
+export const authDemoEnabled =
+  import.meta.env.DEV && import.meta.env.VITE_ENABLE_AUTH_DEMO === 'true'
+
 const localProfile = ref<LocalProfileSession | null>(
   getJsonStorage<LocalProfileSession | null>(localProfileStorageKey, null),
 )
-const webSession = ref<WebAuthSession | null>(
-  getJsonStorage<WebAuthSession | null>(webSessionStorageKey, null),
-)
+const storedWebSession = getJsonStorage<WebAuthSession | null>(webSessionStorageKey, null)
+// Do not present an old demo session as a real account in released builds.
+// Retain the old record so changing the feature boundary does not delete user data.
+const webSession = ref<WebAuthSession | null>(authDemoEnabled ? storedWebSession : null)
+const hasLegacyDemoSession = !authDemoEnabled && storedWebSession !== null
 
 export function isValidPhoneNumber(phone: string) {
   return /^1[3-9]\d{9}$/.test(phone.trim())
@@ -61,6 +68,11 @@ export function useAuthSession() {
   // 本地登录状态
   const localNickname = ref(localProfile.value?.nickname || '本地用户')
 
+  function rejectWebAuth() {
+    authError.value = '网页登录尚未接入，当前版本请使用本地资料或备份恢复'
+    return false
+  }
+
   function clearCountdown() {
     if (countdownTimer !== undefined) {
       window.clearInterval(countdownTimer)
@@ -75,14 +87,14 @@ export function useAuthSession() {
   }
 
   const activeSession = computed(() => {
-    if (webSession.value) {
+    if (authDemoEnabled && webSession.value) {
       const name = webSession.value.displayName || webSession.value.account
       return {
         mode: 'web' as const,
         displayName: name,
         account: webSession.value.account,
         initials: name.trim().slice(0, 2).toUpperCase() || 'IT',
-        badge: '网页账号',
+        badge: '开发演示（未认证）',
       }
     }
     if (localProfile.value) {
@@ -92,7 +104,7 @@ export function useAuthSession() {
         displayName: name,
         account: '',
         initials: name.trim().slice(0, 2).toUpperCase() || '本地',
-        badge: '本地登录',
+        badge: '本地资料',
       }
     }
     return {
@@ -110,8 +122,10 @@ export function useAuthSession() {
   }
 
   function saveWebSession(session: WebAuthSession) {
+    if (!authDemoEnabled) return false
     webSession.value = session
     setJsonStorage(webSessionStorageKey, session)
+    return true
   }
 
   function loginLocal(nickname?: string) {
@@ -127,7 +141,7 @@ export function useAuthSession() {
     }
     localProfile.value = profile
     setJsonStorage(localProfileStorageKey, profile)
-    authNotice.value = `已本地登录：${cleanName}`
+    authNotice.value = `已保存本地资料：${cleanName}`
     return true
   }
 
@@ -140,6 +154,7 @@ export function useAuthSession() {
   // 预留网页扫码确认逻辑（后续对接真实扫码轮询接口时替换此处回调）
   async function confirmQrLogin(accountName = '微信用户') {
     clearFeedback()
+    if (!authDemoEnabled) return rejectWebAuth()
     qrStatus.value = 'scanned'
     isSubmitting.value = true
     try {
@@ -150,7 +165,7 @@ export function useAuthSession() {
         displayName: accountName,
         loggedInAt: new Date().toISOString(),
       })
-      authNotice.value = '微信扫码登录成功'
+      authNotice.value = '已进入扫码演示，未连接真实账号'
       return true
     } finally {
       isSubmitting.value = false
@@ -159,6 +174,7 @@ export function useAuthSession() {
 
   async function sendPhoneVerificationCode() {
     clearFeedback()
+    if (!authDemoEnabled) return rejectWebAuth()
     if (!isValidPhoneNumber(phoneNumber.value)) {
       authError.value = '请输入正确的 11 位手机号码'
       return false
@@ -178,12 +194,13 @@ export function useAuthSession() {
         phoneCountdown.value -= 1
       }
     }, 1000)
-    authNotice.value = '验证码已发送（演示环境任意 4~6 位数字即可）'
+    authNotice.value = '短信演示已开始，未发送验证码；任意 4~6 位数字可体验流程'
     return true
   }
 
   async function loginWithPhone() {
     clearFeedback()
+    if (!authDemoEnabled) return rejectWebAuth()
     const cleanPhone = phoneNumber.value.trim()
     const cleanCode = phoneCode.value.trim()
     if (!isValidPhoneNumber(cleanPhone)) {
@@ -204,7 +221,7 @@ export function useAuthSession() {
         displayName: masked,
         loggedInAt: new Date().toISOString(),
       })
-      authNotice.value = '手机验证码登录成功'
+      authNotice.value = '已进入手机登录演示，未认证手机号'
       return true
     } finally {
       isSubmitting.value = false
@@ -213,6 +230,7 @@ export function useAuthSession() {
 
   async function loginWithPassword() {
     clearFeedback()
+    if (!authDemoEnabled) return rejectWebAuth()
     const account = passwordAccount.value.trim()
     const password = passwordValue.value
     if (!account) {
@@ -233,7 +251,7 @@ export function useAuthSession() {
         displayName: account.includes('@') ? account.split('@')[0] || account : account,
         loggedInAt: new Date().toISOString(),
       })
-      authNotice.value = isRegisterMode.value ? '账号注册并登录成功' : '网页密码登录成功'
+      authNotice.value = '已进入密码登录演示，未注册或认证账号'
       return true
     } catch (error) {
       authError.value = error instanceof Error ? error.message : '登录失败，请稍后重试'
@@ -254,6 +272,8 @@ export function useAuthSession() {
 
   return {
     activeSession,
+    authDemoEnabled,
+    hasLegacyDemoSession,
     authError,
     authNotice,
     isSubmitting,

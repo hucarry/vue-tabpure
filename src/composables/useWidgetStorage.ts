@@ -7,9 +7,24 @@ import {
 } from '../utils/storageCoordinator'
 import { mergeNotes } from '../utils/mergeNotes'
 import { deferWrite, clearPending } from '../utils/storageAdapter'
-import { computed, ref, watch, getCurrentScope, onScopeDispose, type Ref } from 'vue'
-import { migrateStoredWidgetValue } from '../utils/schemaRegistry'
-import { getStorageItem, setJsonStorage, hasPendingWrite } from '../utils/storageAdapter'
+import { computed, readonly, ref, watch, getCurrentScope, onScopeDispose, type Ref } from 'vue'
+import {
+  assertStoredWidgetVersion,
+  migrateStoredWidgetValue,
+  WidgetSchemaError,
+} from '../utils/schemaRegistry'
+import {
+  protectWidgetStorage,
+  clearWidgetStorageIssue,
+  type WidgetStorageProblem,
+} from '../utils/widgetStorageProtection'
+import {
+  getSchemaVersionKey,
+  getStorageItem,
+  setStorageItem,
+  setJsonStorage,
+  hasPendingWrite,
+} from '../utils/storageAdapter'
 import {
   getWidgetIndexedDbValue,
   isWidgetIndexedDbSupported,
@@ -68,32 +83,84 @@ export function useWidgetStorageState<T>(
   const readData = (value: unknown) => migrateStoredWidgetValue<T>(baseKey, value, migrate, key)
   const preview = options?.preview === true
   const useDb = !preview && options?.driver === 'indexedDB' && isWidgetIndexedDbSupported()
-  const data = ref(preview ? defaultValue : loadFromStorage(key, defaultValue, readData)) as Ref<T>
+  const protectedData = ref(false)
+  const readError = ref('')
+  const loading = ref(useDb)
+  const saving = ref(false)
+  const failed = ref(false)
+  function protect(error: unknown, problem?: WidgetStorageProblem) {
+    const issue = protectWidgetStorage(
+      key,
+      error,
+      error instanceof WidgetSchemaError ? error.kind : problem,
+    )
+    protectedData.value = true
+    readError.value = issue.reason
+    loading.value = false
+    saving.value = false
+    clearPending(key)
+    // Retry the whole guarded save, never a stale schema or routing marker.
+    clearPending(getSchemaVersionKey(key))
+    clearPending('itab-widget-local:' + key)
+    if (runtime) {
+      runtime.protected.value = true
+      runtime.error.value = issue.reason
+      runtime.loading.value = false
+      runtime.retry.value = undefined
+    }
+    logWarn('已保护无法安全读取的小组件数据', { key, problem: issue.problem })
+  }
+  let initial = defaultValue
+  if (!preview) {
+    try {
+      assertStoredWidgetVersion(baseKey, key)
+      initial = loadFromStorage(key, defaultValue, readData)
+      clearWidgetStorageIssue(key)
+    } catch (error) {
+      protect(error)
+    }
+  }
+  const state = ref(initial) as Ref<T>
+  const data = computed({
+    get: () =>
+      protectedData.value && state.value && typeof state.value === 'object'
+        ? (readonly(state.value as object) as T)
+        : state.value,
+    set: (value: T) => {
+      if (!protectedData.value) state.value = value
+    },
+  }) as Ref<T>
   let rawBase = getStorageItem(key)
   let base = options?.syncTabs ? cloneSnapshot(data.value) : defaultValue
   // A page can disappear before its last asynchronous transaction commits.
   const journalKey = `tabpure:pending:${key}`
-  let journal = !preview && options?.driver === 'indexedDB' ? getStorageItem(journalKey) : null
+  let journal: string | null = null
+  if (!preview && !protectedData.value && options?.driver === 'indexedDB') {
+    try {
+      journal = localStorage.getItem(journalKey)
+    } catch (error) {
+      protect(error)
+    }
+  }
   if (journal !== null) {
     try {
       const draft = JSON.parse(journal) as T
       data.value = readData(draft)
-    } catch {
-      journal = null
+    } catch (error) {
+      protect(error)
     }
   }
-  const loading = ref(useDb)
-  if (runtime && useDb) runtime.loading.value = true
-  const saving = ref(false)
-  const failed = ref(false)
+  if (runtime && useDb && !protectedData.value) runtime.loading.value = true
   const status = computed(() =>
-    loading.value
-      ? '读取中'
-      : saving.value
-        ? '保存中'
-        : failed.value || hasPendingWrite(key)
-          ? '保存失败'
-          : '已保存',
+    protectedData.value
+      ? '数据已保护'
+      : loading.value
+        ? '读取中'
+        : saving.value
+          ? '保存中'
+          : failed.value || hasPendingWrite(key)
+            ? '保存失败'
+            : '已保存',
   )
   let dirty = false
   let hydrating = false
@@ -102,10 +169,24 @@ export function useWidgetStorageState<T>(
   let database = useDb
   const signal = `tabpure:changed:${key}`
   const fallbackKey = `itab-widget-local:${key}`
+  function canWrite() {
+    if (protectedData.value) return false
+    try {
+      assertStoredWidgetVersion(baseKey, key)
+      const raw = localStorage.getItem(key)
+      if (raw !== null) readData(JSON.parse(raw))
+      const draft = options?.driver === 'indexedDB' ? localStorage.getItem(journalKey) : null
+      if (draft !== null) readData(JSON.parse(draft))
+      return true
+    } catch (error) {
+      protect(error)
+      return false
+    }
+  }
   function save() {
     clearTimeout(timer)
     scheduled.delete(save)
-    if (!dirty || preview) return
+    if (!dirty || preview || !canWrite()) return
     dirty = false
     const version = revision
     let snapshot: T
@@ -165,6 +246,7 @@ export function useWidgetStorageState<T>(
       }
     }
     function failure() {
+      if (protectedData.value) return
       if (version !== revision) return
       failed.value = true
       saving.value = false
@@ -174,17 +256,19 @@ export function useWidgetStorageState<T>(
     }
     const local = () => {
       if (generation() !== opened) return failure()
-      const raw = getStorageItem(key)
+      if (!canWrite()) return
+      const raw = localStorage.getItem(key)
       if (shared && raw !== rawBase && raw !== null) {
         try {
-          merge(JSON.parse(raw))
-        } catch {
-          return failure()
+          merge(readData(JSON.parse(raw)))
+        } catch (error) {
+          protect(error)
+          return
         }
       }
       saveToLocalStorage(key, snapshot)
       if (hasPendingWrite(key)) return failure()
-      if (options?.driver === 'indexedDB' && !setJsonStorage(fallbackKey, true)) return failure()
+      if (options?.driver === 'indexedDB' && !setStorageItem(fallbackKey, 'true')) return failure()
       finished()
     }
     if (!database && !pendingWrites.has(key) && !(shared && navigator.locks)) {
@@ -193,25 +277,38 @@ export function useWidgetStorageState<T>(
     }
     const commit = async () => {
       if (generation() !== opened) return failure()
+      if (!canWrite()) return
       if (database) {
+        let writingIndexedDb = false
         try {
-          if (
-            shared &&
-            !(getStorageItem(fallbackKey) === 'true' && getStorageItem(key) === rawBase)
-          ) {
-            const latest =
-              getStorageItem(fallbackKey) === 'true'
-                ? (JSON.parse(localStorage.getItem(key) ?? 'null') ?? undefined)
-                : await getWidgetIndexedDbValue<T>(key)
-            merge(latest)
+          const indexedFallback = getStorageItem(fallbackKey) === 'true'
+          const latest = indexedFallback
+            ? (() => {
+                const raw = localStorage.getItem(key)
+                return raw === null ? undefined : readData(JSON.parse(raw))
+              })()
+            : await getWidgetIndexedDbValue<T>(key)
+          const validated = latest === undefined ? undefined : readData(latest)
+          if (shared && !(indexedFallback && getStorageItem(key) === rawBase)) {
+            merge(validated)
           }
+          if (!canWrite()) return
+          writingIndexedDb = true
           await setWidgetIndexedDbValue(key, snapshot)
-          if (getStorageItem(fallbackKey) === 'true' && !setJsonStorage(fallbackKey, false))
+          if (getStorageItem(fallbackKey) === 'true' && !setStorageItem(fallbackKey, 'false'))
             return failure()
           clearPending(key)
           finished()
           return
         } catch (error) {
+          if (error instanceof WidgetSchemaError || error instanceof SyntaxError) {
+            protect(error)
+            return
+          }
+          if (!writingIndexedDb) {
+            protect(error, 'data-unavailable')
+            return
+          }
           if (runtime) runtime.error.value = '本地数据读取失败'
           database = false
           logWarn(`IndexedDB 写入失败，改用本地存储 ${key}`, { error: String(error) })
@@ -228,6 +325,7 @@ export function useWidgetStorageState<T>(
     })
   }
   function flush() {
+    if (protectedData.value) return Promise.resolve()
     if (failed.value || hasPendingWrite(key)) {
       dirty = true
       failed.value = false
@@ -240,7 +338,7 @@ export function useWidgetStorageState<T>(
     watch(
       data,
       () => {
-        if (hydrating) return
+        if (hydrating || protectedData.value) return
         revision++
         dirty = true
         saving.value = true
@@ -256,6 +354,11 @@ export function useWidgetStorageState<T>(
   if (!preview && getCurrentScope()) {
     let readId = 0
     async function receive(event: StorageEvent) {
+      if (generation() !== opened || protectedData.value) return
+      if (event.key === `itab-schema-version:${key}`) {
+        canWrite()
+        return
+      }
       if (
         generation() !== opened ||
         event.key !== (options?.driver === 'indexedDB' ? signal : key) ||
@@ -267,6 +370,7 @@ export function useWidgetStorageState<T>(
       const id = ++readId
       const before = revision
       try {
+        assertStoredWidgetVersion(baseKey, key)
         const value =
           database && getStorageItem(fallbackKey) !== 'true'
             ? await getWidgetIndexedDbValue<T>(key)
@@ -279,7 +383,7 @@ export function useWidgetStorageState<T>(
           rawBase = getStorageItem(key)
         }
       } catch (error) {
-        if (runtime) runtime.error.value = '本地数据读取失败'
+        protect(error)
         logWarn('无法读取其他标签页的更改', { error: String(error) })
       } finally {
         hydrating = false
@@ -287,7 +391,7 @@ export function useWidgetStorageState<T>(
     }
     if (options?.syncTabs) window.addEventListener('storage', receive)
     function onPageHide() {
-      if (generation() !== opened) return
+      if (generation() !== opened || !canWrite()) return
       if (saving.value && database) {
         try {
           const raw = JSON.stringify(data.value)
@@ -300,7 +404,7 @@ export function useWidgetStorageState<T>(
       save()
     }
     window.addEventListener('pagehide', onPageHide)
-    if (runtime) runtime.loading.value = false
+    if (runtime && !useDb) runtime.loading.value = false
     onScopeDispose(() => {
       readId++
       window.removeEventListener('storage', receive)
@@ -310,15 +414,20 @@ export function useWidgetStorageState<T>(
   }
   async function hydrate() {
     try {
+      if (protectedData.value) return
       const previous = pendingWrites.get(key)
       if (previous) await previous
       const fallback = getStorageItem(fallbackKey) === 'true' && getStorageItem(key) !== null
       const value = fallback ? undefined : await getWidgetIndexedDbValue<T>(key)
+      assertStoredWidgetVersion(baseKey, key)
+      // Validate the saved row even when an edit was made while loading.
+      // An unreadable row must never be replaced by that edit.
+      const stored = value === undefined ? undefined : readData(value)
       if (revision || hasPendingWrite(key)) return
       if (value !== undefined) {
         hydrating = true
         try {
-          data.value = readData(value)
+          data.value = stored as T
           if (options?.syncTabs) {
             base = cloneSnapshot(data.value)
             rawBase = getStorageItem(key)
@@ -337,19 +446,15 @@ export function useWidgetStorageState<T>(
         save()
       }
     } catch (error) {
-      if (runtime) runtime.error.value = '本地数据读取失败'
-      database = false
-      logWarn(`IndexedDB 读取失败，改用本地存储 ${key}`, { error: String(error) })
-      if (revision) {
-        dirty = true
-        save()
-      }
+      protect(error, 'data-unavailable')
     } finally {
       loading.value = false
       if (runtime) runtime.loading.value = false
     }
   }
-  if (journal !== null) {
+  if (protectedData.value) {
+    loading.value = false
+  } else if (journal !== null) {
     loading.value = false
     if (runtime) runtime.loading.value = false
     dirty = true
@@ -357,7 +462,7 @@ export function useWidgetStorageState<T>(
     save()
   } else if (useDb) void hydrate()
   else if (runtime) runtime.loading.value = false
-  return { data, loading, status, flush }
+  return { data, loading, status, flush, protected: protectedData, readError }
 }
 
 /**
@@ -374,25 +479,20 @@ function getFinalKey(baseKey: string, options?: WidgetStorageOptions<unknown>): 
  * 从 localStorage (或 memoryStore 内存暂存) 加载数据
  */
 function loadFromStorage<T>(key: string, defaultValue: T, migrateFn?: (oldData: unknown) => T): T {
-  try {
-    // 优先尝试从内存，防止 localStorage 完全被禁用抛错
-    if ((pendingWrites.has(key) || hasPendingWrite(key)) && memoryStore.has(key)) {
-      return memoryStore.get(key) as T
-    }
-
-    const raw = getStorageItem(key)
-    let parsed = (raw !== null ? JSON.parse(raw) : defaultValue) as T
-
-    // 应用数据迁移
-    if (migrateFn) {
-      parsed = migrateFn(parsed)
-    }
-
-    return parsed
-  } catch (e) {
-    logWarn(`Failed to load from key "${key}" via localStorage`, { error: String(e) })
-    return defaultValue
+  // 优先尝试从内存，防止 localStorage 完全被禁用抛错
+  if ((pendingWrites.has(key) || hasPendingWrite(key)) && memoryStore.has(key)) {
+    return memoryStore.get(key) as T
   }
+
+  const raw = localStorage.getItem(key)
+  let parsed = (raw !== null ? JSON.parse(raw) : defaultValue) as T
+
+  // 应用数据迁移
+  if (migrateFn) {
+    parsed = migrateFn(parsed)
+  }
+
+  return parsed
 }
 
 /**
