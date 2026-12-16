@@ -1,14 +1,39 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
+import { gzipSync } from 'node:zlib'
 import { JSDOM } from 'jsdom'
 
 const root = resolve('dist')
+const sourceManifest = JSON.parse(readFileSync('public/manifest.json', 'utf8'))
 const manifest = JSON.parse(readFileSync(resolve(root, 'manifest.json'), 'utf8'))
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'))
 assert.equal(manifest.manifest_version, 3)
 assert.equal(manifest.version, pkg.version)
 assert.equal(manifest.chrome_url_overrides?.newtab, 'index.html')
+assert.deepEqual(manifest.permissions, sourceManifest.permissions, 'Unexpected extension permissions')
+assert.deepEqual(
+  manifest.host_permissions,
+  sourceManifest.host_permissions,
+  'Unexpected required host permissions',
+)
+assert.deepEqual(
+  manifest.optional_host_permissions,
+  sourceManifest.optional_host_permissions,
+  'Unexpected optional host permissions',
+)
+for (const permission of manifest.permissions ?? [])
+  assert.ok(['storage'].includes(permission), `Review unexpected permission: ${permission}`)
+for (const permission of manifest.host_permissions ?? [])
+  assert.match(permission, /^https:\/\/[a-z0-9.*-]+\/\*$/, `Invalid required host permission: ${permission}`)
+for (const permission of manifest.optional_host_permissions ?? [])
+  assert.match(permission, /^https?:\/\/(?:\*|[a-z0-9.*-]+)\/\*$/, `Invalid optional host permission: ${permission}`)
+assert.ok(
+  manifest.optional_host_permissions?.includes('https://*/*') &&
+    manifest.optional_host_permissions?.includes('http://*/*'),
+  'Broad optional hosts support user-configured WebDAV, network nodes, and website icons; review before changing',
+)
+
 const { document } = new JSDOM(readFileSync(resolve(root, 'index.html'), 'utf8')).window
 assert.equal(document.title, manifest.name)
 assert.ok(document.querySelector('#app'))
@@ -23,13 +48,36 @@ for (const el of document.querySelectorAll('script,link[href]')) {
     `Invalid asset: ${file}`,
   )
 }
-for (const file of readdirSync(root, { recursive: true })) {
-  assert.doesNotMatch(file, /\.map$/i)
+const files = readdirSync(root, { recursive: true })
+const compressedBytes = { js: 0, css: 0 }
+for (const file of files) {
+  if (!file.endsWith('.js') && !file.endsWith('.css')) continue
+  const kind = file.endsWith('.js') ? 'js' : 'css'
+  compressedBytes[kind] += gzipSync(readFileSync(resolve(root, file))).byteLength
+}
+// Baseline measured on this checkout: 270 KiB JavaScript gzip and 54 KiB CSS gzip.
+assert.ok(
+  compressedBytes.js <= 310 * 1024,
+  'JavaScript gzip output exceeds 310 KiB: ' + compressedBytes.js + ' bytes',
+)
+assert.ok(
+  compressedBytes.css <= 65 * 1024,
+  'CSS gzip output exceeds 65 KiB: ' + compressedBytes.css + ' bytes',
+)
+console.log(
+  'Asset budget: JS gzip ' + Math.round(compressedBytes.js / 1024) + ' / 310 KiB; CSS gzip ' +
+    Math.round(compressedBytes.css / 1024) + ' / 65 KiB',
+)
+for (const file of files) {
+  const normalized = file.replaceAll('\\', '/')
+  assert.doesNotMatch(normalized, /(?:^|\/)(?:\.env(?:\.|$)|[^/]*\.(?:pem|key|p12|pfx|crx|zip|map))$/i, `Sensitive or non-release file in dist: ${file}`)
+  const absolute = resolve(root, file)
+  if (!statSync(absolute).isFile()) continue
   if (file.endsWith('.js'))
     assert.doesNotMatch(
-      readFileSync(resolve(root, file), 'utf8'),
+      readFileSync(absolute, 'utf8'),
       /\/\/# sourceMappingURL=data:/,
       `Inline sourcemap: ${file}`,
     )
 }
-console.log(`Verified ${manifest.name} ${manifest.version} extension entry and assets`)
+console.log(`Verified ${manifest.name} ${manifest.version} extension entry, permissions, and assets`)

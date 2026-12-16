@@ -45,3 +45,11 @@ dist.crx
 *.pem
 *.crx
 TabPure-v*.zip
+
+# Environment files (keep the documented example)
+.env.*
+!.env.example
+# Private signing keys and certificates
+*.key
+*.p12
+*.pfx
