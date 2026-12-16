@@ -6,6 +6,7 @@ import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
 import { usePageVisibility } from '../../composables/usePageVisibility'
+import { fetchWithRetry } from '../../utils/fetchWithRetry'
 import {
   applyGoldPriceUpdates,
   cloneGoldData,
@@ -144,19 +145,20 @@ let lastFailureLogAt = 0
 
 async function fetchSinaGoldPrices() {
   requestController?.abort()
-  requestController = new AbortController()
-  let timeoutId: number | undefined
+  const controller = new AbortController()
+  requestController = controller
 
   try {
-    timeoutId = window.setTimeout(() => requestController?.abort(), 5000)
-    const response = await fetch('https://hq.sinajs.cn/list=gds_AU9999,gds_AUTD,hf_XAU', {
-      signal: requestController.signal,
-      credentials: 'omit',
-      cache: 'no-store',
-    })
-    if (!response.ok) throw new Error('Network error')
+    const text = await fetchWithRetry<string>(
+      'https://hq.sinajs.cn/list=gds_AU9999,gds_AUTD,hf_XAU',
+      {
+        signal: controller.signal,
+        credentials: 'omit',
+        cache: 'no-store',
+      },
+      { responseType: 'text', timeout: 5000 },
+    )
 
-    const text = await response.text()
     const updates = parseSinaGoldPrices(text)
     if (Object.keys(updates).length === 0) {
       throw new Error('No valid gold prices in response')
@@ -165,7 +167,7 @@ async function fetchSinaGoldPrices() {
     consecutiveFailures = 0
     return true
   } catch (error: unknown) {
-    if (error && typeof error === 'object' && 'name' in error && error.name === 'AbortError') {
+    if (controller.signal.aborted) {
       return false
     }
     consecutiveFailures += 1
@@ -176,8 +178,6 @@ async function fetchSinaGoldPrices() {
     }
     simulateFluctuations()
     return false
-  } finally {
-    if (timeoutId !== undefined) window.clearTimeout(timeoutId)
   }
 }
 

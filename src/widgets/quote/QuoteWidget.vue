@@ -4,6 +4,7 @@ import type { LayoutSize } from '../../types/itab'
 import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 import WidgetLayout from '../../components/itab/WidgetLayout.vue'
+import { fetchWithRetry } from '../../utils/fetchWithRetry'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -53,9 +54,9 @@ const isLoading = ref(false)
 async function fetchQuote() {
   isLoading.value = true
   try {
-    const res = await fetch('https://v1.hitokoto.cn/')
-    if (!res.ok) throw new Error('API Error')
-    const data = await res.json()
+    const data = await fetchWithRetry<QuoteData>('https://v1.hitokoto.cn/', undefined, {
+      timeout: 8000,
+    })
     currentQuote.value = {
       hitokoto: data.hitokoto,
       from: data.from || '未知',

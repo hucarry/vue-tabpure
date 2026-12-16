@@ -4,6 +4,7 @@ import type { LayoutSize } from '../../types/itab'
 import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 import WidgetLayout from '../../components/itab/WidgetLayout.vue'
+import { fetchWithRetry } from '../../utils/fetchWithRetry'
 
 const props = defineProps<{
   layoutSize: LayoutSize
@@ -17,6 +18,7 @@ interface PoemData {
   title: string
   author: string
   dynasty: string
+  category?: string
   origin: string
   translate: string[]
   appreciation: string
@@ -72,9 +74,9 @@ const isLoading = ref(false)
 async function fetchPoem() {
   isLoading.value = true
   try {
-    const res = await fetch('https://v1.jinrishici.com/all.json')
-    if (!res.ok) throw new Error('API Error')
-    const data = await res.json()
+    const data = await fetchWithRetry<PoemData>('https://v1.jinrishici.com/all.json', undefined, {
+      timeout: 8000,
+    })
 
     currentPoem.value = {
       content: data.content,

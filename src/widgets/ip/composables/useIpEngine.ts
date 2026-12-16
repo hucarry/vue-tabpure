@@ -1,5 +1,6 @@
-import { ref, computed, onMounted, getCurrentInstance } from 'vue'
+import { ref, computed, onMounted, onUnmounted, getCurrentInstance } from 'vue'
 import type { IpDetails, LatencyLevel } from '../types'
+import { fetchWithRetry } from '../../../utils/fetchWithRetry'
 
 export function getBrowserAndOsInfo(userAgent = navigator.userAgent): string {
   let browser = '未知浏览器'
@@ -27,6 +28,7 @@ export function computeLatencyClass(latency: number | null): LatencyLevel {
 }
 
 export function useIpEngine() {
+  const lifecycleController = new AbortController()
   const isRefreshing = ref(false)
   const localIp = ref('获取中...')
 
@@ -79,13 +81,26 @@ export function useIpEngine() {
     }
   }
 
-  async function testLatency(url: string): Promise<number> {
+  async function testLatency(url: string): Promise<number | null> {
     const start = Date.now()
+    const controller = new AbortController()
+    const abortOnUnmount = () => controller.abort()
+    lifecycleController.signal.addEventListener('abort', abortOnUnmount, { once: true })
+    const timeoutId = setTimeout(() => controller.abort(), 4000)
     try {
-      await fetch(url, { mode: 'no-cors', cache: 'no-store', credentials: 'omit' })
+      await fetch(url, {
+        mode: 'no-cors',
+        cache: 'no-store',
+        credentials: 'omit',
+        signal: controller.signal,
+      })
+      if (lifecycleController.signal.aborted) return null
       return Date.now() - start
     } catch {
-      return Date.now() - start
+      return null
+    } finally {
+      clearTimeout(timeoutId)
+      lifecycleController.signal.removeEventListener('abort', abortOnUnmount)
     }
   }
 
@@ -94,9 +109,15 @@ export function useIpEngine() {
     details.value.status = 'loading'
 
     try {
-      const res = await fetch('https://api.ip.sb/geoip')
-      if (!res.ok) throw new Error('Failed to fetch from ip.sb')
-      const data = await res.json()
+      const data = await fetchWithRetry<{
+        ip?: string
+        country?: string
+        country_code?: string
+        region?: string
+        city?: string
+        isp?: string
+        asn?: string | number
+      }>('https://api.ip.sb/geoip', { signal: lifecycleController.signal }, { timeout: 8000 })
 
       details.value.ip = data.ip || 'Unknown'
       details.value.country = data.country || ''
@@ -108,13 +129,17 @@ export function useIpEngine() {
       details.value.status = 'success'
     } catch {
       try {
-        const res = await fetch('https://api.ipify.org?format=json')
-        const data = await res.json()
+        const data = await fetchWithRetry<{ ip?: string }>(
+          'https://api.ipify.org?format=json',
+          { signal: lifecycleController.signal },
+          { timeout: 8000 },
+        )
         details.value.ip = data.ip || 'Unknown'
         details.value.country = '局域网外'
         details.value.isp = '未知运营商'
         details.value.status = 'success'
       } catch {
+        if (lifecycleController.signal.aborted) return
         details.value.ip = '连接失败'
         details.value.status = 'error'
       }
@@ -126,6 +151,7 @@ export function useIpEngine() {
       testLatency('https://github.com/favicon.ico'),
     ])
 
+    if (lifecycleController.signal.aborted) return
     details.value.baiduLatency = baidu
     details.value.cfLatency = cf
     details.value.githubLatency = github
@@ -138,6 +164,7 @@ export function useIpEngine() {
       fetchIpInfo()
       detectLocalIp()
     })
+    onUnmounted(() => lifecycleController.abort())
   }
 
   const overallLatencyText = computed(() => {

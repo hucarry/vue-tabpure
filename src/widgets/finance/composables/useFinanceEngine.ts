@@ -2,6 +2,7 @@ import { ref, computed, watch, getCurrentInstance, onMounted, onUnmounted } from
 import { useWidgetStorage } from '../../../composables/useWidgetStorage'
 import { usePageVisibility } from '../../../composables/usePageVisibility'
 import { createUniqueId } from '../../../utils/id'
+import { fetchWithRetry } from '../../../utils/fetchWithRetry'
 import {
   defaultFinanceList,
   type FinanceItem,
@@ -89,10 +90,13 @@ export function useFinanceEngine(widgetId?: string) {
     if (watchlistItems.length === 0) return
     const symbols = watchlistItems.map((item) => getTencentSymbol(item.code))
     try {
-      const response = await fetch(`https://qt.gtimg.cn/q=${symbols.join(',')}`, {
-        signal: lifecycleController.signal,
-      })
-      const text = await response.text()
+      const text = await fetchWithRetry<string>(
+        `https://qt.gtimg.cn/q=${symbols.join(',')}`,
+        {
+          signal: lifecycleController.signal,
+        },
+        { responseType: 'text', timeout: 8000 },
+      )
       const lines = text.split('\n').filter(Boolean)
       const dataMap: Record<string, { price: number; changePercent: number }> = {}
 
@@ -140,10 +144,13 @@ export function useFinanceEngine(widgetId?: string) {
     if (watchlistItems.length === 0) return
     const symbols = watchlistItems.map((item) => getSinaSymbol(item.code))
     try {
-      const response = await fetch(`https://hq.sinajs.cn/list=${symbols.join(',')}`, {
-        signal: lifecycleController.signal,
-      })
-      const text = await response.text()
+      const text = await fetchWithRetry<string>(
+        `https://hq.sinajs.cn/list=${symbols.join(',')}`,
+        {
+          signal: lifecycleController.signal,
+        },
+        { responseType: 'text', timeout: 8000 },
+      )
       const lines = text.split('\n').filter(Boolean)
       const dataMap: Record<string, { price: number; changePercent: number }> = {}
 
@@ -279,11 +286,11 @@ export function useFinanceEngine(widgetId?: string) {
       return
     }
     try {
-      const response = await fetch(
+      const text = await fetchWithRetry<string>(
         `https://smartbox.gtimg.cn/s3/?q=${encodeURIComponent(query)}&t=all`,
         { signal: lifecycleController.signal },
+        { responseType: 'text', timeout: 8000 },
       )
-      const text = await response.text()
       const match = text.match(/v_hint="([\s\S]*?)"/)
       if (match && match[1] && match[1] !== 'N') {
         const decodedText = decodeUnicode(match[1])
@@ -323,10 +330,13 @@ export function useFinanceEngine(widgetId?: string) {
 
   async function fetchSingleStockPrice(item: StockSuggestion) {
     try {
-      const response = await fetch(`https://qt.gtimg.cn/q=${item.symbol.toLowerCase()}`, {
-        signal: lifecycleController.signal,
-      })
-      const text = await response.text()
+      const text = await fetchWithRetry<string>(
+        `https://qt.gtimg.cn/q=${item.symbol.toLowerCase()}`,
+        {
+          signal: lifecycleController.signal,
+        },
+        { responseType: 'text', timeout: 8000 },
+      )
       const match = text.match(/v_[a-zA-Z0-9_]+="([^"]+)"/)
       if (match && match[1]) {
         const parts = match[1].split('~')
