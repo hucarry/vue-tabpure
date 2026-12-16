@@ -28,7 +28,9 @@ const { activeCity, defaultWeatherData, weatherThemeClass } = engine
 const particleEngine = useWeatherParticleEngine(shellRef, canvasRef)
 const { isLightningFlash, isShaking } = particleEngine
 
-function toScene(cond: WeatherCondition, condCn?: string): WeatherSceneType {
+function toScene(cond: WeatherCondition, condCn?: string, isDay = true): WeatherSceneType {
+  if (!isDay && cond === 'sunny') return 'clearNight'
+  if (condCn?.includes('晴夜')) return 'clearNight'
   if (condCn?.includes('雷')) return 'thunderstorm'
   if (condCn?.includes('暴雨') || condCn?.includes('大雨')) return 'heavyRain'
   if (condCn?.includes('雾') || condCn?.includes('霾')) return 'fog'
@@ -49,7 +51,11 @@ function toScene(cond: WeatherCondition, condCn?: string): WeatherSceneType {
 }
 
 const scene = computed<WeatherSceneType>(() =>
-  toScene(defaultWeatherData.value.condition, defaultWeatherData.value.conditionCn),
+  toScene(
+    defaultWeatherData.value.condition,
+    defaultWeatherData.value.conditionCn,
+    defaultWeatherData.value.isDay ?? true,
+  ),
 )
 
 const sceneGradient = computed(() => {

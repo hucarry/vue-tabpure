@@ -13,6 +13,22 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'update:show', val: boolean): void
 }>()
+
+function formatHour(raw: string) {
+  const m = raw.match(/(上午|下午|晚上)?\s*(\d{1,2}):(\d{2})/)
+  if (!m) return raw
+  let hour = Number(m[2])
+  if ((m[1] === '下午' || m[1] === '晚上') && hour < 12) hour += 12
+  return `${hour}时`
+}
+
+function formatUv(uv?: number) {
+  const val = uv ?? 3
+  if (val <= 2) return `低 (${val})`
+  if (val <= 5) return `中等 (${val})`
+  if (val <= 7) return `高 (${val})`
+  return `很强 (${val})`
+}
 </script>
 
 <template>
@@ -24,11 +40,6 @@ const emit = defineEmits<{
         @click.self="emit('update:show', false)"
       >
         <div class="weather-detail-drawer" :class="props.themeClass">
-          <!-- Close button -->
-          <button class="close-drawer-btn" type="button" @click="emit('update:show', false)">
-            <span class="material-symbols-outlined">close</span>
-          </button>
-
           <!-- Drawer header -->
           <header class="drawer-header">
             <div class="drawer-city-search">
@@ -43,7 +54,33 @@ const emit = defineEmits<{
                 切换
               </button>
             </div>
+            <button
+              class="header-icon-btn"
+              type="button"
+              aria-label="刷新天气"
+              :disabled="props.engine.isLoading.value"
+              @click="props.engine.refreshWeather(props.activeCity, true)"
+            >
+              <span
+                class="material-symbols-outlined"
+                :class="{ spinning: props.engine.isLoading.value }"
+              >
+                refresh
+              </span>
+            </button>
+            <button
+              class="header-icon-btn"
+              type="button"
+              aria-label="关闭详情"
+              @click="emit('update:show', false)"
+            >
+              <span class="material-symbols-outlined">close</span>
+            </button>
           </header>
+
+          <p v-if="props.engine.errorMessage.value" class="weather-error-tip">
+            {{ props.engine.errorMessage.value }}（当前展示缓存数据）
+          </p>
 
           <!-- Content scroll area -->
           <main class="drawer-content">
@@ -69,7 +106,7 @@ const emit = defineEmits<{
             <!-- Metrics grid -->
             <section class="metrics-grid">
               <div class="metric-card">
-                <span class="material-symbols-outlined metric-card-icon">humidity_mid</span>
+                <span class="material-symbols-outlined metric-card-icon">water_drop</span>
                 <div class="metric-card-label">相对湿度</div>
                 <div class="metric-card-val">{{ props.weatherData.humidity }}</div>
               </div>
@@ -81,12 +118,14 @@ const emit = defineEmits<{
               <div class="metric-card">
                 <span class="material-symbols-outlined metric-card-icon">thermostat</span>
                 <div class="metric-card-label">体感温度</div>
-                <div class="metric-card-val">{{ props.weatherData.temp + 1 }}°C</div>
+                <div class="metric-card-val">
+                  {{ props.weatherData.feelsLike ?? props.weatherData.temp }}°C
+                </div>
               </div>
               <div class="metric-card">
-                <span class="material-symbols-outlined metric-card-icon">wb_twilight</span>
+                <span class="material-symbols-outlined metric-card-icon">wb_sunny</span>
                 <div class="metric-card-label">紫外线指数</div>
-                <div class="metric-card-val">中等 (3)</div>
+                <div class="metric-card-val">{{ formatUv(props.weatherData.uvIndex) }}</div>
               </div>
             </section>
 
@@ -95,7 +134,7 @@ const emit = defineEmits<{
               <h3 class="section-title">逐小时预报</h3>
               <div class="hourly-scroll-box">
                 <div v-for="(hour, idx) in props.weatherData.hourly" :key="idx" class="hourly-card">
-                  <span class="hour-time">{{ hour.time }}</span>
+                  <span class="hour-time">{{ formatHour(hour.time) }}</span>
                   <span class="material-symbols-outlined hour-icon">
                     {{ props.engine.getWeatherIcon(hour.icon) }}
                   </span>
@@ -150,38 +189,61 @@ const emit = defineEmits<{
   position: relative;
 }
 
-.close-drawer-btn {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  background: rgba(0, 0, 0, 0.15);
-  border: 0;
-  color: #fff;
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
+.drawer-header {
   display: flex;
   align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  z-index: 10;
-  transition: all 0.2s;
-}
-.close-drawer-btn:hover {
-  background: rgba(0, 0, 0, 0.3);
-  transform: rotate(90deg);
-}
-
-.drawer-header {
-  padding: 24px 20px 10px;
+  gap: 8px;
+  padding: 18px 18px 10px;
 }
 
 .drawer-city-search {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
-  background: rgba(0, 0, 0, 0.15);
+  background: rgba(0, 0, 0, 0.16);
   border-radius: 12px;
   padding: 4px 8px;
+}
+
+.header-icon-btn {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.16);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.header-icon-btn:hover {
+  background: rgba(0, 0, 0, 0.3);
+}
+.header-icon-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.header-icon-btn .material-symbols-outlined {
+  font-size: 18px;
+}
+.spinning {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.weather-error-tip {
+  margin: 0 20px 6px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.22);
+  font-size: 12px;
+  opacity: 0.92;
 }
 .search-icon {
   font-size: 18px !important;
@@ -262,7 +324,7 @@ const emit = defineEmits<{
 
 .metrics-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 .metric-card {
@@ -270,22 +332,26 @@ const emit = defineEmits<{
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border-radius: 16px;
-  padding: 14px;
+  padding: 13px 14px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
+  min-width: 0;
 }
 .metric-card-icon {
   font-size: 20px !important;
-  opacity: 0.8;
+  opacity: 0.85;
 }
 .metric-card-label {
   font-size: 11px;
-  opacity: 0.7;
+  opacity: 0.72;
 }
 .metric-card-val {
   font-size: 16px;
   font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .section-title {
@@ -296,51 +362,59 @@ const emit = defineEmits<{
 }
 
 .hourly-scroll-box {
-  display: flex;
-  gap: 12px;
-  overflow-x: auto;
-  padding-bottom: 8px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
 }
 .hourly-card {
-  background: rgba(255, 255, 255, 0.1);
-  padding: 12px 10px;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 11px 6px;
   border-radius: 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  min-width: 68px;
+  gap: 6px;
+  min-width: 0;
 }
 .hour-time {
   font-size: 11px;
-  opacity: 0.8;
+  opacity: 0.82;
+  white-space: nowrap;
 }
 .hour-temp {
   font-size: 14px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .week-forecast-list {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.12);
   border-radius: 16px;
-  padding: 10px 14px;
+  padding: 12px 14px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 .week-row {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr 84px 86px;
   align-items: center;
+  gap: 8px;
   font-size: 13px;
 }
 .week-cond-desc {
   display: flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
+}
+.week-icon {
+  font-size: 17px !important;
 }
 .week-temp-range {
   font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .theme-freezing {

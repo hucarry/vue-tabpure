@@ -21,6 +21,10 @@ export interface WeatherCityData {
   wind: string
   aqi: number
   aqiText: string
+  feelsLike?: number
+  uvIndex?: number
+  isDay?: boolean
+  updatedAt?: number
   hourly: WeatherHourlyItem[]
   forecast: WeatherForecastItem[]
 }
