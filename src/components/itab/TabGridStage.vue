@@ -229,6 +229,7 @@ watch(
       v-if="contextMenu"
       :x="contextMenu.x"
       :y="contextMenu.y"
+      :item-id="contextMenu.itemId"
       :active-size="activeLayoutSize"
       :is-folder="!!contextFolder"
       :is-component="contextMenu.itemId.startsWith('component:')"

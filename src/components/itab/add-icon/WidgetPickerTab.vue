@@ -17,7 +17,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  'add-widget': [widgetId: WidgetId]
+  'add-widget': [widgetId: WidgetId, size?: LayoutSize]
 }>()
 
 const store = useItabStore()
@@ -152,9 +152,9 @@ function getWidgetStyle(size: LayoutSize) {
   }
 }
 
-function handleAdd(widgetId: WidgetId) {
+function handleAdd(widgetId: WidgetId, size?: LayoutSize) {
   if (!getAvailableWidget(widgetId, preferences.experimentalEnabled)) return
-  emit('add-widget', widgetId)
+  emit('add-widget', widgetId, size)
 }
 </script>
 
@@ -200,7 +200,7 @@ function handleAdd(widgetId: WidgetId) {
     <!-- Scrollable widgets grid -->
     <main class="modal-content-area">
       <details v-if="store.removedWidgets.length" class="detached">
-        <summary>恢复已移除的效率组件（{{ store.removedWidgets.length }}）</summary>
+        <summary>恢复已移除的组件（{{ store.removedWidgets.length }}）</summary>
         <button
           v-for="(id, index) of store.removedWidgets"
           :key="id"
@@ -218,6 +218,7 @@ function handleAdd(widgetId: WidgetId) {
           :title="widget.title"
           :description="widget.description"
           :widget-component="widget.status === 'published' ? widget.component : null"
+          :initial-size-index="widget.supportedSizes?.indexOf(widget.defaultSize) ?? 0"
           :sizes="widget.supportedSizes ?? [widget.defaultSize]"
           :available="!!getAvailableWidget(widget.id, preferences.experimentalEnabled)"
           :network="widget.network"

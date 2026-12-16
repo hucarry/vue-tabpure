@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { ref, watch, onMounted, nextTick } from 'vue'
+import { layoutSizes } from '../../constants/itab'
+import { getWidgetDefinitionId, widgetDefinitionsById } from '../../widgets/registry'
+import { computed, ref, watch, onMounted, nextTick } from 'vue'
 import { computePosition, flip, shift, offset } from '@floating-ui/dom'
 import type { LayoutSize } from '../../types/itab'
 
 const props = defineProps<{
   x: number
   y: number
+  itemId?: string
   activeSize: LayoutSize
   isComponent: boolean
   isFolder?: boolean
@@ -21,7 +24,11 @@ const emit = defineEmits<{
   (e: 'deleteItem'): void
 }>()
 
-const layoutOptions: LayoutSize[] = ['1x1', '1x2', '2x1', '2x2', '2x4']
+const layoutOptions = computed(() =>
+  props.itemId && props.isComponent
+    ? (widgetDefinitionsById[getWidgetDefinitionId(props.itemId)]?.supportedSizes ?? [])
+    : layoutSizes,
+)
 const menuRef = ref<HTMLElement | null>(null)
 const coords = ref({ x: props.x, y: props.y })
 
@@ -118,7 +125,8 @@ onMounted(() => {
     </button>
 
     <button v-if="isComponent" class="menu-item" type="button" @click="emit('widgetSettings')">
-      <span aria-hidden="true" class="material-symbols-outlined menu-icon">settings</span><span>小组件设置</span>
+      <span aria-hidden="true" class="material-symbols-outlined menu-icon">settings</span
+      ><span>小组件设置</span>
     </button>
     <button class="menu-item" type="button" @click="emit('editHomepage')">
       <span aria-hidden="true" class="material-symbols-outlined menu-icon">edit_square</span>

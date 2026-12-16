@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { provideWidgetContext } from '../../composables/useWidgetRuntime'
 import { computed, ref, watch } from 'vue'
 import type {
   LayoutSize,
@@ -10,6 +11,7 @@ import type {
 
 import { widgetCategoryLabels, widgetNetworkLabels } from '../../widgets/metadata'
 
+provideWidgetContext({ preview: true })
 const props = withDefaults(
   defineProps<{
     widgetId: WidgetId
@@ -32,10 +34,10 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{
-  add: [widgetId: WidgetId]
+  add: [widgetId: WidgetId, size?: LayoutSize]
 }>()
 
-const sizeIndex = ref(Math.min(props.initialSizeIndex ?? 3, Math.max(0, props.sizes.length - 1)))
+const sizeIndex = ref(Math.min(props.initialSizeIndex ?? 0, Math.max(0, props.sizes.length - 1)))
 watch(
   () => props.sizes,
   () => {
@@ -66,7 +68,7 @@ function handleDotClick(index: number) {
 
 function handleAdd() {
   if (!canAdd.value) return
-  emit('add', props.widgetId)
+  emit('add', props.widgetId, currentSize.value)
 }
 </script>
 

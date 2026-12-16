@@ -1,21 +1,22 @@
 import { watch, type Ref } from 'vue'
-import type { TabId, WidgetId } from '../types/itab'
+import type { LayoutSize, TabId, WidgetId } from '../types/itab'
 import { createUniqueId } from '../utils/id'
-import { getAvailableWidget, isOrganizer, isWidgetInstanceId } from '../widgets/registry'
+import { getAvailableWidget, isArchivableWidget } from '../widgets/registry'
 
 interface WidgetMembershipContext {
   widgetsByTab: Ref<Record<TabId, WidgetId[]>>
   removedWidgets: Ref<WidgetId[]>
   experimentalEnabled: Ref<boolean>
   saveWidgets: () => unknown
-  repackLayout: (tabId: TabId) => void
+  repackLayout: (tabId: TabId, resize?: { ids: Set<string>; size: LayoutSize }) => void
 }
 
 export function createWidgetMembershipController(context: WidgetMembershipContext) {
   const { widgetsByTab, removedWidgets } = context
-  const activeOrganizers = () => Object.values(widgetsByTab.value).flat().filter(isOrganizer)
+  const activeArchivableWidgets = () =>
+    Object.values(widgetsByTab.value).flat().filter(isArchivableWidget)
 
-  watch(activeOrganizers, (active, previous) => {
+  watch(activeArchivableWidgets, (active, previous) => {
     const detached = previous.filter((id) => !active.includes(id))
     const remaining = [...new Set([...detached, ...removedWidgets.value])].filter(
       (id) => !active.includes(id),
@@ -24,25 +25,26 @@ export function createWidgetMembershipController(context: WidgetMembershipContex
       removedWidgets.value = remaining
   })
 
-  function addWidgetToTab(tabId: TabId, widgetId: WidgetId) {
-    if (
-      !isWidgetInstanceId(widgetId) ||
-      !getAvailableWidget(widgetId, context.experimentalEnabled.value)
-    )
-      return
+  function addWidgetToTab(tabId: TabId, widgetId: WidgetId, size?: LayoutSize) {
+    const widget = getAvailableWidget(widgetId, context.experimentalEnabled.value)
+    if (!widget) return
     if (
       widgetId.includes('#') &&
-      (!removedWidgets.value.includes(widgetId) || activeOrganizers().includes(widgetId))
+      (!removedWidgets.value.includes(widgetId) || activeArchivableWidgets().includes(widgetId))
     )
       return
 
     const instanceId: WidgetId =
-      removedWidgets.value.includes(widgetId) && !activeOrganizers().includes(widgetId)
+      removedWidgets.value.includes(widgetId) && !activeArchivableWidgets().includes(widgetId)
         ? widgetId
         : ((widgetId + '#' + createUniqueId('instance')) as WidgetId)
     widgetsByTab.value[tabId] = [...(widgetsByTab.value[tabId] ?? []), instanceId]
     context.saveWidgets()
-    context.repackLayout(tabId)
+    const supported = widget.supportedSizes
+    context.repackLayout(
+      tabId,
+      size && supported?.includes(size) ? { ids: new Set([instanceId]), size } : undefined,
+    )
   }
 
   function removeWidgetFromTab(tabId: TabId, widgetId: string) {
@@ -61,5 +63,5 @@ export function createWidgetMembershipController(context: WidgetMembershipContex
     context.saveWidgets()
   }
 
-  return { addWidgetToTab, removeWidgetFromTab, clearWidgets, activeOrganizers }
+  return { addWidgetToTab, removeWidgetFromTab, clearWidgets, activeArchivableWidgets }
 }

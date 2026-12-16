@@ -10,7 +10,12 @@ import { compactLayoutFlow, generateLayout } from '../utils/layout'
 import { saveLayoutsByTab } from '../utils/layoutStorage'
 import { loadWidgetsByTab, widgetsStorageKey } from '../utils/widgetStorage'
 import { getJsonStorage, setJsonStorage } from '../utils/storageAdapter'
-import { getWidgetLayoutDefinition, isOrganizer } from '../widgets/registry'
+import {
+  widgetDefinitionsById,
+  getWidgetDefinitionId,
+  getWidgetLayoutDefinition,
+  isArchivableWidget,
+} from '../widgets/registry'
 import { useSidebarStore } from './sidebar'
 import { useLinkStore } from './links'
 import {
@@ -60,8 +65,8 @@ export const useLayoutStore = defineStore('itab-layout', () => {
   function loadArchive(): WidgetId[] {
     const archived = getJsonStorage<unknown>(archiveKey, [])
     if (!Array.isArray(archived)) return []
-    const active = new Set(Object.values(widgetsByTab.value).flat().filter(isOrganizer))
-    return [...new Set(archived.filter(isOrganizer))].filter((id) => !active.has(id))
+    const active = new Set(Object.values(widgetsByTab.value).flat().filter(isArchivableWidget))
+    return [...new Set(archived.filter(isArchivableWidget))].filter((id) => !active.has(id))
   }
   const removedWidgets = ref(loadArchive())
   persistShared(archiveKey, removedWidgets, loadArchive)
@@ -153,6 +158,11 @@ export const useLayoutStore = defineStore('itab-layout', () => {
 
   function setItemSize(tabId: TabId, itemId: string, size: LayoutSize) {
     if (layoutLocked.value) return
+    if (
+      itemId.startsWith('component:') &&
+      !widgetDefinitionsById[getWidgetDefinitionId(itemId)]?.supportedSizes?.includes(size)
+    )
+      return
     repackLayout(tabId, { ids: new Set([itemId]), size })
   }
 

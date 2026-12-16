@@ -34,8 +34,9 @@ describe('WidgetPreviewCard release status', () => {
     expect((addBtn.element as HTMLButtonElement).disabled).toBe(false)
     expect(wrapper.find('.unreleased-badge').exists()).toBe(false)
 
+    await wrapper.get('.right-arrow').trigger('click')
     await addBtn.trigger('click')
-    expect(wrapper.emitted('add')).toEqual([['component:notes']])
+    expect(wrapper.emitted('add')).toEqual([['component:notes', '1x1']])
   })
 
   it('marks unreleased widgets as disabled and blocks adding', async () => {

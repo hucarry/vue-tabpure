@@ -53,7 +53,7 @@ it('filters catalog by category, offline capability, text and maturity without l
         WidgetPreviewCard: {
           props: ['title', 'widgetId', 'available', 'widgetComponent'],
           template:
-            '<button class="card" :disabled="!available" @click="$emit(\'add\',widgetId)">{{title}}</button>',
+            '<button class="card" :widgetid="widgetId" :disabled="!available" @click="$emit(\'add\',widgetId)">{{title}}</button>',
         },
       },
     },
@@ -69,7 +69,12 @@ it('filters catalog by category, offline capability, text and maturity without l
   await wrapper.setProps({ searchQuery: '' })
   await offline.setValue(false)
   await wrapper.get('select').setValue('实验性')
-  expect(wrapper.findAll('.card')).toHaveLength(2)
+  expect(
+    wrapper
+      .findAll('.card')
+      .map((card) => card.attributes('widgetid'))
+      .sort(),
+  ).toEqual(['component:answerbook', 'component:weather', 'component:woodenfish'])
   expect(wrapper.findAll('.card').every((c) => c.attributes('disabled') !== undefined)).toBe(true)
   const experimental = wrapper
     .findAll('input')

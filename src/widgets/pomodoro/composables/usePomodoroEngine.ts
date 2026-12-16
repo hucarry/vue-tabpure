@@ -21,7 +21,8 @@ export function usePomodoroEngine(widgetId?: string, preview = false) {
     data: state,
     status: saveStatus,
     flush,
-  } = useWidgetStorageState<TimerState>(key, initial, {
+  } = useWidgetStorageState<TimerState>('itab-pomodoro-state', initial, {
+    widgetId,
     preview,
     syncTabs: true,
     migrate: (raw) => normalizeState(raw, initial),

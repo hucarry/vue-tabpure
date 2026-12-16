@@ -1,4 +1,5 @@
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { useWidgetEffect } from '../../../composables/useWidgetRuntime'
+import { computed, ref } from 'vue'
 import { useWidgetStorage } from '../../../composables/useWidgetStorage'
 import {
   defaultOffworkConfig,
@@ -52,9 +53,7 @@ function sanitizeOffworkConfig(raw: unknown): OffworkConfig {
     timePrecision:
       saved.timePrecision === 'hm' || saved.timePrecision === 'h' ? saved.timePrecision : 'hms',
     fontColor:
-      typeof saved.fontColor === 'string' &&
-      saved.fontColor.trim() &&
-      saved.fontColor !== '#333333'
+      typeof saved.fontColor === 'string' && saved.fontColor.trim() && saved.fontColor !== '#333333'
         ? saved.fontColor
         : defaultOffworkConfig.fontColor,
     bgColor:
@@ -207,19 +206,12 @@ export function useOffworkEngine(widgetId?: string, autoTick = true) {
   )
 
   const now = ref(new Date())
-  let timer: number | undefined
-
   if (autoTick) {
-    onMounted(() => {
-      timer = window.setInterval(() => {
+    useWidgetEffect(() => {
+      const timer = window.setInterval(() => {
         now.value = new Date()
       }, 1000)
-    })
-
-    onUnmounted(() => {
-      if (timer !== undefined) {
-        window.clearInterval(timer)
-      }
+      return () => window.clearInterval(timer)
     })
   }
 

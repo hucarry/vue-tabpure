@@ -57,6 +57,7 @@ describe('Widget Plugin Registry Tests', () => {
       title: '更新',
       component: replacement,
       defaultSize: '1x1',
+      supportedSizes: ['1x1'],
     })
     const matches = widgetDefinitions.value.filter((w) => w.id === samplePlugin.id)
     expect(matches).toHaveLength(1)

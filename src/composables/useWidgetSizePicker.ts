@@ -1,18 +1,19 @@
 import { ref, computed } from 'vue'
 import type { LayoutSize } from '../types/itab'
 
-const sizes: LayoutSize[] = ['1x1', '1x2', '2x1', '2x2', '2x4']
+import { layoutSizes as sizes } from '../constants/itab'
+const defaultIndex = sizes.indexOf('2x2')
 
 export function useWidgetSizePicker() {
   const widgetSizeIndices = ref<Record<string, number>>({})
 
   function getWidgetSize(widgetKey: string): LayoutSize {
-    const index = widgetSizeIndices.value[widgetKey] ?? 3 // default to '2x2'
+    const index = widgetSizeIndices.value[widgetKey] ?? defaultIndex // default to '2x2'
     return sizes[index] as LayoutSize
   }
 
   function getWidgetSizeIndex(widgetKey: string): number {
-    return widgetSizeIndices.value[widgetKey] ?? 3
+    return widgetSizeIndices.value[widgetKey] ?? defaultIndex
   }
 
   function setWidgetSizeIndex(widgetKey: string, index: number): void {
@@ -31,7 +32,7 @@ export function useWidgetSizePicker() {
   }
 
   function cycleWidgetSize(widgetKey: string, direction: number): void {
-    const currentIndex = widgetSizeIndices.value[widgetKey] ?? 3
+    const currentIndex = widgetSizeIndices.value[widgetKey] ?? defaultIndex
     widgetSizeIndices.value[widgetKey] = cycleSize(currentIndex, direction)
   }
 

@@ -9,7 +9,7 @@ import {
 import { widgetCategoryLabels, widgetNetworkLabels } from '../../widgets/metadata'
 import { useWidgetPreferencesStore } from '../../stores/widgetPreferences'
 import { useItabStore } from '../../stores/itab'
-import { layoutSizeMap } from '../../constants/itab'
+import { sizeFromGrid } from '../../constants/itab'
 import { useDialogFocus } from './useDialogFocus'
 import type { LayoutSize, WidgetId } from '../../types/itab'
 const props = defineProps<{ widgetId: string }>()
@@ -30,13 +30,7 @@ const disabled = computed({
 const size = computed(() => {
   const tile =
     location.value && store.layouts[location.value.id]?.find((tile) => tile.i === props.widgetId)
-  return (
-    Object.entries(layoutSizeMap).find(
-      ([, dimensions]) => dimensions.w === tile?.w && dimensions.h === tile?.h,
-    )?.[0] ??
-    widget.value?.defaultSize ??
-    '2x2'
-  )
+  return (tile && sizeFromGrid(tile)) ?? widget.value?.defaultSize ?? '2x2'
 })
 const { dialogRef, handleDialogKeydown } = useDialogFocus(computed(() => !!props.widgetId))
 const status = computed(() =>

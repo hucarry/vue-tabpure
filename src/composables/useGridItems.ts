@@ -1,7 +1,7 @@
 import { computed, type Component } from 'vue'
 import type { Layout } from 'grid-layout-plus'
 import AppIconTile from '../components/itab/AppIconTile.vue'
-import { layoutSizeMap } from '../constants/itab'
+import { sizeFromGrid } from '../constants/itab'
 import type { AppLink, LayoutSize, TabId } from '../types/itab'
 import { useWidgetPreferencesStore } from '../stores/widgetPreferences'
 import { getAvailableWidget } from '../widgets/registry'
@@ -76,16 +76,7 @@ export function useGridItems(store: GridItemsStore) {
   }
 
   function getLayoutSize(item: Layout[number]): LayoutSize {
-    if (item.w === 3 && item.h === 2) return '2x4'
-    for (const [key, size] of Object.entries(layoutSizeMap) as [
-      LayoutSize,
-      { w: number; h: number },
-    ][]) {
-      if (size.w === item.w && size.h === item.h) {
-        return key
-      }
-    }
-    return '1x1'
+    return sizeFromGrid(item) ?? '1x1'
   }
 
   return {

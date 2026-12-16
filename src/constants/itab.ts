@@ -19,3 +19,13 @@ export const layoutSizeMap: Record<LayoutSize, Pick<Layout[number], 'w' | 'h'>> 
   '2x2': { w: 2, h: 2 },
   '2x4': { w: 4, h: 2 },
 }
+
+export const layoutSizes = Object.keys(layoutSizeMap) as LayoutSize[]
+
+export function sizeFromGrid(tile: { w: number; h: number }) {
+  // A wide tile retains its logical size at the three-column breakpoint.
+  if (tile.w === 3 && tile.h === 2) return '2x4'
+  return layoutSizes.find(
+    (size) => layoutSizeMap[size].w === tile.w && layoutSizeMap[size].h === tile.h,
+  )
+}

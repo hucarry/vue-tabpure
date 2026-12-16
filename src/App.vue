@@ -2,7 +2,7 @@
 import { rememberWelcome } from './utils/welcome'
 import StorageWarning from './components/itab/StorageWarning.vue'
 
-import { isOrganizer } from './widgets/registry'
+import { isArchivableWidget } from './widgets/registry'
 import ClockSearch from './components/itab/ClockSearch.vue'
 import SidebarRail from './components/itab/SidebarRail.vue'
 import TopActionCluster from './components/itab/TopActionCluster.vue'
@@ -25,7 +25,7 @@ import { useAppContextActions } from './composables/useAppContextActions'
 import { useItabStore } from './stores/itab'
 import { storeToRefs } from 'pinia'
 import type { Layout } from 'grid-layout-plus'
-import type { TabId, WidgetId } from './types/itab'
+import type { LayoutSize, TabId, WidgetId } from './types/itab'
 import { computed, defineAsyncComponent, shallowRef, watch } from 'vue'
 
 const props = defineProps<{ firstVisit?: boolean }>()
@@ -152,8 +152,8 @@ const { handleTabStageWheel } = useTabWheelNavigation({
   onSwitchTab: selectAdjacentTab,
 })
 
-function handleAddComponent(widgetId: WidgetId) {
-  itabStore.addWidgetToTab(itabStore.activeTab, widgetId)
+function handleAddComponent(widgetId: WidgetId, size?: LayoutSize) {
+  itabStore.addWidgetToTab(itabStore.activeTab, widgetId, size)
 }
 
 function startEditing() {
@@ -188,7 +188,7 @@ const {
   setItemSize: itabStore.setItemSize,
   removeItem(tab, itemId) {
     if (
-      isOrganizer(itemId) &&
+      isArchivableWidget(itemId) &&
       !window.confirm('从桌面移除此组件？数据将保留，可在添加组件时恢复。')
     )
       return

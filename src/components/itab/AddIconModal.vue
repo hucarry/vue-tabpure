@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch, onUnmounted, toRef } from 'vue'
 import { brandImage } from '../../data/websites'
-import type { AppLink, WidgetId, TabId } from '../../types/itab'
+import type { LayoutSize, AppLink, WidgetId, TabId } from '../../types/itab'
 import type { LinkPayload } from '../../composables/useCustomIconForm'
 import { useItabStore } from '../../stores/itab'
 import WebsitePickerTab from './add-icon/WebsitePickerTab.vue'
@@ -21,7 +21,7 @@ const emit = defineEmits<{
   close: []
   'add-link': [payload: LinkPayload, keepOpen?: boolean]
   'update-link': [payload: LinkPayload & { id: string }]
-  'add-component': [widgetId: WidgetId]
+  'add-component': [widgetId: WidgetId, size?: LayoutSize]
 }>()
 
 const itabStore = useItabStore()
@@ -91,8 +91,8 @@ function handleUpdateCustom(payload: LinkPayload & { id: string }) {
   emit('close')
 }
 
-function handleAddWidget(widgetId: WidgetId) {
-  emit('add-component', widgetId)
+function handleAddWidget(widgetId: WidgetId, size?: LayoutSize) {
+  emit('add-component', widgetId, size)
   emit('close')
 }
 </script>
@@ -173,7 +173,9 @@ function handleAddWidget(widgetId: WidgetId) {
                   @click.stop="isDestDropdownOpen = !isDestDropdownOpen"
                 >
                   <span>{{ activeTabName }}</span>
-                  <span aria-hidden="true" class="material-symbols-outlined expand-icon">expand_more</span>
+                  <span aria-hidden="true" class="material-symbols-outlined expand-icon"
+                    >expand_more</span
+                  >
                 </button>
 
                 <!-- Dropdown list -->
@@ -186,9 +188,11 @@ function handleAddWidget(widgetId: WidgetId) {
                       role="menuitem"
                       @click.stop="changeDestTab(item.id)"
                     >
-                      <span aria-hidden="true" class="material-symbols-outlined dropdown-item-icon">{{
-                        item.icon
-                      }}</span>
+                      <span
+                        aria-hidden="true"
+                        class="material-symbols-outlined dropdown-item-icon"
+                        >{{ item.icon }}</span
+                      >
                       <span class="dropdown-item-label">{{ item.label }}</span>
                     </button>
                   </li>

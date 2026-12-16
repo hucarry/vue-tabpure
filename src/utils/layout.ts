@@ -6,11 +6,13 @@
  * 3. 减少不必要的数组操作
  */
 import type { Layout } from 'grid-layout-plus'
-import type { AppLink, WidgetId } from '../types/itab'
+import { sizeFromGrid } from '../constants/itab'
+import type { AppLink, WidgetId, LayoutSize } from '../types/itab'
 
 export interface WidgetLayoutDefinition {
   id: WidgetId
   instanceId?: string
+  supportedSizes?: LayoutSize[]
   w: number
   h: number
 }
@@ -72,6 +74,9 @@ export function generateLayout(
     ...widgets.map((widget) => widget.instanceId ?? widget.id),
     ...links.map((link) => `app:${link.id}`),
   ])
+  const definitions = new Map<string, WidgetLayoutDefinition>(
+    widgets.map((w) => [w.instanceId ?? w.id, w]),
+  )
   const seen = new Set<string>()
   const occupiedBefore = new OccupancyGrid(cols)
   let needsReflow = false
@@ -94,6 +99,13 @@ export function generateLayout(
       return true
     })
     .map((item) => {
+      const widget = definitions.get(String(item.i))
+      if (widget?.supportedSizes) {
+        const size = sizeFromGrid(item)
+        if (!size || !widget.supportedSizes.includes(size))
+          item = { ...item, w: widget.w, h: widget.h }
+        else if (size === '2x4' && cols > 3) item = { ...item, w: 4 }
+      }
       const w = Math.min(item.w, cols)
       const x = Math.min(item.x, cols - w)
       if (x !== item.x || w !== item.w || occupiedBefore.isAreaOccupied(x, item.y, w, item.h))

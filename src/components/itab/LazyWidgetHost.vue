@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onErrorCaptured, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue'
-import { provideWidgetRuntime } from '../../composables/useWidgetRuntime'
+import { provideWidgetRuntime, provideWidgetContext } from '../../composables/useWidgetRuntime'
 import type { LayoutSize, WidgetNetwork } from '../../types/itab'
 
 import { useNetwork } from '@vueuse/core'
@@ -18,15 +18,25 @@ const props = defineProps<{
 
 const { isOnline } = useNetwork()
 const runtime = provideWidgetRuntime()
+const context = {
+  preview: false,
+  get widgetId() {
+    const id = props.componentProps.widgetId
+    return typeof id === 'string' ? id : undefined
+  },
+}
+provideWidgetContext(context)
 const renderKey = ref(0)
 watch(
   () => [
+    context.widgetId,
     props.widgetComponent,
     props.paused,
     props.experimentalBlocked,
     props.network === 'required' && !isOnline.value,
   ],
-  () => {
+  ([id], [previousId]) => {
+    if (id !== previousId) runtime.protected.value = false
     hasError.value = false
     runtime.loading.value = false
     if (!runtime.protected.value) {

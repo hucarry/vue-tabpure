@@ -11,6 +11,24 @@
 - [最佳实践](#最佳实践)
 - [示例](#示例)
 
+## 组件框架约定
+
+- 注册时检查组件 ID、标题、描述、图标、组件入口、发布状态、分类、联网方式及尺寸等字段。注册失败保留原定义。生产发布仍须更新 `src/widgets/released.ts`。
+- `supportedSizes` 必须包含 `defaultSize`，省略时只支持默认尺寸。预览选择的尺寸随添加操作传到桌面。三列下宽卡片占三列，逻辑尺寸仍为 `2x4`。
+- 桌面宿主向 `useWidgetStorage` 和 `useWidgetStorageState` 提供实例 ID。传入基础键即可，避免重复拼接实例后缀。跨实例共享须声明 `scope: 'global'`。独立调用时继续传入 `widgetId`。
+- 卡片预览自动隔离上述存储接口，使用内存初值。直接访问浏览器存储、网络或其他 Store 的代码需自行检查 `useWidgetContext()?.preview`。
+- 将计时器、事件监听和请求放进 `useWidgetEffect`。宿主暂停、重试或替换实例会卸载旧视图，卸载时框架中止信号并调用清理函数。恢复会重新挂载。预览跳过该钩子。普通滚动离开视口不会触发暂停。
+- 需要支持移除后恢复原实例时，在清单声明 `archiveOnRemove: true`。该选项只控制恢复列表，不负责删除存储数据。
+
+```ts
+import { useWidgetEffect } from '../../composables/useWidgetRuntime'
+
+useWidgetEffect((signal) => {
+  const timer = window.setInterval(() => refresh(signal), 60_000)
+  return () => window.clearInterval(timer)
+})
+```
+
 ## 快速开始
 
 ### 使用脚手架工具

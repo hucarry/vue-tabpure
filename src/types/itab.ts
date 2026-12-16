@@ -46,6 +46,7 @@ export type WidgetCategory = 'productivity' | 'life' | 'tools' | 'relaxation'
 export type WidgetNetwork = 'offline' | 'optional' | 'required'
 
 export interface WidgetDefinition {
+  archiveOnRemove?: boolean
   category?: WidgetCategory
   network?: WidgetNetwork
   keywords?: string[]

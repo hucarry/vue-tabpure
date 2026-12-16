@@ -31,7 +31,7 @@ import {
   setWidgetIndexedDbValue,
 } from '../utils/widgetIndexedDb'
 import { logError, logWarn } from '../utils/errorTracking'
-import { useWidgetRuntime } from './useWidgetRuntime'
+import { useWidgetRuntime, useWidgetContext } from './useWidgetRuntime'
 
 /**
  * Widget 存储选项
@@ -76,12 +76,13 @@ export function useWidgetStorageState<T>(
   defaultValue: T,
   options?: WidgetStorageOptions<T>,
 ) {
-  const opened = generation()
+  const context = useWidgetContext()
+  const preview = context?.preview === true || options?.preview === true
+  const opened = preview ? 0 : generation()
   const runtime = useWidgetRuntime()
-  const key = getFinalKey(baseKey, options)
+  const key = getFinalKey(baseKey, { ...options, widgetId: context?.widgetId ?? options?.widgetId })
   const migrate = options?.migrate
   const readData = (value: unknown) => migrateStoredWidgetValue<T>(baseKey, value, migrate, key)
-  const preview = options?.preview === true
   const useDb = !preview && options?.driver === 'indexedDB' && isWidgetIndexedDbSupported()
   const protectedData = ref(false)
   const readError = ref('')
@@ -105,7 +106,6 @@ export function useWidgetStorageState<T>(
     if (runtime) {
       runtime.protected.value = true
       runtime.error.value = issue.reason
-      runtime.loading.value = false
       runtime.retry.value = undefined
     }
     logWarn('已保护无法安全读取的小组件数据', { key, problem: issue.problem })
@@ -130,7 +130,7 @@ export function useWidgetStorageState<T>(
       if (!protectedData.value) state.value = value
     },
   }) as Ref<T>
-  let rawBase = getStorageItem(key)
+  let rawBase = preview ? null : getStorageItem(key)
   let base = options?.syncTabs ? cloneSnapshot(data.value) : defaultValue
   // A page can disappear before its last asynchronous transaction commits.
   const journalKey = `tabpure:pending:${key}`
@@ -150,7 +150,8 @@ export function useWidgetStorageState<T>(
       protect(error)
     }
   }
-  if (runtime && useDb && !protectedData.value) runtime.loading.value = true
+  const finishLoad = useDb && !protectedData.value ? runtime?.beginLoad() : undefined
+  let disposed = false
   const status = computed(() =>
     protectedData.value
       ? '数据已保护'
@@ -158,7 +159,7 @@ export function useWidgetStorageState<T>(
         ? '读取中'
         : saving.value
           ? '保存中'
-          : failed.value || hasPendingWrite(key)
+          : failed.value || (!preview && hasPendingWrite(key))
             ? '保存失败'
             : '已保存',
   )
@@ -325,7 +326,7 @@ export function useWidgetStorageState<T>(
     })
   }
   function flush() {
-    if (protectedData.value) return Promise.resolve()
+    if (preview || protectedData.value) return Promise.resolve()
     if (failed.value || hasPendingWrite(key)) {
       dirty = true
       failed.value = false
@@ -383,6 +384,7 @@ export function useWidgetStorageState<T>(
           rawBase = getStorageItem(key)
         }
       } catch (error) {
+        if (disposed || id !== readId) return
         protect(error)
         logWarn('无法读取其他标签页的更改', { error: String(error) })
       } finally {
@@ -404,8 +406,9 @@ export function useWidgetStorageState<T>(
       save()
     }
     window.addEventListener('pagehide', onPageHide)
-    if (runtime && !useDb) runtime.loading.value = false
     onScopeDispose(() => {
+      disposed = true
+      finishLoad?.()
       readId++
       window.removeEventListener('storage', receive)
       window.removeEventListener('pagehide', onPageHide)
@@ -419,6 +422,7 @@ export function useWidgetStorageState<T>(
       if (previous) await previous
       const fallback = getStorageItem(fallbackKey) === 'true' && getStorageItem(key) !== null
       const value = fallback ? undefined : await getWidgetIndexedDbValue<T>(key)
+      if (disposed) return
       assertStoredWidgetVersion(baseKey, key)
       // Validate the saved row even when an edit was made while loading.
       // An unreadable row must never be replaced by that edit.
@@ -446,22 +450,21 @@ export function useWidgetStorageState<T>(
         save()
       }
     } catch (error) {
-      protect(error, 'data-unavailable')
+      if (!disposed) protect(error, 'data-unavailable')
     } finally {
       loading.value = false
-      if (runtime) runtime.loading.value = false
+      finishLoad?.()
     }
   }
   if (protectedData.value) {
     loading.value = false
   } else if (journal !== null) {
     loading.value = false
-    if (runtime) runtime.loading.value = false
+    finishLoad?.()
     dirty = true
     saving.value = true
     save()
   } else if (useDb) void hydrate()
-  else if (runtime) runtime.loading.value = false
   return { data, loading, status, flush, protected: protectedData, readError }
 }
 

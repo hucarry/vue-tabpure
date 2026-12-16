@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { useWidgetEffect } from '../../composables/useWidgetRuntime'
+import { computed, ref, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 import WidgetDialog from '../../components/itab/WidgetDialog.vue'
@@ -44,7 +45,7 @@ const {
   downloadWallpaper,
 } = useWallpaperLibrary()
 
-onMounted(() => {
+useWidgetEffect(() => {
   void initLibrary()
 })
 
@@ -193,9 +194,7 @@ function handleToggleDailyBing() {
 
         <div class="wp-library-main">
           <header class="wp-library-topbar">
-            <span class="wp-library-subtitle">
-              点击壁纸即可应用到主页，悬停卡片可收藏或下载
-            </span>
+            <span class="wp-library-subtitle"> 点击壁纸即可应用到主页，悬停卡片可收藏或下载 </span>
             <div class="wp-topbar-actions">
               <button
                 type="button"

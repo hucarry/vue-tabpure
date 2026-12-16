@@ -217,6 +217,7 @@ async function exercise(restart) {
       true,
     )
     await page.getByLabel('启用实验性组件').check()
+    await fishCard.locator('.left-arrow').click()
     await fishCard.getByRole('button', { name: '添加', exact: true }).click()
     const fishTile = page.locator('[data-desktop-item^="component:woodenfish#"]')
     await fishTile.scrollIntoViewIfNeeded()
@@ -224,6 +225,7 @@ async function exercise(restart) {
     await fishTile.click({ button: 'right' })
     await page.getByRole('button', { name: '小组件设置', exact: true }).click()
     const widgetSettings = page.getByRole('dialog', { name: '小组件设置', exact: true })
+    assert.equal(await widgetSettings.getByLabel('小组件桌面尺寸').inputValue(), '2x1')
     await widgetSettings.getByLabel('小组件桌面尺寸').selectOption('1x1')
     await widgetSettings.getByRole('button', { name: '关闭', exact: true }).click()
     await fishTile.locator('.fish-tile-1x1').click()
