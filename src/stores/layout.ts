@@ -22,7 +22,6 @@ import { createLayoutRecoveryActions } from './layoutRecoveryActions'
 import { createWidgetMembershipController } from './widgetMembership'
 
 const responsiveLayoutsStorageKey = 'itab-layouts-by-tab-responsive'
-const activeTabKey = 'itab-active-tab'
 
 export const useLayoutStore = defineStore('itab-layout', () => {
   const widgetPreferences = useWidgetPreferencesStore()
@@ -31,13 +30,7 @@ export const useLayoutStore = defineStore('itab-layout', () => {
   const { linksByTab } = storeToRefs(linkStore)
 
   const sidebar = useSidebarStore()
-  const savedTab = getJsonStorage<unknown>(activeTabKey, null)
-  const activeTab = ref<TabId>(
-    sidebar.sidebarNavItems.find((n) => n.id === savedTab)?.id ??
-      sidebar.sidebarNavItems[0]?.id ??
-      'office',
-  )
-  watch(activeTab, (id) => setJsonStorage(activeTabKey, id))
+  const activeTab = ref<TabId>(sidebar.sidebarNavItems[0]?.id ?? 'office')
   watch(
     () => sidebar.sidebarNavItems.map((n) => n.id),
     (ids, previous) => {
