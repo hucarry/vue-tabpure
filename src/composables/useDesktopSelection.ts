@@ -53,6 +53,7 @@ export function useDesktopSelection(
         // The browser can release capture before pointerup or pointercancel is delivered.
       }
     }
+    activeGesture?.node?.removeAttribute('data-desktop-pressed')
     gesture = undefined
     box.value = undefined
     if (pointerFrame) cancelAnimationFrame(pointerFrame)
@@ -185,6 +186,7 @@ export function useDesktopSelection(
         tiles,
         moved: false,
       }
+      tile?.setAttribute('data-desktop-pressed', 'true')
       if (!id) {
         event.preventDefault()
         selected.value = gesture.base
@@ -205,6 +207,7 @@ export function useDesktopSelection(
       if (!g.moved) {
         g.moved = true
         if (g.node) {
+          g.node.removeAttribute('data-desktop-pressed')
           drag?.start(g.node, g.x, g.originY)
           if (g.node.hasPointerCapture?.(g.pointer) === false && event.pointerId !== undefined) {
             try {

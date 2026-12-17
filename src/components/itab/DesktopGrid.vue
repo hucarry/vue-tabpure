@@ -20,26 +20,19 @@ const itemAnimations = new Map<HTMLElement, Animation>()
 watch(
   () => props.layout,
   (_next, previous) => {
-    if (!previous || !gridRoot.value || props.dragging) {
-      previousRects.clear()
-      if (flipFrame) cancelAnimationFrame(flipFrame)
-      flipFrame = 0
-      return
-    }
+    if (!previous || !gridRoot.value) return
     previousRects = new Map(
       Array.from(gridRoot.value.querySelectorAll<HTMLElement>('[data-desktop-item]')).map(
         (element) => [element.dataset.desktopItem!, element.getBoundingClientRect()],
       ),
     )
+    for (const animation of itemAnimations.values()) animation.cancel()
+    itemAnimations.clear()
     if (flipFrame) cancelAnimationFrame(flipFrame)
     flipFrame = requestAnimationFrame(() => {
       flipFrame = 0
       const root = gridRoot.value
-      if (
-        !root ||
-        props.dragging ||
-        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-      ) {
+      if (!root || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
         previousRects.clear()
         return
       }
@@ -58,7 +51,12 @@ watch(
             { transform: `translate3d(${dx}px, ${dy}px, 0)` },
             { transform: 'translate3d(0, 0, 0)' },
           ],
-          { duration: 160, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+          {
+            duration: props.dragging ? 110 : 160,
+            easing: props.dragging
+              ? 'cubic-bezier(0.2, 0.8, 0.2, 1)'
+              : 'cubic-bezier(0.16, 1, 0.3, 1)',
+          },
         )
         itemAnimations.set(element, animation)
         const clear = () => {
@@ -123,10 +121,12 @@ function itemStyle(item: DesktopLayoutItem) {
       }"
       @contextmenu.prevent.stop="item.i !== 'app:add' && $emit('menu', $event, String(item.i))"
     >
-      <slot :item="item" />
-      <span v-if="dragging === item.i && indicator" role="status" class="drag-label"
-        >{{ group.length > 1 ? group.length + ' 项 · ' : '' }}{{ indicator }}</span
-      >
+      <div class="desktop-grid-surface" :class="{ lifted: dragging === item.i }">
+        <slot :item="item" />
+        <span v-if="dragging === item.i && indicator" role="status" class="drag-label"
+          >{{ group.length > 1 ? group.length + ' 项 · ' : '' }}{{ indicator }}</span
+        >
+      </div>
     </div>
   </div>
 </template>
@@ -163,12 +163,33 @@ function itemStyle(item: DesktopLayoutItem) {
 }
 .office-grid-item.lifted {
   z-index: 500;
-  transform: translate3d(var(--lift-x), var(--lift-y), 0) scale(1.06) !important;
-  transform-origin: 35% 40%;
+  transform: translate3d(var(--lift-x), var(--lift-y), 0) !important;
   transition: none !important;
+  will-change: transform;
+}
+.desktop-grid-surface {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transform-origin: 35% 40%;
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 180ms ease-out;
+}
+.office-grid-item[data-desktop-pressed] .desktop-grid-surface {
+  transform: scale(0.96);
+  transition-duration: 90ms;
+}
+.desktop-grid-surface.lifted {
+  transform: scale(1.055);
   filter: drop-shadow(0 12px 14px #0005);
 }
-.lifted :deep(.jiggle-animation) {
+.office-grid-item.lifted .desktop-grid-surface {
+  pointer-events: none;
+  user-select: none;
+}
+.desktop-grid-surface.lifted :deep(.jiggle-animation) {
   animation: none;
 }
 .companion {
@@ -206,11 +227,13 @@ function itemStyle(item: DesktopLayoutItem) {
 }
 @media (prefers-reduced-motion: reduce) {
   .office-grid-item,
-  .drop-marker {
+  .drop-marker,
+  .desktop-grid-surface {
     transition: none !important;
   }
-  .lifted {
-    scale: 1;
+  .desktop-grid-surface.lifted {
+    transform: none;
+    filter: none;
   }
 }
 </style>

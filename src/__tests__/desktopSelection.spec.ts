@@ -76,6 +76,18 @@ it('box selects websites (not add), supports additive selection and ignores lock
   expect(selected.value).toEqual(['other', 'google'])
   wrapper.unmount()
 })
+it('gives immediate press feedback and clears it after the pointer is released', async () => {
+  const { wrapper, pointer } = boot()
+  await nextTick()
+  const tile = wrapper.get('[data-desktop-item="app:google"]')
+
+  pointer(tile.element, 'pointerdown', 30, 30)
+  expect(tile.attributes('data-desktop-pressed')).toBe('true')
+
+  pointer(window, 'pointerup', 30, 30)
+  expect(tile.attributes('data-desktop-pressed')).toBeUndefined()
+  wrapper.unmount()
+})
 it('moves selected websites to a hovered channel and removes hover on cancel/unmount', async () => {
   const { wrapper, store, selected, pointer } = boot()
   await nextTick()
