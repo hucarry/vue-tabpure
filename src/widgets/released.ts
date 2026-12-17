@@ -4,6 +4,7 @@ import calendar from './calendar'
 import cutdown from './cutdown'
 import notes from './notes'
 import offwork from './offwork'
+import poem from './poem'
 import pomodoro from './pomodoro'
 import todo from './todo'
 import wallpaper from './wallpaper'
@@ -16,6 +17,7 @@ export default [
   cutdown,
   notes,
   offwork,
+  poem,
   pomodoro,
   todo,
   wallpaper,
