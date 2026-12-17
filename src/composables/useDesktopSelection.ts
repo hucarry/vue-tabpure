@@ -9,6 +9,7 @@ export function useDesktopSelection(
   store: ReturnType<typeof useItabStore>,
   drag?: {
     start: (tile: HTMLElement, x: number, y: number) => void
+    track?: (x: number, y: number) => void
     move: (x: number, y: number) => void
     drop: () => void
     cancel: () => void
@@ -135,12 +136,10 @@ export function useDesktopSelection(
       reset()
       if (event.isPrimary === false || store.layoutLocked || event.button !== 0) return
       const target = event.target as HTMLElement
-      if (
-        target.closest(
-          '[data-no-drag],button:not([data-drag-handle]),a,input,textarea,select,form,[contenteditable],.itab-context-menu',
-        )
-      )
-        return
+      const blockedSelector = store.isEditingHomepage
+        ? '[data-no-drag],input,textarea,select,form,[contenteditable],.itab-context-menu,.delete-btn-overlay'
+        : '[data-no-drag],button:not([data-drag-handle]),a,input,textarea,select,form,[contenteditable],.itab-context-menu'
+      if (target.closest(blockedSelector)) return
       const tile = target.closest<HTMLElement>('[data-desktop-item]')
       const id = tile?.dataset.desktopItem
       if (id === 'app:add' || (!id && (!store.isEditingHomepage || event.pointerType === 'touch')))
@@ -220,6 +219,7 @@ export function useDesktopSelection(
         scrollFrame = requestAnimationFrame(autoScroll)
       }
       if (event.cancelable) event.preventDefault()
+      if (g.node) drag?.track?.(g.clientX, g.clientY)
       scheduleUpdate(g)
     },
     { passive: false, capture: true },

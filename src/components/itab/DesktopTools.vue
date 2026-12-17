@@ -27,6 +27,7 @@ const existing = ref('')
 const size = ref<LayoutSize | ''>('')
 const creating = ref(false)
 const name = ref('')
+const showManage = ref(false)
 const folderQuery = ref('')
 const folderDestination = ref<TabId | ''>('')
 const folderChildren = computed(() =>
@@ -42,6 +43,7 @@ watch(
   folder,
   (f) => {
     name.value = f?.label ?? ''
+    showManage.value = false
     folderQuery.value = ''
     folderDestination.value = ''
   },
@@ -88,6 +90,15 @@ function saveFolder() {
     clear()
   } else if (folder.value) store.renameFolder(store.activeTab, folder.value.id, name.value)
   close()
+}
+function commitFolderName() {
+  if (!folder.value) return
+  const trimmed = name.value.trim()
+  if (!trimmed) {
+    name.value = folder.value.label
+    return
+  }
+  if (trimmed !== folder.value.label) store.renameFolder(store.activeTab, folder.value.id, trimmed)
 }
 function remove() {
   if (!window.confirm(`删除选中的 ${selected.value.length} 个图标？选中的文件夹及其内容也会删除。`))
@@ -229,16 +240,17 @@ function extract(id?: string) {
       @contextmenu.prevent
     >
       <section
+        v-if="creating"
         ref="dialogRef"
         class="folder-dialog"
         role="dialog"
         aria-modal="true"
-        :aria-label="folder?.label ?? '新建文件夹'"
+        aria-label="新建文件夹"
         tabindex="-1"
       >
         <header>
-          <strong>{{ creating ? '新建文件夹' : folder?.label }}</strong
-          ><button aria-label="关闭文件夹" @click="close">关闭</button>
+          <strong>新建文件夹</strong>
+          <button aria-label="关闭文件夹" @click="close">关闭</button>
         </header>
         <form @submit.prevent="saveFolder">
           <input
@@ -248,47 +260,83 @@ function extract(id?: string) {
             aria-label="文件夹名称"
             placeholder="输入文件夹名称"
           />
-          <button class="primary" :disabled="!name.trim()">
-            {{ creating ? '创建' : '重命名' }}
-          </button>
+          <button class="primary" :disabled="!name.trim()">创建</button>
         </form>
-        <template v-if="folder">
-          <input v-model="folderQuery" aria-label="搜索文件夹内网站" placeholder="搜索名称或网址" />
-          <div class="folder-transfer">
-            <select
-              v-model="folderDestination"
-              aria-label="文件夹目标频道"
-              :disabled="store.layoutLocked"
-            >
-              <option value="" disabled>移动整个文件夹到…</option>
-              <option
-                v-for="tab in store.sidebarNavItems.filter((tab) => tab.id !== store.activeTab)"
-                :key="tab.id"
-                :value="tab.id"
+      </section>
+      <section
+        v-else-if="folder"
+        ref="dialogRef"
+        class="ios-folder-stage"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="folder.label"
+        tabindex="-1"
+        @click.self="close"
+      >
+        <input
+          v-model="name"
+          class="ios-folder-title"
+          maxlength="40"
+          aria-label="文件夹名称"
+          placeholder="文件夹"
+          @keydown.enter.prevent="($event.target as HTMLInputElement).blur()"
+          @blur="commitFolderName"
+        />
+        <div class="ios-folder-card">
+          <button
+            type="button"
+            class="ios-folder-more"
+            :aria-expanded="showManage"
+            aria-label="管理文件夹"
+            title="搜索、移动或解散文件夹"
+            @click="showManage = !showManage"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">more_horiz</span>
+          </button>
+          <div v-if="showManage" class="ios-folder-manage">
+            <input
+              v-model="folderQuery"
+              aria-label="搜索文件夹内网站"
+              placeholder="搜索名称或网址"
+            />
+            <div class="folder-transfer">
+              <select
+                v-model="folderDestination"
+                aria-label="文件夹目标频道"
+                :disabled="store.layoutLocked"
               >
-                {{ tab.label }}
-              </option>
-            </select>
-            <button
-              type="button"
-              :disabled="store.layoutLocked || !folderDestination"
-              @click="moveFolder"
-            >
-              移动文件夹
-            </button>
-          </div>
-          <p v-if="!folderChildren.length">没有匹配的网站</p>
-          <div class="folder-list">
-            <div v-for="(link, index) in folderChildren" :key="link.id" class="folder-row">
+                <option value="" disabled>移动整个文件夹到…</option>
+                <option
+                  v-for="tab in store.sidebarNavItems.filter((tab) => tab.id !== store.activeTab)"
+                  :key="tab.id"
+                  :value="tab.id"
+                >
+                  {{ tab.label }}
+                </option>
+              </select>
               <button
-                class="folder-website"
+                type="button"
+                :disabled="store.layoutLocked || !folderDestination"
+                @click="moveFolder"
+              >
+                移动文件夹
+              </button>
+              <button type="button" class="danger" @click="extract()">解散文件夹并保留网站</button>
+            </div>
+          </div>
+          <p v-if="!folderChildren.length" class="ios-folder-empty">没有匹配的网站</p>
+          <div v-else class="ios-folder-grid">
+            <div v-for="(link, index) in folderChildren" :key="link.id" class="ios-folder-item">
+              <button
+                type="button"
+                class="ios-folder-tile"
                 :title="websiteUrl(link)"
                 @click="
                   safeOpenUrl(websiteUrl(link), store.settings.newTabIcon ? '_blank' : '_self')
                 "
               >
                 <WebsiteIcon
-                  class="child-icon"
+                  class="ios-folder-icon"
                   :image="link.image"
                   :image-fit="link.imageFit"
                   :image-bg-color="link.imageBgColor || '#526387'"
@@ -296,31 +344,38 @@ function extract(id?: string) {
                   :symbol="link.symbol"
                   :icon-text="link.iconText"
                 />
-                <span>{{ link.label }}</span>
+                <span class="ios-folder-label">{{ link.label }}</span>
               </button>
               <button
                 type="button"
-                :disabled="!!folderQuery || index === 0"
-                :aria-label="`上移${link.label}`"
-                @click="reorderChild(link.id, -1)"
+                class="ios-folder-remove"
+                :aria-label="`将${link.label}移出文件夹`"
+                title="移出文件夹"
+                @click.stop="extract(link.id)"
               >
-                ↑
+                <span class="material-symbols-outlined" aria-hidden="true">close</span>
               </button>
-              <button
-                type="button"
-                :disabled="!!folderQuery || index === folderChildren.length - 1"
-                :aria-label="`下移${link.label}`"
-                @click="reorderChild(link.id, 1)"
-              >
-                ↓
-              </button>
-              <button :aria-label="`将${link.label}移出文件夹`" @click="extract(link.id)">
-                移出
-              </button>
+              <div v-if="showManage && !folderQuery" class="ios-folder-order">
+                <button
+                  type="button"
+                  :disabled="index === 0"
+                  :aria-label="`前移${link.label}`"
+                  @click.stop="reorderChild(link.id, -1)"
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  :disabled="index === folderChildren.length - 1"
+                  :aria-label="`后移${link.label}`"
+                  @click.stop="reorderChild(link.id, 1)"
+                >
+                  →
+                </button>
+              </div>
             </div>
           </div>
-          <button @click="extract()">解散文件夹并保留网站</button>
-        </template>
+        </div>
       </section>
     </div>
   </Teleport>
@@ -396,9 +451,211 @@ function extract(id?: string) {
 }
 .folder-backdrop {
   inset: 0;
-  background: #0f172a55;
+  background: rgba(15, 23, 42, 0.34);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
   display: grid;
   place-items: center;
+  animation: folder-fade-in 180ms ease-out;
+}
+@keyframes folder-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes folder-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.ios-folder-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  max-width: 92vw;
+  outline: none;
+  animation: folder-pop-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.desktop-tools .ios-folder-title {
+  width: min(420px, 80vw);
+  text-align: center;
+  font-size: 26px;
+  font-weight: 500;
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  padding: 6px 14px;
+  cursor: text;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+.desktop-tools .ios-folder-title:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.desktop-tools .ios-folder-title:focus {
+  outline: none;
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+.ios-folder-card {
+  position: relative;
+  width: min(820px, 88vw);
+  min-height: 240px;
+  max-height: 68dvh;
+  padding: 34px 38px;
+  border-radius: 36px;
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(36px) saturate(150%);
+  -webkit-backdrop-filter: blur(36px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 24px 64px rgba(0, 0, 0, 0.24);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.ios-folder-card::-webkit-scrollbar {
+  display: none;
+}
+.desktop-tools .ios-folder-more {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(15, 23, 42, 0.08);
+  color: rgba(15, 23, 42, 0.65);
+  opacity: 0.45;
+  transition:
+    opacity 150ms ease,
+    background-color 150ms ease;
+}
+.ios-folder-card:hover .ios-folder-more,
+.desktop-tools .ios-folder-more[aria-expanded='true'],
+.desktop-tools .ios-folder-more:focus-visible {
+  opacity: 1;
+}
+.desktop-tools .ios-folder-more:hover {
+  background: rgba(15, 23, 42, 0.16);
+}
+.ios-folder-manage {
+  margin-bottom: 22px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.68);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ios-folder-manage input {
+  cursor: text;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+.ios-folder-empty {
+  text-align: center;
+  color: rgba(15, 23, 42, 0.7);
+  padding: 48px 0;
+  margin: 0;
+}
+.ios-folder-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 24px 26px;
+  align-items: start;
+}
+.ios-folder-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.desktop-tools .ios-folder-tile {
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+}
+.desktop-tools .ios-folder-tile:hover {
+  background: transparent;
+}
+.desktop-tools .ios-folder-tile:hover .ios-folder-icon {
+  transform: scale(1.06);
+}
+.ios-folder-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ios-folder-label {
+  max-width: 100%;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(15, 23, 42, 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.desktop-tools .ios-folder-remove {
+  position: absolute;
+  top: -6px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.72);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(0.85);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease,
+    background-color 140ms ease;
+}
+.desktop-tools .ios-folder-remove .material-symbols-outlined {
+  font-size: 13px;
+}
+.ios-folder-item:hover .ios-folder-remove,
+.ios-folder-remove:focus-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+.desktop-tools .ios-folder-remove:hover {
+  background: #ef4444;
+}
+.ios-folder-order {
+  display: flex;
+  gap: 4px;
+}
+.desktop-tools .ios-folder-order button {
+  padding: 2px 8px;
+  font-size: 12px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.65);
 }
 .folder-dialog {
   width: min(440px, 92vw);

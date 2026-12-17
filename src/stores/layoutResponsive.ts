@@ -1,7 +1,7 @@
 import type { DesktopLayout as Layout } from '../types/itab'
 import type { AppLink, LayoutSize, TabId, WidgetId } from '../types/itab'
 import { layoutSizeMap } from '../constants/itab'
-import { generateLayout } from '../utils/layout'
+import { compactLayoutFlow, generateLayout } from '../utils/layout'
 import type { Ref } from 'vue'
 
 export type LayoutBreakpoint = 12 | 8 | 6 | 4 | 3
@@ -72,6 +72,7 @@ interface ResponsiveLayoutContext {
   linksByTab: Ref<Record<TabId, AppLink[]>>
   widgetsByTab: Ref<Record<TabId, WidgetId[]>>
   getWidgetLayoutDefinition: (widgetId: WidgetId) => { id: WidgetId; w: number; h: number } | null
+  shouldCompact?: () => boolean
 }
 
 export function createResponsiveLayoutController(context: ResponsiveLayoutContext) {
@@ -133,6 +134,7 @@ export function createResponsiveLayoutController(context: ResponsiveLayoutContex
         })
         next = generateLayout(links, cols, widgets, resized)
       }
+      if (context.shouldCompact?.()) next = compactLayoutFlow(next, cols)
       caches[cols] = next
       if (cols === current) layouts.value[tabId] = next
     }

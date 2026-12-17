@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { DesktopLayout } from '../types/itab'
-import { placeDesktopGroup, reorderLayoutFlow } from '../utils/layout'
+import { placeDesktopGroup, previewDesktopDrop, reorderLayoutFlow } from '../utils/layout'
 
 const layout: DesktopLayout = [
   { i: 'app:a', x: 0, y: 0, w: 1, h: 1 },
@@ -55,5 +55,35 @@ describe('desktop drag ordering', () => {
           }
       }
     }
+  })
+
+  it('cascades displaced multi-cell tiles right behind instead of pushing them to the end', () => {
+    const source: DesktopLayout = [
+      { i: 'app:tall', x: 0, y: 0, w: 1, h: 2 },
+      { i: 'app:b', x: 1, y: 0, w: 1, h: 1 },
+      { i: 'app:c', x: 2, y: 0, w: 1, h: 1 },
+      { i: 'app:d', x: 1, y: 1, w: 1, h: 1 },
+      { i: 'app:moved', x: 3, y: 0, w: 1, h: 1 },
+    ]
+    const result = placeDesktopGroup(source, 4, ['app:moved'], 0, 0)
+    expect(result.find((item) => item.i === 'app:moved')).toMatchObject({ x: 0, y: 0 })
+    expect(result.find((item) => item.i === 'app:tall')).toMatchObject({ x: 1, y: 0 })
+    expect(result.find((item) => item.i === 'app:b')).toMatchObject({ x: 2, y: 0 })
+    expect(result.find((item) => item.i === 'app:c')).toMatchObject({ x: 3, y: 0 })
+    expect(result.find((item) => item.i === 'app:d')).toMatchObject({ x: 2, y: 1 })
+  })
+
+  it('reflows neighboring icons into vacated cells when dropping onto a different-size item in free mode', () => {
+    const source: DesktopLayout = [
+      { i: 'app:xhs', x: 0, y: 0, w: 1, h: 1 },
+      { i: 'app:bilibili', x: 1, y: 0, w: 1, h: 2 },
+      { i: 'app:wall', x: 2, y: 0, w: 1, h: 1 },
+      { i: 'app:gmap', x: 0, y: 1, w: 1, h: 1 },
+      { i: 'app:notes', x: 2, y: 1, w: 1, h: 1 },
+    ]
+    const result = previewDesktopDrop(source, 3, ['app:xhs'], 1, 0, 0, true)
+    expect(result.find((item) => item.i === 'app:bilibili')).toMatchObject({ x: 0, y: 0 })
+    expect(result.find((item) => item.i === 'app:xhs')).toMatchObject({ x: 1, y: 0 })
+    expect(result.find((item) => item.i === 'app:gmap')).toMatchObject({ x: 1, y: 1 })
   })
 })

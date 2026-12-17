@@ -115,6 +115,7 @@ export const useLayoutStore = defineStore('itab-layout', () => {
     linksByTab,
     widgetsByTab,
     getWidgetLayoutDefinition,
+    shouldCompact: () => !freeLayout.value,
   })
   const { getWidgetLayouts } = responsive
 

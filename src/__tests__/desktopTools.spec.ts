@@ -101,7 +101,9 @@ it('opens default sites from click and context menu, suppresses drag clicks and 
     await click('创建')
     await click('完成')
     await wrapper.get('button[aria-label="搜索组合"]').trigger('click')
-    expect(tools().querySelectorAll('.folder-row')).toHaveLength(2)
+    expect(tools().querySelectorAll('.ios-folder-item')).toHaveLength(2)
+    tools().querySelector<HTMLButtonElement>('[aria-label="管理文件夹"]')?.click()
+    await nextTick()
     await click('解散文件夹并保留网站')
     expect(wrapper.find('button[aria-label="Google"]').exists()).toBe(true)
   } finally {

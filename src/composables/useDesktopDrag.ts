@@ -75,6 +75,12 @@ export function useDesktopDrag(
         ),
     )
   }
+  function track(px: number, py: number) {
+    if (!source?.parentElement) return
+    const grid = source.parentElement.getBoundingClientRect()
+    source.style.setProperty('--lift-x', px - grid.left - grabX - originLeft + 'px')
+    source.style.setProperty('--lift-y', py - grid.top - grabY - originTop + 'px')
+  }
   function move(px: number, py: number) {
     const node = stage.value
     if (!node || !source?.parentElement) return
@@ -110,6 +116,7 @@ export function useDesktopDrag(
     const fraction = (dx - spacing - tx * pitch) / width
     const centerY = (dy - rowGap - ty * step) / height
     const edge = fraction < 0.23 ? -1 : fraction > 0.77 ? 1 : 0
+    const effectiveEdge = store.freeLayout ? 0 : edge
     const targetId = String(target?.i ?? '')
     const merge =
       canMerge &&
@@ -119,17 +126,42 @@ export function useDesktopDrag(
       !edge &&
       centerY > 0.18 &&
       centerY < 0.82
-    const key = [x, y, edge, merge].join('/')
+    const key = [x, y, effectiveEdge, merge].join('/')
     if (key === last) return
     last = key
     clearTimeout(timer)
     folderTarget.value = ''
-    const next = previewDesktopDrop(origin, colNum, group.value, x, y, edge, store.freeLayout)
+    if (merge) {
+      // Hold the target icon steady under the pointer so it does not flee before folder merge triggers.
+      preview.value = origin
+      indicator.value = '移动'
+      const isFolder = Boolean(
+        store.linksByTab[props.activeTab]?.find((l) => l.id === targetId.slice(4))?.children,
+      )
+      timer = setTimeout(
+        () => {
+          folderTarget.value = targetId
+          preview.value = origin
+          indicator.value = isFolder ? '移入文件夹' : '创建文件夹'
+        },
+        isFolder ? 120 : 220,
+      )
+      return
+    }
+    const next = previewDesktopDrop(
+      origin,
+      colNum,
+      group.value,
+      x,
+      y,
+      effectiveEdge,
+      store.freeLayout,
+    )
     preview.value = next
     const anchor = origin.find((t) => t.i === dragging.value)!
     const swap =
       target &&
-      !edge &&
+      !effectiveEdge &&
       targetId !== 'app:add' &&
       group.value.length === 1 &&
       target.w === anchor.w &&
@@ -141,18 +173,9 @@ export function useDesktopDrag(
           ? '交换'
           : store.freeLayout
             ? '移动'
-            : edge < 0
+            : effectiveEdge < 0
               ? '插到前面'
               : '插入'
-    if (merge)
-      timer = setTimeout(() => {
-        folderTarget.value = targetId
-        preview.value = origin
-        indicator.value = store.linksByTab[props.activeTab]?.find((l) => l.id === targetId.slice(4))
-          ?.children
-          ? '移入文件夹'
-          : '创建文件夹'
-      }, 650)
   }
   function drop() {
     if (!source || !preview.value || store.layoutLocked || store.activeTab !== props.activeTab)
@@ -169,5 +192,5 @@ export function useDesktopDrag(
       selected.value = []
     } else if (preview.value !== origin) commit(preview.value)
   }
-  return { preview, dragging, group, indicator, folderTarget, start, move, drop, cancel }
+  return { preview, dragging, group, indicator, folderTarget, start, track, move, drop, cancel }
 }

@@ -357,10 +357,7 @@ export function placeDesktopGroup(
   if (cols < 1 || layout.some((i) => i.w > cols)) return layout
   let slot = y * cols + x
   for (const item of ordered) if (moving.has(String(item.i))) slot = place(item, slot)
-  for (const item of ordered)
-    if (!moving.has(String(item.i)) && !occupied.isAreaOccupied(item.x, item.y, item.w, item.h))
-      place(item, item.y * cols + item.x)
-  for (const item of ordered) if (!placed.has(item.i)) place(item, item.y * cols + item.x)
+  for (const item of ordered) if (!moving.has(String(item.i))) place(item, item.y * cols + item.x)
   return layout.map((item) => placed.get(item.i)!)
 }
 
@@ -396,7 +393,7 @@ export function previewDesktopDrop(
           ? { ...t, x: target.x, y: target.y }
           : t,
     )
-  if (free) return placeDesktopGroup(layout, cols, ids, Math.min(x, cols - first.w), y)
+  if (free && !target) return placeDesktopGroup(layout, cols, ids, Math.min(x, cols - first.w), y)
   const last = layout.reduce((a, b) =>
     a.i === 'app:add' || (b.i !== 'app:add' && a.y * cols + a.x > b.y * cols + b.x) ? a : b,
   )

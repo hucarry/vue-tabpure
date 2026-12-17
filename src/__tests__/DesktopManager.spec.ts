@@ -37,11 +37,12 @@ it('filters, reorders, and transfers a folder intact', async () => {
     props: { selected: [], folderId: id },
     global: { plugins: [pinia], stubs: { teleport: true } },
   })
-  await wrapper.get('[aria-label="下移Google"]').trigger('click')
-  expect(wrapper.findAll('.folder-row')[0]?.text()).toContain('百度')
+  await wrapper.get('[aria-label="管理文件夹"]').trigger('click')
+  await wrapper.get('[aria-label="后移Google"]').trigger('click')
+  expect(wrapper.findAll('.ios-folder-item')[0]?.text()).toContain('百度')
+  expect(wrapper.get('[aria-label="前移百度"]').attributes('disabled')).toBeDefined()
   await wrapper.get('[aria-label="搜索文件夹内网站"]').setValue('google')
-  expect(wrapper.findAll('.folder-row')).toHaveLength(1)
-  expect(wrapper.get('[aria-label="上移Google"]').attributes('disabled')).toBeDefined()
+  expect(wrapper.findAll('.ios-folder-item')).toHaveLength(1)
   await wrapper.get('[aria-label="文件夹目标频道"]').setValue('favorite')
   await wrapper
     .findAll('button')

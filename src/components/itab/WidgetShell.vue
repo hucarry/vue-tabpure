@@ -45,7 +45,7 @@ const {
   --icon-base-w: var(--icon-unit-size, 88px);
   --icon-base-h: 88px;
   --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
-  --col-w: calc((100cqw - (var(--col-num) + 1) * var(--grid-row-gap)) / var(--col-num));
+  --col-w: calc((100cqw - (var(--col-num) - 1) * var(--grid-row-gap)) / var(--col-num));
   --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
   --widget-w-4: calc(
     min(3, var(--col-num) - 1) * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w)
