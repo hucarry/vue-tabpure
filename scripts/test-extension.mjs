@@ -20,7 +20,8 @@ async function checkDesktopDrag(page, folders = false) {
     const box = await tile(id).locator('.app-icon').boundingBox()
     return [box.x + box.width * fraction, box.y + box.height / 2]
   }
-  const position = (id) => tile(id).evaluate((el) => el.style.transform)
+  const position = (id) =>
+    tile(id).evaluate((el) => JSON.stringify([el.style.gridColumn, el.style.gridRow]))
   async function drag(from, to, fraction) {
     await page
       .locator('.office-grid-item')
@@ -73,7 +74,11 @@ async function checkDesktopDrag(page, folders = false) {
   await drag('google', 'bing')
   await page.mouse.up()
   await page.waitForFunction(
-    (value) => document.querySelector('[data-desktop-item="app:google"]').style.transform === value,
+    (value) =>
+      JSON.stringify([
+        document.querySelector('[data-desktop-item="app:google"]').style.gridColumn,
+        document.querySelector('[data-desktop-item="app:google"]').style.gridRow,
+      ]) === value,
     target,
   )
   assert.equal(await position('bing'), before)
@@ -82,7 +87,11 @@ async function checkDesktopDrag(page, folders = false) {
     .click({ modifiers: ['Control'] })
   await page.keyboard.press('Control+z')
   await page.waitForFunction(
-    (value) => document.querySelector('[data-desktop-item="app:google"]').style.transform === value,
+    (value) =>
+      JSON.stringify([
+        document.querySelector('[data-desktop-item="app:google"]').style.gridColumn,
+        document.querySelector('[data-desktop-item="app:google"]').style.gridRow,
+      ]) === value,
     before,
   )
   await tile('baidu').locator('.app-link').click({ force: true })
@@ -245,6 +254,25 @@ async function exercise(restart) {
       assert.equal(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
         true,
+      )
+      const geometry = await page.evaluate(() => {
+        const grid = document.querySelector('.desktop-grid')
+        const tile = grid?.querySelector('[data-desktop-item^="component:"]')
+        const content = tile?.querySelector('.widget-shell')
+        if (!grid || !tile || !content) return null
+        const tileRect = tile.getBoundingClientRect()
+        const contentRect = content.getBoundingClientRect()
+        return {
+          gridColumn: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+          tileWidth: tileRect.width,
+          contentWidth: contentRect.width,
+        }
+      })
+      assert.ok(geometry, `Expected an enabled widget at ${width}px`)
+      assert.ok(geometry.tileWidth > 0 && geometry.contentWidth > 0)
+      assert.ok(
+        geometry.contentWidth <= geometry.tileWidth + 1,
+        `Widget content exceeds its grid item at ${width}px: ${JSON.stringify(geometry)}`,
       )
       if (width === 390) {
         await page.getByRole('button', { name: '设置', exact: true }).click()

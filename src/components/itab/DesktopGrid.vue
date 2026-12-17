@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { GridItem, GridLayout } from 'grid-layout-plus'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { DesktopLayout, DesktopLayoutItem } from '../../types/itab'
 const props = defineProps<{
   layout: DesktopLayout
@@ -12,10 +11,72 @@ const props = defineProps<{
   folderTarget: string
   indicator: string
 }>()
+const gridRoot = ref<HTMLElement | null>(null)
 defineEmits<{ menu: [event: MouseEvent, id: string] }>()
 defineSlots<{ default(props: { item: DesktopLayoutItem }): unknown }>()
-// Grid Layout Plus mutates its input on mount and on layout changes.
-const renderLayout = computed(() => props.layout.map(({ i, x, y, w, h }) => ({ i, x, y, w, h })))
+let flipFrame = 0
+let previousRects = new Map<string, DOMRect>()
+const itemAnimations = new Map<HTMLElement, Animation>()
+watch(
+  () => props.layout,
+  (_next, previous) => {
+    if (!previous || !gridRoot.value || props.dragging) {
+      previousRects.clear()
+      if (flipFrame) cancelAnimationFrame(flipFrame)
+      flipFrame = 0
+      return
+    }
+    previousRects = new Map(
+      Array.from(gridRoot.value.querySelectorAll<HTMLElement>('[data-desktop-item]')).map(
+        (element) => [element.dataset.desktopItem!, element.getBoundingClientRect()],
+      ),
+    )
+    if (flipFrame) cancelAnimationFrame(flipFrame)
+    flipFrame = requestAnimationFrame(() => {
+      flipFrame = 0
+      const root = gridRoot.value
+      if (
+        !root ||
+        props.dragging ||
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      ) {
+        previousRects.clear()
+        return
+      }
+      for (const element of root.querySelectorAll<HTMLElement>('[data-desktop-item]')) {
+        const id = element.dataset.desktopItem!
+        if (id === props.dragging) continue
+        const before = previousRects.get(id)
+        if (!before) continue
+        const after = element.getBoundingClientRect()
+        const dx = before.left - after.left
+        const dy = before.top - after.top
+        if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue
+        itemAnimations.get(element)?.cancel()
+        const animation = element.animate(
+          [
+            { transform: `translate3d(${dx}px, ${dy}px, 0)` },
+            { transform: 'translate3d(0, 0, 0)' },
+          ],
+          { duration: 160, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+        )
+        itemAnimations.set(element, animation)
+        const clear = () => {
+          if (itemAnimations.get(element) === animation) itemAnimations.delete(element)
+        }
+        animation.onfinish = clear
+        animation.oncancel = clear
+      }
+      previousRects.clear()
+    })
+  },
+  { flush: 'pre' },
+)
+onBeforeUnmount(() => {
+  if (flipFrame) cancelAnimationFrame(flipFrame)
+  for (const animation of itemAnimations.values()) animation.cancel()
+  itemAnimations.clear()
+})
 const destination = computed(() => {
   const item = props.layout.find((t) => t.i === props.dragging)
   if (!item) return
@@ -28,30 +89,32 @@ const destination = computed(() => {
     height: `calc(${(item.h - 1) * step}px + var(--icon-w))`,
   }
 })
+const gridStyle = computed(() => ({
+  '--desktop-grid-columns': props.colNum,
+  '--desktop-grid-cell-height': `${props.rowHeight}px`,
+  '--desktop-grid-column-gap': `${props.margin[0]}px`,
+  '--desktop-grid-row-gap': `${props.margin[1]}px`,
+}))
+function itemStyle(item: DesktopLayoutItem) {
+  return {
+    gridColumn: `${item.x + 1} / span ${item.w}`,
+    gridRow: `${item.y + 1} / span ${item.h}`,
+  }
+}
 </script>
 <template>
-  <GridLayout
-    :layout="renderLayout"
-    :col-num="colNum"
-    :row-height="rowHeight"
-    :margin="margin"
-    :is-draggable="false"
-    :is-resizable="false"
-    :vertical-compact="false"
-    :use-css-transforms="true"
-    :class="{ 'drag-active': dragging }"
-  >
+  <div ref="gridRoot" class="desktop-grid" :class="{ 'drag-active': dragging }" :style="gridStyle">
     <div
       v-if="destination && indicator"
       class="drop-marker"
       aria-hidden="true"
       :style="destination"
     ></div>
-    <GridItem
-      v-for="item in renderLayout"
+    <div
+      v-for="item in layout"
       :key="item.i"
-      v-bind="item"
       class="office-grid-item"
+      :style="itemStyle(item)"
       :data-desktop-item="String(item.i)"
       :data-folder-drop-active="folderTarget === item.i || undefined"
       :class="{
@@ -64,12 +127,27 @@ const destination = computed(() => {
       <span v-if="dragging === item.i && indicator" role="status" class="drag-label"
         >{{ group.length > 1 ? group.length + ' 项 · ' : '' }}{{ indicator }}</span
       >
-    </GridItem>
-  </GridLayout>
+    </div>
+  </div>
 </template>
 <style scoped>
+.desktop-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--desktop-grid-columns), minmax(0, 1fr));
+  grid-auto-rows: var(--desktop-grid-cell-height);
+  grid-auto-flow: row;
+  box-sizing: border-box;
+  padding: var(--desktop-grid-row-gap) var(--desktop-grid-column-gap);
+  column-gap: var(--desktop-grid-column-gap);
+  row-gap: var(--desktop-grid-row-gap);
+}
 .office-grid-item {
+  position: relative;
+  z-index: 1;
   display: flex;
+  min-width: 0;
+  min-height: 0;
   overflow: visible;
   border-radius: 24px;
   transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1.1);
@@ -112,6 +190,7 @@ const destination = computed(() => {
 }
 .drop-marker {
   position: absolute;
+  z-index: 0;
   pointer-events: none;
   background: #ffffff30;
   box-shadow: inset 0 0 0 2px #ffffff80;

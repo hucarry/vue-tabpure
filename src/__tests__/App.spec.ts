@@ -2,17 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 
-vi.mock('grid-layout-plus', () => ({
-  GridLayout: {
-    name: 'GridLayout',
-    template: '<div class="office-layout"><slot /></div>',
-  },
-  GridItem: {
-    name: 'GridItem',
-    template: '<div class="office-grid-item"><slot /></div>',
-  },
-}))
-
 import App from '../App.vue'
 
 const mockSinaGoldResponse =
@@ -26,7 +15,8 @@ describe('App', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn((input: RequestInfo | URL) => {
-        const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+        const url =
+          typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
         if (url.includes('hq.sinajs.cn')) {
           return Promise.resolve(new Response(mockSinaGoldResponse, { status: 200 }))
         }

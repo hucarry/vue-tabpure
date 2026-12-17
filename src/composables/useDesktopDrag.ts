@@ -30,6 +30,8 @@ export function useDesktopDrag(
   let origin: DesktopLayout = []
   let grabX = 0,
     grabY = 0,
+    originLeft = 0,
+    originTop = 0,
     last = ''
   let canMerge = false
   function cancel() {
@@ -42,14 +44,21 @@ export function useDesktopDrag(
     dragging.value = indicator.value = folderTarget.value = last = ''
     group.value = []
     origin = []
+    originLeft = originTop = 0
   }
   function start(tile: HTMLElement, x: number, y: number) {
     const id = tile.dataset.desktopItem!
     const item = props.layout.find((t) => t.i === id)
     if (!item || item.static || item.isDraggable === false) return
     const rect = tile.getBoundingClientRect()
+    const gridRect = tile.parentElement?.getBoundingClientRect()
+    if (!gridRect) return
     grabX = x - rect.left
     grabY = y - rect.top
+    // Keep the CSS Grid item's static cell as its translation origin.
+    // Lift offsets are deltas from this base position, not grid-relative coordinates.
+    originLeft = rect.left - gridRect.left
+    originTop = rect.top - gridRect.top
     source = tile
     dragging.value = id
     origin = props.layout.map((t) => ({ ...t }))
@@ -74,8 +83,8 @@ export function useDesktopDrag(
     const { spacing, rowGap, rowHeight, colNum, iconSize } = props
     const dx = px - grid.left,
       dy = py - grid.top
-    source.style.setProperty('--lift-x', dx - grabX + 'px')
-    source.style.setProperty('--lift-y', dy - grabY + 'px')
+    source.style.setProperty('--lift-x', dx - grabX - originLeft + 'px')
+    source.style.setProperty('--lift-y', dy - grabY - originTop + 'px')
     if (
       px < bounds.left ||
       px > bounds.right ||

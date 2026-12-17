@@ -294,7 +294,7 @@ watch(
   --tile-w: var(--icon-w);
   --tile-h: var(--icon-w);
   --label-center-x: calc(var(--tile-w) / 2);
-  --col-w: calc((100cqw - (var(--col-num) + 1) * var(--grid-row-gap)) / var(--col-num));
+  --col-w: calc((100cqw - (var(--col-num) - 1) * var(--grid-row-gap)) / var(--col-num));
   --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
   --widget-w-4: calc(
     min(3, var(--col-num) - 1) * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w)

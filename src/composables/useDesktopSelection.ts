@@ -25,13 +25,18 @@ export function useDesktopSelection(
     base: string[]
     tile?: string
     node?: HTMLElement
+    stageLeft: number
+    stageTop: number
+    scrollTop: number
+    tiles: { id: string; left: number; right: number; top: number; bottom: number }[]
     moved: boolean
   }
   let gesture: Gesture | undefined
   const box = shallowRef<{ left: number; top: number; width: number; height: number }>()
   let hovered: HTMLElement | null = null
   let suppressClick = false
-  let frame = 0
+  let pointerFrame = 0
+  let scrollFrame = 0
   function hover(element: HTMLElement | null) {
     hovered?.removeAttribute('data-desktop-drop-active')
     hovered = element
@@ -39,9 +44,20 @@ export function useDesktopSelection(
   }
   function reset() {
     drag?.cancel()
+    const activeGesture = gesture
+    if (activeGesture?.node?.hasPointerCapture) {
+      try {
+        if (activeGesture.node.hasPointerCapture(activeGesture.pointer))
+          activeGesture.node.releasePointerCapture(activeGesture.pointer)
+      } catch {
+        // The browser can release capture before pointerup or pointercancel is delivered.
+      }
+    }
     gesture = undefined
     box.value = undefined
-    cancelAnimationFrame(frame)
+    if (pointerFrame) cancelAnimationFrame(pointerFrame)
+    if (scrollFrame) cancelAnimationFrame(scrollFrame)
+    pointerFrame = scrollFrame = 0
     hover(null)
   }
   function update(g: Gesture) {
@@ -61,6 +77,9 @@ export function useDesktopSelection(
     const x = Math.max(rect.left, Math.min(rect.right, g.clientX))
     const y = Math.max(rect.top, Math.min(rect.bottom, g.clientY))
     const startY = g.y - node.scrollTop + rect.top
+    const scrollDelta = node.scrollTop - g.scrollTop
+    const shiftX = rect.left - g.stageLeft
+    const shiftY = rect.top - g.stageTop - scrollDelta
     box.value = {
       left: Math.min(g.x, x),
       top: Math.max(rect.top, Math.min(startY, y)),
@@ -70,17 +89,14 @@ export function useDesktopSelection(
     const top = Math.min(startY, y),
       bottom = Math.max(startY, y)
     const ids: string[] = []
-    for (const tile of node.querySelectorAll<HTMLElement>('[data-desktop-item]')) {
-      const id = tile.dataset.desktopItem!
-      if (!id.startsWith('app:') || id === 'app:add') continue
-      const r = tile.getBoundingClientRect()
+    for (const r of g.tiles) {
       if (
-        r.right > Math.min(g.x, x) &&
-        r.left < Math.max(g.x, x) &&
-        r.bottom > top &&
-        r.top < bottom
+        r.right + shiftX > Math.min(g.x, x) &&
+        r.left + shiftX < Math.max(g.x, x) &&
+        r.bottom + shiftY > top &&
+        r.top + shiftY < bottom
       )
-        ids.push(id.slice(4))
+        ids.push(r.id)
     }
     selected.value = [...new Set([...g.base, ...ids])]
   }
@@ -99,10 +115,17 @@ export function useDesktopSelection(
       if (dy) {
         const before = node.scrollTop
         node.scrollTop += dy
-        if (before !== node.scrollTop) update(g)
+        if (before !== node.scrollTop) scheduleUpdate(g)
       }
     }
-    frame = requestAnimationFrame(autoScroll)
+    scrollFrame = requestAnimationFrame(autoScroll)
+  }
+  function scheduleUpdate(g: Gesture) {
+    if (pointerFrame) return
+    pointerFrame = requestAnimationFrame(() => {
+      pointerFrame = 0
+      if (gesture === g) update(g)
+    })
   }
   useEventListener(
     stage,
@@ -127,7 +150,24 @@ export function useDesktopSelection(
         target.closest('button,input,textarea,select,[contenteditable],.itab-context-menu')
       )
         return
-      const r = stage.value!.getBoundingClientRect()
+      const stageNode = stage.value!
+      const r = stageNode.getBoundingClientRect()
+      const tiles = id
+        ? []
+        : [...stageNode.querySelectorAll<HTMLElement>('[data-desktop-item]')].flatMap((item) => {
+            const itemId = item.dataset.desktopItem!
+            if (!itemId.startsWith('app:') || itemId === 'app:add') return []
+            const itemRect = item.getBoundingClientRect()
+            return [
+              {
+                id: itemId.slice(4),
+                left: itemRect.left,
+                right: itemRect.right,
+                top: itemRect.top,
+                bottom: itemRect.bottom,
+              },
+            ]
+          })
       gesture = {
         pointer: event.pointerId,
         x: event.clientX,
@@ -139,6 +179,10 @@ export function useDesktopSelection(
         base: event.ctrlKey || event.metaKey ? [...selected.value] : [],
         node: tile ?? undefined,
         tile: id?.startsWith('app:') ? id.slice(4) : undefined,
+        stageLeft: r.left,
+        stageTop: r.top,
+        scrollTop: stageNode.scrollTop,
+        tiles,
         moved: false,
       }
       if (!id) {
@@ -170,10 +214,10 @@ export function useDesktopSelection(
             }
           }
         }
-        frame = requestAnimationFrame(autoScroll)
+        scrollFrame = requestAnimationFrame(autoScroll)
       }
       if (event.cancelable) event.preventDefault()
-      update(g)
+      scheduleUpdate(g)
     },
     { passive: false, capture: true },
   )
@@ -187,6 +231,8 @@ export function useDesktopSelection(
         suppressClick = true
         g.clientX = event.clientX
         g.clientY = event.clientY
+        if (pointerFrame) cancelAnimationFrame(pointerFrame)
+        pointerFrame = 0
         update(g)
         const target = hovered?.dataset.desktopChannel as TabId | undefined
         if (g.tile && target && !store.layoutLocked) {

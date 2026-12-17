@@ -4,10 +4,6 @@ import { nextTick } from 'vue'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { useItabStore } from '../stores/itab'
 import App from '../App.vue'
-vi.mock('grid-layout-plus', () => ({
-  GridLayout: { template: '<div><slot /></div>' },
-  GridItem: { template: '<div><slot /></div>' },
-}))
 function boot() {
   setActivePinia(createPinia())
   const store = useItabStore()
