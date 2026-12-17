@@ -1,11 +1,11 @@
-import { ref, computed, onMounted, onUnmounted, watch, type Ref } from 'vue'
+import { ref, computed, onMounted, onUnmounted, type Ref } from 'vue'
 import type { UserSettings, LatencyNode, DiagItem } from '../types'
 
 export function useNetworkEngine(settings: Ref<UserSettings>) {
   const downloadSpeed = ref(0) // MB/s
   const uploadSpeed = ref(0) // MB/s
-  const latency = ref(24) // ms
-  const jitter = ref(3) // ms
+  const latency = ref(0) // ms
+  const jitter = ref(0) // ms
   const packetLoss = ref(0) // %
   const isTesting = ref(false)
   const testProgress = ref(0)
@@ -62,7 +62,6 @@ export function useNetworkEngine(settings: Ref<UserSettings>) {
     { key: 'nat', name: 'NAT 类型评估', status: 'checking', result: '检测中...' },
   ])
 
-  let simTimer: ReturnType<typeof setInterval> | null = null
   const lifecycleController = new AbortController()
   const pendingTimeouts = new Set<ReturnType<typeof setTimeout>>()
 
@@ -246,101 +245,106 @@ export function useNetworkEngine(settings: Ref<UserSettings>) {
     setDiag('nat', 'success', 'NAT 3 (端口限制锥形)')
   }
 
-  function simulateRealtimeSpeeds() {
-    if (isTesting.value) return
-
-    const maxDownMB = settings.value.bandwidthLevel / 8
-    const baseSeed = Math.random()
-
-    let simulatedDown = 0
-    if (baseSeed > 0.85) {
-      simulatedDown = maxDownMB * (0.6 + Math.random() * 0.35)
-    } else if (baseSeed < 0.2) {
-      simulatedDown = maxDownMB * (0.01 + Math.random() * 0.05)
-    } else {
-      simulatedDown = maxDownMB * (0.1 + Math.random() * 0.2)
+  async function measureDownloadSpeed(): Promise<number> {
+    const targets = [
+      'https://speed.cloudflare.com/__down?bytes=2000000',
+      'https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js',
+    ]
+    for (const baseUrl of targets) {
+      if (lifecycleController.signal.aborted) return 0
+      const controller = new AbortController()
+      const abortOnUnmount = () => controller.abort()
+      lifecycleController.signal.addEventListener('abort', abortOnUnmount, { once: true })
+      const timeoutId = setTimeout(() => controller.abort(), 6000)
+      try {
+        const start = performance.now()
+        const res = await fetch(`${baseUrl}${baseUrl.includes('?') ? '&' : '?'}t=${Date.now()}`, {
+          cache: 'no-store',
+          signal: controller.signal,
+        })
+        if (!res.ok) continue
+        const buf = await res.arrayBuffer()
+        const elapsedSec = Math.max(0.05, (performance.now() - start) / 1000)
+        return buf.byteLength / (1024 * 1024) / elapsedSec
+      } catch {
+        if (lifecycleController.signal.aborted) return 0
+      } finally {
+        clearTimeout(timeoutId)
+        lifecycleController.signal.removeEventListener('abort', abortOnUnmount)
+      }
     }
+    return 0
+  }
 
-    const simulatedUp = maxDownMB * 0.2 * (0.4 + Math.random() * 0.5)
-
-    downloadSpeed.value = simulatedDown
-    uploadSpeed.value = simulatedUp
-
-    history.value.push({ down: simulatedDown, up: simulatedUp })
-    if (history.value.length > 20) {
-      history.value.shift()
+  async function measureUploadSpeed(): Promise<number> {
+    if (lifecycleController.signal.aborted) return 0
+    const payload = new Uint8Array(256 * 1024)
+    const controller = new AbortController()
+    const abortOnUnmount = () => controller.abort()
+    lifecycleController.signal.addEventListener('abort', abortOnUnmount, { once: true })
+    const timeoutId = setTimeout(() => controller.abort(), 5000)
+    try {
+      const start = performance.now()
+      const res = await fetch(`https://speed.cloudflare.com/__up?t=${Date.now()}`, {
+        method: 'POST',
+        body: payload,
+        cache: 'no-store',
+        signal: controller.signal,
+      })
+      if (!res.ok) return 0
+      const elapsedSec = Math.max(0.05, (performance.now() - start) / 1000)
+      return payload.byteLength / (1024 * 1024) / elapsedSec
+    } catch {
+      return 0
+    } finally {
+      clearTimeout(timeoutId)
+      lifecycleController.signal.removeEventListener('abort', abortOnUnmount)
     }
-
-    latency.value = Math.max(5, Math.floor(20 + Math.random() * 15 - 5))
-    jitter.value = Math.max(1, Math.floor(2 + Math.random() * 4))
   }
 
   async function startSpeedTest() {
-    if (isTesting.value) return
+    if (isTesting.value || lifecycleController.signal.aborted) return
     isTesting.value = true
     testProgress.value = 0
 
-    const maxDown = settings.value.bandwidthLevel / 8
-    const maxUp = maxDown * 0.25
-
-    // Phase 1: Ping & Jitter (0% -> 25%)
-    for (let i = 0; i <= 25; i += 5) {
+    try {
+      // Phase 1: Ping & Jitter (0% -> 25%)
+      const sampleNodes = nodes.value.slice(0, 3)
+      const pings: number[] = []
+      for (const node of sampleNodes) {
+        if (lifecycleController.signal.aborted) return
+        const delay = await pingNode(node)
+        if (lifecycleController.signal.aborted) return
+        if (delay !== null) pings.push(delay)
+        testProgress.value = Math.min(25, testProgress.value + 8)
+      }
       if (lifecycleController.signal.aborted) return
-      testProgress.value = i
-      downloadSpeed.value = 0.0
-      uploadSpeed.value = 0.0
-      latency.value = Math.max(3, Math.floor(12 + Math.random() * 10))
-      jitter.value = Math.max(1, Math.floor(1 + Math.random() * 3))
-      if (!(await waitFor(150))) return
-    }
+      if (pings.length > 0) {
+        const avg = Math.round(pings.reduce((a, b) => a + b, 0) / pings.length)
+        latency.value = avg
+        jitter.value =
+          pings.length > 1 ? Math.max(1, Math.round(Math.max(...pings) - Math.min(...pings))) : 1
+      }
+      testProgress.value = 25
 
-    // Phase 2: Download Speed (25% -> 65%)
-    for (let i = 25; i <= 65; i += 4) {
+      // Phase 2: Download Speed (25% -> 70%)
+      const measuredDown = await measureDownloadSpeed()
       if (lifecycleController.signal.aborted) return
-      testProgress.value = i
-      const ratio = (i - 25) / 40
-      const targetSpeed = maxDown * (0.4 + ratio * 0.55 + Math.random() * 0.08)
-      downloadSpeed.value = targetSpeed
-      if (!(await waitFor(150))) return
-    }
+      downloadSpeed.value = measuredDown
+      testProgress.value = 70
 
-    // Phase 3: Upload Speed (65% -> 100%)
-    for (let i = 65; i <= 100; i += 5) {
+      // Phase 3: Upload Speed (70% -> 100%)
+      const measuredUp = await measureUploadSpeed()
       if (lifecycleController.signal.aborted) return
-      testProgress.value = i
-      const ratio = (i - 65) / 35
-      const targetSpeed = maxUp * (0.5 + ratio * 0.45 + Math.random() * 0.08)
-      uploadSpeed.value = targetSpeed
-      if (!(await waitFor(180))) return
-    }
+      uploadSpeed.value = measuredUp
+      testProgress.value = 100
 
-    if (lifecycleController.signal.aborted) return
-    isTesting.value = false
-    void waitFor(2000).then((completed) => {
-      if (completed && !lifecycleController.signal.aborted) simulateRealtimeSpeeds()
-    })
-  }
-
-  function startSimTimer() {
-    stopSimTimer()
-    simTimer = setInterval(() => {
-      simulateRealtimeSpeeds()
-    }, settings.value.interval)
-  }
-
-  function stopSimTimer() {
-    if (simTimer) {
-      clearInterval(simTimer)
-      simTimer = null
+      history.value.push({ down: measuredDown, up: measuredUp })
+      if (history.value.length > 20) history.value.shift()
+    } finally {
+      isTesting.value = false
     }
   }
-
-  watch(
-    () => settings.value.interval,
-    () => {
-      startSimTimer()
-    },
-  )
 
   onMounted(() => {
     if (settings.value.customNodeLabel && settings.value.customNodeUrl) {
@@ -358,24 +362,12 @@ export function useNetworkEngine(settings: Ref<UserSettings>) {
         })
       }
     }
-
-    const maxDown = settings.value.bandwidthLevel / 8
-    for (let i = 0; i < 15; i++) {
-      history.value.push({
-        down: maxDown * (0.05 + Math.random() * 0.15),
-        up: maxDown * 0.05 * (0.3 + Math.random() * 0.4),
-      })
-    }
-
-    simulateRealtimeSpeeds()
-    startSimTimer()
   })
 
   onUnmounted(() => {
     lifecycleController.abort()
     pendingTimeouts.forEach((timeoutId) => clearTimeout(timeoutId))
     pendingTimeouts.clear()
-    stopSimTimer()
   })
 
   return {
@@ -400,7 +392,6 @@ export function useNetworkEngine(settings: Ref<UserSettings>) {
     pingNode,
     testAllNodes,
     runDiagnostics,
-    simulateRealtimeSpeeds,
     startSpeedTest,
   }
 }

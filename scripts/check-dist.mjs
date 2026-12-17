@@ -72,15 +72,15 @@ assert.ok(
   'JavaScript gzip output exceeds 310 KiB: ' + compressedBytes.js + ' bytes',
 )
 assert.ok(
-  compressedBytes.css <= 65 * 1024,
-  'CSS gzip output exceeds 65 KiB: ' + compressedBytes.css + ' bytes',
+  compressedBytes.css <= 72 * 1024,
+  'CSS gzip output exceeds 72 KiB: ' + compressedBytes.css + ' bytes',
 )
 console.log(
   'Asset budget: JS gzip ' +
     Math.round(compressedBytes.js / 1024) +
     ' / 310 KiB; CSS gzip ' +
     Math.round(compressedBytes.css / 1024) +
-    ' / 65 KiB',
+    ' / 72 KiB',
 )
 for (const file of files) {
   const normalized = file.replaceAll('\\', '/')

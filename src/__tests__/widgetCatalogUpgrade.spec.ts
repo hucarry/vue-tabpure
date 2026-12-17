@@ -74,7 +74,12 @@ it('filters catalog by category, offline capability, text and maturity without l
       .findAll('.card')
       .map((card) => card.attributes('widgetid'))
       .sort(),
-  ).toEqual(['component:answerbook', 'component:weather', 'component:woodenfish'])
+  ).toEqual([
+    'component:answerbook',
+    'component:netspeed',
+    'component:weather',
+    'component:woodenfish',
+  ])
   expect(wrapper.findAll('.card').every((c) => c.attributes('disabled') !== undefined)).toBe(true)
   const experimental = wrapper
     .findAll('input')

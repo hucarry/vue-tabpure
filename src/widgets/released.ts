@@ -2,6 +2,7 @@ import answerbook from './answerbook'
 import woodenfish from './woodenfish'
 import calendar from './calendar'
 import cutdown from './cutdown'
+import netspeed from './netspeed'
 import notes from './notes'
 import offwork from './offwork'
 import poem from './poem'
@@ -16,6 +17,7 @@ import type { WidgetModule } from './types'
 export default [
   calendar,
   cutdown,
+  netspeed,
   notes,
   offwork,
   poem,
