@@ -14,7 +14,7 @@ beforeEach(() => {
   setActivePinia(createPinia())
 })
 it('declares metadata for every built-in and isolates experimental admission from stable releases', async () => {
-  expect(catalog).toHaveLength(23)
+  expect(catalog).toHaveLength(25)
   expect(
     catalog.every((w) => w.category && w.network && w.supportedSizes?.includes(w.defaultSize)),
   ).toBe(true)
@@ -58,12 +58,12 @@ it('filters catalog by category, offline capability, text and maturity without l
       },
     },
   })
-  expect(wrapper.findAll('.card')).toHaveLength(9)
+  expect(wrapper.findAll('.card')).toHaveLength(11)
   const offline = wrapper
     .findAll('input')
     .find((i) => i.element.parentElement?.textContent?.includes('仅离线'))!
   await offline.setValue(true)
-  expect(wrapper.findAll('.card')).toHaveLength(6)
+  expect(wrapper.findAll('.card')).toHaveLength(7)
   await wrapper.setProps({ searchQuery: '番茄' })
   expect(wrapper.findAll('.card')).toHaveLength(1)
   await wrapper.setProps({ searchQuery: '' })
