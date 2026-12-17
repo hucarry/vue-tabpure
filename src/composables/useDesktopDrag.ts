@@ -67,13 +67,17 @@ export function useDesktopDrag(
         ? selected.value.map((i) => 'app:' + i)
         : [id]
     group.value = [id, ...ids.filter((i) => i !== id && origin.some((t) => t.i === i))]
-    canMerge = group.value.every(
-      (i) =>
+    canMerge = group.value.every((i) => {
+      const tile = origin.find((t) => t.i === i)
+      return (
+        tile?.w === 1 &&
+        tile?.h === 1 &&
         i.startsWith('app:') &&
         store.linksByTab[props.activeTab]?.some(
           (l) => l.id === i.slice(4) && !l.children && !l.isAdd,
-        ),
-    )
+        )
+      )
+    })
   }
   function track(px: number, py: number) {
     if (!source?.parentElement) return
@@ -120,6 +124,8 @@ export function useDesktopDrag(
     const targetId = String(target?.i ?? '')
     const merge =
       canMerge &&
+      target?.w === 1 &&
+      target?.h === 1 &&
       targetId.startsWith('app:') &&
       targetId !== 'app:add' &&
       !group.value.includes(targetId) &&

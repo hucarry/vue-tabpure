@@ -32,8 +32,18 @@ const safeLink = computed<AppLink>(() => {
 })
 
 const targetUrl = computed(() => websiteUrl(safeLink.value))
+const containerRef = shallowRef<HTMLElement | null>(null)
+const flipLeft = shallowRef(false)
 const pointerStart = shallowRef<{ x: number; y: number } | null>(null)
 const hasDragged = shallowRef(false)
+
+function updateMenuDirection() {
+  if (!safeLink.value.isAdd || !containerRef.value) return
+  const rect = containerRef.value.getBoundingClientRect()
+  const stageRight =
+    containerRef.value.closest('.tab-stage')?.getBoundingClientRect().right ?? window.innerWidth
+  flipLeft.value = rect.right + 132 > stageRight
+}
 
 const dragClickThreshold = 6
 
@@ -98,7 +108,13 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="app-link-container" :class="{ 'has-hover-menu': safeLink.isAdd }">
+  <div
+    ref="containerRef"
+    class="app-link-container"
+    :class="{ 'has-hover-menu': safeLink.isAdd, 'flip-left': safeLink.isAdd && flipLeft }"
+    @mouseenter="updateMenuDirection"
+    @focusin="updateMenuDirection"
+  >
     <button
       data-drag-handle
       class="app-link"
@@ -495,6 +511,20 @@ const emit = defineEmits<{
   transition:
     opacity 200ms ease,
     transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.app-link-container.has-hover-menu.flip-left .add-hover-menu {
+  left: auto;
+  right: calc(100% + 4px);
+  transform: translateY(-50%) translateX(10px);
+}
+.app-link-container.has-hover-menu.flip-left:hover .add-hover-menu,
+.app-link-container.has-hover-menu.flip-left:focus-within .add-hover-menu {
+  transform: translateY(-50%) translateX(0);
+}
+.app-link-container.has-hover-menu.flip-left::after {
+  left: auto;
+  right: calc(100% - 8px);
 }
 
 .app-link-container.has-hover-menu:hover .add-hover-menu {

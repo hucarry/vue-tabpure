@@ -139,21 +139,26 @@ const {
 /* 统一所有小组件标签的样式、垂直高度与水平居中对齐 */
 .widget-shell-label {
   position: absolute !important;
-  top: calc(100% + 0px) !important;
+  top: calc(100% + 3px) !important;
   left: var(--label-center-x) !important;
   transform: translateX(-50%) !important;
   margin: 0 !important;
   bottom: auto !important;
   right: auto !important;
+  padding: 1px 8px !important;
+  border-radius: 999px !important;
+  background: rgba(0, 0, 0, 0.2) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
   text-align: center !important;
-  font-size: var(--app-icon-text-size, 11.2px) !important;
-  font-weight: 700 !important;
-  color: var(--app-icon-name-color, rgba(255, 255, 255, 0.92)) !important;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6) !important;
+  font-size: calc(var(--app-icon-text-size, 11.2px) * 0.95) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.03em !important;
+  color: var(--app-icon-name-color, rgba(255, 255, 255, 0.88)) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45) !important;
   white-space: nowrap !important;
   pointer-events: none !important;
-  line-height: 17.6px !important;
-  display: flex !important;
+  line-height: 16px !important;
+  display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   z-index: 10 !important;
