@@ -248,6 +248,7 @@ const emit = defineEmits<{
   padding: 0;
   border: 0;
   border-radius: var(--icon-radius);
+  corner-shape: squircle;
   color: #fff;
   cursor: pointer;
   font: inherit;
@@ -258,11 +259,11 @@ const emit = defineEmits<{
   pointer-events: auto;
   user-select: none;
   vertical-align: baseline;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.22));
-  transform-origin: left top;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.24));
+  transform-origin: center center;
   transition:
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 260ms ease;
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 240ms ease;
 }
 
 .app-link-1x2 .app-icon,
@@ -301,8 +302,12 @@ const emit = defineEmits<{
 }
 
 .app-link:hover .app-icon {
-  transform: scale(1.05);
-  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.28)) saturate(1.12);
+  transform: translateY(-2px) scale(1.045);
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.3)) saturate(1.08);
+}
+
+.app-link:active .app-icon {
+  transform: translateY(0) scale(0.97);
 }
 
 .app-label {
@@ -315,11 +320,14 @@ const emit = defineEmits<{
   justify-content: center;
   align-items: center;
   overflow: hidden;
-  color: rgba(255, 255, 255, 0.92);
+  color: rgba(255, 255, 255, 0.94);
   font-size: 11.2px;
   font-weight: 700;
   line-height: 17.6px;
   text-overflow: ellipsis;
+  text-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.45),
+    0 0 1px rgba(0, 0, 0, 0.3);
   transform: translateX(-50%);
   white-space: nowrap;
 }
@@ -374,7 +382,7 @@ const emit = defineEmits<{
 }
 
 .icon-resource {
-  background: #f7fbf8;
+  background: linear-gradient(160deg, #ffffff, #e2e8f0);
   color: #0f172a;
 }
 
@@ -383,22 +391,22 @@ const emit = defineEmits<{
   width: 32px;
   height: 32px;
   place-items: center;
-  border-radius: 4px;
+  border-radius: 8px;
   background: linear-gradient(145deg, #0b1324, #02050a);
   color: #42d0ff;
   font-size: 15px;
 }
 
 .icon-zhihu {
-  background: #2563eb;
+  background: linear-gradient(145deg, #3b82f6, #1d4ed8);
 }
 
 .icon-weread {
-  background: #38bdf8;
+  background: linear-gradient(145deg, #38bdf8, #0284c7);
 }
 
 .icon-shell {
-  background: #facc15;
+  background: linear-gradient(145deg, #fde047, #eab308);
   color: #1f2937;
 }
 
