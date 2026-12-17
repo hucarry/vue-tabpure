@@ -1,6 +1,12 @@
 <script setup lang="ts">
-import type { WeatherCityData } from '../types'
+import { computed, nextTick, ref, watch } from 'vue'
+import type { WeatherCityData, WeatherCondition } from '../types'
 import type { useWeatherEngine } from '../composables/useWeatherEngine'
+import {
+  useWeatherParticleEngine,
+  type WeatherSceneType,
+} from '../composables/useWeatherParticleEngine'
+import WeatherAnimatedIcon from './WeatherAnimatedIcon.vue'
 
 const props = defineProps<{
   show: boolean
@@ -13,6 +19,98 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'update:show', val: boolean): void
 }>()
+
+const isCityNotFound = computed(() => props.engine.errorMessage.value.startsWith('未找到城市'))
+
+const drawerRef = ref<HTMLElement | null>(null)
+const canvasRef = ref<HTMLCanvasElement | null>(null)
+const particleEngine = useWeatherParticleEngine(drawerRef, canvasRef)
+
+function toScene(cond: WeatherCondition, condCn?: string, isDay = true): WeatherSceneType {
+  if (!isDay && cond === 'sunny') return 'clearNight'
+  if (condCn?.includes('晴夜')) return 'clearNight'
+  if (condCn?.includes('雷')) return 'thunderstorm'
+  if (condCn?.includes('暴雨') || condCn?.includes('大雨')) return 'heavyRain'
+  if (condCn?.includes('雾') || condCn?.includes('霾')) return 'fog'
+  if (condCn?.includes('阴')) return 'overcast'
+  if (condCn?.includes('风')) return 'windy'
+  switch (cond) {
+    case 'sunny':
+      return 'sunny'
+    case 'cloudy':
+      return 'cloudy'
+    case 'rainy':
+      return 'lightRain'
+    case 'snowy':
+      return 'snow'
+    default:
+      return 'sunny'
+  }
+}
+
+const scene = computed<WeatherSceneType>(() =>
+  toScene(
+    props.weatherData.condition,
+    props.weatherData.conditionCn,
+    props.weatherData.isDay ?? true,
+  ),
+)
+
+const sceneGradient = computed(() => {
+  switch (scene.value) {
+    case 'sunny':
+      return 'linear-gradient(155deg, #0284c7 0%, #0ea5e9 52%, #38bdf8 100%)'
+    case 'cloudy':
+      return 'linear-gradient(155deg, #2563eb 0%, #3b82f6 50%, #60a5fa 100%)'
+    case 'overcast':
+      return 'linear-gradient(155deg, #334155 0%, #475569 55%, #64748b 100%)'
+    case 'lightRain':
+      return 'linear-gradient(155deg, #1e3a8a 0%, #2563eb 52%, #475569 100%)'
+    case 'heavyRain':
+      return 'linear-gradient(155deg, #0f172a 0%, #1e3a5f 55%, #334155 100%)'
+    case 'thunderstorm':
+      return 'linear-gradient(155deg, #090d16 0%, #1e1b4b 52%, #312e81 100%)'
+    case 'snow':
+      return 'linear-gradient(155deg, #334155 0%, #526680 50%, #7c93ad 100%)'
+    case 'windy':
+      return 'linear-gradient(155deg, #0f766e 0%, #0d9488 52%, #14b8a6 100%)'
+    case 'fog':
+      return 'linear-gradient(155deg, #52525b 0%, #71717a 52%, #9ca3af 100%)'
+    case 'clearNight':
+      return 'linear-gradient(155deg, #020617 0%, #0f172a 52%, #1e1b4b 100%)'
+  }
+})
+
+function handleDrawerMouseMove(e: MouseEvent) {
+  const el = drawerRef.value
+  if (!el || isCityNotFound.value) return
+  const rect = el.getBoundingClientRect()
+  particleEngine.setPointer(e.clientX - rect.left, e.clientY - rect.top, true)
+}
+
+function handleDrawerMouseLeave() {
+  particleEngine.setPointer(0, 0, false)
+}
+
+watch(
+  () => [props.show, isCityNotFound.value] as const,
+  async ([visible, notFound]) => {
+    if (!visible || notFound) {
+      particleEngine.stop()
+      return
+    }
+    await nextTick()
+    requestAnimationFrame(() => {
+      if (!props.show || isCityNotFound.value) return
+      particleEngine.start(scene.value)
+      particleEngine.observe()
+    })
+  },
+)
+
+watch(scene, (next) => {
+  if (props.show && !isCityNotFound.value) particleEngine.setWeather(next)
+})
 
 function formatHour(raw: string) {
   const m = raw.match(/(上午|下午|晚上)?\s*(\d{1,2}):(\d{2})/)
@@ -39,7 +137,20 @@ function formatUv(uv?: number) {
         class="weather-detail-overlay"
         @click.self="emit('update:show', false)"
       >
-        <div class="weather-detail-drawer" :class="props.themeClass">
+        <div
+          ref="drawerRef"
+          class="weather-detail-drawer"
+          :class="[props.themeClass, { 'is-city-not-found': isCityNotFound }]"
+          :style="!isCityNotFound ? { background: sceneGradient } : undefined"
+          @mousemove="handleDrawerMouseMove"
+          @mouseleave="handleDrawerMouseLeave"
+        >
+          <canvas
+            v-show="!isCityNotFound"
+            ref="canvasRef"
+            class="drawer-weather-canvas"
+            aria-hidden="true"
+          />
           <!-- Drawer header -->
           <header class="drawer-header">
             <div class="drawer-city-search">
@@ -78,88 +189,103 @@ function formatUv(uv?: number) {
             </button>
           </header>
 
-          <p v-if="props.engine.errorMessage.value" class="weather-error-tip">
+          <p v-if="props.engine.errorMessage.value && !isCityNotFound" class="weather-error-tip">
             {{ props.engine.errorMessage.value }}（当前展示缓存数据）
           </p>
 
           <!-- Content scroll area -->
-          <main class="drawer-content">
-            <div class="main-display-center animate-fade-in">
-              <div class="main-city-title">{{ props.activeCity }}</div>
-              <div class="main-temp-display">
-                <span class="temp-val">{{ props.weatherData.temp }}</span>
-                <span class="temp-unit">°C</span>
+          <div class="drawer-body-wrap">
+            <main class="drawer-content" :class="{ 'is-blurred': isCityNotFound }">
+              <div class="main-display-center animate-fade-in">
+                <div class="main-city-title">{{ props.activeCity }}</div>
+                <div class="main-temp-display">
+                  <span class="temp-val">{{ props.weatherData.temp }}</span>
+                  <span class="temp-unit">°C</span>
+                </div>
+                <div class="main-condition-desc">
+                  <WeatherAnimatedIcon :scene="scene" class="modal-animated-icon" />
+                  {{ props.weatherData.conditionCn }}
+                </div>
+                <div class="main-air-quality">
+                  <span class="aqi-tag"
+                    >AQI {{ props.weatherData.aqi }} ({{ props.weatherData.aqiText }})</span
+                  >
+                </div>
               </div>
-              <div class="main-condition-desc">
-                <span class="material-symbols-outlined inline-condition-icon">
-                  {{ props.engine.getWeatherIcon(props.weatherData.condition) }}
+
+              <!-- Metrics grid -->
+              <section class="metrics-grid">
+                <div class="metric-card">
+                  <span class="material-symbols-outlined metric-card-icon">water_drop</span>
+                  <div class="metric-card-label">相对湿度</div>
+                  <div class="metric-card-val">{{ props.weatherData.humidity }}</div>
+                </div>
+                <div class="metric-card">
+                  <span class="material-symbols-outlined metric-card-icon">air</span>
+                  <div class="metric-card-label">风向风速</div>
+                  <div class="metric-card-val">{{ props.weatherData.wind }}</div>
+                </div>
+                <div class="metric-card">
+                  <span class="material-symbols-outlined metric-card-icon">thermostat</span>
+                  <div class="metric-card-label">体感温度</div>
+                  <div class="metric-card-val">
+                    {{ props.weatherData.feelsLike ?? props.weatherData.temp }}°C
+                  </div>
+                </div>
+                <div class="metric-card">
+                  <span class="material-symbols-outlined metric-card-icon">wb_sunny</span>
+                  <div class="metric-card-label">紫外线指数</div>
+                  <div class="metric-card-val">{{ formatUv(props.weatherData.uvIndex) }}</div>
+                </div>
+              </section>
+
+              <!-- 24h hourly forecast -->
+              <section class="hourly-forecast-section">
+                <h3 class="section-title">逐小时预报</h3>
+                <div class="hourly-scroll-box">
+                  <div
+                    v-for="(hour, idx) in props.weatherData.hourly"
+                    :key="idx"
+                    class="hourly-card"
+                  >
+                    <span class="hour-time">{{ formatHour(hour.time) }}</span>
+                    <span class="material-symbols-outlined hour-icon">
+                      {{ props.engine.getWeatherIcon(hour.icon) }}
+                    </span>
+                    <span class="hour-temp">{{ hour.temp }}°</span>
+                  </div>
+                </div>
+              </section>
+
+              <!-- 7-day forecast -->
+              <section class="week-forecast-section">
+                <h3 class="section-title">未来 7 天天气预报</h3>
+                <div class="week-forecast-list">
+                  <div v-for="(day, idx) in props.weatherData.forecast" :key="idx" class="week-row">
+                    <span class="week-day-name">{{ day.day }}</span>
+                    <span class="week-cond-desc">
+                      <span class="material-symbols-outlined week-icon">
+                        {{ props.engine.getWeatherIcon(day.condition) }}
+                      </span>
+                      {{ day.conditionCn }}
+                    </span>
+                    <span class="week-temp-range">{{ day.temp }}</span>
+                  </div>
+                </div>
+              </section>
+            </main>
+            <div v-if="isCityNotFound" class="city-not-found-overlay" role="status">
+              <div class="city-not-found-card">
+                <span class="material-symbols-outlined city-not-found-icon" aria-hidden="true">
+                  location_off
                 </span>
-                {{ props.weatherData.conditionCn }}
-              </div>
-              <div class="main-air-quality">
-                <span class="aqi-tag"
-                  >AQI {{ props.weatherData.aqi }} ({{ props.weatherData.aqiText }})</span
-                >
+                <div class="city-not-found-title">{{ props.engine.errorMessage.value }}</div>
+                <div class="city-not-found-desc">
+                  请检查城市名称后重新搜索，如：上海、成都、杭州
+                </div>
               </div>
             </div>
-
-            <!-- Metrics grid -->
-            <section class="metrics-grid">
-              <div class="metric-card">
-                <span class="material-symbols-outlined metric-card-icon">water_drop</span>
-                <div class="metric-card-label">相对湿度</div>
-                <div class="metric-card-val">{{ props.weatherData.humidity }}</div>
-              </div>
-              <div class="metric-card">
-                <span class="material-symbols-outlined metric-card-icon">air</span>
-                <div class="metric-card-label">风向风速</div>
-                <div class="metric-card-val">{{ props.weatherData.wind }}</div>
-              </div>
-              <div class="metric-card">
-                <span class="material-symbols-outlined metric-card-icon">thermostat</span>
-                <div class="metric-card-label">体感温度</div>
-                <div class="metric-card-val">
-                  {{ props.weatherData.feelsLike ?? props.weatherData.temp }}°C
-                </div>
-              </div>
-              <div class="metric-card">
-                <span class="material-symbols-outlined metric-card-icon">wb_sunny</span>
-                <div class="metric-card-label">紫外线指数</div>
-                <div class="metric-card-val">{{ formatUv(props.weatherData.uvIndex) }}</div>
-              </div>
-            </section>
-
-            <!-- 24h hourly forecast -->
-            <section class="hourly-forecast-section">
-              <h3 class="section-title">逐小时预报</h3>
-              <div class="hourly-scroll-box">
-                <div v-for="(hour, idx) in props.weatherData.hourly" :key="idx" class="hourly-card">
-                  <span class="hour-time">{{ formatHour(hour.time) }}</span>
-                  <span class="material-symbols-outlined hour-icon">
-                    {{ props.engine.getWeatherIcon(hour.icon) }}
-                  </span>
-                  <span class="hour-temp">{{ hour.temp }}°</span>
-                </div>
-              </div>
-            </section>
-
-            <!-- 7-day forecast -->
-            <section class="week-forecast-section">
-              <h3 class="section-title">未来 7 天天气预报</h3>
-              <div class="week-forecast-list">
-                <div v-for="(day, idx) in props.weatherData.forecast" :key="idx" class="week-row">
-                  <span class="week-day-name">{{ day.day }}</span>
-                  <span class="week-cond-desc">
-                    <span class="material-symbols-outlined week-icon">
-                      {{ props.engine.getWeatherIcon(day.condition) }}
-                    </span>
-                    {{ day.conditionCn }}
-                  </span>
-                  <span class="week-temp-range">{{ day.temp }}</span>
-                </div>
-              </div>
-            </section>
-          </main>
+          </div>
         </div>
       </div>
     </Transition>
@@ -187,6 +313,79 @@ function formatUv(uv?: number) {
   flex-direction: column;
   box-shadow: -10px 0 30px rgba(0, 0, 0, 0.3);
   position: relative;
+  transition: background 240ms ease;
+}
+.weather-detail-drawer.is-city-not-found {
+  background: linear-gradient(165deg, rgba(24, 32, 46, 0.96), rgba(15, 23, 42, 0.98)) !important;
+}
+.drawer-weather-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+.drawer-header,
+.weather-error-tip,
+.drawer-body-wrap {
+  position: relative;
+  z-index: 1;
+}
+.modal-animated-icon {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+.drawer-body-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.drawer-content.is-blurred {
+  filter: blur(10px) brightness(0.45);
+  opacity: 0.42;
+  pointer-events: none;
+  user-select: none;
+}
+.city-not-found-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.city-not-found-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 24px 22px;
+  max-width: 300px;
+  border-radius: 20px;
+  background: rgba(15, 23, 42, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32);
+}
+.city-not-found-icon {
+  font-size: 36px !important;
+  color: rgba(255, 255, 255, 0.85);
+}
+.city-not-found-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #ffffff;
+}
+.city-not-found-desc {
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.68);
 }
 
 .drawer-header {
@@ -249,6 +448,10 @@ function formatUv(uv?: number) {
   font-size: 18px !important;
   opacity: 0.7;
 }
+.drawer-city-search:focus-within {
+  background: rgba(0, 0, 0, 0.24);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
 .drawer-city-search input {
   background: transparent;
   border: 0;
@@ -257,6 +460,9 @@ function formatUv(uv?: number) {
   font-size: 13px;
   flex: 1;
   padding: 6px;
+}
+.drawer-city-search input:focus-visible {
+  outline: none !important;
 }
 .drawer-city-search input::placeholder {
   color: rgba(255, 255, 255, 0.6);

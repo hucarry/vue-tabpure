@@ -266,6 +266,7 @@ function extract(id?: string) {
       <section
         v-else-if="folder"
         ref="dialogRef"
+        data-dialog-initial-focus
         class="ios-folder-stage"
         role="dialog"
         aria-modal="true"
@@ -504,10 +505,12 @@ function extract(id?: string) {
 .desktop-tools .ios-folder-title:hover {
   background: rgba(255, 255, 255, 0.12);
 }
-.desktop-tools .ios-folder-title:focus {
-  outline: none;
-  background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.35);
+.desktop-tools .ios-folder-title:focus,
+.desktop-tools .ios-folder-title:focus-visible {
+  outline: none !important;
+  box-shadow: none;
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.28);
 }
 .ios-folder-card {
   position: relative;

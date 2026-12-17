@@ -82,6 +82,8 @@ export function useWeatherParticleEngine(
     const w = shell.offsetWidth || 98
     const h = shell.offsetHeight || 98
     if (w === width && h === height && canvas.width > 0) return
+    const prevW = width
+    const prevH = height
     dpr = Math.min(window.devicePixelRatio || 1, 2)
     width = w
     height = h
@@ -90,6 +92,7 @@ export function useWeatherParticleEngine(
     const ctx = canvas.getContext('2d')
     ctx?.setTransform(dpr, 0, 0, dpr, 0, 0)
     areaRatio = Math.max(0.25, (width * height) / (263 * 275))
+    if (Math.abs(prevW - w) > 20 || Math.abs(prevH - h) > 20) initScene()
   }
 
   function initScene() {
@@ -130,7 +133,19 @@ export function useWeatherParticleEngine(
             y: Math.random() * (h * 0.72),
             scale: (w / 240) * (0.55 + depth * 0.65),
             speed: (0.1 + depth * 0.24) * (isOvercast ? 1.2 : 1),
-            alpha: isOvercast ? 0.16 + depth * 0.14 : 0.12 + depth * 0.12,
+            alpha: isOvercast ? 0.18 + depth * 0.16 : 0.14 + depth * 0.14,
+          })
+        }
+        const moteCount = Math.min(40, Math.max(18, Math.round(28 * scale)))
+        for (let i = 0; i < moteCount; i++) {
+          particles.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: 1.6 + Math.random() * 2.6,
+            vx: 0.24 + Math.random() * 0.45,
+            vy: (Math.random() - 0.5) * 0.14,
+            alpha: (isOvercast ? 0.28 : 0.24) + Math.random() * 0.26,
+            phase: Math.random() * Math.PI * 2,
           })
         }
         break
@@ -460,7 +475,19 @@ export function useWeatherParticleEngine(
         for (const c of clouds) {
           c.x += c.speed * (1 + gustBoost * 2) * dtScale
           if (c.x - 85 > w) c.x = -95
-          drawCloud(ctx, c.x, c.y, c.scale, c.alpha, isDark)
+          drawCloud(ctx, c.x, c.y, c.scale, c.alpha, false)
+        }
+        for (const p of particles) {
+          p.x += p.vx * (1 + gustBoost * 2.2) * dtScale
+          p.y += (p.vy + Math.sin(time * 0.9 + p.phase) * 0.08) * dtScale
+          if (p.x - p.r > w) p.x = -p.r
+          if (p.y < -p.r) p.y = h + p.r
+          if (p.y > h + p.r) p.y = -p.r
+          const a = p.alpha * (0.7 + 0.3 * Math.sin(time * 1.4 + p.phase))
+          ctx.fillStyle = `rgba(255, 255, 255, ${a})`
+          ctx.beginPath()
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
+          ctx.fill()
         }
         break
       }
@@ -738,6 +765,7 @@ export function useWeatherParticleEngine(
 
   function start(initialWeather: WeatherSceneType) {
     weatherType = initialWeather
+    inView = true
     resize()
     initScene()
     tick(1)
@@ -805,8 +833,15 @@ export function useWeatherParticleEngine(
     document.addEventListener('visibilitychange', onVisibility)
   }
 
+  function stop() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId)
+      rafId = null
+    }
+  }
+
   onScopeDispose(() => {
-    if (rafId !== null) cancelAnimationFrame(rafId)
+    stop()
     ro?.disconnect()
     io?.disconnect()
     document.removeEventListener('visibilitychange', onVisibility)
@@ -816,6 +851,7 @@ export function useWeatherParticleEngine(
     isLightningFlash,
     isShaking,
     start,
+    stop,
     observe,
     setWeather,
     setPointer,
