@@ -283,8 +283,6 @@ watch(
   min-height: var(--office-grid-height);
   overflow: visible;
   container-type: inline-size;
-  --vgl-placeholder-bg: rgba(255, 255, 255, 0.16);
-  --vgl-placeholder-opacity: 100%;
 
   /* 基础网格系统及自适应磁贴比例的 CSS 变量声明 */
   --tile-scale: 0.9;

@@ -53,7 +53,7 @@
 - **构建工具**: Vite 8.0
 - **状态管理**: Pinia 3.0
 - **样式方案**: Tailwind CSS 4.0
-- **网格布局**: grid-layout-plus
+- **网格布局**: 原生 CSS Grid（`DesktopGrid`）
 - **云端备份**: WebDAV 手动备份 + `.itablink` 文件导入导出 (可选，无自动同步)
 
 ### 项目结构

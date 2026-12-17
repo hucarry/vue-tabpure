@@ -27,10 +27,6 @@ build: {
         if (id.includes('/vue/') || id.includes('/pinia/')) {
           return 'vendor-vue'
         }
-        // 网格布局（~150KB）
-        if (id.includes('grid-layout-plus')) {
-          return 'vendor-grid'
-        }
         // 图标字体（~100KB）
         if (id.includes('@fontsource')) {
           return 'vendor-icons'

@@ -121,7 +121,6 @@ export default defineConfig(({ mode, command }) => ({
           ) {
             return 'vendor-vue'
           }
-          if (id.includes('grid-layout-plus')) return 'vendor-grid'
           if (id.includes('@fontsource')) return 'vendor-icons'
           return undefined
         },

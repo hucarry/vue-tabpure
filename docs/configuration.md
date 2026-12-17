@@ -158,10 +158,6 @@ build: {
         if (id.includes('/vue/') || id.includes('/pinia/')) {
           return 'vendor-vue'
         }
-        // 网格布局库
-        if (id.includes('grid-layout-plus')) {
-          return 'vendor-grid'
-        }
         // Material Icons
         if (id.includes('@fontsource')) {
           return 'vendor-icons'

@@ -27,7 +27,6 @@
 | 依赖 | 用途 |
 |------|------|
 | `@vueuse/core` | Vue 组合式函数工具库 |
-| `grid-layout-plus` | 拖拽式网格布局 |
 | `idb-keyval` | IndexedDB 简化封装 |
 | `@floating-ui/dom` | 浮层定位引擎 |
 | `solarlunar` | 农历转换库 |
@@ -176,28 +175,23 @@ export const useItabStore = defineStore('itab', () => {
 
 ### 2. 网格布局系统
 
-使用 `grid-layout-plus` 实现拖拽式小组件布局：
+使用原生 CSS Grid 封装的 `DesktopGrid` 组件与 `useDesktopDrag` 实现拖拽式图标及小组件布局：
 
 ```vue
-<GridLayout
-  v-model:layout="currentLayouts"
+<DesktopGrid
+  :layout="currentLayout"
   :col-num="colNum"
   :row-height="officeGridRowHeight"
   :margin="[officeGridGap, officeGridGap]"
-  :is-draggable="isEditingHomepage"
+  :dragging="dragState.id"
+  :group="dragState.group"
+  :folder-target="dragState.folderTarget"
+  :indicator="dragState.indicator"
 >
-  <GridItem
-    v-for="item in currentLayouts"
-    :key="item.i"
-    :x="item.x"
-    :y="item.y"
-    :w="item.w"
-    :h="item.h"
-    :i="item.i"
-  >
-    <LazyWidgetHost :widget-id="item.i" />
-  </GridItem>
-</GridLayout>
+  <template #default="{ item }">
+    <LazyWidgetHost v-if="item.type === 'component'" :widget-id="item.i" />
+  </template>
+</DesktopGrid>
 ```
 
 **布局尺寸定义**:
