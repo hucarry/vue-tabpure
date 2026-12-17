@@ -6,6 +6,7 @@ import notes from './notes'
 import offwork from './offwork'
 import poem from './poem'
 import pomodoro from './pomodoro'
+import quote from './quote'
 import todo from './todo'
 import wallpaper from './wallpaper'
 import weather from './weather'
@@ -19,6 +20,7 @@ export default [
   offwork,
   poem,
   pomodoro,
+  quote,
   todo,
   wallpaper,
   answerbook,

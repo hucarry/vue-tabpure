@@ -58,7 +58,7 @@ it('filters catalog by category, offline capability, text and maturity without l
       },
     },
   })
-  expect(wrapper.findAll('.card')).toHaveLength(8)
+  expect(wrapper.findAll('.card')).toHaveLength(9)
   const offline = wrapper
     .findAll('input')
     .find((i) => i.element.parentElement?.textContent?.includes('仅离线'))!

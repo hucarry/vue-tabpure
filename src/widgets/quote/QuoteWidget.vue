@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { LayoutSize } from '../../types/itab'
-import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 import WidgetLayout from '../../components/itab/WidgetLayout.vue'
+import { useDialogFocus } from '../../components/itab/useDialogFocus'
+import { useWidgetStorage } from '../../composables/useWidgetStorage'
 import { fetchWithRetry } from '../../utils/fetchWithRetry'
 
 const props = defineProps<{
@@ -17,424 +18,588 @@ interface QuoteData {
   hitokoto: string
   from: string
   from_who: string | null
-  creator: string
+  creator?: string
+}
+
+interface QuoteCacheState {
+  dateKey: string
+  quote: QuoteData
 }
 
 const defaultQuotes: QuoteData[] = [
   {
+    hitokoto:
+      '真正痛苦的时候，道理很苍白，需要立即把道理转化为行动，在行动中才能度过最艰难的时光。',
+    from: '',
+    from_who: '文化学者，费勇',
+  },
+  {
     hitokoto: '只要有想见的人，就不再是孤单一人。',
     from: '夏目友人帐',
     from_who: '绿川幸',
-    creator: 'System',
   },
   {
     hitokoto: '人生的终点不是追求完美，而是接受不完美。',
     from: '人间失格',
     from_who: '太宰治',
-    creator: 'System',
+  },
+  {
+    hitokoto: '所有失去的，都会以另一种方式归来。',
+    from: '挪威的森林',
+    from_who: '村上春树',
+  },
+  {
+    hitokoto: '我们曾如此渴望命运的波澜，到最后才发现，人生最曼妙的风景，竟是内心的淡定与从容。',
+    from: '一百岁感言',
+    from_who: '杨绛',
   },
   {
     hitokoto: '心存阳光，必有诗和远方。',
-    from: '原创',
+    from: '随笔集',
     from_who: '无名',
-    creator: 'System',
+  },
+  {
+    hitokoto: '人的一切痛苦，本质上都是对自己无能的愤怒。',
+    from: '致加西亚的信',
+    from_who: '王小波',
+  },
+  {
+    hitokoto: '生活明朗，万物可爱，人间值得，未来可期。',
+    from: '散文集',
+    from_who: '佚名',
+  },
+  {
+    hitokoto: '你所浪费的今天，是昨天死去的人奢望的明天。',
+    from: '哈佛校训',
+    from_who: '佚名',
   },
   {
     hitokoto: 'Yesterday is history, tomorrow is a mystery, but today is a gift.',
     from: '功夫熊猫',
     from_who: '乌龟大师',
-    creator: 'System',
   },
 ]
 
-const currentQuote = ref<QuoteData>(defaultQuotes[0]!)
+function getTodayKey() {
+  const now = new Date()
+  const m = String(now.getMonth() + 1).padStart(2, '0')
+  const d = String(now.getDate()).padStart(2, '0')
+  return `${now.getFullYear()}-${m}-${d}`
+}
+
+function getDailyFallbackQuote(): QuoteData {
+  const now = new Date()
+  const seed = now.getFullYear() * 366 + now.getMonth() * 31 + now.getDate()
+  return defaultQuotes[seed % defaultQuotes.length]!
+}
+
+const cachedState = useWidgetStorage<QuoteCacheState>('itab-quote-widget', {
+  dateKey: '',
+  quote: getDailyFallbackQuote(),
+})
+
+const currentQuote = ref<QuoteData>(cachedState.value.quote || getDailyFallbackQuote())
 const showDetail = ref(false)
 const isLoading = ref(false)
+const copied = ref(false)
+const { dialogRef, handleDialogKeydown } = useDialogFocus(showDetail)
+let copyTimer: ReturnType<typeof setTimeout> | undefined
 
-async function fetchQuote() {
+const attributionText = computed(() => {
+  const q = currentQuote.value
+  const who = q.from_who?.trim()
+  const book = q.from?.trim()
+  if (who && book && who !== book) return `${who} · 《${book}》`
+  if (who) return who
+  if (book) return `《${book}》`
+  return '佚名'
+})
+
+function pickNextOfflineQuote(): QuoteData {
+  const candidates = defaultQuotes.filter((q) => q.hitokoto !== currentQuote.value.hitokoto)
+  const pool = candidates.length > 0 ? candidates : defaultQuotes
+  return pool[Math.floor(Math.random() * pool.length)]!
+}
+
+async function fetchQuote(forceRandom = false) {
+  if (isLoading.value) return
   isLoading.value = true
   try {
     const data = await fetchWithRetry<QuoteData>('https://v1.hitokoto.cn/', undefined, {
-      timeout: 8000,
+      timeout: 6000,
     })
-    currentQuote.value = {
+    if (!data?.hitokoto) throw new Error('Empty quote response')
+    const nextQuote: QuoteData = {
       hitokoto: data.hitokoto,
-      from: data.from || '未知',
-      from_who: data.from_who || '未知',
-      creator: data.creator || '网络',
+      from: data.from || '',
+      from_who: data.from_who || null,
+      creator: data.creator || '',
     }
-  } catch (e) {
-    const randomIdx = Math.floor(Math.random() * defaultQuotes.length)
-    currentQuote.value = defaultQuotes[randomIdx]!
+    if (forceRandom && nextQuote.hitokoto === currentQuote.value.hitokoto) {
+      currentQuote.value = pickNextOfflineQuote()
+    } else {
+      currentQuote.value = nextQuote
+    }
+  } catch {
+    currentQuote.value = forceRandom ? pickNextOfflineQuote() : getDailyFallbackQuote()
   } finally {
+    cachedState.value = {
+      dateKey: getTodayKey(),
+      quote: currentQuote.value,
+    }
     isLoading.value = false
   }
 }
 
+async function copyQuote() {
+  const text = `${currentQuote.value.hitokoto}\n—— ${attributionText.value}`
+  try {
+    await navigator.clipboard?.writeText(text)
+    copied.value = true
+    if (copyTimer) clearTimeout(copyTimer)
+    copyTimer = setTimeout(() => {
+      copied.value = false
+    }, 1600)
+  } catch {
+    // Clipboard unavailable
+  }
+}
+
 onMounted(() => {
-  fetchQuote()
+  const today = getTodayKey()
+  if (cachedState.value.dateKey !== today || !cachedState.value.quote?.hitokoto) {
+    fetchQuote(false)
+  }
+})
+
+onBeforeUnmount(() => {
+  if (copyTimer) clearTimeout(copyTimer)
 })
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" :title="title" @dblclick="showDetail = true">
+  <WidgetShell :layout-size="layoutSize" :title="title" @click="showDetail = true">
     <article class="quote-widget" :class="[`quote-widget-${layoutSize}`]">
+      <!-- 离线黄昏剪影氛围底图（非 1x1 尺寸） -->
+      <svg
+        v-if="layoutSize !== '1x1'"
+        class="quote-backdrop"
+        viewBox="0 0 400 220"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+      >
+        <defs>
+          <radialGradient id="quote-dusk-glow" cx="56%" cy="54%" r="58%">
+            <stop offset="0%" stop-color="#d97736" stop-opacity="0.62" />
+            <stop offset="45%" stop-color="#6b3e2e" stop-opacity="0.34" />
+            <stop offset="100%" stop-color="#0b110d" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="400" height="220" fill="#0d1410" />
+        <rect width="400" height="220" fill="url(#quote-dusk-glow)" />
+        <!-- 远山与剪影 -->
+        <path
+          d="M0,154 Q95,140 200,150 T400,146 L400,220 L0,220 Z"
+          fill="#060b08"
+          fill-opacity="0.92"
+        />
+        <g transform="translate(222, 62)" fill="#050907" opacity="0.88">
+          <circle cx="0" cy="12" r="4.5" />
+          <path d="M-2,17 L2,17 L4,46 L-4,46 Z" />
+          <path d="M-1,22 L-14,4 L-11,2 L0,18 Z" />
+          <path d="M1,22 L14,4 L11,2 L0,18 Z" />
+          <path d="M-3,45 L-5,88 L-1,88 L0,48 Z" />
+          <path d="M0,45 L-11,58 L-2,63 L1,54 Z" />
+        </g>
+        <rect width="400" height="220" fill="rgba(5, 10, 8, 0.34)" />
+      </svg>
+
       <WidgetLayout :layout-size="layoutSize">
-        <!-- 1x1 极小尺寸 -->
+        <!-- 1x1 极简深色“言”字图标 -->
         <template #1x1>
           <div class="quote-tile-1x1">
-            <span class="quote-symbol">“</span>
-            <span class="quote-short-text">一言</span>
+            <span class="quote-char-1x1" aria-hidden="true">言</span>
           </div>
         </template>
 
-        <!-- 1x2 扁长尺寸 -->
+        <!-- 1x2 横向两行金句 -->
         <template #1x2>
           <div class="quote-tile-1x2">
-            <p class="quote-line" :title="currentQuote.hitokoto">“{{ currentQuote.hitokoto }}”</p>
+            <p class="quote-verse-1x2" :title="currentQuote.hitokoto">
+              {{ currentQuote.hitokoto }}
+            </p>
           </div>
         </template>
 
-        <!-- 2x1 窄高尺寸 -->
+        <!-- 2x1 竖排金句 -->
         <template #2x1>
           <div class="quote-tile-2x1">
-            <div class="quote-col-layout">
-              <span class="quote-deco-quote">“</span>
-              <p class="quote-col-text">{{ currentQuote.hitokoto }}</p>
-              <span class="quote-col-author">—— {{ currentQuote.from }}</span>
-            </div>
+            <p class="quote-verse-2x1" :title="currentQuote.hitokoto">
+              {{ currentQuote.hitokoto }}
+            </p>
           </div>
         </template>
 
-        <!-- 2x2 标准网格尺寸 -->
+        <!-- 2x2 标题 + 居中金句 -->
         <template #2x2>
           <div class="quote-tile-2x2">
-            <div class="quote-content-wrapper">
-              <span class="quote-mark-top">“</span>
-              <p class="quote-body-text">{{ currentQuote.hitokoto }}</p>
-              <div class="quote-source-row">
-                <span class="source-author" v-if="currentQuote.from_who">
-                  {{ currentQuote.from_who }}
-                </span>
-                <span class="source-book">《{{ currentQuote.from }}》</span>
-              </div>
-            </div>
-            <div class="quote-footer">
-              <button class="refresh-btn" @click.stop="fetchQuote" :class="{ rotating: isLoading }">
-                <span class="material-symbols-outlined">refresh</span>
-              </button>
-            </div>
+            <span class="quote-heading">每日一言</span>
+            <p class="quote-verse-2x2">{{ currentQuote.hitokoto }}</p>
           </div>
         </template>
 
-        <!-- 2x4 宽屏大尺寸 -->
+        <!-- 2x4 标题 + 居中金句 + 来源 -->
         <template #2x4>
           <div class="quote-tile-2x4">
-            <div class="left-hero">
-              <span class="quote-mark-big">“</span>
-              <p class="quote-body-large">{{ currentQuote.hitokoto }}</p>
-              <div class="quote-source-row-large">
-                <span class="source-author" v-if="currentQuote.from_who">{{
-                  currentQuote.from_who
-                }}</span>
-                <span class="source-book">《{{ currentQuote.from }}》</span>
-              </div>
-            </div>
-            <div class="right-actions-panel">
-              <div class="sharing-card">
-                <span class="card-deco">DAILY INSPIRATION</span>
-                <button class="pill-action-btn" @click.stop="fetchQuote" :disabled="isLoading">
-                  <span class="material-symbols-outlined" :class="{ rotating: isLoading }"
-                    >autorenew</span
-                  >
-                  <span>换一句</span>
-                </button>
-              </div>
-            </div>
+            <span class="quote-heading">每日一言</span>
+            <p class="quote-verse-2x4">{{ currentQuote.hitokoto }}</p>
+            <span class="quote-attribution">{{ attributionText }}</span>
           </div>
         </template>
       </WidgetLayout>
     </article>
 
-    <!-- 一言分享详情 Teleport 弹窗 -->
-    <WidgetPanel v-model:show="showDetail" title="一言分享详情" type="vertical">
-      <div style="padding: 24px">
-        <div class="share-card-container">
-          <div class="share-poster">
-            <span class="quote-mark-poster">“</span>
-            <p class="poster-text">{{ currentQuote.hitokoto }}</p>
-            <div class="poster-author-info">
-              <span class="poster-author" v-if="currentQuote.from_who">{{
-                currentQuote.from_who
-              }}</span>
-              <span class="poster-source">《{{ currentQuote.from }}》</span>
+    <!-- 详情弹窗 -->
+    <Teleport to="body">
+      <Transition name="quote-modal-fade">
+        <div
+          v-if="showDetail"
+          class="quote-modal-overlay"
+          @click.self="showDetail = false"
+          @keydown.esc.stop="showDetail = false"
+          @keydown="handleDialogKeydown"
+        >
+          <section
+            ref="dialogRef"
+            class="quote-modal-stage"
+            role="dialog"
+            aria-modal="true"
+            aria-label="每日一言详情"
+            tabindex="-1"
+          >
+            <svg
+              class="quote-modal-backdrop"
+              viewBox="0 0 900 600"
+              preserveAspectRatio="xMidYMid slice"
+              aria-hidden="true"
+            >
+              <defs>
+                <radialGradient id="quote-modal-glow" cx="54%" cy="52%" r="60%">
+                  <stop offset="0%" stop-color="#d97736" stop-opacity="0.48" />
+                  <stop offset="48%" stop-color="#563125" stop-opacity="0.28" />
+                  <stop offset="100%" stop-color="#0b110d" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <rect width="900" height="600" fill="#0d1410" />
+              <rect width="900" height="600" fill="url(#quote-modal-glow)" />
+              <path
+                d="M0,430 Q220,395 450,420 T900,410 L900,600 L0,600 Z"
+                fill="#060b08"
+                fill-opacity="0.9"
+              />
+              <rect width="900" height="600" fill="rgba(5, 10, 8, 0.35)" />
+            </svg>
+
+            <div class="quote-modal-actions-top">
+              <button
+                type="button"
+                class="modal-top-btn"
+                :aria-label="copied ? '已复制' : '复制一言'"
+                :title="copied ? '已复制' : '复制一言'"
+                @click="copyQuote"
+              >
+                <span class="material-symbols-outlined">{{
+                  copied ? 'check' : 'content_copy'
+                }}</span>
+              </button>
+              <button
+                type="button"
+                class="modal-top-btn"
+                aria-label="关闭对话框"
+                data-dialog-initial-focus
+                @click="showDetail = false"
+              >
+                <span class="material-symbols-outlined">close</span>
+              </button>
             </div>
-            <div class="poster-footer">
-              <span class="brand">TabPure</span>
-              <span class="creator">创建者: {{ currentQuote.creator }}</span>
+
+            <div class="quote-modal-center">
+              <span class="modal-label">每日一言</span>
+              <p class="modal-quote-text">{{ currentQuote.hitokoto }}</p>
+              <p class="modal-quote-source">—— {{ attributionText }}</p>
+              <button
+                type="button"
+                class="modal-refresh-btn"
+                :disabled="isLoading"
+                @click="fetchQuote(true)"
+              >
+                {{ isLoading ? '加载中…' : '换一句' }}
+              </button>
             </div>
-          </div>
+          </section>
         </div>
-      </div>
-    </WidgetPanel>
+      </Transition>
+    </Teleport>
   </WidgetShell>
 </template>
+
 <style scoped>
 .quote-widget {
-  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: #0a1414;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.quote-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
 }
 
 /* 1x1 */
 .quote-tile-1x1 {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
+  position: relative;
+  z-index: 1;
+  width: 100%;
   height: 100%;
+  display: grid;
+  place-items: center;
+  background: #081414;
 }
-.quote-tile-1x1 .quote-symbol {
-  font-size: 32px;
-  font-family: serif;
-  color: #3b82f6;
+.quote-char-1x1 {
+  font-family: 'STKaiti', 'KaiTi', 'Noto Serif SC', 'Songti SC', serif;
+  font-size: 38px;
+  font-weight: 700;
   line-height: 1;
-}
-.quote-short-text {
-  font-size: 11px;
-  color: #94a3b8;
+  color: #ffffff;
+  user-select: none;
 }
 
 /* 1x2 */
 .quote-tile-1x2 {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  padding: 12px 16px;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 100%;
-  padding: 0 16px;
 }
-.quote-line {
-  font-size: 13px;
-  color: #cbd5e1;
+.quote-verse-1x2 {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
   text-align: center;
+  color: rgba(255, 255, 255, 0.94);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* 2x1 */
 .quote-tile-2x1 {
+  position: relative;
+  z-index: 1;
   height: 100%;
-  padding: 12px;
+  padding: 14px 10px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-.quote-col-layout {
+.quote-verse-2x1 {
+  margin: 0;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  max-height: 100%;
+  font-size: 13px;
+  line-height: 1.65;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.94);
+  overflow: hidden;
+}
+
+/* 2x2 & 2x4 */
+.quote-tile-2x2,
+.quote-tile-2x4 {
+  position: relative;
+  z-index: 1;
+  height: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  height: 100%;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-sizing: border-box;
 }
-.quote-deco-quote {
-  font-size: 24px;
-  color: #3b82f6;
-  line-height: 1;
+.quote-tile-2x2 {
+  padding: 14px 16px;
+  gap: 8px;
 }
-.quote-col-text {
-  font-size: 12px;
-  color: #cbd5e1;
-  line-height: 1.5;
-  overflow: hidden;
+.quote-tile-2x4 {
+  padding: 18px 28px;
+  gap: 10px;
+}
+.quote-heading {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.56);
+  letter-spacing: 0.04em;
+}
+.quote-verse-2x2 {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.95);
   display: -webkit-box;
-  -webkit-line-clamp: 4;
+  -webkit-line-clamp: 5;
   -webkit-box-orient: vertical;
+  overflow: hidden;
 }
-.quote-col-author {
-  font-size: 10px;
-  color: #64748b;
-  text-align: right;
+.quote-verse-2x4 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.95);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.quote-attribution {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.56);
+  max-width: 100%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* 2x2 */
-.quote-tile-2x2 {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 100%;
-  padding: 18px;
-}
-.quote-content-wrapper {
-  flex-grow: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-.quote-mark-top {
-  font-size: 32px;
-  font-family: Georgia, serif;
-  color: #3b82f6;
-  line-height: 1;
-  margin-bottom: -10px;
-}
-.quote-body-text {
-  font-size: 14px;
-  line-height: 1.6;
-  color: #f1f5f9;
-  margin-bottom: 8px;
-}
-.quote-source-row {
-  display: flex;
-  justify-content: flex-end;
-  gap: 4px;
-  font-size: 11px;
-  color: #64748b;
-}
-.quote-footer {
-  display: flex;
-  justify-content: flex-end;
-}
-.refresh-btn {
-  background: none;
-  border: none;
-  color: #64748b;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  padding: 4px;
-  border-radius: 50%;
-  transition: all 0.2s;
-}
-.refresh-btn:hover {
-  color: #3b82f6;
-  background: rgba(255, 255, 255, 0.05);
-}
-.refresh-btn .material-symbols-outlined {
-  font-size: 18px;
-}
-
-/* 2x4 */
-.quote-tile-2x4 {
+/* 详情弹窗 */
+.quote-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  height: 100%;
-  padding: 20px;
-  gap: 20px;
+  place-items: center;
+  z-index: 9999;
 }
-.left-hero {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-  padding-right: 20px;
+.quote-modal-fade-enter-active,
+.quote-modal-fade-leave-active {
+  transition: opacity 180ms ease;
 }
-.quote-mark-big {
-  font-size: 36px;
-  font-family: Georgia, serif;
-  color: #3b82f6;
-  line-height: 1;
-  margin-bottom: -10px;
+.quote-modal-fade-enter-from,
+.quote-modal-fade-leave-to {
+  opacity: 0;
 }
-.quote-body-large {
-  font-size: 16px;
-  line-height: 1.6;
-  color: #f8fafc;
-}
-.quote-source-row-large {
-  display: flex;
-  justify-content: flex-end;
-  gap: 6px;
-  font-size: 12px;
-  color: #64748b;
-  margin-top: 10px;
-}
-.right-actions-panel {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-.sharing-card {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.card-deco {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 2px;
-  color: #3b82f6;
-}
-.pill-action-btn {
-  display: flex;
-  align-items: center;
-  align-self: flex-start;
-  gap: 8px;
-  background: rgba(59, 130, 246, 0.1);
-  border: 1px solid rgba(59, 130, 246, 0.2);
-  color: #60a5fa;
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.pill-action-btn:hover {
-  background: rgba(59, 130, 246, 0.18);
-}
-
-@keyframes rotate {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-.rotating {
-  animation: rotate 1s linear infinite;
-}
-
-/* Modal styling */
-
-.share-card-container {
+.quote-modal-stage {
+  position: relative;
+  width: min(760px, 92vw);
+  height: min(460px, 84vh);
+  border-radius: 22px;
+  background: #0d1410;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.42);
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  padding: 40px 36px;
+  box-sizing: border-box;
+  overflow: hidden;
+  outline: none;
+  color: #ffffff;
 }
-.share-poster {
-  background: linear-gradient(135deg, #1e1b4b 0%, #311042 100%);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 16px;
-  padding: 30px;
+.quote-modal-backdrop {
+  position: absolute;
+  inset: 0;
   width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+.quote-modal-actions-top {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+}
+.modal-top-btn {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+.modal-top-btn:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+.modal-top-btn .material-symbols-outlined {
+  font-size: 16px;
+}
+.quote-modal-center {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 620px;
 }
-.quote-mark-poster {
-  font-size: 48px;
-  font-family: Georgia, serif;
-  color: #a855f7;
-  line-height: 0.8;
-}
-.poster-text {
-  font-size: 18px;
-  line-height: 1.8;
-  color: #f8fafc;
-  margin-bottom: 20px;
-}
-.poster-author-info {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
+.modal-label {
   font-size: 13px;
-  color: #c084fc;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  padding-bottom: 20px;
-  margin-bottom: 20px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.56);
+  margin-bottom: 16px;
 }
-.poster-footer {
-  display: flex;
-  justify-content: space-between;
-  font-size: 11px;
-  color: #64748b;
+.modal-quote-text {
+  margin: 0 0 16px;
+  font-size: clamp(19px, 2.4vw, 24px);
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.96);
+}
+.modal-quote-source {
+  margin: 0 0 26px;
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.62);
+}
+.modal-refresh-btn {
+  padding: 7px 26px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease;
+}
+.modal-refresh-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.36);
+}
+.modal-refresh-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 </style>
