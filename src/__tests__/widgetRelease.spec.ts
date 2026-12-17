@@ -30,6 +30,7 @@ it('keeps unavailable instances through desktop edits and prevents adding them a
   store.addWidgetToTab('office', 'component:todo')
   expect(useItabStore(createPinia()).widgetsByTab.office).toEqual([
     'component:future#42',
+    expect.stringMatching(/^component:weather#/),
     expect.stringMatching(/^component:todo#/),
   ])
 })

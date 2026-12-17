@@ -13,7 +13,7 @@ export default {
   supportedSizes: ['1x1', '1x2', '2x1', '2x2', '2x4'],
   defaultSize: '2x2',
   defaultTabs: ['office', 'search'],
-  status: 'experimental',
+  status: 'published',
 
   component: WeatherWidget,
 } satisfies WidgetModule

@@ -65,7 +65,8 @@ describe('Widget Plugin Registry Tests', () => {
     expect(matches[0]?.title).toBe('更新')
     expect(getPublishedWidget(`${samplePlugin.id}#xyz`)?.component).toBe(replacement)
     expect(getWidgetLayoutDefinition(`${samplePlugin.id}#xyz`)).toMatchObject({ w: 1, h: 1 })
-    expect(getPublishedWidget('component:weather')).toBeUndefined()
+    expect(getPublishedWidget('component:weather')).toBeDefined()
+    expect(getPublishedWidget('component:future')).toBeUndefined()
     expect(getWidgetLayoutDefinition('component:future#42')).toMatchObject({
       instanceId: 'component:future#42',
     })

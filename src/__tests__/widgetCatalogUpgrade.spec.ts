@@ -13,28 +13,30 @@ beforeEach(() => {
   localStorage.clear()
   setActivePinia(createPinia())
 })
-it('declares metadata for every built-in and isolates experimental admission from stable releases', async () => {
-  expect(catalog).toHaveLength(25)
+it('declares metadata for every built-in and marks all widgets as published', async () => {
+  expect(catalog).toHaveLength(30)
   expect(
-    catalog.every((w) => w.category && w.network && w.supportedSizes?.includes(w.defaultSize)),
+    catalog.every(
+      (w) =>
+        w.status === 'published' &&
+        w.category &&
+        w.network &&
+        w.supportedSizes?.includes(w.defaultSize),
+    ),
   ).toBe(true)
   const store = useItabStore(),
     preferences = useWidgetPreferencesStore()
   store.addWidgetToTab('office', 'component:answerbook')
-  expect(store.widgetsByTab.office.some((id) => id.startsWith('component:answerbook'))).toBe(false)
-  preferences.preferences.experimentalEnabled = true
-  store.addWidgetToTab('office', 'component:answerbook')
   const id = store.widgetsByTab.office.find((id) => id.startsWith('component:answerbook'))!
   expect(id).toBeTruthy()
-  expect(getPublishedWidget(id)).toBeUndefined()
-  expect(getAvailableWidget(id, true)).toBeDefined()
+  expect(getPublishedWidget(id)).toBeDefined()
+  expect(getAvailableWidget(id, false)).toBeDefined()
+  preferences.preferences.experimentalEnabled = true
   preferences.setDisabled(id, true)
   await nextTick()
   const fresh = useWidgetPreferencesStore(createPinia())
   expect(fresh.experimentalEnabled).toBe(true)
   expect(fresh.preferences.disabled[id]).toBe(true)
-  preferences.preferences.experimentalEnabled = false
-  expect(getAvailableWidget(id, preferences.experimentalEnabled)).toBeUndefined()
   expect(store.widgetsByTab.office).toContain(id)
 })
 it('sanitizes untrusted preferences', () => {
@@ -58,33 +60,20 @@ it('filters catalog by category, offline capability, text and maturity without l
       },
     },
   })
-  expect(wrapper.findAll('.card')).toHaveLength(11)
+  expect(wrapper.findAll('.card')).toHaveLength(30)
   const offline = wrapper
     .findAll('input')
     .find((i) => i.element.parentElement?.textContent?.includes('仅离线'))!
   await offline.setValue(true)
-  expect(wrapper.findAll('.card')).toHaveLength(7)
+  const offlineCount = catalog.filter((w) => w.network === 'offline').length
+  expect(wrapper.findAll('.card')).toHaveLength(offlineCount)
   await wrapper.setProps({ searchQuery: '番茄' })
   expect(wrapper.findAll('.card')).toHaveLength(1)
   await wrapper.setProps({ searchQuery: '' })
   await offline.setValue(false)
   await wrapper.get('select').setValue('实验性')
-  expect(
-    wrapper
-      .findAll('.card')
-      .map((card) => card.attributes('widgetid'))
-      .sort(),
-  ).toEqual([
-    'component:answerbook',
-    'component:netspeed',
-    'component:weather',
-    'component:woodenfish',
-  ])
-  expect(wrapper.findAll('.card').every((c) => c.attributes('disabled') !== undefined)).toBe(true)
-  const experimental = wrapper
-    .findAll('input')
-    .find((i) => i.element.parentElement?.textContent?.includes('启用实验'))!
-  await experimental.setValue(true)
+  expect(wrapper.findAll('.card')).toHaveLength(0)
+  await wrapper.get('select').setValue('全部')
   await wrapper.findAll('.card')[0]!.trigger('click')
   expect(wrapper.emitted('add-widget')).toHaveLength(1)
   wrapper.unmount()

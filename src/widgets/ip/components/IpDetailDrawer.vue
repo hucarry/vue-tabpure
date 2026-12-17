@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { ref, toRef } from 'vue'
 import type { IpDetails, LatencyLevel } from '../types'
+import { useDialogFocus } from '../../../components/itab/useDialogFocus'
 
-defineProps<{
+const props = defineProps<{
   show: boolean
   details: IpDetails
   localIp: string
@@ -10,12 +12,47 @@ defineProps<{
   latencyClass: LatencyLevel
   browserInfo: string
   isRefreshing: boolean
+  lookupResult?: {
+    ip: string
+    location: string
+    isp: string
+    asn: string
+  } | null
+  lookupLoading?: boolean
+  lookupError?: string
 }>()
 
 const emit = defineEmits<{
   'update:show': [value: boolean]
   refresh: []
+  lookup: [ip: string]
 }>()
+
+const queryIp = ref('')
+const copied = ref(false)
+const { dialogRef, handleDialogKeydown } = useDialogFocus(toRef(props, 'show'))
+
+function submitLookup() {
+  emit('lookup', queryIp.value)
+}
+
+function quickLookup(ip: string) {
+  queryIp.value = ip
+  emit('lookup', ip)
+}
+
+async function copyPublicIp() {
+  if (!props.details.ip || props.details.ip === '加载中...') return
+  try {
+    await navigator.clipboard?.writeText(props.details.ip)
+    copied.value = true
+    window.setTimeout(() => {
+      copied.value = false
+    }, 1500)
+  } catch {
+    // Ignore clipboard errors in restricted environments
+  }
+}
 
 function close() {
   emit('update:show', false)
@@ -25,19 +62,80 @@ function close() {
 <template>
   <Teleport to="body">
     <Transition name="panel-fade">
-      <div v-if="show" class="ip-detail-overlay" @click.self="close">
-        <div class="ip-detail-drawer">
+      <div
+        v-if="show"
+        class="ip-detail-overlay"
+        @click.self="close"
+        @keydown.esc.stop="close"
+        @keydown="handleDialogKeydown"
+      >
+        <div
+          ref="dialogRef"
+          class="ip-detail-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="IP查询与网络诊断"
+          tabindex="-1"
+        >
           <!-- Close Button -->
-          <button class="close-drawer-btn" type="button" @click="close">
+          <button
+            class="close-drawer-btn"
+            type="button"
+            aria-label="关闭弹窗"
+            data-dialog-initial-focus
+            @click="close"
+          >
             <span class="material-symbols-outlined">close</span>
           </button>
 
           <header class="drawer-header">
-            <h2>网络深度诊断</h2>
-            <p>实时分析公网及本机的路由、延迟与环境指标</p>
+            <h2>IP 查询与网络诊断</h2>
+            <p>支持任意 IP 归属地查询，以及本机公网与延迟诊断</p>
           </header>
 
           <main class="drawer-content">
+            <!-- Custom IP Lookup -->
+            <section class="diag-card lookup-card">
+              <form class="lookup-form" @submit.prevent="submitLookup">
+                <input
+                  v-model="queryIp"
+                  type="text"
+                  class="lookup-input mono"
+                  placeholder="输入 IPv4 / IPv6 地址查询归属地，如 8.8.8.8"
+                  aria-label="查询IP地址"
+                />
+                <button
+                  type="submit"
+                  class="lookup-btn"
+                  :disabled="lookupLoading"
+                >
+                  {{ lookupLoading ? '查询中' : '查询' }}
+                </button>
+              </form>
+              <div class="lookup-chips">
+                <button
+                  v-for="preset in ['8.8.8.8', '1.1.1.1', '114.114.114.114']"
+                  :key="preset"
+                  type="button"
+                  class="lookup-chip mono"
+                  @click="quickLookup(preset)"
+                >
+                  {{ preset }}
+                </button>
+              </div>
+              <p v-if="lookupError" class="lookup-error">{{ lookupError }}</p>
+              <div v-if="lookupResult" class="lookup-result">
+                <div class="lookup-result-row">
+                  <span class="mono lookup-res-ip">{{ lookupResult.ip }}</span>
+                  <span class="lookup-res-asn">{{ lookupResult.asn }}</span>
+                </div>
+                <div class="lookup-result-meta">
+                  <span>{{ lookupResult.location }}</span>
+                  <span>·</span>
+                  <span>{{ lookupResult.isp }}</span>
+                </div>
+              </div>
+            </section>
             <!-- Network Connection Status -->
             <section class="diag-card primary-diag-card">
               <div class="diag-status-row">
@@ -63,7 +161,17 @@ function close() {
               </div>
 
               <div class="main-ip-display">
-                <span class="diag-ip-val">{{ details.ip }}</span>
+                <div class="diag-ip-row">
+                  <span class="diag-ip-val">{{ details.ip }}</span>
+                  <button
+                    type="button"
+                    class="copy-ip-btn"
+                    :title="copied ? '已复制' : '复制公网 IP'"
+                    @click="copyPublicIp"
+                  >
+                    {{ copied ? '已复制' : '复制' }}
+                  </button>
+                </div>
                 <span class="diag-isp-val">{{ details.isp }} · {{ details.asn }}</span>
               </div>
             </section>
@@ -415,5 +523,128 @@ function close() {
 .panel-fade-enter-from .ip-detail-drawer,
 .panel-fade-leave-to .ip-detail-drawer {
   transform: translateX(100%);
+}
+
+.lookup-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lookup-form {
+  display: flex;
+  gap: 8px;
+}
+
+.lookup-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 23, 42, 0.65);
+  color: #f8fafc;
+  font-size: 13px;
+}
+
+.lookup-btn {
+  padding: 0 14px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lookup-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.lookup-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lookup-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(226, 232, 240, 0.8);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.lookup-chip:hover {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+}
+
+.lookup-error {
+  margin: 0;
+  font-size: 12px;
+  color: #fca5a5;
+}
+
+.lookup-result {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lookup-result-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lookup-res-ip {
+  font-size: 15px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.lookup-res-asn {
+  font-size: 11.5px;
+  color: #7dd3fc;
+}
+
+.lookup-result-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  color: rgba(203, 213, 225, 0.88);
+}
+
+.diag-ip-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.copy-ip-btn {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.07);
+  color: #e2e8f0;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.copy-ip-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
 }
 </style>

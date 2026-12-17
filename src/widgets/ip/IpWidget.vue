@@ -21,6 +21,10 @@ const {
   latencyClass,
   locationText,
   browserInfo,
+  lookupResult,
+  lookupLoading,
+  lookupError,
+  lookupIp,
   fetchIpInfo,
 } = useIpEngine()
 
@@ -31,7 +35,7 @@ function openDrawer() {
 </script>
 
 <template>
-  <WidgetShell :layout-size="layoutSize" title="IP地址" @dblclick="openDrawer">
+  <WidgetShell :layout-size="layoutSize" title="IP地址" @click="openDrawer">
     <article class="ip-widget" :class="[`ip-widget-${layoutSize}`]">
       <WidgetLayout :layout-size="layoutSize">
         <!-- Layout 1x1 (small tile) -->
@@ -158,7 +162,11 @@ function openDrawer() {
       :latency-class="latencyClass"
       :browser-info="browserInfo"
       :is-refreshing="isRefreshing"
+      :lookup-result="lookupResult"
+      :lookup-loading="lookupLoading"
+      :lookup-error="lookupError"
       @refresh="fetchIpInfo"
+      @lookup="lookupIp"
     />
   </WidgetShell>
 </template>

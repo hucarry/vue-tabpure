@@ -20,6 +20,16 @@ export function getBrowserAndOsInfo(userAgent = navigator.userAgent): string {
   return `${browser} on ${os}`
 }
 
+export function isValidIpAddress(value: string): boolean {
+  const trimmed = value.trim()
+  if (!trimmed) return false
+  const ipv4 =
+    /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/
+  if (ipv4.test(trimmed)) return true
+  const ipv6 = /^([0-9a-fA-F]{0,4}:){2,7}[0-9a-fA-F]{0,4}$/
+  return trimmed.includes(':') && ipv6.test(trimmed)
+}
+
 export function computeLatencyClass(latency: number | null): LatencyLevel {
   if (latency === null) return 'unknown'
   if (latency < 50) return 'good'
@@ -185,6 +195,54 @@ export function useIpEngine() {
 
   const browserInfo = computed(() => getBrowserAndOsInfo())
 
+  const lookupResult = ref<{
+    ip: string
+    location: string
+    isp: string
+    asn: string
+  } | null>(null)
+  const lookupLoading = ref(false)
+  const lookupError = ref('')
+
+  async function lookupIp(rawIp: string) {
+    const target = rawIp.trim()
+    if (!isValidIpAddress(target)) {
+      lookupError.value = '请输入有效的 IPv4 或 IPv6 地址'
+      lookupResult.value = null
+      return
+    }
+    lookupLoading.value = true
+    lookupError.value = ''
+    try {
+      const data = await fetchWithRetry<{
+        ip?: string
+        country?: string
+        region?: string
+        city?: string
+        isp?: string
+        asn?: string | number
+      }>(
+        `https://api.ip.sb/geoip/${encodeURIComponent(target)}`,
+        { signal: lifecycleController.signal },
+        { timeout: 8000, retries: 1 },
+      )
+      if (lifecycleController.signal.aborted) return
+      const parts = [data.country, data.region, data.city].filter(Boolean)
+      lookupResult.value = {
+        ip: data.ip || target,
+        location: parts.join(' • ') || '未知地理位置',
+        isp: data.isp || '未知运营商',
+        asn: data.asn ? `AS${data.asn}` : '--',
+      }
+    } catch {
+      if (lifecycleController.signal.aborted) return
+      lookupError.value = '查询失败，请检查网络连接或稍后重试'
+      lookupResult.value = null
+    } finally {
+      lookupLoading.value = false
+    }
+  }
+
   return {
     isRefreshing,
     localIp,
@@ -193,6 +251,10 @@ export function useIpEngine() {
     latencyClass,
     locationText,
     browserInfo,
+    lookupResult,
+    lookupLoading,
+    lookupError,
+    lookupIp,
     fetchIpInfo,
     detectLocalIp,
   }

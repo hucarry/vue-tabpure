@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import {
   computeLatencyClass,
   getBrowserAndOsInfo,
+  isValidIpAddress,
   useIpEngine,
 } from '../widgets/ip/composables/useIpEngine'
 
@@ -36,5 +37,44 @@ describe('ipEngine', () => {
     engine.details.value.country = '中国'
     engine.details.value.city = '上海'
     expect(engine.locationText.value).toBe('中国 • 上海')
+  })
+
+  it('validates IPv4 and IPv6 addresses', () => {
+    expect(isValidIpAddress('8.8.8.8')).toBe(true)
+    expect(isValidIpAddress('2001:4860:4860::8888')).toBe(true)
+    expect(isValidIpAddress('999.999.1.1')).toBe(false)
+    expect(isValidIpAddress('not-an-ip')).toBe(false)
+  })
+
+  it('rejects invalid IP lookup and resolves valid lookup response', async () => {
+    const engine = useIpEngine()
+    await engine.lookupIp('invalid-ip')
+    expect(engine.lookupError.value).toBe('请输入有效的 IPv4 或 IPv6 地址')
+    expect(engine.lookupResult.value).toBeNull()
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          ip: '8.8.8.8',
+          country: 'United States',
+          region: 'California',
+          city: 'Mountain View',
+          isp: 'Google LLC',
+          asn: 15169,
+        }),
+      }),
+    )
+
+    await engine.lookupIp('8.8.8.8')
+    expect(engine.lookupError.value).toBe('')
+    expect(engine.lookupResult.value).toEqual({
+      ip: '8.8.8.8',
+      location: 'United States • California • Mountain View',
+      isp: 'Google LLC',
+      asn: 'AS15169',
+    })
   })
 })

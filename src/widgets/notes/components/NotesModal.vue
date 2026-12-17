@@ -77,8 +77,15 @@ function shortcuts(event: KeyboardEvent) {
             :class="{ active: active?.id === note.id }"
           >
             <button class="entry" @click="select(note.id)">
-              <strong>{{ note.title || '无标题' }}</strong
-              ><small>{{ note.content || '暂无正文' }}</small>
+              <span class="note-entry-head">
+                <i
+                  class="note-color-dot"
+                  :style="{ background: papers[note.color][1] }"
+                  aria-hidden="true"
+                />
+                <strong>{{ note.title || '无标题' }}</strong>
+              </span>
+              <small>{{ note.content || '暂无正文' }}</small>
             </button>
             <template v-if="!trash">
               <button
@@ -164,6 +171,10 @@ aside {
   border-radius: 12px;
   margin-bottom: 5px;
   border: 1px solid transparent;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+.note-list-card:hover {
+  background: color-mix(in srgb, var(--app-text-primary) 5%, transparent);
 }
 .note-list-card.active {
   background: color-mix(in srgb, var(--theme-accent) 12%, transparent);
@@ -172,6 +183,19 @@ aside {
 .note-list-card button {
   background: none;
   padding: 5px;
+}
+.note-entry-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.note-color-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid rgba(0, 0, 0, 0.15);
 }
 .entry {
   flex: 1;

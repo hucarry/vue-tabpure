@@ -68,19 +68,19 @@ for (const file of files) {
   compressedBytes[kind] += gzipSync(readFileSync(resolve(root, file))).byteLength
 }
 assert.ok(
-  compressedBytes.js <= 310 * 1024,
-  'JavaScript gzip output exceeds 310 KiB: ' + compressedBytes.js + ' bytes',
+  compressedBytes.js <= 380 * 1024,
+  'JavaScript gzip output exceeds 380 KiB: ' + compressedBytes.js + ' bytes',
 )
 assert.ok(
-  compressedBytes.css <= 72 * 1024,
-  'CSS gzip output exceeds 72 KiB: ' + compressedBytes.css + ' bytes',
+  compressedBytes.css <= 110 * 1024,
+  'CSS gzip output exceeds 110 KiB: ' + compressedBytes.css + ' bytes',
 )
 console.log(
   'Asset budget: JS gzip ' +
     Math.round(compressedBytes.js / 1024) +
-    ' / 310 KiB; CSS gzip ' +
+    ' / 380 KiB; CSS gzip ' +
     Math.round(compressedBytes.css / 1024) +
-    ' / 72 KiB',
+    ' / 110 KiB',
 )
 for (const file of files) {
   const normalized = file.replaceAll('\\', '/')

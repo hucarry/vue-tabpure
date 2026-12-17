@@ -143,4 +143,39 @@ describe('NoteWidget', () => {
     expect(document.body.querySelectorAll('.note-list-card')).toHaveLength(1)
     expect(document.body.querySelector('.note-list-card strong')?.textContent).toBe('2026-06-04')
   })
+
+  it('opens and selects the clicked note directly from 2x4 quick list', async () => {
+    localStorage.setItem(
+      'itab-notes',
+      JSON.stringify([
+        {
+          id: 'note_a',
+          title: '第一条备忘',
+          content: '内容 A',
+          createdAt: '2026-06-05 15:32:00',
+          updatedAt: '2026-06-05 15:32:00',
+          pinned: false,
+        },
+        {
+          id: 'note_b',
+          title: '第二条备忘',
+          content: '内容 B',
+          createdAt: '2026-06-05 15:33:00',
+          updatedAt: '2026-06-05 15:33:00',
+          pinned: false,
+        },
+      ]),
+    )
+    localStorage.setItem('itab-active-note-id', 'note_a')
+    const wrapper = mountNote('2x4')
+
+    const moreItem = wrapper.find('.note-more-item')
+    expect(moreItem.exists()).toBe(true)
+    await moreItem.trigger('click')
+    await nextTick()
+
+    expect(document.body.querySelector('.note-list-card.active strong')?.textContent).toBe(
+      '第二条备忘',
+    )
+  })
 })
