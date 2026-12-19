@@ -1,0 +1,4283 @@
+{
+  "schemaVersion": 1,
+  "startedAt": "2026-12-19T16:47:54.395Z",
+  "debug": false,
+  "samplesPerMode": 20,
+  "environment": {
+    "node": "v24.22.1",
+    "os": {
+      "platform": "win32",
+      "release": "10.0.19045",
+      "arch": "x64",
+      "cpu": "AMD Ryzen 7 5800H with Radeon Graphics         ",
+      "logicalCpus": 16,
+      "totalMemoryBytes": 34204610560
+    },
+    "viewport": {
+      "width": 1920,
+      "height": 1080
+    },
+    "head": "381cb497ed8d14868054e2e6f18e0ad52da2ca95",
+    "gitStatus": "M docs/README.md\n M docs/performance.md\n M scripts/test-extension.mjs\n M src/App.vue\n M src/__tests__/widgetCatalogUpgrade.spec.ts\n M src/components/itab/AppIconTile.vue\n M src/components/itab/IconSettingsPanel.vue\n M src/components/itab/TabGridStage.vue\n M src/components/itab/WidgetShell.vue\n M src/composables/useResponsive.ts\n M src/composables/useSettingsBindings.ts\n M src/stores/settings.ts\n M src/types/itab.ts\n M src/widgets/exchange/ExchangeWidget.vue\n M src/widgets/exchange/exchangeEngine.ts\n M src/widgets/finance/composables/useFinanceEngine.ts\n M src/widgets/githubtrending/GithubTrendingWidget.vue\n M src/widgets/githubtrending/githubTrendingEngine.ts\n M src/widgets/gold/GoldWidget.vue\n M src/widgets/ip/composables/useIpEngine.ts\n M src/widgets/poem/PoemWidget.vue\n M src/widgets/quote/QuoteWidget.vue\n M src/widgets/soundscape/index.ts\n M src/widgets/weather/WeatherWidget.vue\n M src/widgets/weather/composables/useWeatherEngine.ts\n M src/widgets/weather/services/openMeteo.ts\n?? src/__tests__/useResponsive.spec.ts\n?? src/__tests__/widgetNetworkPreview.spec.ts",
+    "sourceSha256": "e482081cd327df231c7fabb7fe779966550772ddab900805249e35a7fea1b892",
+    "distSha256": "8259071b0c8ce01c9e4c70265dae36d3d165ac82b66789514e957d80b2dc8907",
+    "browserVersion": "141.0.7390.37",
+    "channel": "chromium",
+    "executablePath": null,
+    "sourceSha256AfterRun": "e482081cd327df231c7fabb7fe779966550772ddab900805249e35a7fea1b892",
+    "sourceChangedDuringRun": false
+  },
+  "method": {
+    "network": "All external HTTP/HTTPS requests are aborted; local extension assets remain available.",
+    "freshConfigStart": "Each sample navigates to the extension manifest resource, clears application localStorage, chrome.storage.local and widget IndexedDB, seeds only the specified fixture, then opens index.html. Browser process and code caches are warm; this is not a cold browser launch.",
+    "warmReload": "Reload index.html immediately after the fresh-config sample, retaining generated layouts, extension mirrors and widget data. Interactions run after the warm reload and before the next fresh-config reset.",
+    "isolation": "Each scenario uses its own temporary browser profile and one page; the profile is removed after the scenario.",
+    "gridPaintOpportunity": "Navigation performance.now() when grid DOM and bootstrap marks are present, plus two requestAnimationFrame callbacks. It is a paint opportunity proxy, not a verified FCP/LCP metric.",
+    "channel": "Click search channel; wait for active navigation state and two animation frames. Tab transition settling and notes hydration are recorded separately where applicable.",
+    "interactions": "Browser-side DOM button clicks and native change events are timed until target DOM plus two animation frames. These omit Playwright transport/actionability latency and pointer travel. Batch move transfers ten top-level office tiles to search in the disposable fixture.",
+    "memory": "performance.memory.usedJSHeapSize when available; renderer JS heap only, no forced garbage collection, not browser/process memory.",
+    "unmeasured": [
+      "Cold browser/device startup",
+      "Real network wallpaper/icon latency",
+      "Pointer drag latency (covered by functional extension tests)",
+      "GPU/compositor and full process memory"
+    ]
+  },
+  "compressedBytes": {
+    "js": 383189,
+    "css": 109201
+  },
+  "scenarios": {
+    "default": {
+      "description": "Built-in default desktop and settings; no task or note widgets.",
+      "freshConfig": [
+        {
+          "sample": 1,
+          "gridPresentMs": 102.2000000178814,
+          "gridPaintOpportunityMs": 418.80000001192093,
+          "bootstrapMs": 33.19999998807907,
+          "startupMarkMs": 21.400000005960464,
+          "hydrationMs": 8,
+          "iconMigrationMs": 0,
+          "mountMs": 25.19999998807907,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [
+            {
+              "startTime": 155.90000000596046,
+              "duration": 248,
+              "name": "self"
+            }
+          ],
+          "longTaskCount": 1,
+          "longTaskTotalMs": 248,
+          "largestLongTaskMs": 248,
+          "jsHeapUsedBytes": 11378081,
+          "paintEntries": []
+        },
+        {
+          "sample": 2,
+          "gridPresentMs": 57.400000005960464,
+          "gridPaintOpportunityMs": 151,
+          "bootstrapMs": 35.099999994039536,
+          "startupMarkMs": 18.200000017881393,
+          "hydrationMs": 7,
+          "iconMigrationMs": 0,
+          "mountMs": 28.099999994039536,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 16119006,
+          "paintEntries": []
+        },
+        {
+          "sample": 3,
+          "gridPresentMs": 55.69999998807907,
+          "gridPaintOpportunityMs": 138.90000000596046,
+          "bootstrapMs": 32.69999998807907,
+          "startupMarkMs": 19,
+          "hydrationMs": 7.5999999940395355,
+          "iconMigrationMs": 0,
+          "mountMs": 25.099999994039536,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 26969615,
+          "paintEntries": []
+        },
+        {
+          "sample": 4,
+          "gridPresentMs": 52.900000005960464,
+          "gridPaintOpportunityMs": 138.7000000178814,
+          "bootstrapMs": 30.099999994039536,
+          "startupMarkMs": 19.30000001192093,
+          "hydrationMs": 7.199999988079071,
+          "iconMigrationMs": 0,
+          "mountMs": 22.900000005960464,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 36727238,
+          "paintEntries": []
+        },
+        {
+          "sample": 5,
+          "gridPresentMs": 57.099999994039536,
+          "gridPaintOpportunityMs": 149.2999999821186,
+          "bootstrapMs": 31.400000005960464,
+          "startupMarkMs": 22,
+          "hydrationMs": 7.799999982118607,
+          "iconMigrationMs": 0,
+          "mountMs": 23.600000023841858,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 46544794,
+          "paintEntries": []
+        },
+        {
+          "sample": 6,
+          "gridPresentMs": 59.599999994039536,
+          "gridPaintOpportunityMs": 159.5,
+          "bootstrapMs": 32.599999994039536,
+          "startupMarkMs": 22.900000005960464,
+          "hydrationMs": 7.5999999940395355,
+          "iconMigrationMs": 0,
+          "mountMs": 25,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 56644250,
+          "paintEntries": []
+        },
+        {
+          "sample": 7,
+          "gridPresentMs": 60.5,
+          "gridPaintOpportunityMs": 163.90000000596046,
+          "bootstrapMs": 31.19999998807907,
+          "startupMarkMs": 25.200000017881393,
+          "hydrationMs": 7.899999976158142,
+          "iconMigrationMs": 0,
+          "mountMs": 23.30000001192093,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 66642196,
+          "paintEntries": []
+        },
+        {
+          "sample": 8,
+          "gridPresentMs": 63.30000001192093,
+          "gridPaintOpportunityMs": 183.40000000596046,
+          "bootstrapMs": 30.599999994039536,
+          "startupMarkMs": 28.400000005960464,
+          "hydrationMs": 6.800000011920929,
+          "iconMigrationMs": 0,
+          "mountMs": 23.799999982118607,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 76609676,
+          "paintEntries": []
+        },
+        {
+          "sample": 9,
+          "gridPresentMs": 64,
+          "gridPaintOpportunityMs": 191.69999998807907,
+          "bootstrapMs": 29.599999994039536,
+          "startupMarkMs": 29.80000001192093,
+          "hydrationMs": 6.0999999940395355,
+          "iconMigrationMs": 0,
+          "mountMs": 23.5,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 86055337,
+          "paintEntries": []
+        },
+        {
+          "sample": 10,
+          "gridPresentMs": 71,
+          "gridPaintOpportunityMs": 198.2999999821186,
+          "bootstrapMs": 33.099999994039536,
+          "startupMarkMs": 33.5,
+          "hydrationMs": 9.799999982118607,
+          "iconMigrationMs": 0,
+          "mountMs": 23.30000001192093,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 96108734,
+          "paintEntries": []
+        },
+        {
+          "sample": 11,
+          "gridPresentMs": 69,
+          "gridPaintOpportunityMs": 199.5,
+          "bootstrapMs": 31.900000005960464,
+          "startupMarkMs": 32.69999998807907,
+          "hydrationMs": 7.800000011920929,
+          "iconMigrationMs": 0,
+          "mountMs": 24.099999994039536,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 106137547,
+          "paintEntries": []
+        },
+        {
+          "sample": 12,
+          "gridPresentMs": 79,
+          "gridPaintOpportunityMs": 235.40000000596046,
+          "bootstrapMs": 33.29999998211861,
+          "startupMarkMs": 39,
+          "hydrationMs": 8.799999982118607,
+          "iconMigrationMs": 0,
+          "mountMs": 24.5,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 116178780,
+          "paintEntries": []
+        },
+        {
+          "sample": 13,
+          "gridPresentMs": 79.09999999403954,
+          "gridPaintOpportunityMs": 223.09999999403954,
+          "bootstrapMs": 33.19999998807907,
+          "startupMarkMs": 41,
+          "hydrationMs": 9.799999982118607,
+          "iconMigrationMs": 0.09999999403953552,
+          "mountMs": 23.30000001192093,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 126127827,
+          "paintEntries": []
+        },
+        {
+          "sample": 14,
+          "gridPresentMs": 88.30000001192093,
+          "gridPaintOpportunityMs": 252.40000000596046,
+          "bootstrapMs": 32.20000001788139,
+          "startupMarkMs": 50.400000005960464,
+          "hydrationMs": 9.099999994039536,
+          "iconMigrationMs": 0.10000002384185791,
+          "mountMs": 23,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 136217693,
+          "paintEntries": []
+        },
+        {
+          "sample": 15,
+          "gridPresentMs": 87.09999999403954,
+          "gridPaintOpportunityMs": 254.5,
+          "bootstrapMs": 37.599999994039536,
+          "startupMarkMs": 43.30000001192093,
+          "hydrationMs": 11.599999994039536,
+          "iconMigrationMs": 0,
+          "mountMs": 26,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 146203482,
+          "paintEntries": []
+        },
+        {
+          "sample": 16,
+          "gridPresentMs": 86.10000002384186,
+          "gridPaintOpportunityMs": 269.90000000596046,
+          "bootstrapMs": 33.099999994039536,
+          "startupMarkMs": 47.10000002384186,
+          "hydrationMs": 10.599999994039536,
+          "iconMigrationMs": 0.09999999403953552,
+          "mountMs": 22.400000005960464,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 156229473,
+          "paintEntries": []
+        },
+        {
+          "sample": 17,
+          "gridPresentMs": 135.90000000596046,
+          "gridPaintOpportunityMs": 369.30000001192093,
+          "bootstrapMs": 35.80000001192093,
+          "startupMarkMs": 56.400000005960464,
+          "hydrationMs": 11.700000017881393,
+          "iconMigrationMs": 0,
+          "mountMs": 24.099999994039536,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 166215777,
+          "paintEntries": []
+        },
+        {
+          "sample": 18,
+          "gridPresentMs": 118.09999999403954,
+          "gridPaintOpportunityMs": 328.5,
+          "bootstrapMs": 33.400000005960464,
+          "startupMarkMs": 79.09999999403954,
+          "hydrationMs": 8.599999994039536,
+          "iconMigrationMs": 0,
+          "mountMs": 24.80000001192093,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 175930534,
+          "paintEntries": []
+        },
+        {
+          "sample": 19,
+          "gridPresentMs": 95.30000001192093,
+          "gridPaintOpportunityMs": 301.19999998807907,
+          "bootstrapMs": 34.5,
+          "startupMarkMs": 56.30000001192093,
+          "hydrationMs": 11.099999994039536,
+          "iconMigrationMs": 0,
+          "mountMs": 23.400000005960464,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 186220671,
+          "paintEntries": []
+        },
+        {
+          "sample": 20,
+          "gridPresentMs": 110.2000000178814,
+          "gridPaintOpportunityMs": 308.90000000596046,
+          "bootstrapMs": 36.29999998211861,
+          "startupMarkMs": 68.7000000178814,
+          "hydrationMs": 11.799999982118607,
+          "iconMigrationMs": 0.09999999403953552,
+          "mountMs": 24.400000005960464,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 195890489,
+          "paintEntries": []
+        }
+      ],
+      "warmReload": [
+        {
+          "sample": 1,
+          "gridPresentMs": 69.09999999403954,
+          "gridPaintOpportunityMs": 140.40000000596046,
+          "bootstrapMs": 36.70000001788139,
+          "startupMarkMs": 28.69999998807907,
+          "hydrationMs": 8.300000011920929,
+          "iconMigrationMs": 0,
+          "mountMs": 28.400000005960464,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 15152257,
+          "paintEntries": []
+        },
+        {
+          "sample": 2,
+          "gridPresentMs": 71.5,
+          "gridPaintOpportunityMs": 145.69999998807907,
+          "bootstrapMs": 32.599999994039536,
+          "startupMarkMs": 35.400000005960464,
+          "hydrationMs": 4.399999976158142,
+          "iconMigrationMs": 0.20000001788139343,
+          "mountMs": 28,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 17445095,
+          "paintEntries": []
+        },
+        {
+          "sample": 3,
+          "gridPresentMs": 88.40000000596046,
+          "gridPaintOpportunityMs": 170.90000000596046,
+          "bootstrapMs": 36.79999998211861,
+          "startupMarkMs": 48,
+          "hydrationMs": 8.900000005960464,
+          "iconMigrationMs": 0,
+          "mountMs": 27.899999976158142,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 27644101,
+          "paintEntries": []
+        },
+        {
+          "sample": 4,
+          "gridPresentMs": 98.19999998807907,
+          "gridPaintOpportunityMs": 181.2999999821186,
+          "bootstrapMs": 35.900000005960464,
+          "startupMarkMs": 58.89999997615814,
+          "hydrationMs": 7.300000011920929,
+          "iconMigrationMs": 0,
+          "mountMs": 28.599999994039536,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 44193544,
+          "paintEntries": []
+        },
+        {
+          "sample": 5,
+          "gridPresentMs": 113.60000002384186,
+          "gridPaintOpportunityMs": 209.5,
+          "bootstrapMs": 34.69999998807907,
+          "startupMarkMs": 74.80000001192093,
+          "hydrationMs": 6.5999999940395355,
+          "iconMigrationMs": 0,
+          "mountMs": 28.099999994039536,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 54007864,
+          "paintEntries": []
+        },
+        {
+          "sample": 6,
+          "gridPresentMs": 126.19999998807907,
+          "gridPaintOpportunityMs": 238.19999998807907,
+          "bootstrapMs": 33.89999997615814,
+          "startupMarkMs": 88.5,
+          "hydrationMs": 6.199999988079071,
+          "iconMigrationMs": 0,
+          "mountMs": 27.69999998807907,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 64106344,
+          "paintEntries": []
+        },
+        {
+          "sample": 7,
+          "gridPresentMs": 133.90000000596046,
+          "gridPaintOpportunityMs": 235,
+          "bootstrapMs": 33.5,
+          "startupMarkMs": 96.7000000178814,
+          "hydrationMs": 7.0999999940395355,
+          "iconMigrationMs": 0,
+          "mountMs": 26.400000005960464,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 74101534,
+          "paintEntries": []
+        },
+        {
+          "sample": 8,
+          "gridPresentMs": 149.39999997615814,
+          "gridPaintOpportunityMs": 264.39999997615814,
+          "bootstrapMs": 31.600000023841858,
+          "startupMarkMs": 113.89999997615814,
+          "hydrationMs": 4.100000023841858,
+          "iconMigrationMs": 0,
+          "mountMs": 27.5,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 84070022,
+          "paintEntries": []
+        },
+        {
+          "sample": 9,
+          "gridPresentMs": 159.90000000596046,
+          "gridPaintOpportunityMs": 278.7999999821186,
+          "bootstrapMs": 33.19999998807907,
+          "startupMarkMs": 122.5,
+          "hydrationMs": 6.5,
+          "iconMigrationMs": 0,
+          "mountMs": 26.69999998807907,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 93523327,
+          "paintEntries": []
+        },
+        {
+          "sample": 10,
+          "gridPresentMs": 190.19999998807907,
+          "gridPaintOpportunityMs": 308.69999998807907,
+          "bootstrapMs": 33.5,
+          "startupMarkMs": 150,
+          "hydrationMs": 6.5,
+          "iconMigrationMs": 0,
+          "mountMs": 27,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 103569388,
+          "paintEntries": []
+        },
+        {
+          "sample": 11,
+          "gridPresentMs": 210.2000000178814,
+          "gridPaintOpportunityMs": 352.90000000596046,
+          "bootstrapMs": 33.099999994039536,
+          "startupMarkMs": 172.2000000178814,
+          "hydrationMs": 5.199999988079071,
+          "iconMigrationMs": 0,
+          "mountMs": 27.900000005960464,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 113597473,
+          "paintEntries": []
+        },
+        {
+          "sample": 12,
+          "gridPresentMs": 220,
+          "gridPaintOpportunityMs": 360.69999998807907,
+          "bootstrapMs": 37.099999994039536,
+          "startupMarkMs": 177.90000000596046,
+          "hydrationMs": 10.299999982118607,
+          "iconMigrationMs": 0,
+          "mountMs": 26.80000001192093,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 123643202,
+          "paintEntries": []
+        },
+        {
+          "sample": 13,
+          "gridPresentMs": 256.2000000178814,
+          "gridPaintOpportunityMs": 411.7000000178814,
+          "bootstrapMs": 31,
+          "startupMarkMs": 221.09999999403954,
+          "hydrationMs": 4.600000023841858,
+          "iconMigrationMs": 0,
+          "mountMs": 26.399999976158142,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 133589589,
+          "paintEntries": []
+        },
+        {
+          "sample": 14,
+          "gridPresentMs": 272.7000000178814,
+          "gridPaintOpportunityMs": 420.30000001192093,
+          "bootstrapMs": 34.70000001788139,
+          "startupMarkMs": 232.40000000596046,
+          "hydrationMs": 7.5999999940395355,
+          "iconMigrationMs": 0,
+          "mountMs": 27.100000023841858,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 143681011,
+          "paintEntries": []
+        },
+        {
+          "sample": 15,
+          "gridPresentMs": 327.19999998807907,
+          "gridPaintOpportunityMs": 532.7999999821186,
+          "bootstrapMs": 37.400000005960464,
+          "startupMarkMs": 245.89999997615814,
+          "hydrationMs": 7.800000011920929,
+          "iconMigrationMs": 0,
+          "mountMs": 29.599999994039536,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 153666676,
+          "paintEntries": []
+        },
+        {
+          "sample": 16,
+          "gridPresentMs": 311.09999999403954,
+          "gridPaintOpportunityMs": 462.40000000596046,
+          "bootstrapMs": 33.400000005960464,
+          "startupMarkMs": 272.19999998807907,
+          "hydrationMs": 6.4000000059604645,
+          "iconMigrationMs": 0,
+          "mountMs": 27,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 163691043,
+          "paintEntries": []
+        },
+        {
+          "sample": 17,
+          "gridPresentMs": 236.59999999403954,
+          "gridPaintOpportunityMs": 427.09999999403954,
+          "bootstrapMs": 36.19999998807907,
+          "startupMarkMs": 195.80000001192093,
+          "hydrationMs": 9.900000005960464,
+          "iconMigrationMs": 0,
+          "mountMs": 26.299999982118607,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 173691131,
+          "paintEntries": []
+        },
+        {
+          "sample": 18,
+          "gridPresentMs": 344.5,
+          "gridPaintOpportunityMs": 534.4000000059605,
+          "bootstrapMs": 29.900000005960464,
+          "startupMarkMs": 308.09999999403954,
+          "hydrationMs": 6.600000023841858,
+          "iconMigrationMs": 0,
+          "mountMs": 23.299999982118607,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 182708966,
+          "paintEntries": []
+        },
+        {
+          "sample": 19,
+          "gridPresentMs": 353.5,
+          "gridPaintOpportunityMs": 556.2999999821186,
+          "bootstrapMs": 36.20000001788139,
+          "startupMarkMs": 312.2999999821186,
+          "hydrationMs": 9.400000005960464,
+          "iconMigrationMs": 0,
+          "mountMs": 26.80000001192093,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 193678809,
+          "paintEntries": []
+        },
+        {
+          "sample": 20,
+          "gridPresentMs": 422.59999999403954,
+          "gridPaintOpportunityMs": 629.0999999940395,
+          "bootstrapMs": 43.400000005960464,
+          "startupMarkMs": 373.90000000596046,
+          "hydrationMs": 20.69999998807907,
+          "iconMigrationMs": 0,
+          "mountMs": 22.700000017881393,
+          "gridTiles": 64,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 202654621,
+          "paintEntries": []
+        }
+      ],
+      "interactions": [
+        {
+          "sample": 1,
+          "search": {
+            "durationMs": 263.30000001192093,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 40.69999998807907,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 23,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 66,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 2,
+          "search": {
+            "durationMs": 61.79999998211861,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 25.599999994039536,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 16.900000005960464,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 68.5,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 3,
+          "search": {
+            "durationMs": 61.400000005960464,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 18.600000023841858,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 17.700000017881393,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 78.90000000596046,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 4,
+          "search": {
+            "durationMs": 69.5,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 25.5,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 15.800000011920929,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 90.2000000178814,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 5,
+          "search": {
+            "durationMs": 68,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 24.799999982118607,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 16.099999994039536,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 102,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 6,
+          "search": {
+            "durationMs": 73.40000000596046,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 24.5,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 23.299999982118607,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 110.40000000596046,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 7,
+          "search": {
+            "durationMs": 83.59999999403954,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 25.900000005960464,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 19.400000005960464,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 128.2000000178814,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 8,
+          "search": {
+            "durationMs": 82,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 27,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 16.900000005960464,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 131.60000002384186,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 9,
+          "search": {
+            "durationMs": 92.7000000178814,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 27.5,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 17.799999982118607,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 147.19999998807907,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 10,
+          "search": {
+            "durationMs": 106.7000000178814,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 24.900000005960464,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 17.5,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 156.5,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 11,
+          "search": {
+            "durationMs": 107.19999998807907,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 23.69999998807907,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 21.200000017881393,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 183.69999998807907,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 12,
+          "search": {
+            "durationMs": 112.80000001192093,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 26.200000017881393,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 17.5,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 187.09999999403954,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 13,
+          "search": {
+            "durationMs": 131.30000001192093,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 30.5,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 20.30000001192093,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 230.59999999403954,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 14,
+          "search": {
+            "durationMs": 117,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 28.599999994039536,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 17.400000005960464,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 227,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 15,
+          "search": {
+            "durationMs": 137.40000000596046,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 31.80000001192093,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 17.700000017881393,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 221.90000000596046,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 16,
+          "search": {
+            "durationMs": 121.09999999403954,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 34.79999998211861,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 17.099999994039536,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 247.39999997615814,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 17,
+          "search": {
+            "durationMs": 129.39999997615814,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 26.299999982118607,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 19.19999998807907,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 256.60000002384186,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 18,
+          "search": {
+            "durationMs": 175.80000001192093,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 29.69999998807907,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 20.30000001192093,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 276.90000000596046,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 19,
+          "search": {
+            "durationMs": 168.2000000178814,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 30,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 21,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 282.90000000596046,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 20,
+          "search": {
+            "durationMs": 209.09999999403954,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 35.80000001192093,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 19.100000023841858,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 330.60000002384186,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        }
+      ],
+      "summary": {
+        "freshConfig": {
+          "gridPresentMs": {
+            "count": 20,
+            "median": 71,
+            "p95": 118.1,
+            "min": 52.9,
+            "max": 135.9
+          },
+          "gridPaintOpportunityMs": {
+            "count": 20,
+            "median": 199.5,
+            "p95": 369.3,
+            "min": 138.7,
+            "max": 418.8
+          },
+          "bootstrapMs": {
+            "count": 20,
+            "median": 33.1,
+            "p95": 36.3,
+            "min": 29.6,
+            "max": 37.6
+          },
+          "startupMarkMs": {
+            "count": 20,
+            "median": 32.7,
+            "p95": 68.7,
+            "min": 18.2,
+            "max": 79.1
+          },
+          "hydrationMs": {
+            "count": 20,
+            "median": 8,
+            "p95": 11.7,
+            "min": 6.1,
+            "max": 11.8
+          },
+          "iconMigrationMs": {
+            "count": 20,
+            "median": 0,
+            "p95": 0.1,
+            "min": 0,
+            "max": 0.1
+          },
+          "mountMs": {
+            "count": 20,
+            "median": 23.8,
+            "p95": 26,
+            "min": 22.4,
+            "max": 28.1
+          },
+          "longTaskCount": {
+            "count": 20,
+            "median": 0,
+            "p95": 0,
+            "min": 0,
+            "max": 1
+          },
+          "longTaskTotalMs": {
+            "count": 20,
+            "median": 0,
+            "p95": 0,
+            "min": 0,
+            "max": 248
+          },
+          "largestLongTaskMs": {
+            "count": 20,
+            "median": 0,
+            "p95": 0,
+            "min": 0,
+            "max": 248
+          },
+          "jsHeapUsedBytes": {
+            "count": 20,
+            "median": 96108734,
+            "p95": 186220671,
+            "min": 11378081,
+            "max": 195890489
+          }
+        },
+        "warmReload": {
+          "gridPresentMs": {
+            "count": 20,
+            "median": 190.2,
+            "p95": 353.5,
+            "min": 69.1,
+            "max": 422.6
+          },
+          "gridPaintOpportunityMs": {
+            "count": 20,
+            "median": 308.7,
+            "p95": 556.3,
+            "min": 140.4,
+            "max": 629.1
+          },
+          "bootstrapMs": {
+            "count": 20,
+            "median": 33.9,
+            "p95": 37.4,
+            "min": 29.9,
+            "max": 43.4
+          },
+          "startupMarkMs": {
+            "count": 20,
+            "median": 150,
+            "p95": 312.3,
+            "min": 28.7,
+            "max": 373.9
+          },
+          "hydrationMs": {
+            "count": 20,
+            "median": 6.6,
+            "p95": 10.3,
+            "min": 4.1,
+            "max": 20.7
+          },
+          "iconMigrationMs": {
+            "count": 20,
+            "median": 0,
+            "p95": 0,
+            "min": 0,
+            "max": 0.2
+          },
+          "mountMs": {
+            "count": 20,
+            "median": 27,
+            "p95": 28.6,
+            "min": 22.7,
+            "max": 29.6
+          },
+          "longTaskCount": {
+            "count": 20,
+            "median": 0,
+            "p95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "longTaskTotalMs": {
+            "count": 20,
+            "median": 0,
+            "p95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "largestLongTaskMs": {
+            "count": 20,
+            "median": 0,
+            "p95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "jsHeapUsedBytes": {
+            "count": 20,
+            "median": 103569388,
+            "p95": 193678809,
+            "min": 15152257,
+            "max": 202654621
+          }
+        },
+        "interactions": {
+          "search": {
+            "durationMs": {
+              "count": 20,
+              "median": 107.2,
+              "p95": 209.1,
+              "min": 61.4,
+              "max": 263.3
+            },
+            "longTaskCount": {
+              "count": 20,
+              "median": 0,
+              "p95": 0,
+              "min": 0,
+              "max": 0
+            },
+            "longTaskTotalMs": {
+              "count": 20,
+              "median": 0,
+              "p95": 0,
+              "min": 0,
+              "max": 0
+            }
+          },
+          "manager": {
+            "durationMs": {
+              "count": 20,
+              "median": 26.3,
+              "p95": 35.8,
+              "min": 18.6,
+              "max": 40.7
+            },
+            "longTaskCount": {
+              "count": 20,
+              "median": 0,
+              "p95": 0,
+              "min": 0,
+              "max": 0
+            },
+            "longTaskTotalMs": {
+              "count": 20,
+              "median": 0,
+              "p95": 0,
+              "min": 0,
+              "max": 0
+            }
+          },
+          "channel": {
+            "durationMs": {
+              "count": 20,
+              "median": 17.7,
+              "p95": 23,
+              "min": 15.8,
+              "max": 23.3
+            },
+            "longTaskCount": {
+              "count": 20,
+              "median": 0,
+              "p95": 0,
+              "min": 0,
+              "max": 0
+            },
+            "longTaskTotalMs": {
+              "count": 20,
+              "median": 0,
+              "p95": 0,
+              "min": 0,
+              "max": 0
+            }
+          },
+          "batchMove": {
+            "durationMs": {
+              "count": 20,
+              "median": 156.5,
+              "p95": 282.9,
+              "min": 66,
+              "max": 330.6
+            },
+            "longTaskCount": {
+              "count": 20,
+              "median": 0,
+              "p95": 0,
+              "min": 0,
+              "max": 0
+            },
+            "longTaskTotalMs": {
+              "count": 20,
+              "median": 0,
+              "p95": 0,
+              "min": 0,
+              "max": 0
+            }
+          }
+        },
+        "notesHydrationAfterSwitchMs": null
+      }
+    },
+    "desktop": {
+      "description": "500 websites total: 400 direct websites (50 per channel) plus 20 folders with 5 nested websites each; distribute folder tiles as 3 each across office/search/favorite/games and 2 each across shopping/code/cloud/school, with one add tile per channel.",
+      "freshConfig": [
+        {
+          "sample": 1,
+          "gridPresentMs": 97.2000000178814,
+          "gridPaintOpportunityMs": 448.40000000596046,
+          "bootstrapMs": 52.900000005960464,
+          "startupMarkMs": 24,
+          "hydrationMs": 9.400000005960464,
+          "iconMigrationMs": 0.09999999403953552,
+          "mountMs": 43.400000005960464,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [
+            {
+              "startTime": 165.40000000596046,
+              "duration": 282,
+              "name": "self"
+            }
+          ],
+          "longTaskCount": 1,
+          "longTaskTotalMs": 282,
+          "largestLongTaskMs": 282,
+          "jsHeapUsedBytes": 12706290,
+          "paintEntries": []
+        },
+        {
+          "sample": 2,
+          "gridPresentMs": 84.5,
+          "gridPaintOpportunityMs": 138.59999999403954,
+          "bootstrapMs": 52,
+          "startupMarkMs": 31.400000005960464,
+          "hydrationMs": 11.799999982118607,
+          "iconMigrationMs": 0.09999999403953552,
+          "mountMs": 40.10000002384186,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 29409121,
+          "paintEntries": []
+        },
+        {
+          "sample": 3,
+          "gridPresentMs": 69.80000001192093,
+          "gridPaintOpportunityMs": 115.7000000178814,
+          "bootstrapMs": 49.70000001788139,
+          "startupMarkMs": 18.900000005960464,
+          "hydrationMs": 10.900000005960464,
+          "iconMigrationMs": 0,
+          "mountMs": 38.80000001192093,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 58654517,
+          "paintEntries": []
+        },
+        {
+          "sample": 4,
+          "gridPresentMs": 65,
+          "gridPaintOpportunityMs": 108,
+          "bootstrapMs": 45.10000002384186,
+          "startupMarkMs": 18.899999976158142,
+          "hydrationMs": 11.200000017881393,
+          "iconMigrationMs": 0,
+          "mountMs": 33.900000005960464,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 53445809,
+          "paintEntries": []
+        },
+        {
+          "sample": 5,
+          "gridPresentMs": 60.80000001192093,
+          "gridPaintOpportunityMs": 104.40000000596046,
+          "bootstrapMs": 41,
+          "startupMarkMs": 18.80000001192093,
+          "hydrationMs": 7.699999988079071,
+          "iconMigrationMs": 0.09999999403953552,
+          "mountMs": 33.20000001788139,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 59417837,
+          "paintEntries": []
+        },
+        {
+          "sample": 6,
+          "gridPresentMs": 62.79999998211861,
+          "gridPaintOpportunityMs": 106.39999997615814,
+          "bootstrapMs": 43.89999997615814,
+          "startupMarkMs": 17.5,
+          "hydrationMs": 10,
+          "iconMigrationMs": 0,
+          "mountMs": 33.89999997615814,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 72096045,
+          "paintEntries": []
+        },
+        {
+          "sample": 7,
+          "gridPresentMs": 61.599999994039536,
+          "gridPaintOpportunityMs": 113.7000000178814,
+          "bootstrapMs": 42.19999998807907,
+          "startupMarkMs": 18.30000001192093,
+          "hydrationMs": 7.799999982118607,
+          "iconMigrationMs": 0,
+          "mountMs": 34.400000005960464,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 83290613,
+          "paintEntries": []
+        },
+        {
+          "sample": 8,
+          "gridPresentMs": 59.20000001788139,
+          "gridPaintOpportunityMs": 102.40000000596046,
+          "bootstrapMs": 41.19999998807907,
+          "startupMarkMs": 16.700000017881393,
+          "hydrationMs": 7.5,
+          "iconMigrationMs": 0.09999999403953552,
+          "mountMs": 33.599999994039536,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 115921871,
+          "paintEntries": []
+        },
+        {
+          "sample": 9,
+          "gridPresentMs": 61.400000005960464,
+          "gridPaintOpportunityMs": 103.2999999821186,
+          "bootstrapMs": 41.599999994039536,
+          "startupMarkMs": 18.69999998807907,
+          "hydrationMs": 8.099999994039536,
+          "iconMigrationMs": 0,
+          "mountMs": 33.5,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 91056667,
+          "paintEntries": []
+        },
+        {
+          "sample": 10,
+          "gridPresentMs": 59.900000005960464,
+          "gridPaintOpportunityMs": 104.10000002384186,
+          "bootstrapMs": 40.599999994039536,
+          "startupMarkMs": 18.30000001192093,
+          "hydrationMs": 7.4000000059604645,
+          "iconMigrationMs": 0.09999999403953552,
+          "mountMs": 33.099999994039536,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 97164339,
+          "paintEntries": []
+        },
+        {
+          "sample": 11,
+          "gridPresentMs": 64.09999999403954,
+          "gridPaintOpportunityMs": 108,
+          "bootstrapMs": 44.19999998807907,
+          "startupMarkMs": 18.900000005960464,
+          "hydrationMs": 10.599999994039536,
+          "iconMigrationMs": 0.09999999403953552,
+          "mountMs": 33.5,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 109972573,
+          "paintEntries": []
+        },
+        {
+          "sample": 12,
+          "gridPresentMs": 61.599999994039536,
+          "gridPaintOpportunityMs": 113.40000000596046,
+          "bootstrapMs": 41.900000005960464,
+          "startupMarkMs": 18.69999998807907,
+          "hydrationMs": 7.200000017881393,
+          "iconMigrationMs": 0.09999999403953552,
+          "mountMs": 34.599999994039536,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 121020806,
+          "paintEntries": []
+        },
+        {
+          "sample": 13,
+          "gridPresentMs": 62.599999994039536,
+          "gridPaintOpportunityMs": 107.59999999403954,
+          "bootstrapMs": 42,
+          "startupMarkMs": 19.5,
+          "hydrationMs": 8,
+          "iconMigrationMs": 0,
+          "mountMs": 34,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 153826583,
+          "paintEntries": []
+        },
+        {
+          "sample": 14,
+          "gridPresentMs": 58.70000001788139,
+          "gridPaintOpportunityMs": 101.40000000596046,
+          "bootstrapMs": 38.5,
+          "startupMarkMs": 19.100000023841858,
+          "hydrationMs": 4.5,
+          "iconMigrationMs": 0.09999999403953552,
+          "mountMs": 33.900000005960464,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 41126114,
+          "paintEntries": []
+        },
+        {
+          "sample": 15,
+          "gridPresentMs": 61.900000005960464,
+          "gridPaintOpportunityMs": 102.09999999403954,
+          "bootstrapMs": 40.80000001192093,
+          "startupMarkMs": 20.099999994039536,
+          "hydrationMs": 7.5,
+          "iconMigrationMs": 0,
+          "mountMs": 33.30000001192093,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 24431029,
+          "paintEntries": []
+        },
+        {
+          "sample": 16,
+          "gridPresentMs": 64.09999999403954,
+          "gridPaintOpportunityMs": 105.5,
+          "bootstrapMs": 44,
+          "startupMarkMs": 19,
+          "hydrationMs": 10.099999994039536,
+          "iconMigrationMs": 0.20000001788139343,
+          "mountMs": 33.69999998807907,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 37552334,
+          "paintEntries": []
+        },
+        {
+          "sample": 17,
+          "gridPresentMs": 61.79999998211861,
+          "gridPaintOpportunityMs": 112.69999998807907,
+          "bootstrapMs": 41.5,
+          "startupMarkMs": 19.19999998807907,
+          "hydrationMs": 7.4000000059604645,
+          "iconMigrationMs": 0,
+          "mountMs": 34.099999994039536,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 48605977,
+          "paintEntries": []
+        },
+        {
+          "sample": 18,
+          "gridPresentMs": 63.099999994039536,
+          "gridPaintOpportunityMs": 104.09999999403954,
+          "bootstrapMs": 42.19999998807907,
+          "startupMarkMs": 19.700000017881393,
+          "hydrationMs": 8.299999982118607,
+          "iconMigrationMs": 0.09999999403953552,
+          "mountMs": 33.80000001192093,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 81317257,
+          "paintEntries": []
+        },
+        {
+          "sample": 19,
+          "gridPresentMs": 62.599999994039536,
+          "gridPaintOpportunityMs": 105.39999997615814,
+          "bootstrapMs": 42.30000001192093,
+          "startupMarkMs": 19.299999982118607,
+          "hydrationMs": 8.099999994039536,
+          "iconMigrationMs": 0,
+          "mountMs": 34.20000001788139,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 37289933,
+          "paintEntries": []
+        },
+        {
+          "sample": 20,
+          "gridPresentMs": 61.900000005960464,
+          "gridPaintOpportunityMs": 104.40000000596046,
+          "bootstrapMs": 42,
+          "startupMarkMs": 18.80000001192093,
+          "hydrationMs": 7.799999982118607,
+          "iconMigrationMs": 0,
+          "mountMs": 34.20000001788139,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 43079963,
+          "paintEntries": []
+        }
+      ],
+      "warmReload": [
+        {
+          "sample": 1,
+          "gridPresentMs": 121.69999998807907,
+          "gridPaintOpportunityMs": 162.2999999821186,
+          "bootstrapMs": 77.5,
+          "startupMarkMs": 43.099999994039536,
+          "hydrationMs": 8.099999994039536,
+          "iconMigrationMs": 0.09999999403953552,
+          "mountMs": 69.30000001192093,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 17212451,
+          "paintEntries": []
+        },
+        {
+          "sample": 2,
+          "gridPresentMs": 91.7000000178814,
+          "gridPaintOpportunityMs": 134.7000000178814,
+          "bootstrapMs": 62.70000001788139,
+          "startupMarkMs": 27.900000005960464,
+          "hydrationMs": 2.9000000059604645,
+          "iconMigrationMs": 0.19999998807907104,
+          "mountMs": 59.60000002384186,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 36145123,
+          "paintEntries": []
+        },
+        {
+          "sample": 3,
+          "gridPresentMs": 89.90000000596046,
+          "gridPaintOpportunityMs": 130.5,
+          "bootstrapMs": 61.599999994039536,
+          "startupMarkMs": 27.400000005960464,
+          "hydrationMs": 7.200000017881393,
+          "iconMigrationMs": 0,
+          "mountMs": 54.39999997615814,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 51189415,
+          "paintEntries": []
+        },
+        {
+          "sample": 4,
+          "gridPresentMs": 86.59999999403954,
+          "gridPaintOpportunityMs": 126.7000000178814,
+          "bootstrapMs": 62.39999997615814,
+          "startupMarkMs": 23.200000017881393,
+          "hydrationMs": 6.5,
+          "iconMigrationMs": 0.09999999403953552,
+          "mountMs": 55.79999998211861,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 42914460,
+          "paintEntries": []
+        },
+        {
+          "sample": 5,
+          "gridPresentMs": 84.80000001192093,
+          "gridPaintOpportunityMs": 127.30000001192093,
+          "bootstrapMs": 58.400000005960464,
+          "startupMarkMs": 25.400000005960464,
+          "hydrationMs": 7,
+          "iconMigrationMs": 0,
+          "mountMs": 51.400000005960464,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 74182097,
+          "paintEntries": []
+        },
+        {
+          "sample": 6,
+          "gridPresentMs": 83.09999999403954,
+          "gridPaintOpportunityMs": 123.39999997615814,
+          "bootstrapMs": 57.900000005960464,
+          "startupMarkMs": 24.099999994039536,
+          "hydrationMs": 4.5,
+          "iconMigrationMs": 0.09999999403953552,
+          "mountMs": 53.30000001192093,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 86801274,
+          "paintEntries": []
+        },
+        {
+          "sample": 7,
+          "gridPresentMs": 86.2999999821186,
+          "gridPaintOpportunityMs": 129.2999999821186,
+          "bootstrapMs": 60.5,
+          "startupMarkMs": 24.69999998807907,
+          "hydrationMs": 7.200000017881393,
+          "iconMigrationMs": 0.19999998807907104,
+          "mountMs": 53.099999994039536,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 97966626,
+          "paintEntries": []
+        },
+        {
+          "sample": 8,
+          "gridPresentMs": 89.90000000596046,
+          "gridPaintOpportunityMs": 128.80000001192093,
+          "bootstrapMs": 59,
+          "startupMarkMs": 29.80000001192093,
+          "hydrationMs": 6.199999988079071,
+          "iconMigrationMs": 0,
+          "mountMs": 52.80000001192093,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 112002334,
+          "paintEntries": []
+        },
+        {
+          "sample": 9,
+          "gridPresentMs": 87.59999999403954,
+          "gridPaintOpportunityMs": 126.59999999403954,
+          "bootstrapMs": 61.69999998807907,
+          "startupMarkMs": 24.900000005960464,
+          "hydrationMs": 6.5,
+          "iconMigrationMs": 0,
+          "mountMs": 55.19999998807907,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 80698056,
+          "paintEntries": []
+        },
+        {
+          "sample": 10,
+          "gridPresentMs": 82.5,
+          "gridPaintOpportunityMs": 120.59999999403954,
+          "bootstrapMs": 57.099999994039536,
+          "startupMarkMs": 24.5,
+          "hydrationMs": 6.4000000059604645,
+          "iconMigrationMs": 0,
+          "mountMs": 50.69999998807907,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 111773830,
+          "paintEntries": []
+        },
+        {
+          "sample": 11,
+          "gridPresentMs": 82.69999998807907,
+          "gridPaintOpportunityMs": 121.80000001192093,
+          "bootstrapMs": 55.5,
+          "startupMarkMs": 26,
+          "hydrationMs": 6.4000000059604645,
+          "iconMigrationMs": 0,
+          "mountMs": 49.099999994039536,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 124572082,
+          "paintEntries": []
+        },
+        {
+          "sample": 12,
+          "gridPresentMs": 84.90000000596046,
+          "gridPaintOpportunityMs": 125.59999999403954,
+          "bootstrapMs": 58.29999998211861,
+          "startupMarkMs": 25.30000001192093,
+          "hydrationMs": 6.199999988079071,
+          "iconMigrationMs": 0.09999999403953552,
+          "mountMs": 52,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 135692975,
+          "paintEntries": []
+        },
+        {
+          "sample": 13,
+          "gridPresentMs": 88.39999997615814,
+          "gridPaintOpportunityMs": 128.7999999821186,
+          "bootstrapMs": 57.19999998807907,
+          "startupMarkMs": 30.099999994039536,
+          "hydrationMs": 6.5999999940395355,
+          "iconMigrationMs": 0,
+          "mountMs": 50.599999994039536,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 149613576,
+          "paintEntries": []
+        },
+        {
+          "sample": 14,
+          "gridPresentMs": 85.40000000596046,
+          "gridPaintOpportunityMs": 124.40000000596046,
+          "bootstrapMs": 59.20000001788139,
+          "startupMarkMs": 25.19999998807907,
+          "hydrationMs": 7.9000000059604645,
+          "iconMigrationMs": 0.09999999403953552,
+          "mountMs": 51.20000001788139,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 33999541,
+          "paintEntries": []
+        },
+        {
+          "sample": 15,
+          "gridPresentMs": 86.7999999821186,
+          "gridPaintOpportunityMs": 123.59999999403954,
+          "bootstrapMs": 54.69999998807907,
+          "startupMarkMs": 31.099999994039536,
+          "hydrationMs": 4.5999999940395355,
+          "iconMigrationMs": 0.20000001788139343,
+          "mountMs": 49.89999997615814,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 39158071,
+          "paintEntries": []
+        },
+        {
+          "sample": 16,
+          "gridPresentMs": 83.80000001192093,
+          "gridPaintOpportunityMs": 122.30000001192093,
+          "bootstrapMs": 56.19999998807907,
+          "startupMarkMs": 26.600000023841858,
+          "hydrationMs": 7.0999999940395355,
+          "iconMigrationMs": 0,
+          "mountMs": 49.099999994039536,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 52223626,
+          "paintEntries": []
+        },
+        {
+          "sample": 17,
+          "gridPresentMs": 80.90000000596046,
+          "gridPaintOpportunityMs": 118.5,
+          "bootstrapMs": 55.80000001192093,
+          "startupMarkMs": 24,
+          "hydrationMs": 6.5,
+          "iconMigrationMs": 0,
+          "mountMs": 49.30000001192093,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 63343979,
+          "paintEntries": []
+        },
+        {
+          "sample": 18,
+          "gridPresentMs": 91.19999998807907,
+          "gridPaintOpportunityMs": 131.19999998807907,
+          "bootstrapMs": 58.099999994039536,
+          "startupMarkMs": 32.099999994039536,
+          "hydrationMs": 7.0999999940395355,
+          "iconMigrationMs": 0.09999999403953552,
+          "mountMs": 50.900000005960464,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 77414255,
+          "paintEntries": []
+        },
+        {
+          "sample": 19,
+          "gridPresentMs": 88.09999999403954,
+          "gridPaintOpportunityMs": 125.69999998807907,
+          "bootstrapMs": 63.20000001788139,
+          "startupMarkMs": 23.899999976158142,
+          "hydrationMs": 7.5,
+          "iconMigrationMs": 0.10000002384185791,
+          "mountMs": 55.599999994039536,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 26868495,
+          "paintEntries": []
+        },
+        {
+          "sample": 20,
+          "gridPresentMs": 86.5,
+          "gridPaintOpportunityMs": 124.40000000596046,
+          "bootstrapMs": 58.5,
+          "startupMarkMs": 27,
+          "hydrationMs": 6.9000000059604645,
+          "iconMigrationMs": 0.09999999403953552,
+          "mountMs": 51.5,
+          "gridTiles": 77,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 57814355,
+          "paintEntries": []
+        }
+      ],
+      "interactions": [
+        {
+          "sample": 1,
+          "search": {
+            "durationMs": 265.90000000596046,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 54.30000001192093,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 16.900000005960464,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 94.2999999821186,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 2,
+          "search": {
+            "durationMs": 87.7999999821186,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 23.80000001192093,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 20,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 69.5,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 3,
+          "search": {
+            "durationMs": 63.5,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 23.200000017881393,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 17.099999994039536,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 65.59999999403954,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 4,
+          "search": {
+            "durationMs": 63.69999998807907,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 20.19999998807907,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 20.399999976158142,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 72.39999997615814,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 5,
+          "search": {
+            "durationMs": 76.90000000596046,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 20.69999998807907,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 20.299999982118607,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 75.69999998807907,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 6,
+          "search": {
+            "durationMs": 77.90000000596046,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 19.600000023841858,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 19.099999994039536,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 74.40000000596046,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 7,
+          "search": {
+            "durationMs": 63.69999998807907,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 23.5,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 19.400000005960464,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 75,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 8,
+          "search": {
+            "durationMs": 54.69999998807907,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 23.30000001192093,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 20,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 76.2999999821186,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 9,
+          "search": {
+            "durationMs": 66.40000000596046,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 20.69999998807907,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 20.599999994039536,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 67.39999997615814,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 10,
+          "search": {
+            "durationMs": 63.80000001192093,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 21.599999994039536,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 19.69999998807907,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 75.09999999403954,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 11,
+          "search": {
+            "durationMs": 59.900000005960464,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 22.400000005960464,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 17.5,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 74,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 12,
+          "search": {
+            "durationMs": 53.400000005960464,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 22.599999994039536,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 18.900000005960464,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 78.80000001192093,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 13,
+          "search": {
+            "durationMs": 71.09999999403954,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 46.89999997615814,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 17.5,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 75.09999999403954,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 14,
+          "search": {
+            "durationMs": 54.10000002384186,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 23.299999982118607,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 20,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 75.09999999403954,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 15,
+          "search": {
+            "durationMs": 55.900000005960464,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 21,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 19.700000017881393,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 73.39999997615814,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 16,
+          "search": {
+            "durationMs": 59,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 24.19999998807907,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 20,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 65.30000001192093,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 17,
+          "search": {
+            "durationMs": 56.900000005960464,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 24.100000023841858,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 18.900000005960464,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 67,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 18,
+          "search": {
+            "durationMs": 53.5,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 24.899999976158142,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 19.80000001192093,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 74.90000000596046,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 19,
+          "search": {
+            "durationMs": 55,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 23,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 18.099999994039536,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 73.59999999403954,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 20,
+          "search": {
+            "durationMs": 72.2999999821186,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 23.599999994039536,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 18.900000005960464,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": null,
+          "batchMove": {
+            "durationMs": 73.2999999821186,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        }
+      ],
+      "summary": {
+        "freshConfig": {
+          "gridPresentMs": {
+            "count": 20,
+            "median": 61.9,
+            "p95": 84.5,
+            "min": 58.7,
+            "max": 97.2
+          },
+          "gridPaintOpportunityMs": {
+            "count": 20,
+            "median": 105.5,
+            "p95": 138.6,
+            "min": 101.4,
+            "max": 448.4
+          },
+          "bootstrapMs": {
+            "count": 20,
+            "median": 42,
+            "p95": 52,
+            "min": 38.5,
+            "max": 52.9
+          },
+          "startupMarkMs": {
+            "count": 20,
+            "median": 18.9,
+            "p95": 24,
+            "min": 16.7,
+            "max": 31.4
+          },
+          "hydrationMs": {
+            "count": 20,
+            "median": 8,
+            "p95": 11.2,
+            "min": 4.5,
+            "max": 11.8
+          },
+          "iconMigrationMs": {
+            "count": 20,
+            "median": 0,
+            "p95": 0.1,
+            "min": 0,
+            "max": 0.2
+          },
+          "mountMs": {
+            "count": 20,
+            "median": 33.9,
+            "p95": 40.1,
+            "min": 33.1,
+            "max": 43.4
+          },
+          "longTaskCount": {
+            "count": 20,
+            "median": 0,
+            "p95": 0,
+            "min": 0,
+            "max": 1
+          },
+          "longTaskTotalMs": {
+            "count": 20,
+            "median": 0,
+            "p95": 0,
+            "min": 0,
+            "max": 282
+          },
+          "largestLongTaskMs": {
+            "count": 20,
+            "median": 0,
+            "p95": 0,
+            "min": 0,
+            "max": 282
+          },
+          "jsHeapUsedBytes": {
+            "count": 20,
+            "median": 58654517,
+            "p95": 121020806,
+            "min": 12706290,
+            "max": 153826583
+          }
+        },
+        "warmReload": {
+          "gridPresentMs": {
+            "count": 20,
+            "median": 86.5,
+            "p95": 91.7,
+            "min": 80.9,
+            "max": 121.7
+          },
+          "gridPaintOpportunityMs": {
+            "count": 20,
+            "median": 125.7,
+            "p95": 134.7,
+            "min": 118.5,
+            "max": 162.3
+          },
+          "bootstrapMs": {
+            "count": 20,
+            "median": 58.4,
+            "p95": 63.2,
+            "min": 54.7,
+            "max": 77.5
+          },
+          "startupMarkMs": {
+            "count": 20,
+            "median": 25.4,
+            "p95": 32.1,
+            "min": 23.2,
+            "max": 43.1
+          },
+          "hydrationMs": {
+            "count": 20,
+            "median": 6.5,
+            "p95": 7.9,
+            "min": 2.9,
+            "max": 8.1
+          },
+          "iconMigrationMs": {
+            "count": 20,
+            "median": 0.1,
+            "p95": 0.2,
+            "min": 0,
+            "max": 0.2
+          },
+          "mountMs": {
+            "count": 20,
+            "median": 51.5,
+            "p95": 59.6,
+            "min": 49.1,
+            "max": 69.3
+          },
+          "longTaskCount": {
+            "count": 20,
+            "median": 0,
+            "p95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "longTaskTotalMs": {
+            "count": 20,
+            "median": 0,
+            "p95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "largestLongTaskMs": {
+            "count": 20,
+            "median": 0,
+            "p95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "jsHeapUsedBytes": {
+            "count": 20,
+            "median": 63343979,
+            "p95": 135692975,
+            "min": 17212451,
+            "max": 149613576
+          }
+        },
+        "interactions": {
+          "search": {
+            "durationMs": {
+              "count": 20,
+              "median": 63.5,
+              "p95": 87.8,
+              "min": 53.4,
+              "max": 265.9
+            },
+            "longTaskCount": {
+              "count": 20,
+              "median": 0,
+              "p95": 0,
+              "min": 0,
+              "max": 0
+            },
+            "longTaskTotalMs": {
+              "count": 20,
+              "median": 0,
+              "p95": 0,
+              "min": 0,
+              "max": 0
+            }
+          },
+          "manager": {
+            "durationMs": {
+              "count": 20,
+              "median": 23.2,
+              "p95": 46.9,
+              "min": 19.6,
+              "max": 54.3
+            },
+            "longTaskCount": {
+              "count": 20,
+              "median": 0,
+              "p95": 0,
+              "min": 0,
+              "max": 0
+            },
+            "longTaskTotalMs": {
+              "count": 20,
+              "median": 0,
+              "p95": 0,
+              "min": 0,
+              "max": 0
+            }
+          },
+          "channel": {
+            "durationMs": {
+              "count": 20,
+              "median": 19.4,
+              "p95": 20.4,
+              "min": 16.9,
+              "max": 20.6
+            },
+            "longTaskCount": {
+              "count": 20,
+              "median": 0,
+              "p95": 0,
+              "min": 0,
+              "max": 0
+            },
+            "longTaskTotalMs": {
+              "count": 20,
+              "median": 0,
+              "p95": 0,
+              "min": 0,
+              "max": 0
+            }
+          },
+          "batchMove": {
+            "durationMs": {
+              "count": 20,
+              "median": 74,
+              "p95": 78.8,
+              "min": 65.3,
+              "max": 94.3
+            },
+            "longTaskCount": {
+              "count": 20,
+              "median": 0,
+              "p95": 0,
+              "min": 0,
+              "max": 0
+            },
+            "longTaskTotalMs": {
+              "count": 20,
+              "median": 0,
+              "p95": 0,
+              "min": 0,
+              "max": 0
+            }
+          }
+        },
+        "notesHydrationAfterSwitchMs": null
+      }
+    },
+    "widgets": {
+      "description": "Four widget instances: two todo lists on office (500 tasks each; task text 126 Unicode code points) and two notes widgets on search (50 notes each; title 32 Unicode code points and content 1024 Unicode code points); 0 images.",
+      "freshConfig": [
+        {
+          "sample": 1,
+          "gridPresentMs": 85,
+          "gridPaintOpportunityMs": 183.60000002384186,
+          "bootstrapMs": 30.099999994039536,
+          "startupMarkMs": 24.80000001192093,
+          "hydrationMs": 7.5999999940395355,
+          "iconMigrationMs": 0.20000001788139343,
+          "mountMs": 22.299999982118607,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 11657195,
+          "paintEntries": []
+        },
+        {
+          "sample": 2,
+          "gridPresentMs": 51.099999994039536,
+          "gridPaintOpportunityMs": 102.90000000596046,
+          "bootstrapMs": 25.5,
+          "startupMarkMs": 22.400000005960464,
+          "hydrationMs": 7.300000011920929,
+          "iconMigrationMs": 0,
+          "mountMs": 18.19999998807907,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 16157862,
+          "paintEntries": []
+        },
+        {
+          "sample": 3,
+          "gridPresentMs": 52.10000002384186,
+          "gridPaintOpportunityMs": 117.90000000596046,
+          "bootstrapMs": 26.599999994039536,
+          "startupMarkMs": 21.400000005960464,
+          "hydrationMs": 7.5,
+          "iconMigrationMs": 0,
+          "mountMs": 19.099999994039536,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 28766045,
+          "paintEntries": []
+        },
+        {
+          "sample": 4,
+          "gridPresentMs": 54.80000001192093,
+          "gridPaintOpportunityMs": 120.2000000178814,
+          "bootstrapMs": 27.799999982118607,
+          "startupMarkMs": 23.30000001192093,
+          "hydrationMs": 9.299999982118607,
+          "iconMigrationMs": 0,
+          "mountMs": 18.5,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 34110981,
+          "paintEntries": []
+        },
+        {
+          "sample": 5,
+          "gridPresentMs": 52.599999994039536,
+          "gridPaintOpportunityMs": 123.30000001192093,
+          "bootstrapMs": 26.5,
+          "startupMarkMs": 22.80000001192093,
+          "hydrationMs": 7.799999982118607,
+          "iconMigrationMs": 0.10000002384185791,
+          "mountMs": 18.599999994039536,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 47905542,
+          "paintEntries": []
+        },
+        {
+          "sample": 6,
+          "gridPresentMs": 59.80000001192093,
+          "gridPaintOpportunityMs": 143.59999999403954,
+          "bootstrapMs": 30.700000017881393,
+          "startupMarkMs": 24.099999994039536,
+          "hydrationMs": 10.700000017881393,
+          "iconMigrationMs": 0.09999999403953552,
+          "mountMs": 19.900000005960464,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 61988721,
+          "paintEntries": []
+        },
+        {
+          "sample": 7,
+          "gridPresentMs": 54.80000001192093,
+          "gridPaintOpportunityMs": 134.90000000596046,
+          "bootstrapMs": 26.30000001192093,
+          "startupMarkMs": 24.599999994039536,
+          "hydrationMs": 7.600000023841858,
+          "iconMigrationMs": 0,
+          "mountMs": 18.69999998807907,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 79952216,
+          "paintEntries": []
+        },
+        {
+          "sample": 8,
+          "gridPresentMs": 57.099999994039536,
+          "gridPaintOpportunityMs": 140.2999999821186,
+          "bootstrapMs": 26.19999998807907,
+          "startupMarkMs": 26.69999998807907,
+          "hydrationMs": 7.5999999940395355,
+          "iconMigrationMs": 0,
+          "mountMs": 18.599999994039536,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 78654675,
+          "paintEntries": []
+        },
+        {
+          "sample": 9,
+          "gridPresentMs": 59.60000002384186,
+          "gridPaintOpportunityMs": 153.80000001192093,
+          "bootstrapMs": 26.5,
+          "startupMarkMs": 28.700000017881393,
+          "hydrationMs": 7.199999988079071,
+          "iconMigrationMs": 0.09999999403953552,
+          "mountMs": 19.200000017881393,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 91775264,
+          "paintEntries": []
+        },
+        {
+          "sample": 10,
+          "gridPresentMs": 60.80000001192093,
+          "gridPaintOpportunityMs": 165.30000001192093,
+          "bootstrapMs": 26.5,
+          "startupMarkMs": 29.69999998807907,
+          "hydrationMs": 7.300000011920929,
+          "iconMigrationMs": 0.09999999403953552,
+          "mountMs": 19.099999994039536,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 109063086,
+          "paintEntries": []
+        },
+        {
+          "sample": 11,
+          "gridPresentMs": 72.09999999403954,
+          "gridPaintOpportunityMs": 203.09999999403954,
+          "bootstrapMs": 30.200000017881393,
+          "startupMarkMs": 36.89999997615814,
+          "hydrationMs": 8.900000005960464,
+          "iconMigrationMs": 0,
+          "mountMs": 21.30000001192093,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 121634456,
+          "paintEntries": []
+        },
+        {
+          "sample": 12,
+          "gridPresentMs": 71.60000002384186,
+          "gridPaintOpportunityMs": 180.7000000178814,
+          "bootstrapMs": 31.700000017881393,
+          "startupMarkMs": 34.5,
+          "hydrationMs": 12.5,
+          "iconMigrationMs": 0.10000002384185791,
+          "mountMs": 19.099999994039536,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 118418190,
+          "paintEntries": []
+        },
+        {
+          "sample": 13,
+          "gridPresentMs": 78.80000001192093,
+          "gridPaintOpportunityMs": 209.40000000596046,
+          "bootstrapMs": 36.19999998807907,
+          "startupMarkMs": 36.900000005960464,
+          "hydrationMs": 13.300000011920929,
+          "iconMigrationMs": 0,
+          "mountMs": 22.899999976158142,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 131484852,
+          "paintEntries": []
+        },
+        {
+          "sample": 14,
+          "gridPresentMs": 69.69999998807907,
+          "gridPaintOpportunityMs": 198,
+          "bootstrapMs": 26.599999994039536,
+          "startupMarkMs": 37.69999998807907,
+          "hydrationMs": 7.300000011920929,
+          "iconMigrationMs": 0,
+          "mountMs": 19.299999982118607,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 145384990,
+          "paintEntries": []
+        },
+        {
+          "sample": 15,
+          "gridPresentMs": 64.7000000178814,
+          "gridPaintOpportunityMs": 175.90000000596046,
+          "bootstrapMs": 26.400000005960464,
+          "startupMarkMs": 33.80000001192093,
+          "hydrationMs": 8,
+          "iconMigrationMs": 0,
+          "mountMs": 18.400000005960464,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 79440234,
+          "paintEntries": []
+        },
+        {
+          "sample": 16,
+          "gridPresentMs": 67.5,
+          "gridPaintOpportunityMs": 177.80000001192093,
+          "bootstrapMs": 26.900000005960464,
+          "startupMarkMs": 36.099999994039536,
+          "hydrationMs": 8.5,
+          "iconMigrationMs": 0,
+          "mountMs": 18.400000005960464,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 91977470,
+          "paintEntries": []
+        },
+        {
+          "sample": 17,
+          "gridPresentMs": 78.80000001192093,
+          "gridPaintOpportunityMs": 202.5,
+          "bootstrapMs": 35.099999994039536,
+          "startupMarkMs": 38.20000001788139,
+          "hydrationMs": 16.599999994039536,
+          "iconMigrationMs": 0,
+          "mountMs": 18.5,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 88711440,
+          "paintEntries": []
+        },
+        {
+          "sample": 18,
+          "gridPresentMs": 68.5,
+          "gridPaintOpportunityMs": 210.19999998807907,
+          "bootstrapMs": 26.5,
+          "startupMarkMs": 37.69999998807907,
+          "hydrationMs": 8.200000017881393,
+          "iconMigrationMs": 0.09999999403953552,
+          "mountMs": 18.19999998807907,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 100683482,
+          "paintEntries": []
+        },
+        {
+          "sample": 19,
+          "gridPresentMs": 73.69999998807907,
+          "gridPaintOpportunityMs": 206.19999998807907,
+          "bootstrapMs": 26.900000005960464,
+          "startupMarkMs": 41.29999998211861,
+          "hydrationMs": 8.099999994039536,
+          "iconMigrationMs": 0,
+          "mountMs": 18.80000001192093,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 113619996,
+          "paintEntries": []
+        },
+        {
+          "sample": 20,
+          "gridPresentMs": 81.5,
+          "gridPaintOpportunityMs": 230.90000000596046,
+          "bootstrapMs": 29.899999976158142,
+          "startupMarkMs": 46.60000002384186,
+          "hydrationMs": 11.599999994039536,
+          "iconMigrationMs": 0,
+          "mountMs": 18.299999982118607,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 130909866,
+          "paintEntries": []
+        }
+      ],
+      "warmReload": [
+        {
+          "sample": 1,
+          "gridPresentMs": 522.8000000119209,
+          "gridPaintOpportunityMs": 551.5,
+          "bootstrapMs": 27.80000001192093,
+          "startupMarkMs": 21.5,
+          "hydrationMs": 4.9000000059604645,
+          "iconMigrationMs": 0,
+          "mountMs": 22.900000005960464,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 13795030,
+          "paintEntries": []
+        },
+        {
+          "sample": 2,
+          "gridPresentMs": 54.70000001788139,
+          "gridPaintOpportunityMs": 109.5,
+          "bootstrapMs": 27.400000005960464,
+          "startupMarkMs": 24,
+          "hydrationMs": 5.4000000059604645,
+          "iconMigrationMs": 0,
+          "mountMs": 22,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 22296040,
+          "paintEntries": []
+        },
+        {
+          "sample": 3,
+          "gridPresentMs": 68.09999999403954,
+          "gridPaintOpportunityMs": 129.5,
+          "bootstrapMs": 32.599999994039536,
+          "startupMarkMs": 31.799999982118607,
+          "hydrationMs": 8.5,
+          "iconMigrationMs": 0,
+          "mountMs": 24.099999994039536,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 26202815,
+          "paintEntries": []
+        },
+        {
+          "sample": 4,
+          "gridPresentMs": 70.5,
+          "gridPaintOpportunityMs": 135.2999999821186,
+          "bootstrapMs": 26.900000005960464,
+          "startupMarkMs": 40.099999994039536,
+          "hydrationMs": 5.199999988079071,
+          "iconMigrationMs": 0,
+          "mountMs": 21.700000017881393,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 40248787,
+          "paintEntries": []
+        },
+        {
+          "sample": 5,
+          "gridPresentMs": 82.59999999403954,
+          "gridPaintOpportunityMs": 152.30000001192093,
+          "bootstrapMs": 28.80000001192093,
+          "startupMarkMs": 50.099999994039536,
+          "hydrationMs": 6.0999999940395355,
+          "iconMigrationMs": 0,
+          "mountMs": 22.700000017881393,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 54043484,
+          "paintEntries": []
+        },
+        {
+          "sample": 6,
+          "gridPresentMs": 92.60000002384186,
+          "gridPaintOpportunityMs": 170.7000000178814,
+          "bootstrapMs": 30.400000005960464,
+          "startupMarkMs": 58.400000005960464,
+          "hydrationMs": 7.700000017881393,
+          "iconMigrationMs": 0.09999999403953552,
+          "mountMs": 22.599999994039536,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 68126739,
+          "paintEntries": []
+        },
+        {
+          "sample": 7,
+          "gridPresentMs": 102.69999998807907,
+          "gridPaintOpportunityMs": 182.2999999821186,
+          "bootstrapMs": 32.69999998807907,
+          "startupMarkMs": 66.40000000596046,
+          "hydrationMs": 11.299999982118607,
+          "iconMigrationMs": 0.09999999403953552,
+          "mountMs": 21.30000001192093,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 68180362,
+          "paintEntries": []
+        },
+        {
+          "sample": 8,
+          "gridPresentMs": 108.69999998807907,
+          "gridPaintOpportunityMs": 193.40000000596046,
+          "bootstrapMs": 27.5,
+          "startupMarkMs": 76.59999999403954,
+          "hydrationMs": 5.699999988079071,
+          "iconMigrationMs": 0,
+          "mountMs": 21.80000001192093,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 84792429,
+          "paintEntries": []
+        },
+        {
+          "sample": 9,
+          "gridPresentMs": 119.2999999821186,
+          "gridPaintOpportunityMs": 209.7999999821186,
+          "bootstrapMs": 29.400000005960464,
+          "startupMarkMs": 85.89999997615814,
+          "hydrationMs": 7.9000000059604645,
+          "iconMigrationMs": 0,
+          "mountMs": 21.5,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 97950146,
+          "paintEntries": []
+        },
+        {
+          "sample": 10,
+          "gridPresentMs": 129.80000001192093,
+          "gridPaintOpportunityMs": 227.7000000178814,
+          "bootstrapMs": 31.099999994039536,
+          "startupMarkMs": 94.7000000178814,
+          "hydrationMs": 9,
+          "iconMigrationMs": 0,
+          "mountMs": 22.099999994039536,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 115217848,
+          "paintEntries": []
+        },
+        {
+          "sample": 11,
+          "gridPresentMs": 175.40000000596046,
+          "gridPaintOpportunityMs": 296.80000001192093,
+          "bootstrapMs": 31.69999998807907,
+          "startupMarkMs": 108.30000001192093,
+          "hydrationMs": 10,
+          "iconMigrationMs": 0,
+          "mountMs": 21.69999998807907,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 127788450,
+          "paintEntries": []
+        },
+        {
+          "sample": 12,
+          "gridPresentMs": 150.7999999821186,
+          "gridPaintOpportunityMs": 266.59999999403954,
+          "bootstrapMs": 26.30000001192093,
+          "startupMarkMs": 120.19999998807907,
+          "hydrationMs": 4.700000017881393,
+          "iconMigrationMs": 0,
+          "mountMs": 21.599999994039536,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 124556724,
+          "paintEntries": []
+        },
+        {
+          "sample": 13,
+          "gridPresentMs": 188.19999998807907,
+          "gridPaintOpportunityMs": 298.19999998807907,
+          "bootstrapMs": 27.599999994039536,
+          "startupMarkMs": 156.40000000596046,
+          "hydrationMs": 6.299999982118607,
+          "iconMigrationMs": 0,
+          "mountMs": 21.30000001192093,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 137662978,
+          "paintEntries": []
+        },
+        {
+          "sample": 14,
+          "gridPresentMs": 179.2999999821186,
+          "gridPaintOpportunityMs": 297.2999999821186,
+          "bootstrapMs": 32.099999994039536,
+          "startupMarkMs": 142.90000000596046,
+          "hydrationMs": 10.899999976158142,
+          "iconMigrationMs": 0,
+          "mountMs": 21.200000017881393,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 151530584,
+          "paintEntries": []
+        },
+        {
+          "sample": 15,
+          "gridPresentMs": 151,
+          "gridPaintOpportunityMs": 258.19999998807907,
+          "bootstrapMs": 26.400000005960464,
+          "startupMarkMs": 120.2999999821186,
+          "hydrationMs": 4.9000000059604645,
+          "iconMigrationMs": 0,
+          "mountMs": 21.5,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 85577796,
+          "paintEntries": []
+        },
+        {
+          "sample": 16,
+          "gridPresentMs": 168.7999999821186,
+          "gridPaintOpportunityMs": 283.5,
+          "bootstrapMs": 39.099999994039536,
+          "startupMarkMs": 125,
+          "hydrationMs": 17.19999998807907,
+          "iconMigrationMs": 0.09999999403953552,
+          "mountMs": 21.80000001192093,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 98129392,
+          "paintEntries": []
+        },
+        {
+          "sample": 17,
+          "gridPresentMs": 181.2999999821186,
+          "gridPaintOpportunityMs": 300.69999998807907,
+          "bootstrapMs": 29,
+          "startupMarkMs": 147.7999999821186,
+          "hydrationMs": 7.9000000059604645,
+          "iconMigrationMs": 0,
+          "mountMs": 21.099999994039536,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 94852066,
+          "paintEntries": []
+        },
+        {
+          "sample": 18,
+          "gridPresentMs": 234.59999999403954,
+          "gridPaintOpportunityMs": 381.69999998807907,
+          "bootstrapMs": 32.39999997615814,
+          "startupMarkMs": 156.80000001192093,
+          "hydrationMs": 9.699999988079071,
+          "iconMigrationMs": 0.09999999403953552,
+          "mountMs": 22.599999994039536,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 106821864,
+          "paintEntries": []
+        },
+        {
+          "sample": 19,
+          "gridPresentMs": 200.90000000596046,
+          "gridPaintOpportunityMs": 323.59999999403954,
+          "bootstrapMs": 31.69999998807907,
+          "startupMarkMs": 164.30000001192093,
+          "hydrationMs": 10.099999994039536,
+          "iconMigrationMs": 0,
+          "mountMs": 21.599999994039536,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 119791994,
+          "paintEntries": []
+        },
+        {
+          "sample": 20,
+          "gridPresentMs": 210.30000001192093,
+          "gridPaintOpportunityMs": 357.7000000178814,
+          "bootstrapMs": 37.099999994039536,
+          "startupMarkMs": 167.2000000178814,
+          "hydrationMs": 15.5,
+          "iconMigrationMs": 0.09999999403953552,
+          "mountMs": 21.5,
+          "gridTiles": 43,
+          "longTasksSupported": true,
+          "longTasks": [],
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "largestLongTaskMs": 0,
+          "jsHeapUsedBytes": 137054460,
+          "paintEntries": []
+        }
+      ],
+      "interactions": [
+        {
+          "sample": 1,
+          "search": {
+            "durationMs": 33.79999998211861,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 45.30000001192093,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 42.19999998807907,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": 19.80000001192093,
+          "batchMove": {
+            "durationMs": 50.400000005960464,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 2,
+          "search": {
+            "durationMs": 26.19999998807907,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 26,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 21.19999998807907,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": 20.5,
+          "batchMove": {
+            "durationMs": 53.30000001192093,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 3,
+          "search": {
+            "durationMs": 24.399999976158142,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 19.69999998807907,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 18,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": 26.099999994039536,
+          "batchMove": {
+            "durationMs": 63,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 4,
+          "search": {
+            "durationMs": 22.900000005960464,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 19.599999994039536,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 29.69999998807907,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": 25.19999998807907,
+          "batchMove": {
+            "durationMs": 70.30000001192093,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 5,
+          "search": {
+            "durationMs": 24.19999998807907,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 25.19999998807907,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 22.69999998807907,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": 27.30000001192093,
+          "batchMove": {
+            "durationMs": 86.60000002384186,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 6,
+          "search": {
+            "durationMs": 29.700000017881393,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 25.5,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 15.699999988079071,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": 26.69999998807907,
+          "batchMove": {
+            "durationMs": 87.80000001192093,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 7,
+          "search": {
+            "durationMs": 47.70000001788139,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 22.69999998807907,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 17.19999998807907,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": 28.30000001192093,
+          "batchMove": {
+            "durationMs": 96.5,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 8,
+          "search": {
+            "durationMs": 39.20000001788139,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 24.099999994039536,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 33.099999994039536,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": 33.80000001192093,
+          "batchMove": {
+            "durationMs": 111.09999999403954,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 9,
+          "search": {
+            "durationMs": 44.400000005960464,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 21.400000005960464,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 29.599999994039536,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": 32.099999994039536,
+          "batchMove": {
+            "durationMs": 115.59999999403954,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 10,
+          "search": {
+            "durationMs": 42.30000001192093,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 21.399999976158142,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 29.400000005960464,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": 34.19999998807907,
+          "batchMove": {
+            "durationMs": 126.2999999821186,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 11,
+          "search": {
+            "durationMs": 50.19999998807907,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 25.900000005960464,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 17.19999998807907,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": 34.099999994039536,
+          "batchMove": {
+            "durationMs": 142.2000000178814,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 12,
+          "search": {
+            "durationMs": 57.900000005960464,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 23.900000005960464,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 29,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": 41.400000005960464,
+          "batchMove": {
+            "durationMs": 144.80000001192093,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 13,
+          "search": {
+            "durationMs": 48.599999994039536,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 25,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 22.299999982118607,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": 50.400000005960464,
+          "batchMove": {
+            "durationMs": 170.59999999403954,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 14,
+          "search": {
+            "durationMs": 49.099999994039536,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 29.099999994039536,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 20.5,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": 39.900000005960464,
+          "batchMove": {
+            "durationMs": 141.5,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 15,
+          "search": {
+            "durationMs": 43.69999998807907,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 30.600000023841858,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 33.5,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": 46.599999994039536,
+          "batchMove": {
+            "durationMs": 144,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 16,
+          "search": {
+            "durationMs": 52.400000005960464,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 31.200000017881393,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 30.80000001192093,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": 50.30000001192093,
+          "batchMove": {
+            "durationMs": 159.5,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 17,
+          "search": {
+            "durationMs": 45.30000001192093,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 32.900000005960464,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 18.599999994039536,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": 47.69999998807907,
+          "batchMove": {
+            "durationMs": 173.5,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 18,
+          "search": {
+            "durationMs": 53.70000001788139,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 30.799999982118607,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 16.80000001192093,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": 40.400000005960464,
+          "batchMove": {
+            "durationMs": 188.19999998807907,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 19,
+          "search": {
+            "durationMs": 52.89999997615814,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 28.80000001192093,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 20.400000005960464,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": 44.69999998807907,
+          "batchMove": {
+            "durationMs": 194.5,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        },
+        {
+          "sample": 20,
+          "search": {
+            "durationMs": 53.900000005960464,
+            "longTasks": []
+          },
+          "manager": {
+            "durationMs": 71.19999998807907,
+            "longTasks": []
+          },
+          "channel": {
+            "durationMs": 37.10000002384186,
+            "longTasks": []
+          },
+          "notesHydrationAfterSwitchMs": 40.80000001192093,
+          "batchMove": {
+            "durationMs": 122.2000000178814,
+            "movedTiles": 10,
+            "longTasks": []
+          }
+        }
+      ],
+      "summary": {
+        "freshConfig": {
+          "gridPresentMs": {
+            "count": 20,
+            "median": 64.7,
+            "p95": 81.5,
+            "min": 51.1,
+            "max": 85
+          },
+          "gridPaintOpportunityMs": {
+            "count": 20,
+            "median": 175.9,
+            "p95": 210.2,
+            "min": 102.9,
+            "max": 230.9
+          },
+          "bootstrapMs": {
+            "count": 20,
+            "median": 26.6,
+            "p95": 35.1,
+            "min": 25.5,
+            "max": 36.2
+          },
+          "startupMarkMs": {
+            "count": 20,
+            "median": 29.7,
+            "p95": 41.3,
+            "min": 21.4,
+            "max": 46.6
+          },
+          "hydrationMs": {
+            "count": 20,
+            "median": 8,
+            "p95": 13.3,
+            "min": 7.2,
+            "max": 16.6
+          },
+          "iconMigrationMs": {
+            "count": 20,
+            "median": 0,
+            "p95": 0.1,
+            "min": 0,
+            "max": 0.2
+          },
+          "mountMs": {
+            "count": 20,
+            "median": 18.7,
+            "p95": 22.3,
+            "min": 18.2,
+            "max": 22.9
+          },
+          "longTaskCount": {
+            "count": 20,
+            "median": 0,
+            "p95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "longTaskTotalMs": {
+            "count": 20,
+            "median": 0,
+            "p95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "largestLongTaskMs": {
+            "count": 20,
+            "median": 0,
+            "p95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "jsHeapUsedBytes": {
+            "count": 20,
+            "median": 88711440,
+            "p95": 131484852,
+            "min": 11657195,
+            "max": 145384990
+          }
+        },
+        "warmReload": {
+          "gridPresentMs": {
+            "count": 20,
+            "median": 150.8,
+            "p95": 234.6,
+            "min": 54.7,
+            "max": 522.8
+          },
+          "gridPaintOpportunityMs": {
+            "count": 20,
+            "median": 258.2,
+            "p95": 381.7,
+            "min": 109.5,
+            "max": 551.5
+          },
+          "bootstrapMs": {
+            "count": 20,
+            "median": 29.4,
+            "p95": 37.1,
+            "min": 26.3,
+            "max": 39.1
+          },
+          "startupMarkMs": {
+            "count": 20,
+            "median": 94.7,
+            "p95": 164.3,
+            "min": 21.5,
+            "max": 167.2
+          },
+          "hydrationMs": {
+            "count": 20,
+            "median": 7.9,
+            "p95": 15.5,
+            "min": 4.7,
+            "max": 17.2
+          },
+          "iconMigrationMs": {
+            "count": 20,
+            "median": 0,
+            "p95": 0.1,
+            "min": 0,
+            "max": 0.1
+          },
+          "mountMs": {
+            "count": 20,
+            "median": 21.7,
+            "p95": 22.9,
+            "min": 21.1,
+            "max": 24.1
+          },
+          "longTaskCount": {
+            "count": 20,
+            "median": 0,
+            "p95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "longTaskTotalMs": {
+            "count": 20,
+            "median": 0,
+            "p95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "largestLongTaskMs": {
+            "count": 20,
+            "median": 0,
+            "p95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "jsHeapUsedBytes": {
+            "count": 20,
+            "median": 94852066,
+            "p95": 137662978,
+            "min": 13795030,
+            "max": 151530584
+          }
+        },
+        "interactions": {
+          "search": {
+            "durationMs": {
+              "count": 20,
+              "median": 44.4,
+              "p95": 53.9,
+              "min": 22.9,
+              "max": 57.9
+            },
+            "longTaskCount": {
+              "count": 20,
+              "median": 0,
+              "p95": 0,
+              "min": 0,
+              "max": 0
+            },
+            "longTaskTotalMs": {
+              "count": 20,
+              "median": 0,
+              "p95": 0,
+              "min": 0,
+              "max": 0
+            }
+          },
+          "manager": {
+            "durationMs": {
+              "count": 20,
+              "median": 25.5,
+              "p95": 45.3,
+              "min": 19.6,
+              "max": 71.2
+            },
+            "longTaskCount": {
+              "count": 20,
+              "median": 0,
+              "p95": 0,
+              "min": 0,
+              "max": 0
+            },
+            "longTaskTotalMs": {
+              "count": 20,
+              "median": 0,
+              "p95": 0,
+              "min": 0,
+              "max": 0
+            }
+          },
+          "channel": {
+            "durationMs": {
+              "count": 20,
+              "median": 22.3,
+              "p95": 37.1,
+              "min": 15.7,
+              "max": 42.2
+            },
+            "longTaskCount": {
+              "count": 20,
+              "median": 0,
+              "p95": 0,
+              "min": 0,
+              "max": 0
+            },
+            "longTaskTotalMs": {
+              "count": 20,
+              "median": 0,
+              "p95": 0,
+              "min": 0,
+              "max": 0
+            }
+          },
+          "batchMove": {
+            "durationMs": {
+              "count": 20,
+              "median": 122.2,
+              "p95": 188.2,
+              "min": 50.4,
+              "max": 194.5
+            },
+            "longTaskCount": {
+              "count": 20,
+              "median": 0,
+              "p95": 0,
+              "min": 0,
+              "max": 0
+            },
+            "longTaskTotalMs": {
+              "count": 20,
+              "median": 0,
+              "p95": 0,
+              "min": 0,
+              "max": 0
+            }
+          }
+        },
+        "notesHydrationAfterSwitchMs": {
+          "count": 20,
+          "median": 34.1,
+          "p95": 50.3,
+          "min": 19.8,
+          "max": 50.4
+        }
+      }
+    }
+  },
+  "completedAt": "2026-12-19T16:49:19.619Z"
+}

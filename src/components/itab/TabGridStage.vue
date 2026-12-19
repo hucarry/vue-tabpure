@@ -28,8 +28,10 @@ const props = defineProps<{
   iconSize: number
   iconNameColor: string
   iconTextSize: number
+  iconLabelGap?: number
   iconMaxWidth: number
   iconUnit: string
+  syncSpacing?: boolean
   isEditingHomepage: boolean
   canUndoLayout: boolean
   canRedoLayout: boolean
@@ -106,7 +108,11 @@ watch(
     class="tab-stage"
     :class="{ editing: isEditingHomepage }"
     aria-live="polite"
-    :style="{ maxWidth: `${iconMaxWidth}${iconUnit}` }"
+    :style="{
+      maxWidth: syncSpacing
+        ? `min(${iconMaxWidth}${iconUnit}, ${colNum * Math.round(iconSize * 0.9) + (colNum + 1) * spacing}px)`
+        : `${iconMaxWidth}${iconUnit}`,
+    }"
     @wheel="dragging ? $event.preventDefault() : !isEditingHomepage && $emit('wheel', $event)"
   >
     <Teleport to="body"
@@ -141,9 +147,11 @@ watch(
           '--grid-vertical-gap': `${rowGap}px`,
           '--grid-row-gap': `${spacing}px`,
           '--col-num': colNum,
+          '--icon-base-h': `${rowHeight}px`,
           '--icon-unit-size': `${iconSize}px`,
           '--app-icon-name-color': iconNameColor,
           '--app-icon-text-size': `${iconTextSize}px`,
+          '--app-icon-label-gap': `${iconLabelGap ?? 6}px`,
         }"
       >
         <template #default="{ item }">

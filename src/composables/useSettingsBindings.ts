@@ -108,6 +108,12 @@ export function useSettingsBindings() {
       itabStore.settings.iconTextSize = Number(val)
     },
   })
+  const iconLabelGap = computed({
+    get: () => itabStore.settings.iconLabelGap,
+    set: (val) => {
+      itabStore.settings.iconLabelGap = Number(val)
+    },
+  })
   const iconNameColor = computed({
     get: () => itabStore.settings.iconNameColor,
     set: (val) => {
@@ -313,6 +319,7 @@ export function useSettingsBindings() {
     iconSpacing,
     showIconName,
     iconTextSize,
+    iconLabelGap,
     iconNameColor,
     iconUnit,
     iconMaxWidth,

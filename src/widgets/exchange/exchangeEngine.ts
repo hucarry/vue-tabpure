@@ -101,13 +101,13 @@ export function isRatesStale(updatedAt: number, now: number = Date.now()): boole
   return now - updatedAt > RATE_REFRESH_TTL_MS
 }
 
-export async function fetchLatestUsdRates(): Promise<ExchangeRateMap> {
+export async function fetchLatestUsdRates(signal?: AbortSignal): Promise<ExchangeRateMap> {
   const payload = await fetchWithRetry<{
     result?: string
     rates?: Record<string, unknown>
   }>(
     'https://open.er-api.com/v6/latest/USD',
-    undefined,
+    { signal },
     {
       timeout: 6000,
       retries: 1,

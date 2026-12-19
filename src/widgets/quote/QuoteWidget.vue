@@ -5,6 +5,7 @@ import WidgetShell from '../../components/itab/WidgetShell.vue'
 import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import { useDialogFocus } from '../../components/itab/useDialogFocus'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
+import { useWidgetContext } from '../../composables/useWidgetRuntime'
 import { fetchWithRetry } from '../../utils/fetchWithRetry'
 
 const props = defineProps<{
@@ -104,6 +105,8 @@ const isLoading = ref(false)
 const copied = ref(false)
 const { dialogRef, handleDialogKeydown } = useDialogFocus(showDetail)
 let copyTimer: ReturnType<typeof setTimeout> | undefined
+let requestController: AbortController | null = null
+const widgetContext = useWidgetContext()
 
 const attributionText = computed(() => {
   const q = currentQuote.value
@@ -124,10 +127,14 @@ function pickNextOfflineQuote(): QuoteData {
 async function fetchQuote(forceRandom = false) {
   if (isLoading.value) return
   isLoading.value = true
+  const controller = new AbortController()
+  requestController = controller
   try {
-    const data = await fetchWithRetry<QuoteData>('https://v1.hitokoto.cn/', undefined, {
-      timeout: 6000,
-    })
+    const data = await fetchWithRetry<QuoteData>(
+      'https://v1.hitokoto.cn/',
+      { signal: controller.signal },
+      { timeout: 6000 },
+    )
     if (!data?.hitokoto) throw new Error('Empty quote response')
     const nextQuote: QuoteData = {
       hitokoto: data.hitokoto,
@@ -141,13 +148,18 @@ async function fetchQuote(forceRandom = false) {
       currentQuote.value = nextQuote
     }
   } catch {
-    currentQuote.value = forceRandom ? pickNextOfflineQuote() : getDailyFallbackQuote()
-  } finally {
-    cachedState.value = {
-      dateKey: getTodayKey(),
-      quote: currentQuote.value,
+    if (!controller.signal.aborted) {
+      currentQuote.value = forceRandom ? pickNextOfflineQuote() : getDailyFallbackQuote()
     }
-    isLoading.value = false
+  } finally {
+    if (!controller.signal.aborted) {
+      cachedState.value = {
+        dateKey: getTodayKey(),
+        quote: currentQuote.value,
+      }
+      isLoading.value = false
+    }
+    if (requestController === controller) requestController = null
   }
 }
 
@@ -166,6 +178,7 @@ async function copyQuote() {
 }
 
 onMounted(() => {
+  if (widgetContext?.preview) return
   const today = getTodayKey()
   if (cachedState.value.dateKey !== today || !cachedState.value.quote?.hitokoto) {
     fetchQuote(false)
@@ -173,6 +186,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  requestController?.abort()
   if (copyTimer) clearTimeout(copyTimer)
 })
 </script>

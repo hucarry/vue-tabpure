@@ -46,7 +46,6 @@ function replayWelcome() {
 const AddIconModal = defineAsyncComponent(() => import('./components/itab/AddIconModal.vue'))
 const SettingsModal = defineAsyncComponent(() => import('./components/itab/SettingsModal.vue'))
 
-const officeGridRowHeight = 88
 const isSettingsModalOpen = shallowRef(false)
 const isQuickSearchOpen = shallowRef(false)
 const isDesktopManagerOpen = shallowRef(false)
@@ -56,7 +55,12 @@ const hasLoadedSettingsModal = shallowRef(false)
 const itabStore = useItabStore()
 const { activeTab, isEditingHomepage } = storeToRefs(itabStore)
 useTheme(itabStore)
-const { colNum, officeGridGap } = useResponsive()
+const {
+  colNum,
+  iconSize: responsiveIconSize,
+  gridSpacing,
+  officeGridGap,
+} = useResponsive(() => itabStore.settings)
 const { contextMenu, desktopMenu, openLayoutMenu, openDesktopMenu, closeLayoutMenu } =
   useContextMenu()
 const { getAppLink, getWidgetComponent, getWidgetProps, getLayoutSize } = useGridItems(itabStore)
@@ -226,11 +230,21 @@ const pageStyle = computed(() => {
   }
 })
 
-const effectiveGridSpacing = computed(() =>
+const effectiveGridSpacing = gridSpacing
+
+const effectiveRowSpacing = computed(() =>
   itabStore.settings.syncSpacing
-    ? Math.min(itabStore.settings.iconSpacing, officeGridGap.value)
-    : officeGridGap.value,
+    ? effectiveGridSpacing.value
+    : Math.max(officeGridGap.value, itabStore.settings.iconTextSize + 12),
 )
+
+const effectiveRowHeight = computed(() => {
+  const s = itabStore.settings
+  return (
+    Math.round(responsiveIconSize.value * 0.9) +
+    (s.showIconName ? s.iconTextSize + s.iconLabelGap + 4 : 0)
+  )
+})
 </script>
 
 <template>
@@ -289,12 +303,14 @@ const effectiveGridSpacing = computed(() =>
         @update:layout="layoutHistory.recordDrop"
         :active-tab="itabStore.activeTab"
         :col-num="colNum"
-        :row-height="officeGridRowHeight"
+        :row-height="effectiveRowHeight"
         :spacing="effectiveGridSpacing"
-        :row-gap="Math.max(effectiveGridSpacing, itabStore.settings.iconTextSize + 12)"
-        :icon-size="itabStore.settings.iconSize"
+        :row-gap="effectiveRowSpacing"
+        :sync-spacing="itabStore.settings.syncSpacing"
+        :icon-size="responsiveIconSize"
         :icon-name-color="itabStore.settings.iconNameColor"
         :icon-text-size="itabStore.settings.iconTextSize"
+        :icon-label-gap="itabStore.settings.iconLabelGap"
         :icon-max-width="itabStore.settings.iconMaxWidth"
         :icon-unit="itabStore.settings.iconUnit"
         :is-editing-homepage="itabStore.isEditingHomepage"

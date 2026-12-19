@@ -80,6 +80,7 @@ export interface ItabSettings {
   iconSpacing: number
   showIconName: boolean
   iconTextSize: number
+  iconLabelGap: number
   iconNameColor: string
   iconUnit: 'px' | '%'
   iconMaxWidth: number

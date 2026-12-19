@@ -1,6 +1,7 @@
 import { ref, computed, onMounted, onUnmounted, getCurrentInstance } from 'vue'
 import type { IpDetails, LatencyLevel } from '../types'
 import { fetchWithRetry } from '../../../utils/fetchWithRetry'
+import { useWidgetContext } from '../../../composables/useWidgetRuntime'
 
 export function getBrowserAndOsInfo(userAgent = navigator.userAgent): string {
   let browser = '未知浏览器'
@@ -23,8 +24,7 @@ export function getBrowserAndOsInfo(userAgent = navigator.userAgent): string {
 export function isValidIpAddress(value: string): boolean {
   const trimmed = value.trim()
   if (!trimmed) return false
-  const ipv4 =
-    /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/
+  const ipv4 = /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/
   if (ipv4.test(trimmed)) return true
   const ipv6 = /^([0-9a-fA-F]{0,4}:){2,7}[0-9a-fA-F]{0,4}$/
   return trimmed.includes(':') && ipv6.test(trimmed)
@@ -38,7 +38,10 @@ export function computeLatencyClass(latency: number | null): LatencyLevel {
 }
 
 export function useIpEngine() {
+  const isPreview = useWidgetContext()?.preview ?? false
   const lifecycleController = new AbortController()
+  let localIpFallbackTimer: ReturnType<typeof setTimeout> | undefined
+  let peerConnection: RTCPeerConnection | undefined
   const isRefreshing = ref(false)
   const localIp = ref('获取中...')
 
@@ -63,6 +66,7 @@ export function useIpEngine() {
         return
       }
       const pc = new RTCPeerConnection({ iceServers: [] })
+      peerConnection = pc
       pc.createDataChannel('')
       const offer = await pc.createOffer()
       await pc.setLocalDescription(offer)
@@ -81,7 +85,8 @@ export function useIpEngine() {
         pc.close()
       }
 
-      setTimeout(() => {
+      localIpFallbackTimer = setTimeout(() => {
+        localIpFallbackTimer = undefined
         if (localIp.value === '获取中...') {
           localIp.value = '192.168.1.100 (模拟)'
         }
@@ -115,6 +120,7 @@ export function useIpEngine() {
   }
 
   async function fetchIpInfo() {
+    if (isPreview) return
     isRefreshing.value = true
     details.value.status = 'loading'
 
@@ -171,10 +177,15 @@ export function useIpEngine() {
 
   if (getCurrentInstance()) {
     onMounted(() => {
+      if (isPreview) return
       fetchIpInfo()
       detectLocalIp()
     })
-    onUnmounted(() => lifecycleController.abort())
+    onUnmounted(() => {
+      lifecycleController.abort()
+      if (localIpFallbackTimer !== undefined) clearTimeout(localIpFallbackTimer)
+      peerConnection?.close()
+    })
   }
 
   const overallLatencyText = computed(() => {
@@ -205,6 +216,7 @@ export function useIpEngine() {
   const lookupError = ref('')
 
   async function lookupIp(rawIp: string) {
+    if (isPreview) return
     const target = rawIp.trim()
     if (!isValidIpAddress(target)) {
       lookupError.value = '请输入有效的 IPv4 或 IPv6 地址'

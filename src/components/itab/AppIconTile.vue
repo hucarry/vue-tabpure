@@ -126,7 +126,6 @@ const emit = defineEmits<{
       @pointerdown="handlePointerDown"
       @pointermove="handlePointerMove"
       @click="openLink"
-      :style="{ '--icon-unit-size': `${itabStore.settings.iconSize}px` }"
     >
       <span
         class="app-icon"
@@ -134,6 +133,10 @@ const emit = defineEmits<{
         :title="safeLink.label"
         :style="{
           '--icon-bg-color': safeLink.imageBgColor ?? 'transparent',
+          '--icon-corner-shape':
+            itabStore.settings.iconStyle === 'circle' && layoutSize === '1x1'
+              ? 'round'
+              : 'squircle',
           borderRadius: `var(--widget-radius-${layoutSize})`,
           opacity: itabStore.settings.iconOpacity,
         }"
@@ -209,8 +212,7 @@ const emit = defineEmits<{
   place-items: start;
   --icon-radius: 18.4px;
   --tile-scale: 0.9;
-  --icon-unit-size: 88px;
-  --icon-base-w: var(--icon-unit-size);
+  --icon-base-w: var(--icon-unit-size, 88px);
   --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
   --tile-w: var(--icon-w);
   --tile-h: var(--icon-w);
@@ -248,7 +250,7 @@ const emit = defineEmits<{
   padding: 0;
   border: 0;
   border-radius: var(--icon-radius);
-  corner-shape: squircle;
+  corner-shape: var(--icon-corner-shape, squircle);
   color: #fff;
   cursor: pointer;
   font: inherit;
@@ -312,7 +314,7 @@ const emit = defineEmits<{
 
 .app-label {
   position: absolute;
-  top: calc(100% + 0px);
+  top: calc(var(--tile-h) + var(--app-icon-label-gap, 6px));
   left: var(--label-center-x);
   width: max-content;
   max-width: calc(100% + 32px);

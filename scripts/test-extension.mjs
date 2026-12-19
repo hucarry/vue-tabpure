@@ -18,7 +18,7 @@ async function checkDesktopDrag(page, folders = false) {
   const tile = (id) => page.locator('[data-desktop-item="app:' + id + '"]')
   const point = async (id, fraction = 0.5) => {
     const box = await tile(id).locator('.app-icon').boundingBox()
-    return [box.x + box.width * fraction, box.y + box.height / 2]
+    return [box.x + box.width * fraction, box.y + box.height * (folders ? 0.5 : 0.1)]
   }
   const position = (id) =>
     tile(id).evaluate((el) => JSON.stringify([el.style.gridColumn, el.style.gridRow]))
@@ -36,6 +36,11 @@ async function checkDesktopDrag(page, folders = false) {
     await page.locator('.lifted .drag-label').waitFor()
   }
   if (folders) {
+    await tile('github')
+      .locator('.app-link')
+      .click({ modifiers: ['Control'] })
+    await page.getByRole('button', { name: '紧凑排列', exact: true }).click()
+    await page.keyboard.press('Escape')
     const anchor = await position('bilibili')
     await drag('github', 'bilibili')
     await tile('bilibili').locator('..').locator('[data-folder-drop-active]').waitFor()
@@ -57,9 +62,9 @@ async function checkDesktopDrag(page, folders = false) {
     await page.getByLabel('切换到 产品 内容区').click()
     await tile(id).locator('.folder-preview').waitFor()
     await tile(id).locator('.app-link').click()
-    await page.locator('.folder-row').nth(2).waitFor()
-    assert.equal(await page.locator('.folder-row').count(), 3)
-    await page.getByRole('button', { name: '关闭文件夹', exact: true }).click()
+    await page.locator('.ios-folder-item').nth(2).waitFor()
+    assert.equal(await page.locator('.ios-folder-item').count(), 3)
+    await page.keyboard.press('Escape')
     console.log('Dwell creation, folder placement, adding and reload passed')
     return
   }
@@ -128,7 +133,8 @@ async function exercise(restart) {
       })
       await page.getByLabel('切换到 程序员 内容区').click()
       await folder.click()
-      assert.equal(await page.locator('.folder-row').count(), 2)
+      assert.equal(await page.locator('.ios-folder-item').count(), 2)
+      await page.getByRole('button', { name: '管理文件夹', exact: true }).click()
       await page.getByText('解散文件夹并保留网站').click()
       await page.locator('button[aria-label="Google"]').waitFor()
       await folder.waitFor({ state: 'detached' })
@@ -228,21 +234,31 @@ async function exercise(restart) {
       const labelClearance = await page.evaluate(() => {
         const nodes = Array.from(document.querySelectorAll('.office-grid-item'))
         const boxes = nodes.map((node) => node.getBoundingClientRect())
-        return nodes.every((node, index) => {
+        return nodes.flatMap((node, index) => {
           const label = node
             .querySelector('.app-label,.widget-shell-label')
             ?.getBoundingClientRect()
-          if (!label?.width) return true
-          return boxes.every(
-            (box) =>
-              box.top <= boxes[index].top + 1 ||
-              box.right <= label.left ||
-              box.left >= label.right ||
-              box.top >= label.bottom - 1,
+          if (!label?.width) return []
+          return boxes.flatMap((box, otherIndex) =>
+            otherIndex !== index &&
+            box.top > boxes[index].top + 1 &&
+            box.right > label.left &&
+            box.left < label.right &&
+            box.top < label.bottom - 1
+              ? [
+                  {
+                    label: node.querySelector('.app-label,.widget-shell-label')?.textContent,
+                    other: nodes[otherIndex].querySelector('.app-label,.widget-shell-label')
+                      ?.textContent,
+                    labelRect: [label.x, label.y, label.width, label.height],
+                    tileRect: [box.x, box.y, box.width, box.height],
+                  },
+                ]
+              : [],
           )
         })
       })
-      assert.ok(labelClearance, `Labels overlap at ${width}`)
+      assert.deepEqual(labelClearance, [], `Labels overlap at ${width}`)
 
       assert.ok(
         rect &&
@@ -315,15 +331,17 @@ async function exercise(restart) {
       await page.locator('.widget-picker-tab').waitFor()
     }
     await openWidgetPicker()
-    await page.getByLabel('小组件发布状态').selectOption('实验性')
+    await page.getByLabel('小组件发布状态').selectOption('已发布')
+    assert.equal(await page.locator('.widget-promo-card').count(), 30)
     const fishCard = page
       .locator('.widget-promo-card')
       .filter({ has: page.getByRole('heading', { name: '电子木鱼', exact: true }) })
+    assert.equal(await fishCard.locator('.unreleased-badge').count(), 0)
+    assert.equal(await page.getByLabel('启用实验性组件').isChecked(), false)
     assert.equal(
-      await fishCard.getByRole('button', { name: '未启用', exact: true }).isDisabled(),
+      await fishCard.getByRole('button', { name: '添加', exact: true }).isEnabled(),
       true,
     )
-    await page.getByLabel('启用实验性组件').check()
     await fishCard.locator('.left-arrow').click()
     await fishCard.getByRole('button', { name: '添加', exact: true }).click()
     const fishTile = page.locator('[data-desktop-item^="component:woodenfish#"]')
@@ -349,14 +367,14 @@ async function exercise(restart) {
     await widgetSettings.getByRole('checkbox').uncheck()
     await widgetSettings.getByRole('button', { name: '关闭', exact: true }).click()
     await fishTile.locator('.tile-count').filter({ hasText: '1' }).waitFor()
-    await openWidgetPicker()
-    await page.getByLabel('启用实验性组件').uncheck()
-    await page
-      .getByRole('dialog', { name: '添加内容', exact: true })
-      .getByRole('button', { name: '关闭', exact: true })
-      .click()
-    await fishTile.getByText('实验性组件已关闭', { exact: true }).waitFor()
-    console.log('Widget catalog, experimental gating, interaction, pause and restart checks passed')
+    await fishTile.click({ button: 'right' })
+    await page.getByRole('button', { name: '小组件设置', exact: true }).click()
+    await widgetSettings.getByText('已启用', { exact: true }).waitFor()
+    await widgetSettings.getByText(/^已发布\s*·/).waitFor()
+    await widgetSettings.getByRole('button', { name: '关闭', exact: true }).click()
+    console.log(
+      '30 published widgets, add while experimental toggle is off, interaction, pause and restart checks passed',
+    )
     await page.getByRole('button', { name: '快速搜索', exact: true }).click()
     const search = page.getByRole('combobox', { name: '搜索桌面' })
     await search.fill('Google')
@@ -467,12 +485,14 @@ async function exercise(restart) {
     await page.keyboard.press('Escape')
     await page.locator('.tools-bar').waitFor({ state: 'detached' })
     await folder.click()
+    await page.getByRole('button', { name: '管理文件夹', exact: true }).click()
     await page.getByLabel('搜索文件夹内网站').fill('Google')
-    assert.equal(await page.locator('.folder-row').count(), 1)
+    assert.equal(await page.locator('.ios-folder-item').count(), 1)
     await page.getByLabel('搜索文件夹内网站').fill('')
-    await page.getByRole('button', { name: '下移Google', exact: true }).click()
-    assert.match(await page.locator('.folder-row').first().innerText(), /百度/)
-    await page.getByRole('button', { name: '关闭文件夹', exact: true }).click()
+    await page.getByRole('button', { name: '后移Google', exact: true }).click()
+    assert.match(await page.locator('.ios-folder-item').first().innerText(), /百度/)
+    await page.getByRole('dialog', { name: 'TabPure test', exact: true }).press('Escape')
+    await page.locator('.folder-backdrop').waitFor({ state: 'detached' })
     await other.close()
     await page.getByLabel('切换到 产品 内容区').click()
     await page.locator('[data-desktop-item="app:zhihu"]').waitFor()

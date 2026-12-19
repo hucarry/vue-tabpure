@@ -24,6 +24,7 @@ it('declares metadata for every built-in and marks all widgets as published', as
         w.supportedSizes?.includes(w.defaultSize),
     ),
   ).toBe(true)
+  expect(catalog.find((widget) => widget.id === 'component:soundscape')?.network).toBe('offline')
   const store = useItabStore(),
     preferences = useWidgetPreferencesStore()
   store.addWidgetToTab('office', 'component:answerbook')

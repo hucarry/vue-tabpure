@@ -5,6 +5,7 @@ import WidgetShell from '../../components/itab/WidgetShell.vue'
 import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import { useDialogFocus } from '../../components/itab/useDialogFocus'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
+import { useWidgetContext } from '../../composables/useWidgetRuntime'
 import {
   CURRENCIES,
   FALLBACK_USD_RATES,
@@ -23,6 +24,7 @@ defineProps<{
 }>()
 
 const title = '汇率换算'
+const isPreview = useWidgetContext()?.preview ?? false
 
 const state = useWidgetStorage<ExchangeCacheState>('itab-exchange-widget', {
   baseCode: 'USD',
@@ -39,6 +41,7 @@ const refreshError = ref('')
 const copied = ref(false)
 const { dialogRef, handleDialogKeydown } = useDialogFocus(showDetail)
 let copyTimer: ReturnType<typeof setTimeout> | undefined
+let requestController: AbortController | undefined
 
 const baseCurrency = computed(() => getCurrencyByCode(state.value.baseCode))
 const targetCurrency = computed(() => getCurrencyByCode(state.value.targetCode))
@@ -49,7 +52,12 @@ const unitRate = computed(() =>
 const unitRateText = computed(() => formatExchangeRate(unitRate.value))
 
 const convertedValue = computed(() =>
-  convertCurrency(state.value.amount, state.value.baseCode, state.value.targetCode, state.value.rates),
+  convertCurrency(
+    state.value.amount,
+    state.value.baseCode,
+    state.value.targetCode,
+    state.value.rates,
+  ),
 )
 const convertedText = computed(() =>
   formatConvertedAmount(convertedValue.value, state.value.targetCode),
@@ -73,7 +81,12 @@ const boardRows = computed(() => {
 const allCurrencyRows = computed(() =>
   CURRENCIES.filter((c) => c.code !== state.value.baseCode).map((c) => {
     const rate = convertCurrency(1, state.value.baseCode, c.code, state.value.rates)
-    const converted = convertCurrency(state.value.amount, state.value.baseCode, c.code, state.value.rates)
+    const converted = convertCurrency(
+      state.value.amount,
+      state.value.baseCode,
+      c.code,
+      state.value.rates,
+    )
     return {
       ...c,
       rateText: formatExchangeRate(rate),
@@ -91,11 +104,14 @@ const statusLabel = computed(() => {
 })
 
 async function refreshRates(silent = false) {
-  if (isRefreshing.value) return
+  if (isPreview || isRefreshing.value) return
   isRefreshing.value = true
+  requestController?.abort()
+  const controller = new AbortController()
+  requestController = controller
   if (!silent) refreshError.value = ''
   try {
-    const latest = await fetchLatestUsdRates()
+    const latest = await fetchLatestUsdRates(controller.signal)
     state.value = {
       ...state.value,
       rates: latest,
@@ -104,11 +120,14 @@ async function refreshRates(silent = false) {
     }
     refreshError.value = ''
   } catch {
-    if (!silent) {
+    if (!controller.signal.aborted && !silent) {
       refreshError.value = '网络暂不可用，当前显示离线参考汇率'
     }
   } finally {
-    isRefreshing.value = false
+    if (requestController === controller) {
+      requestController = undefined
+      isRefreshing.value = false
+    }
   }
 }
 
@@ -169,12 +188,14 @@ function closeDetail() {
 }
 
 onMounted(() => {
+  if (isPreview) return
   if (isRatesStale(state.value.updatedAt)) {
     void refreshRates(true)
   }
 })
 
 onBeforeUnmount(() => {
+  requestController?.abort()
   if (copyTimer) clearTimeout(copyTimer)
 })
 </script>
@@ -219,9 +240,7 @@ onBeforeUnmount(() => {
         <template #2x1>
           <div class="ex-tile-2x1">
             <span class="ex-2x1-code">{{ baseCurrency.code }}</span>
-            <span class="material-symbols-outlined ex-2x1-arrow" aria-hidden="true">
-              south
-            </span>
+            <span class="material-symbols-outlined ex-2x1-arrow" aria-hidden="true"> south </span>
             <strong class="ex-2x1-rate">{{ unitRateText }}</strong>
             <span class="ex-2x1-code is-target">{{ targetCurrency.code }}</span>
           </div>
@@ -257,12 +276,8 @@ onBeforeUnmount(() => {
                 <span class="ex-card-label">汇率换算</span>
                 <span class="ex-pair-chip">{{ state.isLive ? '实时' : '参考' }}</span>
               </div>
-              <div class="ex-2x4-amount">
-                {{ state.amount }} {{ baseCurrency.code }} =
-              </div>
-              <strong class="ex-rate-xl">
-                {{ targetCurrency.symbol }}{{ convertedText }}
-              </strong>
+              <div class="ex-2x4-amount">{{ state.amount }} {{ baseCurrency.code }} =</div>
+              <strong class="ex-rate-xl"> {{ targetCurrency.symbol }}{{ convertedText }} </strong>
               <span class="ex-rate-sub">
                 1 {{ baseCurrency.code }} = {{ unitRateText }} {{ targetCurrency.code }}
               </span>
@@ -341,11 +356,7 @@ onBeforeUnmount(() => {
               <div class="ex-field-group">
                 <label class="ex-field-label" for="ex-amount-input">兑换金额</label>
                 <div class="ex-input-row">
-                  <select
-                    v-model="state.baseCode"
-                    class="ex-select"
-                    aria-label="源货币"
-                  >
+                  <select v-model="state.baseCode" class="ex-select" aria-label="源货币">
                     <option v-for="c in CURRENCIES" :key="c.code" :value="c.code">
                       {{ c.flag }} {{ c.code }} · {{ c.name }}
                     </option>
@@ -427,7 +438,9 @@ onBeforeUnmount(() => {
                   :class="{ 'is-selected': item.code === state.targetCode }"
                   @click="selectTargetCurrency(item.code)"
                 >
-                  <span class="ex-cell-name">{{ item.flag }} {{ item.code }} · {{ item.name }}</span>
+                  <span class="ex-cell-name"
+                    >{{ item.flag }} {{ item.code }} · {{ item.name }}</span
+                  >
                   <span class="ex-cell-val">{{ item.symbol }}{{ item.convertedText }}</span>
                 </button>
               </div>

@@ -12,6 +12,7 @@ const {
   iconSpacing,
   showIconName,
   iconTextSize,
+  iconLabelGap,
   iconNameColor,
   iconUnit,
   iconMaxWidth,
@@ -127,6 +128,13 @@ const iconColors = [
           class="settings-range-slider"
         />
       </div>
+      <div class="slider-row-item">
+        <div class="slider-meta">
+          <span class="slider-title">标签间距</span>
+          <span class="slider-val">{{ iconLabelGap }} px</span>
+        </div>
+        <input v-model="iconLabelGap" type="range" min="0" max="24" class="settings-range-slider" />
+      </div>
       <div class="flex flex-col gap-2">
         <span class="text-xs text-gray-500 font-medium">名称颜色</span>
         <div class="color-palette-horizontal">
@@ -171,7 +179,7 @@ const iconColors = [
         v-model="iconMaxWidth"
         type="range"
         :min="iconUnit === '%' ? 50 : 600"
-        :max="iconUnit === '%' ? 100 : 1800"
+        :max="iconUnit === '%' ? 100 : 2400"
         :step="iconUnit === '%' ? 5 : 50"
         class="settings-range-slider"
       />

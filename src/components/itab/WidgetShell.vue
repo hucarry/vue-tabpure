@@ -43,7 +43,6 @@ const {
 .widget-shell {
   --tile-scale: 0.9;
   --icon-base-w: var(--icon-unit-size, 88px);
-  --icon-base-h: 88px;
   --icon-w: calc(var(--icon-base-w) * var(--tile-scale));
   --col-w: calc((100cqw - (var(--col-num) - 1) * var(--grid-row-gap)) / var(--col-num));
   --widget-w-2: calc(1 * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w));
@@ -51,7 +50,7 @@ const {
     min(3, var(--col-num) - 1) * (var(--col-w) + var(--grid-row-gap)) + var(--icon-w)
   );
   --widget-h-2: calc(
-    1 * (var(--icon-base-h) + var(--grid-vertical-gap, var(--grid-row-gap))) + var(--icon-w)
+    1 * (var(--icon-base-h, 88px) + var(--grid-vertical-gap, var(--grid-row-gap))) + var(--icon-w)
   );
 
   --tile-w: var(--icon-w);
@@ -139,7 +138,7 @@ const {
 /* 统一所有小组件标签的样式、垂直高度与水平居中对齐 */
 .widget-shell-label {
   position: absolute !important;
-  top: calc(100% + 3px) !important;
+  top: calc(var(--tile-h) + var(--app-icon-label-gap, 6px)) !important;
   left: var(--label-center-x) !important;
   transform: translateX(-50%) !important;
   margin: 0 !important;

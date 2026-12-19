@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
 import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import { useDialogFocus } from '../../components/itab/useDialogFocus'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
+import { useWidgetContext } from '../../composables/useWidgetRuntime'
 import {
   FALLBACK_REPOS,
   TRENDING_LANGUAGES,
@@ -16,8 +17,10 @@ import {
 defineProps<{ layoutSize: LayoutSize; widgetId?: string }>()
 
 const title = 'GitHub 热榜'
+const isPreview = useWidgetContext()?.preview ?? false
 const showDetail = ref(false)
 const loading = ref(false)
+let requestController: AbortController | undefined
 const { dialogRef, handleDialogKeydown } = useDialogFocus(showDetail)
 
 const state = useWidgetStorage<GithubTrendingCache>('itab-github-trending', {
@@ -30,15 +33,24 @@ const state = useWidgetStorage<GithubTrendingCache>('itab-github-trending', {
 const topRepo = computed(() => state.value.repos[0] ?? FALLBACK_REPOS[0]!)
 
 async function refresh(lang: string = state.value.language) {
+  if (isPreview) return
   if (loading.value) return
+  requestController?.abort()
+  const controller = new AbortController()
+  requestController = controller
   loading.value = true
   try {
-    const repos = await fetchTrendingRepos(lang)
+    const repos = await fetchTrendingRepos(lang, controller.signal)
     state.value = { language: lang, repos, updatedAt: Date.now(), isLive: true }
   } catch {
-    state.value = { ...state.value, language: lang }
+    if (!controller.signal.aborted) {
+      state.value = { ...state.value, language: lang }
+    }
   } finally {
-    loading.value = false
+    if (requestController === controller) {
+      requestController = undefined
+      loading.value = false
+    }
   }
 }
 
@@ -47,10 +59,13 @@ function openRepo(url: string) {
 }
 
 onMounted(() => {
+  if (isPreview) return
   if (!state.value.updatedAt || Date.now() - state.value.updatedAt > 6 * 3600 * 1000) {
     void refresh(state.value.language)
   }
 })
+
+onBeforeUnmount(() => requestController?.abort())
 </script>
 
 <template>
@@ -72,7 +87,9 @@ onMounted(() => {
         <template #2x1>
           <div class="gh-2x1">
             <span class="gh-tag">热榜</span>
-            <strong class="gh-name-v">{{ topRepo.fullName.split('/')[1] || topRepo.fullName }}</strong>
+            <strong class="gh-name-v">{{
+              topRepo.fullName.split('/')[1] || topRepo.fullName
+            }}</strong>
             <span class="gh-star">★ {{ formatStarCount(topRepo.stars) }}</span>
           </div>
         </template>

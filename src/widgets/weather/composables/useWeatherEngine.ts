@@ -1,5 +1,6 @@
-import { ref, computed, getCurrentScope, watch } from 'vue'
+import { ref, computed, getCurrentScope, onScopeDispose, watch } from 'vue'
 import { useWidgetStorage } from '../../../composables/useWidgetStorage'
+import { useWidgetContext } from '../../../composables/useWidgetRuntime'
 import type { WeatherCityData, WeatherCondition } from '../types'
 import { defaultWeatherDatabase, generateDynamicWeather } from '../data/mockWeather'
 import { fetchRealWeather } from '../services/openMeteo'
@@ -7,6 +8,7 @@ import { fetchRealWeather } from '../services/openMeteo'
 const CACHE_TTL_MS = 20 * 60 * 1000
 
 export function useWeatherEngine(widgetId?: string) {
+  const isPreview = useWidgetContext()?.preview ?? false
   const activeCity = useWidgetStorage('itab-weather-city', '北京', {
     widgetId,
   })
@@ -24,6 +26,7 @@ export function useWeatherEngine(widgetId?: string) {
   const isSearching = ref(false)
   const isLoading = ref(false)
   const errorMessage = ref('')
+  let requestController: AbortController | undefined
 
   const defaultWeatherData = computed<WeatherCityData>(() => {
     const city = activeCity.value
@@ -34,6 +37,7 @@ export function useWeatherEngine(widgetId?: string) {
   })
 
   async function refreshWeather(city = activeCity.value, force = false) {
+    if (isPreview) return
     const target = city.trim()
     if (!target) return
     const cached = liveCache.value[target]
@@ -42,17 +46,25 @@ export function useWeatherEngine(widgetId?: string) {
     }
     isLoading.value = true
     errorMessage.value = ''
+    requestController?.abort()
+    const controller = new AbortController()
+    requestController = controller
     try {
-      const { resolvedName, data } = await fetchRealWeather(target)
+      const { resolvedName, data } = await fetchRealWeather(target, controller.signal)
       const next = { ...liveCache.value, [target]: data }
       if (resolvedName && resolvedName !== target) {
         next[resolvedName] = data
       }
       liveCache.value = next
     } catch (err) {
-      errorMessage.value = err instanceof Error ? err.message : '天气获取失败'
+      if (!controller.signal.aborted) {
+        errorMessage.value = err instanceof Error ? err.message : '天气获取失败'
+      }
     } finally {
-      isLoading.value = false
+      if (requestController === controller) {
+        requestController = undefined
+        isLoading.value = false
+      }
     }
   }
 
@@ -78,6 +90,7 @@ export function useWeatherEngine(widgetId?: string) {
       },
       { immediate: true },
     )
+    onScopeDispose(() => requestController?.abort())
   }
 
   const weatherThemeClass = computed(() => {

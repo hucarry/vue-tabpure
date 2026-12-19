@@ -5,6 +5,7 @@ import WidgetShell from '../../components/itab/WidgetShell.vue'
 import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import { useDialogFocus } from '../../components/itab/useDialogFocus'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
+import { useWidgetContext } from '../../composables/useWidgetRuntime'
 import { fetchWithRetry } from '../../utils/fetchWithRetry'
 
 const props = defineProps<{
@@ -175,6 +176,8 @@ const isLoading = ref(false)
 const copied = ref(false)
 const { dialogRef, handleDialogKeydown } = useDialogFocus(showDetail)
 let copyTimer: ReturnType<typeof setTimeout> | undefined
+let requestController: AbortController | null = null
+const widgetContext = useWidgetContext()
 
 const originAuthorLine = computed(() => `${currentPoem.value.origin} · ${currentPoem.value.author}`)
 
@@ -202,10 +205,12 @@ function parseCategoryLabel(raw?: string): string {
 async function fetchPoem(forceRandom = false) {
   if (isLoading.value) return
   isLoading.value = true
+  const controller = new AbortController()
+  requestController = controller
   try {
     const data = await fetchWithRetry<JinrishiciResponse>(
       'https://v1.jinrishici.com/all.json',
-      undefined,
+      { signal: controller.signal },
       { timeout: 6000 },
     )
     if (!data?.content) throw new Error('Empty poem response')
@@ -226,13 +231,18 @@ async function fetchPoem(forceRandom = false) {
       currentPoem.value = nextPoem
     }
   } catch {
-    currentPoem.value = forceRandom ? pickNextOfflinePoem() : getDailyFallbackPoem()
-  } finally {
-    cachedState.value = {
-      dateKey: getTodayKey(),
-      poem: currentPoem.value,
+    if (!controller.signal.aborted) {
+      currentPoem.value = forceRandom ? pickNextOfflinePoem() : getDailyFallbackPoem()
     }
-    isLoading.value = false
+  } finally {
+    if (!controller.signal.aborted) {
+      cachedState.value = {
+        dateKey: getTodayKey(),
+        poem: currentPoem.value,
+      }
+      isLoading.value = false
+    }
+    if (requestController === controller) requestController = null
   }
 }
 
@@ -258,6 +268,7 @@ function openDetail() {
 }
 
 onMounted(() => {
+  if (widgetContext?.preview) return
   const today = getTodayKey()
   if (cachedState.value.dateKey !== today || !cachedState.value.poem?.content) {
     fetchPoem(false)
@@ -265,6 +276,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  requestController?.abort()
   if (copyTimer) clearTimeout(copyTimer)
 })
 </script>

@@ -5,6 +5,7 @@ import WidgetShell from '../../components/itab/WidgetShell.vue'
 import WidgetLayout from '../../components/itab/WidgetLayout.vue'
 import WidgetPanel from '../../components/itab/WidgetPanel.vue'
 import { useWidgetStorage } from '../../composables/useWidgetStorage'
+import { useWidgetContext } from '../../composables/useWidgetRuntime'
 import { usePageVisibility } from '../../composables/usePageVisibility'
 import { fetchWithRetry } from '../../utils/fetchWithRetry'
 import {
@@ -27,6 +28,7 @@ const props = defineProps<{
 }>()
 
 const title = '今日金价'
+const isPreview = useWidgetContext()?.preview ?? false
 const showDetail = ref(false)
 const { isPageVisible } = usePageVisibility()
 let sinaHeaderRuleRegistered = false
@@ -221,6 +223,7 @@ function stopUpdateTimer() {
 }
 
 async function updateMarketData() {
+  if (isPreview) return false
   if (apiSource.value === 'sina') {
     return fetchSinaGoldPrices()
   } else {
@@ -232,6 +235,7 @@ async function updateMarketData() {
 
 // 监听 API 源配置切换，立即刷新
 watch([apiSource, isPageVisible], () => {
+  if (isPreview) return
   apiSource.value = sanitizeApiSource(apiSource.value)
   if (isPageVisible.value) {
     startUpdateTimer()
@@ -246,6 +250,7 @@ function normalizeHoldings() {
 }
 
 onMounted(() => {
+  if (isPreview) return
   registerSinaHeaderRule()
   if (isPageVisible.value) startUpdateTimer()
 })

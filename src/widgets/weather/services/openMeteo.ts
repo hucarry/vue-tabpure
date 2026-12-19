@@ -77,13 +77,16 @@ function formatAqiText(aqi: number): string {
 
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
 
-export async function fetchRealWeather(city: string): Promise<{
+export async function fetchRealWeather(
+  city: string,
+  signal?: AbortSignal,
+): Promise<{
   resolvedName: string
   data: WeatherCityData
 }> {
   const geo = await fetchWithRetry<GeoResponse>(
     `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=zh&format=json`,
-    undefined,
+    { signal },
     { timeout: 6000, retries: 1 },
   )
 
@@ -98,8 +101,8 @@ export async function fetchRealWeather(city: string): Promise<{
   const aqiUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${place.latitude}&longitude=${place.longitude}&current=us_aqi`
 
   const [forecast, air] = await Promise.all([
-    fetchWithRetry<ForecastResponse>(forecastUrl, undefined, { timeout: 8000, retries: 1 }),
-    fetchWithRetry<AirQualityResponse>(aqiUrl, undefined, { timeout: 6000, retries: 0 }).catch(
+    fetchWithRetry<ForecastResponse>(forecastUrl, { signal }, { timeout: 8000, retries: 1 }),
+    fetchWithRetry<AirQualityResponse>(aqiUrl, { signal }, { timeout: 6000, retries: 0 }).catch(
       () => ({ current: { us_aqi: 35 } }),
     ),
   ])

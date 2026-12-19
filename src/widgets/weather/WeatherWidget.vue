@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import type { LayoutSize } from '../../types/itab'
 import WidgetShell from '../../components/itab/WidgetShell.vue'
+import { useWidgetContext } from '../../composables/useWidgetRuntime'
 import { useWeatherEngine } from './composables/useWeatherEngine'
 import {
   useWeatherParticleEngine,
@@ -17,6 +18,7 @@ const props = defineProps<{
 }>()
 
 const title = '天气预报'
+const isPreview = useWidgetContext()?.preview ?? false
 const showDetailPanel = ref(false)
 const shellRef = ref<HTMLElement | null>(null)
 const canvasRef = ref<HTMLCanvasElement | null>(null)
@@ -170,11 +172,13 @@ function getBarHeight(temp: number) {
 }
 
 onMounted(() => {
+  if (isPreview) return
   particleEngine.start(scene.value)
   particleEngine.observe()
 })
 
 watch(scene, (next) => {
+  if (isPreview) return
   particleEngine.setWeather(next)
 })
 

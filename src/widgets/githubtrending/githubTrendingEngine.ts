@@ -66,10 +66,14 @@ export function formatStarCount(stars: number): string {
   return String(stars)
 }
 
-export async function fetchTrendingRepos(language: string): Promise<TrendingRepo[]> {
+export async function fetchTrendingRepos(
+  language: string,
+  signal?: AbortSignal,
+): Promise<TrendingRepo[]> {
   const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
   const dateStr = weekAgo.toISOString().slice(0, 10)
-  const langQuery = language && language !== 'all' ? `+language:${encodeURIComponent(language)}` : ''
+  const langQuery =
+    language && language !== 'all' ? `+language:${encodeURIComponent(language)}` : ''
   const url = `https://api.github.com/search/repositories?q=created:>${dateStr}${langQuery}&sort=stars&order=desc&per_page=8`
 
   const payload = await fetchWithRetry<{
@@ -81,7 +85,7 @@ export async function fetchTrendingRepos(language: string): Promise<TrendingRepo
       language: string | null
       html_url: string
     }>
-  }>(url, undefined, { timeout: 6000, retries: 1 })
+  }>(url, { signal }, { timeout: 6000, retries: 1 })
 
   if (!Array.isArray(payload.items) || payload.items.length === 0) {
     throw new Error('Empty GitHub trending response')

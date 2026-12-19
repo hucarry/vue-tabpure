@@ -1,6 +1,7 @@
 import { ref, computed, watch, getCurrentInstance, onMounted, onUnmounted } from 'vue'
 import { useWidgetStorage } from '../../../composables/useWidgetStorage'
 import { usePageVisibility } from '../../../composables/usePageVisibility'
+import { useWidgetContext } from '../../../composables/useWidgetRuntime'
 import { createUniqueId } from '../../../utils/id'
 import { fetchWithRetry } from '../../../utils/fetchWithRetry'
 import {
@@ -51,6 +52,7 @@ export function getSvgPath(history: number[]): string {
 }
 
 export function useFinanceEngine(widgetId?: string) {
+  const isPreview = useWidgetContext()?.preview ?? false
   const { isPageVisible } = usePageVisibility()
   const lifecycleController = new AbortController()
 
@@ -207,7 +209,7 @@ export function useFinanceEngine(widgetId?: string) {
   }
 
   async function updateMarketData() {
-    if (!isPageVisible.value || updateInFlight) return
+    if (isPreview || !isPageVisible.value || updateInFlight) return
     updateInFlight = true
 
     try {
@@ -229,7 +231,7 @@ export function useFinanceEngine(widgetId?: string) {
       updateInterval = undefined
     }
 
-    if (!isPageVisible.value) return
+    if (isPreview || !isPageVisible.value) return
 
     updateMarketData()
     const intervalTime = apiSource.value === 'simulated' ? 4000 : 10000
@@ -244,6 +246,7 @@ export function useFinanceEngine(widgetId?: string) {
   if (getCurrentInstance()) {
     onMounted(() => {
       restartMarketUpdates()
+      if (isPreview) return
       rotationInterval = window.setInterval(() => {
         if (watchlist.value.length > 0) {
           activeIndex.value = (activeIndex.value + 1) % watchlist.value.length
@@ -281,6 +284,7 @@ export function useFinanceEngine(widgetId?: string) {
   }
 
   async function querySuggestions(query: string) {
+    if (isPreview) return
     if (!query.trim()) {
       suggestions.value = []
       return
@@ -329,6 +333,7 @@ export function useFinanceEngine(widgetId?: string) {
   }
 
   async function fetchSingleStockPrice(item: StockSuggestion) {
+    if (isPreview) return
     try {
       const text = await fetchWithRetry<string>(
         `https://qt.gtimg.cn/q=${item.symbol.toLowerCase()}`,
@@ -376,6 +381,10 @@ export function useFinanceEngine(widgetId?: string) {
 
   watch(newItemName, (newVal) => {
     if (debounceTimer !== undefined) window.clearTimeout(debounceTimer)
+    if (isPreview) {
+      debounceTimer = undefined
+      return
+    }
     if (isSelectingSuggestion.value) {
       isSelectingSuggestion.value = false
       return

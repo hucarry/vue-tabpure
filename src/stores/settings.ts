@@ -17,6 +17,7 @@ export const useSettingsStore = defineStore('itab-settings', () => {
     iconOpacity: [0, 1],
     iconSpacing: [0, 120],
     iconTextSize: [8, 32],
+    iconLabelGap: [0, 32],
     iconMaxWidth: [320, 2400],
     timeSize: [24, 240],
     wallpaperMask: [0, 1],
@@ -53,6 +54,7 @@ export const useSettingsStore = defineStore('itab-settings', () => {
     iconSpacing: 30,
     showIconName: true,
     iconTextSize: 12,
+    iconLabelGap: 6,
     iconNameColor: '#ffffff',
     iconUnit: 'px',
     iconMaxWidth: 1350,
@@ -213,6 +215,7 @@ export const useSettingsStore = defineStore('itab-settings', () => {
     settings.value.iconSpacing = defaultSettings.iconSpacing
     settings.value.showIconName = defaultSettings.showIconName
     settings.value.iconTextSize = defaultSettings.iconTextSize
+    settings.value.iconLabelGap = defaultSettings.iconLabelGap
     settings.value.iconNameColor = defaultSettings.iconNameColor
     settings.value.iconUnit = defaultSettings.iconUnit
     settings.value.iconMaxWidth = defaultSettings.iconMaxWidth
