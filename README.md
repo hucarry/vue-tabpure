@@ -4,7 +4,7 @@
 
 **完全免费、无广告、无内购的现代浏览器新标签页扩展（Manifest V3）**
 
-支持自由拖拽网格布局、23 个小组件模块（7 个稳定发布，3 个实验组件默认关闭）、多标签工作区、个性化壁纸与 WebDAV 手动云备份，为 Microsoft Edge 与 Chromium 内核浏览器打造。
+支持自由拖拽网格布局、30 个正式发布的小组件、多标签工作区、个性化壁纸与 WebDAV 手动云备份，为 Microsoft Edge 与 Chromium 内核浏览器打造。
 
 [![Vue](https://img.shields.io/badge/Vue-3.5-4FC08D?style=flat-square&logo=vuedotjs&logoColor=white)](https://vuejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -22,7 +22,7 @@
 ## ✨ 核心特性
 
 - **自由网格布局**：基于原生 CSS Grid（`DesktopGrid`）实现图标与小组件拖拽排布，支持 `1x1` / `1x2` / `2x1` / `2x2` / `2x4` 多尺寸自适应。
-- **23 个小组件模块**：7 个稳定组件、3 个默认关闭的实验组件（答案之书、电子木鱼、天气预报），其余组件保持未发布；小组件添加面板支持分类、成熟度、离线能力筛选与搜索。
+- **30 个正式发布的小组件**：覆盖效率、生活、工具与放松场景；添加面板支持分类、网络能力筛选与搜索。各组件按需加载，联网能力以组件说明为准。
 - **多标签工作区**：侧边栏支持自定义分类标签、快捷键与滚轮切换，工作与生活互不干扰。
 - **外观与壁纸定制**：支持浅色 / 深色 / 跟随系统主题、在线壁纸切换、本地壁纸与遮罩透明度调节。
 - **本地优先 + 手动云备份**：默认通过 `localStorage` 与 IndexedDB 离线持久化，支持 `.itablink` 备份导入导出（可选口令加密）及 WebDAV（坚果云等）手动上传和恢复；当前没有自动同步或冲突合并。
@@ -74,15 +74,15 @@
 
 ## 🧩 内置小组件
 
-源码注册了 **23** 个独立懒加载小组件：**7 个稳定组件、3 个默认关闭的实验组件，以及 13 个未发布组件**。生产包仅包含稳定及显式列入 `src/widgets/released.ts` 的实验组件。**稳定组件为万年历（calendar）、下班倒计时（offwork）、壁纸库（wallpaper）、待办事项（todo）、备忘录（notes）、倒计时与纪念日（cutdown）、番茄时钟（pomodoro）** 标记为 `published`；**答案之书、电子木鱼和天气预报为 `experimental`，默认关闭，须在小组件添加面板明确启用后才可加入桌面**。其余 **13** 个为 `unreleased`。已保存的未知组件保留实例 ID 并显示占位提示。
+源码包含 **30 个独立懒加载小组件，当前全部标记为 `published` 并列入 `src/widgets/released.ts` 生产发布清单**。用户可在添加面板中按分类和联网能力查找并添加；各组件是否需要联网以组件说明为准。旧数据中的未知组件仍会保留实例 ID 并显示占位提示。
 
-| 类别           | 小组件                                                                                                                            | 说明                           |
-| :------------- | :-------------------------------------------------------------------------------------------------------------------------------- | :----------------------------- |
-| **效率与日程** | `calendar` 万年历 · `todo` 待办事项 · `pomodoro` 番茄时钟 · `notes` 备忘录 · `cutdown` 倒计时与纪念日 · `offwork` 下班倒计时      | 日程、专注计时与重要日期追踪   |
-| **工具与查询** | `translator` 在线翻译 · `converter` 换算器 · `bookmarks` 书签管理 · `clipboard` 剪贴板 · `netspeed` 网速及网络诊断 · `ip` IP 地址 | 常用效率工具与网络状态检测     |
-| **资讯与行情** | `weather` 天气预报 · `hotlist` 热搜榜单 · `gold` 今日金价 · `finance` 股市基金                                                    | 实时天气、热榜与行情数据展示   |
-| **休闲与灵感** | `music` 音乐播放器 · `soundscape` 白噪音空间 · `woodenfish` 电子木鱼 · `answerbook` 答案之书 · `quote` 每日一言 · `poem` 今日诗词 | 沉浸白噪音、解压互动与每日文案 |
-| **外观**       | `wallpaper` 壁纸库                                                                                                                | 壁纸浏览与切换                 |
+| 类别           | 小组件 | 说明 |
+| :------------- | :----- | :--- |
+| **效率与日程** | `calendar` 万年历 · `todo` 待办事项 · `pomodoro` 番茄时钟 · `notes` 备忘录 · `cutdown` 倒计时与纪念日 · `offwork` 下班倒计时 · `habits` 习惯打卡 · `holidays` 节假日倒计时 | 日程、专注、习惯与重要日期 |
+| **工具与查询** | `translator` 在线翻译 · `converter` 换算器 · `bookmarks` 书签管理 · `clipboard` 剪贴板 · `netspeed` 网速及网络诊断 · `ip` IP 地址查询 · `exchange` 汇率换算 · `worldclock` 世界时钟 · `devtools` 开发者工具 | 常用效率工具与信息查询 |
+| **资讯与行情** | `weather` 天气预报 · `hotlist` 热搜榜单 · `gold` 今日金价 · `finance` 股市基金 · `githubtrending` GitHub 热榜 · `moviecalendar` 电影日历 | 天气、热榜与行情资讯 |
+| **休闲与灵感** | `music` 音乐播放器 · `soundscape` 白噪音空间 · `woodenfish` 电子木鱼 · `answerbook` 答案之书 · `quote` 每日一言 · `poem` 今日诗词 | 音乐、放松与灵感内容 |
+| **外观**       | `wallpaper` 壁纸库 | 浏览和切换壁纸 |
 
 ---
 
@@ -169,7 +169,7 @@ vue-tabpure/
 │   ├── styles/             # 全局样式
 │   ├── types/              # TypeScript 类型定义
 │   ├── utils/              # 工具函数
-│   ├── widgets/            # 23 个小组件模块（7 个稳定，3 个实验）
+│   ├── widgets/            # 30 个正式发布的小组件模块
 │   └── __tests__/          # Vitest 单元测试
 ├── vite.config.ts          # Vite 与扩展构建配置
 └── package.json            # 依赖与脚本定义
