@@ -9,9 +9,6 @@ vi.mock('../utils/backupPoints', () => ({
   readPoint: vi.fn(),
   deletePoint: vi.fn(),
 }))
-vi.mock('../utils/widgetIndexedDb', () => ({
-  collectWidgetIndexedDbData: vi.fn().mockResolvedValue({}),
-}))
 vi.mock('../utils/backupSync', () => ({
   collectBackupData: vi.fn().mockResolvedValue({
     version: 3,
@@ -24,6 +21,7 @@ vi.mock('../utils/backupSync', () => ({
   exportBackupFile: vi.fn(),
   restoreBackupData: vi.fn(),
   createLocalPoint: vi.fn(),
+  getBackupStorageUsage: vi.fn().mockResolvedValue({ local: 0, db: 0, quota: 0, used: 0 }),
 }))
 
 const wrappers: VueWrapper[] = []

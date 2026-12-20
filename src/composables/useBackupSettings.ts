@@ -1,13 +1,12 @@
 import { listPoints, readPoint, deletePoint } from '../utils/backupPoints'
-import { collectAppStorage } from '../utils/storageAdapter'
-import { collectWidgetIndexedDbData } from '../utils/widgetIndexedDb'
-import { bytes, countGroups, labels, type BackupGroup } from '../utils/backupGroups'
+import { countGroups, labels, type BackupGroup } from '../utils/backupGroups'
 import { computed, reactive, ref, shallowRef, onMounted, onScopeDispose, nextTick } from 'vue'
 import {
   exportBackupFile,
   inspectBackup,
   restoreBackupData,
   createLocalPoint,
+  getBackupStorageUsage,
 } from '../utils/backupSync'
 import {
   defaultWebDavConfig,
@@ -139,15 +138,13 @@ export function useBackupSettings() {
   )
   async function refresh() {
     points.value = await listPoints()
-    const estimate = await navigator.storage?.estimate?.().catch(() => undefined)
-    const local = collectAppStorage()
-    delete local['itab-webdav-config']
+    const estimate = await getBackupStorageUsage()
     usage.value = {
-      local: bytes(local),
-      db: bytes(await collectWidgetIndexedDbData()),
+      local: estimate.local,
+      db: estimate.db,
       points: points.value.reduce((sum, p) => sum + p.size, 0),
-      quota: estimate?.quota ?? 0,
-      used: estimate?.usage ?? 0,
+      quota: estimate.quota,
+      used: estimate.used,
     }
   }
   async function run(action: () => Promise<void>) {

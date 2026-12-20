@@ -1,5 +1,5 @@
 import { savePoint } from './backupPoints'
-import { groupOf, mergeSelection, type BackupGroup } from './backupGroups'
+import { bytes, groupOf, mergeSelection, type BackupGroup } from './backupGroups'
 import { loadLayoutRecoveryPoints } from './layoutRecovery'
 import { nextTick } from 'vue'
 import { exclusive, restoreKey } from './storageCoordinator'
@@ -284,6 +284,19 @@ async function collectSnapshot(
     exportedAt: new Date().toISOString(),
     localStorage,
     indexedDB,
+  }
+}
+
+export async function getBackupStorageUsage() {
+  const estimate = await navigator.storage?.estimate?.().catch(() => undefined)
+  const local = collectAppStorage()
+  delete local[WEBDAV_CONFIG_STORAGE_KEY]
+  const indexedDB = await collectWidgetIndexedDbData()
+  return {
+    local: bytes(local),
+    db: bytes(indexedDB),
+    quota: estimate?.quota ?? 0,
+    used: estimate?.usage ?? 0,
   }
 }
 

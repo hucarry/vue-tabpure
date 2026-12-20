@@ -92,7 +92,7 @@ flowchart BT
 - `src/utils/storageCoordinator.ts` 内含基于对象 `id` / `i` 的结构化合并规则，并直接访问 localStorage。它同时被应用状态、组件合并和备份恢复使用。
 - `src/composables/useWidgetStorage.ts` 同时拥有业务存储生命周期与多个平台/恢复细节，且直接访问 localStorage。
 - `src/utils/backupSync.ts` 仍负责恢复计划与扩展镜像协调；localStorage 有序写入、IndexedDB 提交和失败回滚已委托给 `storageRestoreTransaction.ts`。组件写入刷新由 `storageRuntime` 提供，备份服务不再依赖 Vue composable。
-- `src/composables/useBackupSettings.ts` 为显示存储用量直接调用 localStorage 与 IndexedDB 的采集函数；设置界面因此了解了两个存储介质。用量统计也应由备份 / 存储应用服务提供。
+- `src/composables/useBackupSettings.ts` 的存储用量统计已委托给备份应用服务；该界面只聚合本地恢复点大小。
 - `src/utils/widgetIndexedDb.ts` 从 storage adapter 获取业务键过滤规则；schema 版本仍集中登记在 `schemaRegistry.ts`，notes、todo 的迁移和校验已由功能目录定义并注入。
 - `src/utils/backupGroups.ts` 通过正则和键名前缀决定备份分组；`storageAdapter.ts` 也通过前缀决定哪些键属于应用数据。新增键时必须在多个文件同步更新约定。
 - `src/main.ts` 同时知道共享写入队列、组件写入队列和恢复 generation，启动层因此了解存储内部机制。
@@ -118,6 +118,7 @@ flowchart BT
 - IndexedDB 访问：`src/utils/widgetIndexedDb.ts`
 - schema 版本登记：`src/utils/schemaRegistry.ts`；功能 schema：`src/widgets/{todo,notes}/storageSchema.ts`
 - 备份、恢复与恢复前回滚：`src/utils/backupSync.ts`
+- 备份数据采集与用量统计：`src/utils/backupSync.ts`
 - 恢复写入事务与 localStorage 回滚：`src/utils/storageRestoreTransaction.ts`
 - 备份分组：`src/utils/backupGroups.ts`
 - WebDAV 远端协议：`src/utils/webdavSync.ts`
