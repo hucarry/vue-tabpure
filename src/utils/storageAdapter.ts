@@ -116,6 +116,10 @@ export function getRawLocalStorageKeys() {
   return keys
 }
 
+export async function estimateBrowserStorage() {
+  return navigator.storage?.estimate?.().catch(() => undefined)
+}
+
 export function setStorageItem(key: string, value: string, retryable = false): boolean {
   const updatedAt = Date.now()
 

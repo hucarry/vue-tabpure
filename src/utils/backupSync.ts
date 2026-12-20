@@ -15,6 +15,7 @@ import {
   getRawLocalStorageKeys,
   schemaVersionPrefix,
   getChromeStorageLocal,
+  estimateBrowserStorage,
   reconcileRestoreMirror,
   restoreMirrorKey,
 } from './storageAdapter'
@@ -289,7 +290,7 @@ async function collectSnapshot(
 }
 
 export async function getBackupStorageUsage() {
-  const estimate = await navigator.storage?.estimate?.().catch(() => undefined)
+  const estimate = await estimateBrowserStorage()
   const local = collectAppStorage()
   delete local[WEBDAV_CONFIG_STORAGE_KEY]
   const indexedDB = await collectWidgetIndexedDbData()

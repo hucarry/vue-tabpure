@@ -106,7 +106,7 @@ flowchart BT
 3. **迁移备份枚举与扩展镜像到 opt-in 目录。**已登记键按目录策略分组、排除和镜像；未知的旧前缀键仍走兼容回退。核对真实用户配置后，再移除旧键回退。
 4. **将 schema 注册移回功能侧。**已完成首批 notes、todo 迁移：功能目录拥有迁移与验证定义，`schemaRegistry.ts` 只保留版本号，存储调用方显式注入 schema。后续新功能按此方式接入。
 5. **封装事务型恢复与特殊原语。**已将恢复写入与回滚提取到 `storageRestoreTransaction.ts`，保持写前快照、generation、IndexedDB 原子事务和镜像对账语义；恢复计划的键枚举改由适配器提供。
-6. **最后逐步限制直接 API 使用。**已盘点直接调用，并把 schema 版本、跨标签页协调、备份恢复、组件 journal、错误日志、欢迎标记和目录审计改为调用原始存储原语或策略接口。`storageAdapter.ts` 现统一承接 localStorage API；下一步可用静态规则限制新绕过。
+6. **最后逐步限制直接 API 使用。**已盘点直接调用，并把 schema 版本、跨标签页协调、备份恢复、组件 journal、错误日志、欢迎标记和目录审计改为调用原始存储原语或策略接口。`storageAdapter.ts`、`widgetIndexedDb.ts` 分别承接 localStorage/扩展存储与 IndexedDB API；`check:storage-boundaries` 会阻止应用代码绕过平台入口。
 
 每一步都保持现有持久化键兼容。迁移 opt-in 目录时，应先对比目录采集结果与旧前缀采集结果，再移除旧规则。
 
