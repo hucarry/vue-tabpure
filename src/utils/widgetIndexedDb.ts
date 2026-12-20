@@ -1,6 +1,5 @@
 import { createStore, delMany, entries, get, keys, set } from 'idb-keyval'
-import { isAppStorageKey } from './storageAdapter'
-import { isBackupIncludedKey } from './storageCatalog'
+import { isAppStorageKey, isBackupIncludedKey } from './storageCatalog'
 
 const DB_NAME = 'itab-widgets-db'
 const STORE_NAME = 'widget-store'

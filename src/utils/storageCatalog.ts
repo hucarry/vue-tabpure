@@ -1,7 +1,6 @@
 /**
- * Shadow inventory of persisted key namespaces. This module is deliberately not
- * used by read/write, backup, or mirror paths yet. Its policies describe current
- * behavior so the inventory can be compared before any opt-in migration.
+ * Inventory and policy for persisted key namespaces. Catalog entries preserve
+ * current backup and mirror behavior while unknown legacy prefixes remain supported.
  */
 export type StorageDriver = 'localStorage' | 'indexedDB' | 'indexedDB-with-localStorage-fallback'
 export type BackupGroup = 'settings' | 'desktop' | 'widgets'
@@ -590,7 +589,12 @@ export const storageCatalog: readonly StorageNamespace[] = [
   },
 ] as const satisfies readonly StorageNamespace[]
 
-const legacyPrefixes = ['itab-', 'itab:', 'pomodoro-'] as const
+export const appStoragePrefixes = ['itab-', 'itab:', 'pomodoro-'] as const
+const legacyPrefixes = appStoragePrefixes
+
+export function isAppStorageKey(key: string) {
+  return appStoragePrefixes.some((prefix) => key.startsWith(prefix))
+}
 
 export function findStorageNamespace(key: string) {
   return findStorageNamespaces(key)[0]

@@ -11,7 +11,6 @@ import { packBackupContainer, inspectContainer } from './backupCrypto'
 import {
   collectAppStorage,
   hasUnsavedChanges,
-  isAppStorageKey,
   getSyncMetaKey,
   getRawLocalStorageKeys,
   schemaVersionPrefix,
@@ -21,6 +20,7 @@ import {
 } from './storageAdapter'
 import { collectWidgetIndexedDbData, restoreWidgetIndexedDbData } from './widgetIndexedDb'
 import { runStorageRestoreTransaction, type StorageRestoreWrite } from './storageRestoreTransaction'
+import { isAppStorageKey } from './storageCatalog'
 
 const WEBDAV_CONFIG_STORAGE_KEY = 'itab-webdav-config'
 

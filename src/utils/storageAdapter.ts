@@ -1,5 +1,6 @@
 import { shallowReactive } from 'vue'
-import { isBackupIncludedKey, isExtensionMirrorEnabled } from './storageCatalog'
+import { isAppStorageKey, isBackupIncludedKey, isExtensionMirrorEnabled } from './storageCatalog'
+export { appStoragePrefixes, isAppStorageKey } from './storageCatalog'
 
 // Only the latest unsaved snapshot per key is retried. Backup restores handle their own errors.
 const pendingWrites = shallowReactive(new Map<string, string | (() => void)>())
@@ -22,7 +23,6 @@ export function retrySaving() {
 
 export type StorageFallback<T> = T | (() => T)
 
-export const appStoragePrefixes = ['itab-', 'itab:', 'pomodoro-'] as const
 export const schemaVersionPrefix = 'itab-schema-version:'
 
 export function getSchemaVersionKey(storageKey: string) {
@@ -53,10 +53,6 @@ export function getChromeStorageLocal() {
 
 export function getSyncMetaKey(key: string) {
   return `itab-sync-meta:${key}`
-}
-
-export function isAppStorageKey(key: string) {
-  return appStoragePrefixes.some((prefix) => key.startsWith(prefix))
 }
 
 function readLocalUpdatedAt(key: string) {
