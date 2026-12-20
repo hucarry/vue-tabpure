@@ -1,3 +1,9 @@
+import {
+  getRawLocalStorageItem,
+  removeRawLocalStorageItem,
+  setRawLocalStorageItem,
+} from './storageAdapter'
+
 export interface StorageRestoreWrite {
   key: string
   value: string | null
@@ -17,12 +23,12 @@ export async function runStorageRestoreTransaction(
   try {
     for (const { key, value, failureKey } of writes) {
       if (failureKey) current = failureKey
-      const previous = localStorage.getItem(key)
+      const previous = getRawLocalStorageItem(key)
       if (value === previous) continue
-      if (value === null) localStorage.removeItem(key)
-      else localStorage.setItem(key, value)
+      if (value === null) removeRawLocalStorageItem(key)
+      else setRawLocalStorageItem(key, value)
       if (!undo.has(key)) undo.set(key, previous)
-      if (localStorage.getItem(key) !== value) throw new Error('写入校验失败')
+      if (getRawLocalStorageItem(key) !== value) throw new Error('写入校验失败')
     }
 
     current = ''
@@ -31,8 +37,8 @@ export async function runStorageRestoreTransaction(
     const failed: string[] = []
     for (const [key, value] of [...undo].reverse()) {
       try {
-        if (value === null) localStorage.removeItem(key)
-        else localStorage.setItem(key, value)
+        if (value === null) removeRawLocalStorageItem(key)
+        else setRawLocalStorageItem(key, value)
       } catch {
         failed.push(key)
       }

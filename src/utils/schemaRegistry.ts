@@ -1,4 +1,4 @@
-import { getSchemaVersionKey, setStorageItem } from './storageAdapter'
+import { getRawLocalStorageItem, getSchemaVersionKey, setStorageItem } from './storageAdapter'
 
 /**
  * Schema 配置定义
@@ -47,7 +47,7 @@ export function assertStoredWidgetVersion(
 ) {
   const config = schema ?? schemaRegistry[baseKey]
   if (!config) return 0
-  const raw = localStorage.getItem(getSchemaVersionKey(storageKey))
+  const raw = getRawLocalStorageItem(getSchemaVersionKey(storageKey))
   let storedVersion: unknown = 0
   try {
     if (raw !== null) storedVersion = JSON.parse(raw)

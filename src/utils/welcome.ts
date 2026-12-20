@@ -1,4 +1,4 @@
-import { getStorageItem } from './storageAdapter'
+import { getStorageItem, setStorageItem } from './storageAdapter'
 
 const key = 'tabpure:welcome:v1'
 export function needsWelcome() {
@@ -13,9 +13,5 @@ export function needsWelcome() {
   ].some((name) => getStorageItem(name) !== null)
 }
 export function rememberWelcome() {
-  try {
-    localStorage.setItem(key, 'done')
-  } catch {
-    /* Keep the desktop usable if storage is unavailable. */
-  }
+  setStorageItem(key, 'done')
 }

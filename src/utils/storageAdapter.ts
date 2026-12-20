@@ -98,6 +98,28 @@ export function getStorageItem(key: string): string | null {
   }
 }
 
+// Raw primitives preserve native exceptions and skip sync metadata and mirroring.
+export function getRawLocalStorageItem(key: string) {
+  return localStorage.getItem(key)
+}
+
+export function setRawLocalStorageItem(key: string, value: string) {
+  localStorage.setItem(key, value)
+}
+
+export function removeRawLocalStorageItem(key: string) {
+  localStorage.removeItem(key)
+}
+
+export function getRawLocalStorageKeys() {
+  const keys: string[] = []
+  for (let index = 0; index < localStorage.length; index += 1) {
+    const key = localStorage.key(index)
+    if (key !== null) keys.push(key)
+  }
+  return keys
+}
+
 export function setStorageItem(key: string, value: string, retryable = false): boolean {
   const updatedAt = Date.now()
 

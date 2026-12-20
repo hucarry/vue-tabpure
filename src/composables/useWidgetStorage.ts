@@ -24,6 +24,9 @@ import {
   setStorageItem,
   setJsonStorage,
   hasPendingWrite,
+  getRawLocalStorageItem,
+  setRawLocalStorageItem,
+  removeRawLocalStorageItem,
 } from '../utils/storageAdapter'
 import {
   getWidgetIndexedDbValue,
@@ -132,7 +135,7 @@ export function useWidgetStorageState<T>(
   let journal: string | null = null
   if (!preview && !protectedData.value && options?.driver === 'indexedDB') {
     try {
-      journal = localStorage.getItem(journalKey)
+      journal = getRawLocalStorageItem(journalKey)
     } catch (error) {
       protect(error)
     }
@@ -170,9 +173,9 @@ export function useWidgetStorageState<T>(
     if (protectedData.value) return false
     try {
       assertStoredWidgetVersion(baseKey, key, options?.schema)
-      const raw = localStorage.getItem(key)
+      const raw = getRawLocalStorageItem(key)
       if (raw !== null) readData(JSON.parse(raw))
-      const draft = options?.driver === 'indexedDB' ? localStorage.getItem(journalKey) : null
+      const draft = options?.driver === 'indexedDB' ? getRawLocalStorageItem(journalKey) : null
       if (draft !== null) readData(JSON.parse(draft))
       return true
     } catch (error) {
@@ -227,7 +230,7 @@ export function useWidgetStorageState<T>(
       if (revision !== version) return
       if (journal !== null && !hasPendingWrite(key) && getStorageItem(journalKey) === journal) {
         try {
-          localStorage.removeItem(journalKey)
+          removeRawLocalStorageItem(journalKey)
           journal = null
         } catch {
           /* retain the recovery copy */
@@ -237,7 +240,7 @@ export function useWidgetStorageState<T>(
       saving.value = false
       if (options?.syncTabs && options.driver === 'indexedDB' && !hasPendingWrite(key)) {
         try {
-          localStorage.setItem(signal, `${Date.now()}-${Math.random()}`)
+          setRawLocalStorageItem(signal, `${Date.now()}-${Math.random()}`)
         } catch {
           /* sync is optional */
         }
@@ -255,7 +258,7 @@ export function useWidgetStorageState<T>(
     const local = () => {
       if (generation() !== opened) return failure()
       if (!canWrite()) return
-      const raw = localStorage.getItem(key)
+      const raw = getRawLocalStorageItem(key)
       if (shared && raw !== rawBase && raw !== null) {
         try {
           merge(readData(JSON.parse(raw)))
@@ -283,7 +286,7 @@ export function useWidgetStorageState<T>(
           const indexedFallback = getStorageItem(fallbackKey) === 'true'
           const latest = indexedFallback
             ? (() => {
-                const raw = localStorage.getItem(key)
+                const raw = getRawLocalStorageItem(key)
                 return raw === null ? undefined : readData(JSON.parse(raw))
               })()
             : await getWidgetIndexedDbValue<T>(key)
@@ -396,7 +399,7 @@ export function useWidgetStorageState<T>(
       if (saving.value && database) {
         try {
           const raw = JSON.stringify(data.value)
-          localStorage.setItem(journalKey, raw)
+          setRawLocalStorageItem(journalKey, raw)
           journal = raw
         } catch {
           /* still flush the queued write below */
@@ -486,7 +489,7 @@ function loadFromStorage<T>(key: string, defaultValue: T, migrateFn?: (oldData: 
     return memoryStore.get(key) as T
   }
 
-  const raw = localStorage.getItem(key)
+  const raw = getRawLocalStorageItem(key)
   let parsed = (raw !== null ? JSON.parse(raw) : defaultValue) as T
 
   // 应用数据迁移

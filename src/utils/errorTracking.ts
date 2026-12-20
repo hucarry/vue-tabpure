@@ -1,3 +1,9 @@
+import {
+  getRawLocalStorageItem,
+  removeRawLocalStorageItem,
+  setRawLocalStorageItem,
+} from './storageAdapter'
+
 /**
  * 错误追踪工具
  * 在生产环境记录错误，开发环境保留console输出
@@ -20,7 +26,7 @@ const isDev = import.meta.env.DEV
  */
 export function getErrorLogs(): ErrorLog[] {
   try {
-    const raw = localStorage.getItem(ERROR_STORAGE_KEY)
+    const raw = getRawLocalStorageItem(ERROR_STORAGE_KEY)
     if (!raw) return []
     return JSON.parse(raw) as ErrorLog[]
   } catch {
@@ -41,7 +47,7 @@ function saveErrorLog(log: ErrorLog) {
       logs.splice(MAX_ERROR_LOGS)
     }
 
-    localStorage.setItem(ERROR_STORAGE_KEY, JSON.stringify(logs))
+    setRawLocalStorageItem(ERROR_STORAGE_KEY, JSON.stringify(logs))
   } catch {
     // 存储失败时静默忽略，不影响主流程
   }
@@ -52,7 +58,7 @@ function saveErrorLog(log: ErrorLog) {
  */
 export function clearErrorLogs() {
   try {
-    localStorage.removeItem(ERROR_STORAGE_KEY)
+    removeRawLocalStorageItem(ERROR_STORAGE_KEY)
   } catch {
     // ignore
   }

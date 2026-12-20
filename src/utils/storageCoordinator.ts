@@ -1,5 +1,10 @@
 import { onScopeDispose, watch, type Ref } from 'vue'
-import { getStorageItem, setJsonStorage, deferWrite } from './storageAdapter'
+import {
+  getRawLocalStorageItem,
+  getStorageItem,
+  setJsonStorage,
+  deferWrite,
+} from './storageAdapter'
 
 // A restore supersedes every snapshot already open in other tabs.
 export const restoreKey = 'tabpure:restore-generation'
@@ -109,7 +114,7 @@ export function persistShared<T>(
       queued = false
       if (generation() !== opened) return fail()
       const local = snapshot(state.value)
-      const latest = localStorage.getItem(key)
+      const latest = getRawLocalStorageItem(key)
       const next = latest === raw ? local : (mergeChanges(base, local, read()) as T)
       if (!setJsonStorage(key, next)) return fail()
       apply(next, latest !== raw)

@@ -13,6 +13,7 @@ import {
   hasUnsavedChanges,
   isAppStorageKey,
   getSyncMetaKey,
+  getRawLocalStorageKeys,
   schemaVersionPrefix,
   getChromeStorageLocal,
   reconcileRestoreMirror,
@@ -351,7 +352,7 @@ export async function restoreBackupData(
     if (getChromeStorageLocal()) writes.push({ key: restoreMirrorKey, value: generation })
     if (!groups || groups.includes('desktop'))
       writes.push({ key: 'tabpure:inline-icons:v1', value: null })
-    for (const key of Object.keys(localStorage)) {
+    for (const key of getRawLocalStorageKeys()) {
       if (!included(key.replace(/^(itab-sync-meta:|tabpure:pending:)/, ''))) continue
       if (key === WEBDAV_CONFIG_STORAGE_KEY || key === getSyncMetaKey(WEBDAV_CONFIG_STORAGE_KEY))
         continue
