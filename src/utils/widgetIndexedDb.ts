@@ -1,4 +1,4 @@
-import { createStore, delMany, entries, get, set } from 'idb-keyval'
+import { createStore, delMany, entries, get, keys, set } from 'idb-keyval'
 import { isAppStorageKey } from './storageAdapter'
 
 const DB_NAME = 'itab-widgets-db'
@@ -42,6 +42,21 @@ export async function collectWidgetIndexedDbData() {
   return Object.fromEntries(
     data.filter(([key]) => typeof key === 'string' && isAppStorageKey(key)),
   ) as Record<string, unknown>
+}
+
+export async function collectWidgetIndexedDbKeys() {
+  if (
+    !isWidgetIndexedDbSupported() ||
+    typeof indexedDB.databases !== 'function' ||
+    !(await indexedDB.databases()).some((database) => database.name === DB_NAME)
+  )
+    return []
+
+  const store = getCustomStore()
+  if (!store) return []
+
+  const storedKeys = await keys<IDBValidKey>(store)
+  return storedKeys.filter((key): key is string => typeof key === 'string' && isAppStorageKey(key))
 }
 
 export async function restoreWidgetIndexedDbData(data: Record<string, unknown>) {

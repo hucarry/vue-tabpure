@@ -1,0 +1,123 @@
+# 存储边界与依赖方向
+
+本文记录 TabPure 当前的数据持久化链路、模块边界和目标依赖方向。当前部分内容描述现状，目标方案是渐进式整理约束，不代表已完成代码迁移。影子目录目前位于 `src/utils/storageCatalog.ts`，只登记和审计，不参与运行时读写、备份或镜像决策。开发模式会在页面挂载后读取本地及已存在 IndexedDB 的键名，并仅在发现覆盖差异时打印诊断；不会读取或输出存储值。
+
+## 当前数据链路
+
+```mermaid
+flowchart TD
+  Boot[main.ts 启动] --> Hydrate[扩展存储补齐 localStorage]
+  Hydrate --> Migrate[图标数据迁移]
+  Migrate --> State[Pinia Store 与功能状态加载]
+  State --> Shared[persistShared：主状态写入与跨标签页协调]
+  State --> Widget[useWidgetStorage：组件状态写入、迁移与失败恢复]
+  Shared --> LS[localStorage]
+  Widget --> LS
+  Widget --> IDB[IndexedDB]
+  LS --> Mirror[chrome.storage.local 镜像]
+  Backup[backupSync] --> Flush[刷新两套写入队列]
+  Flush --> Snapshot[采集 localStorage 与 IndexedDB]
+  Snapshot --> File[文件备份 / 本地恢复点 / WebDAV]
+  Restore[备份恢复] --> LS
+  Restore --> IDB
+  Restore --> Mirror
+```
+
+目前 Pinia 主状态和组件状态采用不同的保存协调机制。`persistShared` 负责主状态的快照合并与跨标签页监听；`useWidgetStorage` 另行管理防抖、IndexedDB、备用值、schema 校验、写入重试和组件写入状态。备份必须知道并刷新两套机制。
+
+## 数据边界
+
+| 数据类别              | 当前主要位置                                   | 目标责任边界                                                  | 策略需要明确的内容                             |
+| --------------------- | ---------------------------------------------- | ------------------------------------------------------------- | ---------------------------------------------- |
+| 应用与桌面状态        | Pinia + localStorage                           | 对应的 store / 应用服务拥有数据模型；存储端只处理序列化和介质 | 跨标签页合并、扩展镜像、备份分组、schema 版本  |
+| 功能与组件状态        | `useWidgetStorage` + localStorage 或 IndexedDB | 功能声明数据模型和迁移；应用存储服务负责调度读写              | 实例键、介质、写入策略、跨标签页行为、备份归属 |
+| 大型二进制数据        | IndexedDB，例如自定义图标                      | 媒体存储服务处理键值读写；图标功能管理引用和清理              | 是否纳入备份、引用数据如何恢复                 |
+| 设备或会话数据        | localStorage                                   | 拥有该数据的功能自行声明生命周期和备份政策                    | 是否镜像、是否备份、何时清除                   |
+| 同步元数据与恢复标记  | localStorage + 扩展存储                        | 持久化基础设施拥有，业务代码不拼接内部键                      | 是否导出、恢复时如何重建、是否参与冲突判断     |
+| WebDAV 配置与远端文件 | 本地配置 + WebDAV                              | WebDAV 功能负责连接、加密和远端协议；备份服务只提供数据包     | 配置必须排除在备份之外；远端操作仍是手动触发   |
+
+数据是否进入备份、扩展镜像和跨标签页同步是三项独立策略。某项数据写入本地，并不自动意味着它应进入其他通道。
+
+## 目标依赖方向
+
+```mermaid
+flowchart BT
+  Platform[平台适配器：localStorage / IndexedDB / chrome.storage]
+  Contracts[存储契约与数据目录]
+  Application[持久化应用服务：读写协调 / 快照 / 恢复]
+  Features[功能与状态：Pinia / composables / 组件定义]
+  UI[页面与设置界面]
+  Root[组合根：main.ts]
+
+  Application --> Contracts
+  Features --> Application
+  UI --> Features
+  Platform --> Contracts
+  Root --> Platform
+  Root --> Application
+```
+
+依赖规则：
+
+1. 页面和功能代码通过存储应用服务读写持久数据，不直接依赖浏览器存储 API。
+2. 持久化应用服务依赖稳定的存储契约，不依赖 Vue composable、Pinia、具体组件或具体小组件目录。
+3. 平台适配器实现契约。适配器不依赖业务 schema；应用启动时由组合根装配适配器和服务。
+4. 功能提供自己的数据 schema、迁移和验证规则，由存储目录显式登记；基础存储层只调用已登记规则。
+5. 备份与恢复是应用服务，依赖数据目录和存储契约。界面只调用备份服务，不参与直接枚举和写入浏览器存储。
+
+## Opt-in 数据登记
+
+逐步用显式数据目录代替仅通过键名前缀推断数据归属。每个数据命名空间需要主动声明：
+
+| 声明项                                 | 含义                                                                                        |
+| -------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `id` / `keyPattern`                    | 稳定的数据命名空间；支持按组件实例展开动态键                                                |
+| `driver`                               | `localStorage` 或 `indexedDB`                                                               |
+| `migrate`、`validate`               | 当前格式及安全迁移规则                                                                      |
+| `backup`                               | 排除，或指定设置、桌面、组件数据等备份组                                                    |
+| `extensionMirror`                      | 是否镜像至 `chrome.storage.local`；`fallback` 表示 IndexedDB 失败后落到 localStorage 时镜像 |
+| `crossTab`                             | 不同步、状态合并或仅发变更通知                                                              |
+| `schemaVersion`                        | 已有 schema registry 的格式版本；新格式由功能提供迁移与验证函数                             |
+| `sensitivity` / `deviceScope`          | 是否只留在本机、是否包含凭据等策略                                                          |
+
+目录按命名空间登记，而不是要求每个实例单独登记。新命名空间默认不进入扩展镜像和备份，功能明确 opt in 后才加入对应通道。旧数据在迁移期仍按现有键名读取；登记目录需覆盖旧键和动态实例键，避免升级时漏备份或误删。内部标记、同步时间戳和 WebDAV 凭据继续明确排除。
+
+目录的首要作用是声明数据归属与通道政策；它不应把所有业务操作塞进一个大注册表。具体 schema 和迁移函数仍由对应功能拥有，备份组由数据声明引用稳定的组标识。
+
+影子目录保留当前行为以便审计，因此 `itab-local-profile` 和 `itab-web-session` 目前仍记录为进入旧规则的「组件及其他数据」备份组。切换 opt-in 前应单独确认这两项的备份策略；影子目录不会自行改变它们。
+
+## 当前违反目标边界的位置
+
+- `src/utils/storageAdapter.ts` 同时负责 localStorage 包装、扩展 API、镜像时间戳、应用键筛选、备份采集和恢复镜像协调；它还包含 `itab-links-by-tab` 这种业务键特例。
+- `src/utils/storageCoordinator.ts` 内含基于对象 `id` / `i` 的结构化合并规则，并直接访问 localStorage。它同时被应用状态、组件合并和备份恢复使用。
+- `src/composables/useWidgetStorage.ts` 同时拥有业务存储生命周期与多个平台/恢复细节，且直接访问 localStorage。
+- `src/utils/backupSync.ts` 从 `composables/useWidgetStorage` 导入 `flushWidgetWrites`，形成基础设施模块向 Vue 功能层反向依赖；同时直接承担事务、回滚和镜像流程。
+- `src/composables/useBackupSettings.ts` 为显示存储用量直接调用 localStorage 与 IndexedDB 的采集函数；设置界面因此了解了两个存储介质。用量统计也应由备份 / 存储应用服务提供。
+- `src/utils/schemaRegistry.ts` 导入 notes、todo 功能类型和迁移函数；`src/utils/widgetIndexedDb.ts` 又从 storage adapter 获取业务键过滤规则。
+- `src/utils/backupGroups.ts` 通过正则和键名前缀决定备份分组；`storageAdapter.ts` 也通过前缀决定哪些键属于应用数据。新增键时必须在多个文件同步更新约定。
+- `src/main.ts` 同时知道共享写入队列、组件写入队列和恢复 generation，启动层因此了解存储内部机制。
+
+这些是依赖与职责耦合，不代表每个直接访问都是缺陷。比如备份恢复需要精确记录旧值并回滚，IndexedDB 写入 journal 也需要在页面关闭时同步落盘；这些操作应由有事务语义的存储服务封装，而不是简单改成异步通用 setter。
+
+## 渐进整理顺序
+
+1. **先定义契约与目录类型。**列出既有键空间、驱动、schema、备份组、镜像和同步策略；保持所有现有键名不变。
+2. **收敛存储写入接口。**抽出独立于 Vue 的存储运行时，统一暴露写入排空/刷新能力；`main.ts` 和备份服务只调用这个应用级接口。
+3. **迁移备份枚举到 opt-in 目录。**先让新目录与现有前缀规则并行比对；确认覆盖旧键、动态实例键和特殊排除项后，再让备份采集、分组及扩展镜像读取目录。
+4. **将 schema 注册移回功能侧。**基础服务接受 schema 定义或注册项，不导入具体 widgets。
+5. **封装事务型恢复与特殊原语。**把直接 localStorage / IndexedDB 操作收敛到平台适配器和恢复服务，并保留写前快照、回滚、generation、journal 与镜像对账语义。
+6. **最后逐步限制直接 API 使用。**先清点并分类，再以 lint 或代码审查规则阻止新增绕过；不一次性迁移旧数据格式。
+
+每一步都保持现有持久化键兼容。迁移 opt-in 目录时，应先对比目录采集结果与旧前缀采集结果，再移除旧规则。
+
+## 当前边界内的代码入口
+
+- 浏览器存储和扩展镜像：`src/utils/storageAdapter.ts`
+- 跨标签页协调与共享状态保存：`src/utils/storageCoordinator.ts`
+- 组件数据生命周期：`src/composables/useWidgetStorage.ts`
+- IndexedDB 访问：`src/utils/widgetIndexedDb.ts`
+- schema 版本与迁移：`src/utils/schemaRegistry.ts`
+- 备份、恢复与恢复前回滚：`src/utils/backupSync.ts`
+- 备份分组：`src/utils/backupGroups.ts`
+- WebDAV 远端协议：`src/utils/webdavSync.ts`
+- 影子数据目录与键空间审计：`src/utils/storageCatalog.ts`

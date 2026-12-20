@@ -6,12 +6,20 @@ import { useWidgetStorage } from '../composables/useWidgetStorage'
 import { collectBackupData, restoreBackupData } from '../utils/backupSync'
 import {
   collectWidgetIndexedDbData,
+  collectWidgetIndexedDbKeys,
   getWidgetIndexedDbValue,
   restoreWidgetIndexedDbData,
   setWidgetIndexedDbValue,
 } from '../utils/widgetIndexedDb'
 
 describe('real IndexedDB storage path', () => {
+  it('lists only app-owned keys from an already existing app database', async () => {
+    await setWidgetIndexedDbValue('itab-audit-key', 'app')
+    await setWidgetIndexedDbValue('unrelated-audit-key', 'other')
+    await expect(collectWidgetIndexedDbKeys()).resolves.toContain('itab-audit-key')
+    await expect(collectWidgetIndexedDbKeys()).resolves.not.toContain('unrelated-audit-key')
+  })
+
   it('hydrates and persists deep widget edits using IndexedDB transactions', async () => {
     const key = 'itab-idb-widget'
     await setWidgetIndexedDbValue(key, [{ content: 'saved' }])

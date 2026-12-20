@@ -38,6 +38,12 @@ async function bootstrap() {
   performance.mark('tabpure:mounted')
   performance.measure('tabpure:bootstrap', 'tabpure:startup', 'tabpure:mounted')
 
+  if (import.meta.env.DEV) {
+    void import('./utils/storageCatalogAudit')
+      .then(({ auditCurrentStorageCatalog }) => auditCurrentStorageCatalog())
+      .catch(() => undefined)
+  }
+
   if (import.meta.env.DEV && window.location.protocol === 'chrome-extension:') {
     let currentBuildTime: number | null = null
     const checkReload = async () => {
