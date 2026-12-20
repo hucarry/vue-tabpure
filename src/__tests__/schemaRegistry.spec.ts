@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { migrateStoredWidgetValue } from '../utils/schemaRegistry'
+import { notesStorageSchema } from '../widgets/notes/storageSchema'
+import { todoStorageSchema } from '../widgets/todo/storageSchema'
 import { getSchemaVersionKey, hydrateStorageFromExtension } from '../utils/storageAdapter'
 
 describe('persisted widget schemas', () => {
@@ -10,7 +12,13 @@ describe('persisted widget schemas', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('migrates legacy todo rows into the registered current shape', () => {
-    const todos = migrateStoredWidgetValue('itab-todo-list', [{ text: 'legacy task' }])
+    const todos = migrateStoredWidgetValue(
+      'itab-todo-list',
+      [{ text: 'legacy task' }],
+      undefined,
+      'itab-todo-list',
+      todoStorageSchema,
+    )
 
     expect(todos).toMatchObject([
       {
@@ -20,19 +28,37 @@ describe('persisted widget schemas', () => {
         order: 0,
       },
     ])
-    expect(() => migrateStoredWidgetValue('itab-todo-list', [{ text: '' }])).not.toThrow()
+    expect(() =>
+      migrateStoredWidgetValue(
+        'itab-todo-list',
+        [{ text: '' }],
+        undefined,
+        'itab-todo-list',
+        todoStorageSchema,
+      ),
+    ).not.toThrow()
   })
 
   it('migrates legacy notes while rejecting custom migration output with an invalid shape', () => {
-    const notes = migrateStoredWidgetValue('itab-notes', [{ content: 'legacy note' }])
+    const notes = migrateStoredWidgetValue(
+      'itab-notes',
+      [{ content: 'legacy note' }],
+      undefined,
+      'itab-notes',
+      notesStorageSchema,
+    )
     expect(notes).toMatchObject([
       { title: '', content: 'legacy note', pinned: false, color: 'cream' },
     ])
 
     expect(() =>
-      migrateStoredWidgetValue('itab-notes', [], () => [
-        { id: 'broken', content: 'missing fields' },
-      ]),
+      migrateStoredWidgetValue(
+        'itab-notes',
+        [],
+        () => [{ id: 'broken', content: 'missing fields' }],
+        'itab-notes',
+        notesStorageSchema,
+      ),
     ).toThrow('Stored data failed schema validation for itab-notes')
   })
 
@@ -54,14 +80,22 @@ describe('persisted widget schemas', () => {
         color: 'cream',
       },
     ]
-    const migrated = migrateStoredWidgetValue('itab-notes', current, undefined, storageKey)
+    const migrated = migrateStoredWidgetValue(
+      'itab-notes',
+      current,
+      undefined,
+      storageKey,
+      notesStorageSchema,
+    )
     expect(migrated).toEqual(current)
     expect(localStorage.getItem(getSchemaVersionKey(storageKey))).toBe('2')
 
     const migration = vi.fn(() => {
       throw new Error('migration should have been skipped')
     })
-    expect(migrateStoredWidgetValue('itab-notes', current, migration, storageKey)).toEqual(current)
+    expect(
+      migrateStoredWidgetValue('itab-notes', current, migration, storageKey, notesStorageSchema),
+    ).toEqual(current)
     expect(migration).not.toHaveBeenCalled()
   })
 
@@ -72,6 +106,7 @@ describe('persisted widget schemas', () => {
       [{ text: 'legacy task' }],
       undefined,
       storageKey,
+      todoStorageSchema,
     )
     expect(todos).toMatchObject([{ text: 'legacy task', priority: 'medium' }])
     expect(localStorage.getItem(getSchemaVersionKey(storageKey))).toBeNull()

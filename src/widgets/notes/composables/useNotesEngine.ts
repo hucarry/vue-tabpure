@@ -3,6 +3,7 @@ import { useWidgetStorageState } from '../../../composables/useWidgetStorage'
 import { getStorageItem, setStorageItem } from '../../../utils/storageAdapter'
 import { createUniqueId } from '../../../utils/id'
 import { timestamp, migrateNotes, type NoteEntry } from '../types'
+import { notesStorageSchema } from '../storageSchema'
 
 function legacyNotes() {
   if (getStorageItem('itab-notes') !== null) return []
@@ -30,6 +31,7 @@ export function useNotesEngine(widgetId?: string, preview = false) {
     debounce: 250,
     preview,
     syncTabs: true,
+    schema: notesStorageSchema,
   })
   const activeKey = widgetId ? `itab-active-note-id-${widgetId}` : 'itab-active-note-id'
   const selected = ref(preview ? '' : (getStorageItem(activeKey) ?? ''))

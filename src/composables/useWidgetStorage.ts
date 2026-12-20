@@ -46,6 +46,8 @@ export interface WidgetStorageOptions<T = unknown> {
   scope?: 'widget' | 'global'
   /** 数据迁移函数，用于版本升级时的数据转换 */
   migrate?: (oldData: unknown) => T
+  /** Feature-owned schema rules for migration and persisted shape validation. */
+  schema?: import('../utils/schemaRegistry').SchemaConfig
   /** 防抖延迟（毫秒），减少频繁写入 */
   debounce?: number
   /** 存储媒介驱动：localStorage（默认）或 indexedDB（异步大容量） */
@@ -74,7 +76,8 @@ export function useWidgetStorageState<T>(
   const runtime = useWidgetRuntime()
   const key = getFinalKey(baseKey, { ...options, widgetId: context?.widgetId ?? options?.widgetId })
   const migrate = options?.migrate
-  const readData = (value: unknown) => migrateStoredWidgetValue<T>(baseKey, value, migrate, key)
+  const readData = (value: unknown) =>
+    migrateStoredWidgetValue<T>(baseKey, value, migrate, key, options?.schema)
   const useDb = !preview && options?.driver === 'indexedDB' && isWidgetIndexedDbSupported()
   const protectedData = ref(false)
   const readError = ref('')
@@ -105,7 +108,7 @@ export function useWidgetStorageState<T>(
   let initial = defaultValue
   if (!preview) {
     try {
-      assertStoredWidgetVersion(baseKey, key)
+      assertStoredWidgetVersion(baseKey, key, options?.schema)
       initial = loadFromStorage(key, defaultValue, readData)
       clearWidgetStorageIssue(key)
     } catch (error) {
@@ -166,7 +169,7 @@ export function useWidgetStorageState<T>(
   function canWrite() {
     if (protectedData.value) return false
     try {
-      assertStoredWidgetVersion(baseKey, key)
+      assertStoredWidgetVersion(baseKey, key, options?.schema)
       const raw = localStorage.getItem(key)
       if (raw !== null) readData(JSON.parse(raw))
       const draft = options?.driver === 'indexedDB' ? localStorage.getItem(journalKey) : null
@@ -367,7 +370,7 @@ export function useWidgetStorageState<T>(
       const id = ++readId
       const before = revision
       try {
-        assertStoredWidgetVersion(baseKey, key)
+        assertStoredWidgetVersion(baseKey, key, options?.schema)
         const value =
           database && getStorageItem(fallbackKey) !== 'true'
             ? await getWidgetIndexedDbValue<T>(key)
@@ -419,7 +422,7 @@ export function useWidgetStorageState<T>(
       const fallback = getStorageItem(fallbackKey) === 'true' && getStorageItem(key) !== null
       const value = fallback ? undefined : await getWidgetIndexedDbValue<T>(key)
       if (disposed) return
-      assertStoredWidgetVersion(baseKey, key)
+      assertStoredWidgetVersion(baseKey, key, options?.schema)
       // Validate the saved row even when an edit was made while loading.
       // An unreadable row must never be replaced by that edit.
       const stored = value === undefined ? undefined : readData(value)

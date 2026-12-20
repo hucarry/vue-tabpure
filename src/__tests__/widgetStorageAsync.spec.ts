@@ -3,6 +3,8 @@ import { effectScope, type EffectScope } from 'vue'
 import { flushPromises } from '@vue/test-utils'
 import { useWidgetStorage, useWidgetStorageState } from '../composables/useWidgetStorage'
 import { clearPending, hasPendingWrite, retrySaving } from '../utils/storageAdapter'
+import { notesStorageSchema } from '../widgets/notes/storageSchema'
+import { todoStorageSchema } from '../widgets/todo/storageSchema'
 
 const db = vi.hoisted(() => ({
   supported: vi.fn(() => true),
@@ -176,6 +178,7 @@ describe('asynchronous widget storage', () => {
       useWidgetStorageState<unknown[]>('itab-notes', [], {
         driver: 'indexedDB',
         widgetId: 'broken',
+        schema: notesStorageSchema,
       }),
     )!
     await flushPromises()
@@ -189,10 +192,16 @@ describe('asynchronous widget storage', () => {
   it('leaves another instance writable when one instance has newer-version data', async () => {
     localStorage.setItem('itab-schema-version:itab-todo-list-blocked', '3')
     const blocked = scope.run(() =>
-      useWidgetStorageState<unknown[]>('itab-todo-list', [], { widgetId: 'blocked' }),
+      useWidgetStorageState<unknown[]>('itab-todo-list', [], {
+        widgetId: 'blocked',
+        schema: todoStorageSchema,
+      }),
     )!
     const healthy = scope.run(() =>
-      useWidgetStorageState<unknown[]>('itab-todo-list', [], { widgetId: 'healthy' }),
+      useWidgetStorageState<unknown[]>('itab-todo-list', [], {
+        widgetId: 'healthy',
+        schema: todoStorageSchema,
+      }),
     )!
     blocked.data.value = [{ text: 'blocked edit' }]
     healthy.data.value = [{ text: 'saved edit' }]
@@ -221,9 +230,20 @@ describe('asynchronous widget storage', () => {
       useWidgetStorageState<unknown[]>('itab-notes', [], {
         driver: 'indexedDB',
         widgetId: 'routing-retry',
+        schema: notesStorageSchema,
       }),
     )!
-    state.data.value = [{ content: 'saved locally' }]
+    state.data.value = [
+      {
+        id: 'note-1',
+        title: '',
+        content: 'saved locally',
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+        pinned: false,
+        color: 'cream',
+      },
+    ]
     await flushPromises()
     expect(hasPendingWrite(key)).toBe(true)
     expect(hasPendingWrite(marker)).toBe(false)

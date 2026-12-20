@@ -1,5 +1,3 @@
-import { migrateTodos } from '../widgets/todo/types'
-import { migrateNotes } from '../widgets/notes/types'
 import { getSchemaVersionKey, setStorageItem } from './storageAdapter'
 
 /**
@@ -26,101 +24,28 @@ export class WidgetSchemaError extends Error {
   }
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value && typeof value === 'object' && !Array.isArray(value))
-}
-
-function isTodoList(value: unknown): boolean {
-  return (
-    Array.isArray(value) &&
-    value.every(
-      (item) =>
-        isRecord(item) &&
-        typeof item.id === 'string' &&
-        typeof item.text === 'string' &&
-        typeof item.completed === 'boolean' &&
-        ['low', 'medium', 'high'].includes(String(item.priority)) &&
-        Number.isFinite(item.order) &&
-        Number.isFinite(item.createdAt) &&
-        Number.isFinite(item.updatedAt),
-    )
-  )
-}
-
-function isNoteList(value: unknown): boolean {
-  return (
-    Array.isArray(value) &&
-    value.every(
-      (item) =>
-        isRecord(item) &&
-        typeof item.id === 'string' &&
-        typeof item.title === 'string' &&
-        typeof item.content === 'string' &&
-        typeof item.createdAt === 'string' &&
-        typeof item.updatedAt === 'string' &&
-        typeof item.pinned === 'boolean' &&
-        ['cream', 'mint', 'sky', 'rose', 'lilac', 'night', 'glass'].includes(String(item.color)) &&
-        (item.deletedAt === undefined || Number.isFinite(item.deletedAt)),
-    )
-  )
-}
-
 /**
  * 全局存储 Schema 集中注册表
- * 用于管理所有小组件存储主键 (Storage Key) 的版本与迁移历史
+ * 仅管理存储版本。功能数据的迁移和验证由调用方传入。
  */
 export const schemaRegistry: Record<string, SchemaConfig> = {
-  'itab-todo-list': {
-    version: 2,
-    migrate: migrateTodos,
-    validate: isTodoList,
-    validateSource: (value) =>
-      Array.isArray(value) &&
-      value.every((item) => isRecord(item) && typeof item.text === 'string'),
-  },
-  'itab-bookmarks-folders': {
-    version: 1,
-    migrate: (oldData: unknown) => oldData,
-  },
-  'itab-bookmarks-items': {
-    version: 1,
-    migrate: (oldData: unknown) => oldData,
-  },
-  'itab-notes': {
-    version: 2,
-    migrate: migrateNotes,
-    validate: isNoteList,
-    validateSource: (value) =>
-      Array.isArray(value) &&
-      value.every(
-        (item) =>
-          isRecord(item) && (typeof item.content === 'string' || typeof item.title === 'string'),
-      ),
-  },
-  'itab-woodenfish-config': {
-    version: 1,
-    migrate: (oldData: unknown) => oldData,
-  },
-  'itab-weather-city': {
-    version: 1,
-    migrate: (oldData: unknown) => oldData,
-  },
-  'itab-offwork-config': {
-    version: 1,
-    migrate: (oldData: unknown) => oldData,
-  },
-  'itab-calendar-events': {
-    version: 1,
-    migrate: (oldData: unknown) => oldData,
-  },
-  'itab-pomodoro-history': {
-    version: 1,
-    migrate: (oldData: unknown) => oldData,
-  },
+  'itab-todo-list': { version: 2 },
+  'itab-bookmarks-folders': { version: 1 },
+  'itab-bookmarks-items': { version: 1 },
+  'itab-notes': { version: 2 },
+  'itab-woodenfish-config': { version: 1 },
+  'itab-weather-city': { version: 1 },
+  'itab-offwork-config': { version: 1 },
+  'itab-calendar-events': { version: 1 },
+  'itab-pomodoro-history': { version: 1 },
 }
 
-export function assertStoredWidgetVersion(baseKey: string, storageKey = baseKey) {
-  const config = schemaRegistry[baseKey]
+export function assertStoredWidgetVersion(
+  baseKey: string,
+  storageKey = baseKey,
+  schema?: SchemaConfig,
+) {
+  const config = schema ?? schemaRegistry[baseKey]
   if (!config) return 0
   const raw = localStorage.getItem(getSchemaVersionKey(storageKey))
   let storedVersion: unknown = 0
@@ -146,13 +71,14 @@ export function migrateStoredWidgetValue<T>(
   value: unknown,
   customMigration?: (oldData: unknown) => T,
   storageKey = baseKey,
+  schema?: SchemaConfig,
 ): T {
-  const config = schemaRegistry[baseKey]
+  const config = schema ?? schemaRegistry[baseKey]
   const migration = customMigration ?? (config?.migrate as ((oldData: unknown) => T) | undefined)
   if (!config) return migration ? migration(value) : (value as T)
 
   const versionKey = getSchemaVersionKey(storageKey)
-  const storedVersion = assertStoredWidgetVersion(baseKey, storageKey)
+  const storedVersion = assertStoredWidgetVersion(baseKey, storageKey, config)
   if (config.validateSource && !config.validateSource(value)) {
     throw new WidgetSchemaError(
       'Stored data failed schema validation for ' + baseKey,

@@ -3,6 +3,7 @@ import { useEventListener } from '@vueuse/core'
 import { useWidgetStorageState } from '../../../composables/useWidgetStorage'
 import { createUniqueId } from '../../../utils/id'
 import type { TodoItem, Priority } from '../types'
+import { todoStorageSchema } from '../storageSchema'
 
 export const filters = {
   all: '全部',
@@ -46,7 +47,12 @@ export function useTodoEngine(widgetId?: string, preview = false) {
     data: tasks,
     status,
     flush,
-  } = useWidgetStorageState<TodoItem[]>('itab-todo-list', [], { widgetId, preview, syncTabs: true })
+  } = useWidgetStorageState<TodoItem[]>('itab-todo-list', [], {
+    widgetId,
+    preview,
+    syncTabs: true,
+    schema: todoStorageSchema,
+  })
   const now = ref(Date.now())
   const refresh = () => {
     now.value = Date.now()

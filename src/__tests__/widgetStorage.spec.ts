@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useWidgetStorage, useWidgetStorageState } from '../composables/useWidgetStorage'
+import { notesStorageSchema } from '../widgets/notes/storageSchema'
+import { todoStorageSchema } from '../widgets/todo/storageSchema'
 import { clearPending, hasPendingWrite, retrySaving } from '../utils/storageAdapter'
 import { nextTick } from 'vue'
 import { getDefaultWidgetsByTab } from '../widgets/registry'
@@ -93,12 +95,13 @@ describe('useWidgetStorage', () => {
   })
 
   it('automatically applies migration from registry if baseKey matches', () => {
-    expect(useWidgetStorage('itab-notes', []).value).toEqual([])
+    const options = { schema: notesStorageSchema }
+    expect(useWidgetStorage('itab-notes', [], options).value).toEqual([])
     localStorage.setItem(
       'itab-notes',
       JSON.stringify([{ id: 'old', title: '旧记录', content: '正文' }]),
     )
-    expect(useWidgetStorage('itab-notes', []).value).toMatchObject([
+    expect(useWidgetStorage('itab-notes', [], options).value).toMatchObject([
       { title: '旧记录', pinned: false },
     ])
   })
@@ -207,6 +210,7 @@ describe('useWidgetStorage', () => {
     })
     const state = useWidgetStorageState<unknown[]>('itab-todo-list', [], {
       widgetId: 'version-retry',
+      schema: todoStorageSchema,
     })
     spy.mockRestore()
     try {
@@ -233,6 +237,7 @@ describe('useWidgetStorage', () => {
       localStorage.setItem(versionKey, marker)
       const protectedState = useWidgetStorageState<{ text: string }[]>('itab-todo-list', [], {
         widgetId: 'invalid-version',
+        schema: todoStorageSchema,
       })
       expect(protectedState.protected.value).toBe(true)
       expect(protectedState.readError.value).toContain('有效备份恢复')
@@ -246,6 +251,7 @@ describe('useWidgetStorage', () => {
       localStorage.removeItem(versionKey)
       const repairedState = useWidgetStorageState<{ text: string }[]>('itab-todo-list', [], {
         widgetId: 'invalid-version',
+        schema: todoStorageSchema,
       })
       expect(repairedState.protected.value).toBe(false)
       repairedState.data.value[0]!.text = 'fresh instance can edit'

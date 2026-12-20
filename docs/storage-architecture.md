@@ -93,7 +93,7 @@ flowchart BT
 - `src/composables/useWidgetStorage.ts` 同时拥有业务存储生命周期与多个平台/恢复细节，且直接访问 localStorage。
 - `src/utils/backupSync.ts` 仍直接承担备份事务、回滚和扩展镜像协调；组件写入刷新已改由 `storageRuntime` 提供，移除了对 Vue composable 的反向依赖。
 - `src/composables/useBackupSettings.ts` 为显示存储用量直接调用 localStorage 与 IndexedDB 的采集函数；设置界面因此了解了两个存储介质。用量统计也应由备份 / 存储应用服务提供。
-- `src/utils/schemaRegistry.ts` 导入 notes、todo 功能类型和迁移函数；`src/utils/widgetIndexedDb.ts` 又从 storage adapter 获取业务键过滤规则。
+- `src/utils/widgetIndexedDb.ts` 从 storage adapter 获取业务键过滤规则；schema 版本仍集中登记在 `schemaRegistry.ts`，notes、todo 的迁移和校验已由功能目录定义并注入。
 - `src/utils/backupGroups.ts` 通过正则和键名前缀决定备份分组；`storageAdapter.ts` 也通过前缀决定哪些键属于应用数据。新增键时必须在多个文件同步更新约定。
 - `src/main.ts` 同时知道共享写入队列、组件写入队列和恢复 generation，启动层因此了解存储内部机制。
 
@@ -104,7 +104,7 @@ flowchart BT
 1. **先定义契约与目录类型。**已建立影子目录并记录既有键空间、驱动、schema、备份组、镜像和同步策略；目录现在驱动已登记键的备份分组。
 2. **收敛存储写入接口。**已由独立于 Vue 的 `storageRuntime` 统一暴露待写状态和刷新入口。Pinia 与组件队列保留各自算法，但 `main.ts` 和备份服务不再分别追踪这些队列。
 3. **迁移备份枚举与扩展镜像到 opt-in 目录。**已登记键按目录策略分组、排除和镜像；未知的旧前缀键仍走兼容回退。核对真实用户配置后，再移除旧键回退。
-4. **将 schema 注册移回功能侧。**基础服务接受 schema 定义或注册项，不导入具体 widgets。
+4. **将 schema 注册移回功能侧。**已完成首批 notes、todo 迁移：功能目录拥有迁移与验证定义，`schemaRegistry.ts` 只保留版本号，存储调用方显式注入 schema。后续新功能按此方式接入。
 5. **封装事务型恢复与特殊原语。**把直接 localStorage / IndexedDB 操作收敛到平台适配器和恢复服务，并保留写前快照、回滚、generation、journal 与镜像对账语义。
 6. **最后逐步限制直接 API 使用。**先清点并分类，再以 lint 或代码审查规则阻止新增绕过；不一次性迁移旧数据格式。
 
@@ -116,7 +116,7 @@ flowchart BT
 - 跨标签页协调与共享状态保存：`src/utils/storageCoordinator.ts`
 - 组件数据生命周期：`src/composables/useWidgetStorage.ts`
 - IndexedDB 访问：`src/utils/widgetIndexedDb.ts`
-- schema 版本与迁移：`src/utils/schemaRegistry.ts`
+- schema 版本登记：`src/utils/schemaRegistry.ts`；功能 schema：`src/widgets/{todo,notes}/storageSchema.ts`
 - 备份、恢复与恢复前回滚：`src/utils/backupSync.ts`
 - 备份分组：`src/utils/backupGroups.ts`
 - WebDAV 远端协议：`src/utils/webdavSync.ts`
