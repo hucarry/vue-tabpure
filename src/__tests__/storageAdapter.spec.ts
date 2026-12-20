@@ -65,6 +65,31 @@ describe('storageAdapter', () => {
     expect(set).toHaveBeenCalledTimes(2)
   })
 
+  it('uses catalog opt-in for known namespaces and legacy fallback for unknown keys', () => {
+    const set = vi.fn().mockResolvedValue(undefined)
+    vi.stubGlobal('chrome', { storage: { local: { set } } })
+
+    setStorageItem('itab-error-logs', '[]')
+    setStorageItem('itab-legacy-state', '{}')
+
+    expect(set).toHaveBeenCalledTimes(1)
+    expect(set).toHaveBeenCalledWith(expect.objectContaining({ 'itab-legacy-state': '{}' }))
+  })
+
+  it('mirrors IndexedDB-backed data only when its local fallback is active', () => {
+    const set = vi.fn().mockResolvedValue(undefined)
+    vi.stubGlobal('chrome', { storage: { local: { set } } })
+
+    setStorageItem('itab-notes', '[]')
+    expect(set).not.toHaveBeenCalled()
+
+    localStorage.setItem('itab-widget-local:itab-notes', 'true')
+    setStorageItem('itab-notes', '[{\"content\":\"fallback\"}]')
+    expect(set).toHaveBeenCalledWith(
+      expect.objectContaining({ 'itab-notes': '[{\"content\":\"fallback\"}]' }),
+    )
+  })
+
   it('hydrates itab-prefixed values from chrome extension storage', async () => {
     Object.defineProperty(globalThis, 'chrome', {
       configurable: true,
@@ -88,6 +113,26 @@ describe('storageAdapter', () => {
     expect(getStorageItem('itab-settings')).toBe('{"showSearch":false}')
     expect(getStorageItem('other-key')).toBeNull()
     expect(getStorageItem('itab-invalid')).toBeNull()
+  })
+
+  it('does not hydrate registered namespaces excluded from extension mirroring', async () => {
+    vi.stubGlobal('chrome', {
+      storage: {
+        local: {
+          get: vi.fn().mockResolvedValue({
+            'itab-error-logs': '[]',
+            'itab-webdav-config': '{\"serverUrl\":\"https://example.invalid\"}',
+            'itab-legacy-state': '{}',
+          }),
+        },
+      },
+    })
+
+    await hydrateStorageFromExtension()
+
+    expect(getStorageItem('itab-error-logs')).toBeNull()
+    expect(getStorageItem('itab-webdav-config')).toBeNull()
+    expect(getStorageItem('itab-legacy-state')).toBe('{}')
   })
 
   it('keeps newer local data and pushes it back to chrome storage', async () => {
@@ -169,6 +214,7 @@ it('reads only changed and missing extension values when key enumeration is avai
   const meta = { updatedAt: 10 }
   localStorage.setItem('itab-settings', '{}')
   localStorage.setItem('itab-sync-meta:itab-settings', JSON.stringify(meta))
+  localStorage.setItem('itab-widget-local:itab-notes', 'true')
   const get = vi
     .fn()
     .mockResolvedValueOnce({
@@ -232,4 +278,27 @@ it('uses catalog backup policy and retains legacy unregistered keys', () => {
     'itab-error-logs': '[]',
     'itab-legacy-custom-state': '{}',
   })
+})
+
+it('removes remote mirrors that the catalog now excludes', async () => {
+  localStorage.clear()
+  localStorage.setItem('itab-error-logs', '[]')
+  localStorage.setItem(restoreMirrorKey, 'restore-excluded')
+  const remove = vi.fn().mockResolvedValue(undefined)
+  const set = vi.fn().mockResolvedValue(undefined)
+  vi.stubGlobal('chrome', {
+    storage: {
+      local: {
+        getKeys: vi.fn().mockResolvedValue(['itab-error-logs', 'itab-sync-meta:itab-error-logs']),
+        remove,
+        set,
+      },
+    },
+  })
+
+  await expect(reconcileRestoreMirror()).resolves.toBe(true)
+  expect(remove).toHaveBeenCalledWith(
+    expect.arrayContaining(['itab-error-logs', 'itab-sync-meta:itab-error-logs']),
+  )
+  expect(set).not.toHaveBeenCalledWith(expect.objectContaining({ 'itab-error-logs': '[]' }))
 })

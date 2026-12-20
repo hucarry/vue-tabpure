@@ -3,6 +3,7 @@ import {
   auditStorageCatalog,
   findStorageNamespace,
   findStorageNamespaces,
+  isExtensionMirrorEnabled,
   storageCatalog,
 } from '../utils/storageCatalog'
 import { groupOf } from '../utils/backupGroups'
@@ -125,6 +126,10 @@ describe('shadow storage catalog', () => {
     expect(findStorageNamespace('itab-error-logs')?.extensionMirror).toBe(false)
     expect(findStorageNamespace('itab-webdav-config')?.backup).toBe('excluded')
     expect(findStorageNamespace('itab-todo-list')?.schemaVersion).toBe(2)
+    expect(isExtensionMirrorEnabled('itab-error-logs')).toBe(false)
+    expect(isExtensionMirrorEnabled('itab-notes')).toBe(false)
+    expect(isExtensionMirrorEnabled('itab-notes', true)).toBe(true)
+    expect(isExtensionMirrorEnabled('itab-unknown-legacy')).toBe(true)
   })
 
   it('keeps legacy grouping for keys outside the catalog', () => {

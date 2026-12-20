@@ -1,5 +1,5 @@
 import { shallowReactive } from 'vue'
-import { isBackupIncludedKey } from './storageCatalog'
+import { isBackupIncludedKey, isExtensionMirrorEnabled } from './storageCatalog'
 
 // Only the latest unsaved snapshot per key is retried. Backup restores handle their own errors.
 const pendingWrites = shallowReactive(new Map<string, string | (() => void)>())
@@ -132,7 +132,8 @@ export function retryMirrors() {
 // Re-read after the previous write settles, including on retries from a stale tab.
 export function mirrorStoredValue(key: string) {
   const area = getChromeStorageLocal()
-  if (!area || !isAppStorageKey(key) || key === 'itab-webdav-config') return
+  const fallbackActive = getStorageItem(`itab-widget-local:${key}`) === 'true'
+  if (!area || !isExtensionMirrorEnabled(key, fallbackActive)) return
   async function send() {
     try {
       const value = localStorage.getItem(key)
@@ -197,14 +198,16 @@ export function collectStorageByPrefix(prefix: string) {
   return data
 }
 
-export function collectAppStorage(includeSchemaVersions = false) {
+export function collectAppStorage(includeSchemaVersions = false, includeAllAppKeys = false) {
   const data: Record<string, string> = {}
 
   for (let index = 0; index < localStorage.length; index++) {
     const key = localStorage.key(index)
     if (
       !key ||
-      !isBackupIncludedKey(key, includeSchemaVersions) ||
+      !(includeAllAppKeys
+        ? isAppStorageKey(key)
+        : isBackupIncludedKey(key, includeSchemaVersions)) ||
       key.startsWith('itab-sync-meta:') ||
       (!includeSchemaVersions && key.startsWith(schemaVersionPrefix))
     )
@@ -219,10 +222,17 @@ export function collectAppStorage(includeSchemaVersions = false) {
 // needs the full value. Older browsers keep the full hydration path.
 async function readExtensionChanges(area: ChromeStorageArea) {
   if (!area.getKeys) return area.get(null)
-  const keys = (await area.getKeys()).filter(
-    (key) =>
-      isAppStorageKey(key) && !key.startsWith('itab-sync-meta:') && key !== 'itab-webdav-config',
+  const storedKeys = await area.getKeys()
+  const mirroredFallbacks = new Set(
+    storedKeys
+      .filter((key) => key.startsWith('itab-widget-local:'))
+      .map((key) => key.slice('itab-widget-local:'.length)),
   )
+  const keys = storedKeys.filter((key) => {
+    if (!isAppStorageKey(key) || key.startsWith('itab-sync-meta:')) return false
+    const localFallback = getStorageItem(`itab-widget-local:${key}`) === 'true'
+    return isExtensionMirrorEnabled(key, localFallback || mirroredFallbacks.has(key))
+  })
   if (!keys.length) return {}
   const revisions = await area.get(keys.map(getSyncMetaKey))
   const changed = keys.filter((key) => {
@@ -242,19 +252,20 @@ export async function reconcileRestoreMirror(): Promise<boolean> {
   try {
     await Promise.all(inFlight.values())
     const remote = area.getKeys ? await area.getKeys() : Object.keys(await area.get(null))
-    const local = collectAppStorage(true)
-    delete local['itab-webdav-config']
+    const local = collectAppStorage(true, true)
+    const mirroredLocal = Object.fromEntries(
+      Object.entries(local).filter(([key]) => {
+        const fallbackActive = local[`itab-widget-local:${key}`] === 'true'
+        return isExtensionMirrorEnabled(key, fallbackActive)
+      }),
+    )
     const stale = remote.filter((key) => {
       const base = key.startsWith('itab-sync-meta:') ? key.slice('itab-sync-meta:'.length) : key
-      return (
-        isAppStorageKey(base) &&
-        base !== 'itab-webdav-config' &&
-        !Object.prototype.hasOwnProperty.call(local, base)
-      )
+      return isAppStorageKey(base) && !Object.prototype.hasOwnProperty.call(mirroredLocal, base)
     })
     if (stale.length) await area.remove(stale)
     const items: Record<string, unknown> = {}
-    for (const [key, value] of Object.entries(local)) {
+    for (const [key, value] of Object.entries(mirroredLocal)) {
       items[key] = value
       items[getSyncMetaKey(key)] = { updatedAt: readLocalUpdatedAt(key) ?? Date.now() }
     }
@@ -290,6 +301,10 @@ export async function hydrateStorageFromExtension() {
       ) {
         return
       }
+      const fallbackActive =
+        getStorageItem(`itab-widget-local:${key}`) === 'true' ||
+        data[`itab-widget-local:${key}`] === 'true'
+      if (!isExtensionMirrorEnabled(key, fallbackActive)) return
 
       const remoteUpdatedAt = readRemoteUpdatedAt(data[getSyncMetaKey(key)])
       const localValue = getStorageItem(key)

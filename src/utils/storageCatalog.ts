@@ -610,6 +610,14 @@ export function isBackupIncludedKey(key: string, includeSchemaVersions = false) 
   return legacyPrefixes.some((prefix) => key.startsWith(prefix))
 }
 
+/** Catalog-first extension mirror policy; unknown legacy prefixes keep legacy behavior. */
+export function isExtensionMirrorEnabled(key: string, fallbackActive = false) {
+  const namespace = findStorageNamespace(key)
+  if (!namespace) return legacyPrefixes.some((prefix) => key.startsWith(prefix))
+  if (namespace.extensionMirror === 'fallback') return fallbackActive
+  return namespace.extensionMirror === true
+}
+
 export interface StorageCatalogAudit {
   registered: string[]
   legacyOwnedUnregistered: string[]

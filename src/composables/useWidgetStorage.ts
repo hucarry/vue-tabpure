@@ -6,7 +6,7 @@ import {
   snapshot as cloneSnapshot,
 } from '../utils/storageCoordinator'
 import { mergeNotes } from '../utils/mergeNotes'
-import { deferWrite, clearPending } from '../utils/storageAdapter'
+import { deferWrite, clearPending, mirrorStoredValue } from '../utils/storageAdapter'
 import { computed, readonly, ref, watch, getCurrentScope, onScopeDispose, type Ref } from 'vue'
 import {
   assertStoredWidgetVersion,
@@ -264,6 +264,7 @@ export function useWidgetStorageState<T>(
       saveToLocalStorage(key, snapshot)
       if (hasPendingWrite(key)) return failure()
       if (options?.driver === 'indexedDB' && !setStorageItem(fallbackKey, 'true')) return failure()
+      if (options?.driver === 'indexedDB') mirrorStoredValue(key)
       finished()
     }
     if (!database && !pendingWrites.has(key) && !(shared && navigator.locks)) {
