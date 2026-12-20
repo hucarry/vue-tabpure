@@ -219,3 +219,17 @@ it('keeps schema sidecars out of backups but includes them during mirror reconci
   expect(remove).not.toHaveBeenCalledWith(expect.arrayContaining([sidecar]))
   expect(set).toHaveBeenCalledWith(expect.objectContaining({ [sidecar]: '2' }))
 })
+
+it('uses catalog backup policy and retains legacy unregistered keys', () => {
+  localStorage.clear()
+  localStorage.setItem('itab-settings', '{}')
+  localStorage.setItem('itab-webdav-config', '{}')
+  localStorage.setItem('itab-error-logs', '[]')
+  localStorage.setItem('itab-legacy-custom-state', '{}')
+
+  expect(collectAppStorage()).toEqual({
+    'itab-settings': '{}',
+    'itab-error-logs': '[]',
+    'itab-legacy-custom-state': '{}',
+  })
+})

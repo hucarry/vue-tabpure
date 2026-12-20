@@ -600,6 +600,16 @@ export function findStorageNamespaces(key: string) {
   return storageCatalog.filter((entry) => entry.key.test(key))
 }
 
+/** Catalog-first backup policy with the legacy prefix rule as a compatibility fallback. */
+export function isBackupIncludedKey(key: string, includeSchemaVersions = false) {
+  const namespace = findStorageNamespace(key)
+  if (namespace) {
+    if (namespace.backup !== 'excluded') return true
+    return includeSchemaVersions && namespace.id === 'schema-version-sidecar'
+  }
+  return legacyPrefixes.some((prefix) => key.startsWith(prefix))
+}
+
 export interface StorageCatalogAudit {
   registered: string[]
   legacyOwnedUnregistered: string[]

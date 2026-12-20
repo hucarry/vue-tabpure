@@ -1,4 +1,5 @@
 import { shallowReactive } from 'vue'
+import { isBackupIncludedKey } from './storageCatalog'
 
 // Only the latest unsaved snapshot per key is retried. Backup restores handle their own errors.
 const pendingWrites = shallowReactive(new Map<string, string | (() => void)>())
@@ -203,7 +204,7 @@ export function collectAppStorage(includeSchemaVersions = false) {
     const key = localStorage.key(index)
     if (
       !key ||
-      !isAppStorageKey(key) ||
+      !isBackupIncludedKey(key, includeSchemaVersions) ||
       key.startsWith('itab-sync-meta:') ||
       (!includeSchemaVersions && key.startsWith(schemaVersionPrefix))
     )

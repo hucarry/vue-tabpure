@@ -20,6 +20,14 @@ describe('real IndexedDB storage path', () => {
     await expect(collectWidgetIndexedDbKeys()).resolves.not.toContain('unrelated-audit-key')
   })
 
+  it('applies catalog backup exclusions while keeping unknown legacy app keys', async () => {
+    await setWidgetIndexedDbValue('itab-webdav-config', { password: 'local-only' })
+    await setWidgetIndexedDbValue('itab-legacy-idb-record', 'legacy')
+    const data = await collectWidgetIndexedDbData()
+    expect(data).not.toHaveProperty('itab-webdav-config')
+    expect(data['itab-legacy-idb-record']).toBe('legacy')
+  })
+
   it('hydrates and persists deep widget edits using IndexedDB transactions', async () => {
     const key = 'itab-idb-widget'
     await setWidgetIndexedDbValue(key, [{ content: 'saved' }])
