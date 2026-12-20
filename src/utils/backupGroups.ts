@@ -1,4 +1,5 @@
 import type { ItabBackupPayload } from './backupSync'
+import { findStorageNamespace } from './storageCatalog'
 export const labels = {
   settings: '偏好设置与壁纸',
   desktop: '频道、网站、图标与布局',
@@ -7,6 +8,11 @@ export const labels = {
 export type BackupGroup = keyof typeof labels
 export const groups = Object.keys(labels) as BackupGroup[]
 export function groupOf(key: string): BackupGroup {
+  const registeredGroup = findStorageNamespace(key)?.backup
+  if (registeredGroup && registeredGroup !== 'excluded') return registeredGroup
+
+  // Retain the old grouping for unregistered and excluded legacy keys until
+  // the catalog has passed a real-profile compatibility audit.
   const schemaPrefix = 'itab-schema-version:'
   if (key.startsWith(schemaPrefix)) return groupOf(key.slice(schemaPrefix.length))
   if (/^itab-(settings$|wallpaper-|bing-wallpapers-)/.test(key)) return 'settings'

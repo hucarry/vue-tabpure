@@ -127,6 +127,12 @@ describe('shadow storage catalog', () => {
     expect(findStorageNamespace('itab-todo-list')?.schemaVersion).toBe(2)
   })
 
+  it('keeps legacy grouping for keys outside the catalog', () => {
+    expect(groupOf('itab-layout-new-record')).toBe('desktop')
+    expect(groupOf('itab-unregistered-feature')).toBe('widgets')
+    expect(groupOf('tabpure:legacy-marker')).toBe('widgets')
+  })
+
   it('has unique namespace IDs', () => {
     const ids = storageCatalog.map(({ id }) => id)
     expect(new Set(ids).size).toBe(ids.length)
