@@ -2,9 +2,9 @@ import { savePoint } from './backupPoints'
 import { groupOf, mergeSelection, type BackupGroup } from './backupGroups'
 import { loadLayoutRecoveryPoints } from './layoutRecovery'
 import { nextTick } from 'vue'
-import { drainWrites, exclusive, restoreKey } from './storageCoordinator'
+import { exclusive, restoreKey } from './storageCoordinator'
 import { createUniqueId } from './id'
-import { flushWidgetWrites } from '../composables/useWidgetStorage'
+import { flushStorageWrites } from './storageRuntime'
 import { iconImagePrefix } from './iconImages'
 import { linksStorageKey } from './linkStorage'
 import { packBackupContainer, inspectContainer } from './backupCrypto'
@@ -249,8 +249,7 @@ function validateDesktop(local: Record<string, string>, db: Record<string, unkno
 
 async function flushEdits() {
   await nextTick()
-  await flushWidgetWrites()
-  await drainWrites()
+  await flushStorageWrites()
 }
 export async function collectBackupData(): Promise<ItabBackupPayload> {
   await flushEdits()

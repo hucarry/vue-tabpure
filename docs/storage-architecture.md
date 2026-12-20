@@ -23,7 +23,7 @@ flowchart TD
   Restore --> Mirror
 ```
 
-目前 Pinia 主状态和组件状态采用不同的保存协调机制。`persistShared` 负责主状态的快照合并与跨标签页监听；`useWidgetStorage` 另行管理防抖、IndexedDB、备用值、schema 校验、写入重试和组件写入状态。备份必须知道并刷新两套机制。
+Pinia 主状态和组件状态仍采用不同的保存算法：`persistShared` 负责共享快照合并，`useWidgetStorage` 管理组件数据的防抖、IndexedDB 和迁移。`storageRuntime` 对启动保护与备份提供统一待写状态和刷新入口，并协调两类队列排空。
 
 ## 数据边界
 
@@ -69,16 +69,16 @@ flowchart BT
 
 逐步用显式数据目录代替仅通过键名前缀推断数据归属。每个数据命名空间需要主动声明：
 
-| 声明项                                 | 含义                                                                                        |
-| -------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `id` / `keyPattern`                    | 稳定的数据命名空间；支持按组件实例展开动态键                                                |
-| `driver`                               | `localStorage` 或 `indexedDB`                                                               |
-| `migrate`、`validate`               | 当前格式及安全迁移规则                                                                      |
-| `backup`                               | 排除，或指定设置、桌面、组件数据等备份组                                                    |
-| `extensionMirror`                      | 是否镜像至 `chrome.storage.local`；`fallback` 表示 IndexedDB 失败后落到 localStorage 时镜像 |
-| `crossTab`                             | 不同步、状态合并或仅发变更通知                                                              |
-| `schemaVersion`                        | 已有 schema registry 的格式版本；新格式由功能提供迁移与验证函数                             |
-| `sensitivity` / `deviceScope`          | 是否只留在本机、是否包含凭据等策略                                                          |
+| 声明项                        | 含义                                                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------------------- |
+| `id` / `keyPattern`           | 稳定的数据命名空间；支持按组件实例展开动态键                                                |
+| `driver`                      | `localStorage` 或 `indexedDB`                                                               |
+| `migrate`、`validate`         | 当前格式及安全迁移规则                                                                      |
+| `backup`                      | 排除，或指定设置、桌面、组件数据等备份组                                                    |
+| `extensionMirror`             | 是否镜像至 `chrome.storage.local`；`fallback` 表示 IndexedDB 失败后落到 localStorage 时镜像 |
+| `crossTab`                    | 不同步、状态合并或仅发变更通知                                                              |
+| `schemaVersion`               | 已有 schema registry 的格式版本；新格式由功能提供迁移与验证函数                             |
+| `sensitivity` / `deviceScope` | 是否只留在本机、是否包含凭据等策略                                                          |
 
 目录按命名空间登记，而不是要求每个实例单独登记。新命名空间默认不进入扩展镜像和备份，功能明确 opt in 后才加入对应通道。旧数据在迁移期仍按现有键名读取；登记目录需覆盖旧键和动态实例键，避免升级时漏备份或误删。内部标记、同步时间戳和 WebDAV 凭据继续明确排除。
 
@@ -91,7 +91,7 @@ flowchart BT
 - `src/utils/storageAdapter.ts` 同时负责 localStorage 包装、扩展 API、镜像时间戳、应用键筛选、备份采集和恢复镜像协调；它还包含 `itab-links-by-tab` 这种业务键特例。
 - `src/utils/storageCoordinator.ts` 内含基于对象 `id` / `i` 的结构化合并规则，并直接访问 localStorage。它同时被应用状态、组件合并和备份恢复使用。
 - `src/composables/useWidgetStorage.ts` 同时拥有业务存储生命周期与多个平台/恢复细节，且直接访问 localStorage。
-- `src/utils/backupSync.ts` 从 `composables/useWidgetStorage` 导入 `flushWidgetWrites`，形成基础设施模块向 Vue 功能层反向依赖；同时直接承担事务、回滚和镜像流程。
+- `src/utils/backupSync.ts` 仍直接承担备份事务、回滚和扩展镜像协调；组件写入刷新已改由 `storageRuntime` 提供，移除了对 Vue composable 的反向依赖。
 - `src/composables/useBackupSettings.ts` 为显示存储用量直接调用 localStorage 与 IndexedDB 的采集函数；设置界面因此了解了两个存储介质。用量统计也应由备份 / 存储应用服务提供。
 - `src/utils/schemaRegistry.ts` 导入 notes、todo 功能类型和迁移函数；`src/utils/widgetIndexedDb.ts` 又从 storage adapter 获取业务键过滤规则。
 - `src/utils/backupGroups.ts` 通过正则和键名前缀决定备份分组；`storageAdapter.ts` 也通过前缀决定哪些键属于应用数据。新增键时必须在多个文件同步更新约定。
@@ -101,8 +101,8 @@ flowchart BT
 
 ## 渐进整理顺序
 
-1. **先定义契约与目录类型。**列出既有键空间、驱动、schema、备份组、镜像和同步策略；保持所有现有键名不变。
-2. **收敛存储写入接口。**抽出独立于 Vue 的存储运行时，统一暴露写入排空/刷新能力；`main.ts` 和备份服务只调用这个应用级接口。
+1. **先定义契约与目录类型。**已建立影子目录并记录既有键空间、驱动、schema、备份组、镜像和同步策略；目录仍不参与运行时决策。
+2. **收敛存储写入接口。**已由独立于 Vue 的 `storageRuntime` 统一暴露待写状态和刷新入口。Pinia 与组件队列保留各自算法，但 `main.ts` 和备份服务不再分别追踪这些队列。
 3. **迁移备份枚举到 opt-in 目录。**先让新目录与现有前缀规则并行比对；确认覆盖旧键、动态实例键和特殊排除项后，再让备份采集、分组及扩展镜像读取目录。
 4. **将 schema 注册移回功能侧。**基础服务接受 schema 定义或注册项，不导入具体 widgets。
 5. **封装事务型恢复与特殊原语。**把直接 localStorage / IndexedDB 操作收敛到平台适配器和恢复服务，并保留写前快照、回滚、generation、journal 与镜像对账语义。
@@ -121,3 +121,4 @@ flowchart BT
 - 备份分组：`src/utils/backupGroups.ts`
 - WebDAV 远端协议：`src/utils/webdavSync.ts`
 - 影子数据目录与键空间审计：`src/utils/storageCatalog.ts`
+- 存储写入排空与待写状态：`src/utils/storageRuntime.ts`

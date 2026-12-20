@@ -1,7 +1,6 @@
-import { exclusive, generation, restoreKey, hasQueuedWrites } from './utils/storageCoordinator'
+import { exclusive, generation, restoreKey } from './utils/storageCoordinator'
 import { needsWelcome } from './utils/welcome'
-import { hasUnsavedChanges } from './utils/storageAdapter'
-import { hasWidgetEdits } from './composables/useWidgetStorage'
+import { hasPendingStorageWrites } from './utils/storageRuntime'
 import { migrateInlineIcons } from './utils/iconImages'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
@@ -25,7 +24,7 @@ async function bootstrap() {
     if (event.key !== restoreKey) return
     await exclusive(() => {
       if (generation() === opened) return
-      if (hasUnsavedChanges() || hasQueuedWrites() || hasWidgetEdits()) {
+      if (hasPendingStorageWrites()) {
         window.alert('其他标签页已恢复备份。本页有尚未保存的内容，请先复制保留，再刷新页面。')
       } else window.location.reload()
     })

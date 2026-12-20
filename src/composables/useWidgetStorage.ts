@@ -32,6 +32,7 @@ import {
 } from '../utils/widgetIndexedDb'
 import { logError, logWarn } from '../utils/errorTracking'
 import { useWidgetRuntime, useWidgetContext } from './useWidgetRuntime'
+import { scheduleStorageFlush, trackStorageWrite } from '../utils/storageRuntime'
 
 /**
  * Widget 存储选项
@@ -53,15 +54,6 @@ export interface WidgetStorageOptions<T = unknown> {
 
 const memoryStore = new Map<string, unknown>()
 const pendingWrites = new Map<string, Promise<void>>()
-
-const scheduled = new Set<() => void>()
-export function hasWidgetEdits() {
-  return scheduled.size > 0 || pendingWrites.size > 0
-}
-export async function flushWidgetWrites() {
-  for (const save of [...scheduled]) save()
-  await Promise.all([...pendingWrites.values()])
-}
 
 export function useWidgetStorage<T>(
   baseKey: string,
@@ -167,6 +159,7 @@ export function useWidgetStorageState<T>(
   let hydrating = false
   let revision = 0
   let timer: ReturnType<typeof setTimeout> | undefined
+  let unscheduleFlush: (() => void) | undefined
   let database = useDb
   const signal = `tabpure:changed:${key}`
   const fallbackKey = `itab-widget-local:${key}`
@@ -186,7 +179,8 @@ export function useWidgetStorageState<T>(
   }
   function save() {
     clearTimeout(timer)
-    scheduled.delete(save)
+    unscheduleFlush?.()
+    unscheduleFlush = undefined
     if (!dirty || preview || !canWrite()) return
     dirty = false
     const version = revision
@@ -321,6 +315,7 @@ export function useWidgetStorageState<T>(
       .then(() => exclusive(commit))
       .catch(failure)
     pendingWrites.set(key, write)
+    trackStorageWrite(write)
     void write.finally(() => {
       if (pendingWrites.get(key) === write) pendingWrites.delete(key)
     })
@@ -346,7 +341,7 @@ export function useWidgetStorageState<T>(
         failed.value = false
         if (options?.debounce) {
           clearTimeout(timer)
-          scheduled.add(save)
+          unscheduleFlush ??= scheduleStorageFlush(save)
           timer = setTimeout(save, options.debounce)
         } else save()
       },
