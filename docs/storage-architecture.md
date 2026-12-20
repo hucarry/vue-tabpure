@@ -91,7 +91,7 @@ flowchart BT
 - `src/utils/storageAdapter.ts` 同时负责 localStorage 包装、扩展 API、镜像时间戳、应用键筛选、备份采集和恢复镜像协调；它还包含 `itab-links-by-tab` 这种业务键特例。
 - `src/utils/storageCoordinator.ts` 内含基于对象 `id` / `i` 的结构化合并规则，并直接访问 localStorage。它同时被应用状态、组件合并和备份恢复使用。
 - `src/composables/useWidgetStorage.ts` 同时拥有业务存储生命周期与多个平台/恢复细节，且直接访问 localStorage。
-- `src/utils/backupSync.ts` 仍直接承担备份事务、回滚和扩展镜像协调；组件写入刷新已改由 `storageRuntime` 提供，移除了对 Vue composable 的反向依赖。
+- `src/utils/backupSync.ts` 仍负责恢复计划与扩展镜像协调；localStorage 有序写入、IndexedDB 提交和失败回滚已委托给 `storageRestoreTransaction.ts`。组件写入刷新由 `storageRuntime` 提供，备份服务不再依赖 Vue composable。
 - `src/composables/useBackupSettings.ts` 为显示存储用量直接调用 localStorage 与 IndexedDB 的采集函数；设置界面因此了解了两个存储介质。用量统计也应由备份 / 存储应用服务提供。
 - `src/utils/widgetIndexedDb.ts` 从 storage adapter 获取业务键过滤规则；schema 版本仍集中登记在 `schemaRegistry.ts`，notes、todo 的迁移和校验已由功能目录定义并注入。
 - `src/utils/backupGroups.ts` 通过正则和键名前缀决定备份分组；`storageAdapter.ts` 也通过前缀决定哪些键属于应用数据。新增键时必须在多个文件同步更新约定。
@@ -105,7 +105,7 @@ flowchart BT
 2. **收敛存储写入接口。**已由独立于 Vue 的 `storageRuntime` 统一暴露待写状态和刷新入口。Pinia 与组件队列保留各自算法，但 `main.ts` 和备份服务不再分别追踪这些队列。
 3. **迁移备份枚举与扩展镜像到 opt-in 目录。**已登记键按目录策略分组、排除和镜像；未知的旧前缀键仍走兼容回退。核对真实用户配置后，再移除旧键回退。
 4. **将 schema 注册移回功能侧。**已完成首批 notes、todo 迁移：功能目录拥有迁移与验证定义，`schemaRegistry.ts` 只保留版本号，存储调用方显式注入 schema。后续新功能按此方式接入。
-5. **封装事务型恢复与特殊原语。**把直接 localStorage / IndexedDB 操作收敛到平台适配器和恢复服务，并保留写前快照、回滚、generation、journal 与镜像对账语义。
+5. **封装事务型恢复与特殊原语。**已将恢复写入与回滚提取到 `storageRestoreTransaction.ts`，保持写前快照、generation、IndexedDB 原子事务和镜像对账语义。后续继续把恢复计划的键枚举及平台 API 调用收敛到适配器。
 6. **最后逐步限制直接 API 使用。**先清点并分类，再以 lint 或代码审查规则阻止新增绕过；不一次性迁移旧数据格式。
 
 每一步都保持现有持久化键兼容。迁移 opt-in 目录时，应先对比目录采集结果与旧前缀采集结果，再移除旧规则。
@@ -118,6 +118,7 @@ flowchart BT
 - IndexedDB 访问：`src/utils/widgetIndexedDb.ts`
 - schema 版本登记：`src/utils/schemaRegistry.ts`；功能 schema：`src/widgets/{todo,notes}/storageSchema.ts`
 - 备份、恢复与恢复前回滚：`src/utils/backupSync.ts`
+- 恢复写入事务与 localStorage 回滚：`src/utils/storageRestoreTransaction.ts`
 - 备份分组：`src/utils/backupGroups.ts`
 - WebDAV 远端协议：`src/utils/webdavSync.ts`
 - 影子数据目录与键空间审计：`src/utils/storageCatalog.ts`

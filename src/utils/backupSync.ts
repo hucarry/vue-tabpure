@@ -19,6 +19,7 @@ import {
   restoreMirrorKey,
 } from './storageAdapter'
 import { collectWidgetIndexedDbData, restoreWidgetIndexedDbData } from './widgetIndexedDb'
+import { runStorageRestoreTransaction, type StorageRestoreWrite } from './storageRestoreTransaction'
 
 const WEBDAV_CONFIG_STORAGE_KEY = 'itab-webdav-config'
 
@@ -330,64 +331,38 @@ export async function restoreBackupData(
       local['itab-layouts-by-tab-responsive'] = '{}'
     }
     const entries = Object.entries(local).filter(([key]) => included(key))
-    const undo = new Map<string, string | null>()
-    let current = entries[0]?.[0] ?? '备份标记'
-    function write(key: string, value: string | null) {
-      const previous = localStorage.getItem(key)
-      if (value === previous) return
-      if (value === null) localStorage.removeItem(key)
-      else localStorage.setItem(key, value)
-      if (!undo.has(key)) undo.set(key, previous)
-      if (localStorage.getItem(key) !== value) throw new Error('写入校验失败')
+    const writes: StorageRestoreWrite[] = []
+    // Change the generation first so no other store observes staged data.
+    const generation = createUniqueId('restore')
+    writes.push({ key: restoreKey, value: generation })
+    if (getChromeStorageLocal()) writes.push({ key: restoreMirrorKey, value: generation })
+    if (!groups || groups.includes('desktop'))
+      writes.push({ key: 'tabpure:inline-icons:v1', value: null })
+    for (const key of Object.keys(localStorage)) {
+      if (!included(key.replace(/^(itab-sync-meta:|tabpure:pending:)/, ''))) continue
+      if (key === WEBDAV_CONFIG_STORAGE_KEY || key === getSyncMetaKey(WEBDAV_CONFIG_STORAGE_KEY))
+        continue
+      if (
+        (isAppStorageKey(key) && !Object.prototype.hasOwnProperty.call(local, key)) ||
+        key.startsWith('tabpure:pending:')
+      ) {
+        writes.push({ key, value: null, failureKey: key })
+      }
     }
-    try {
-      // Change the generation first so no other store observes staged data.
-      const generation = createUniqueId('restore')
-      write(restoreKey, generation)
-      if (getChromeStorageLocal()) write(restoreMirrorKey, generation)
-      if (!groups || groups.includes('desktop')) write('tabpure:inline-icons:v1', null)
-      for (const key of Object.keys(localStorage)) {
-        if (!included(key.replace(/^(itab-sync-meta:|tabpure:pending:)/, ''))) continue
-        if (key === WEBDAV_CONFIG_STORAGE_KEY || key === getSyncMetaKey(WEBDAV_CONFIG_STORAGE_KEY))
-          continue
-        if (
-          (isAppStorageKey(key) && !Object.prototype.hasOwnProperty.call(local, key)) ||
-          key.startsWith('tabpure:pending:')
-        ) {
-          current = key
-          write(key, null)
-        }
-      }
-      for (const [key, value] of entries) {
-        current = key
-        write(key, value)
-        write(getSyncMetaKey(key), JSON.stringify({ updatedAt: Date.now() }))
-      }
-      current = ''
-      // All DB puts share one transaction. No fallible local writes after commit.
-      await restoreWidgetIndexedDbData(safePayload.indexedDB)
-    } catch (error) {
-      const failed: string[] = []
-      for (const [key, value] of [...undo].reverse()) {
-        try {
-          if (value === null) localStorage.removeItem(key)
-          else localStorage.setItem(key, value)
-        } catch {
-          failed.push(key)
-        }
-      }
-      const reason = current
-        ? `无法写入本地存储：${current}`
-        : error instanceof Error
-          ? error.message
-          : String(error)
-      const recovery = failed.length
-        ? `回滚失败：${failed.join('、')}`
-        : undo.size
-          ? '已回滚本次更改。'
-          : ''
-      throw new Error(`备份恢复未完成。${reason}。${recovery}`)
+    for (const [key, value] of entries) {
+      writes.push({ key, value, failureKey: key })
+      writes.push({
+        key: getSyncMetaKey(key),
+        value: JSON.stringify({ updatedAt: Date.now() }),
+        failureKey: key,
+      })
     }
+    // All DB puts share one transaction. No fallible local writes follow its commit.
+    await runStorageRestoreTransaction(
+      writes,
+      () => restoreWidgetIndexedDbData(safePayload.indexedDB),
+      entries[0]?.[0] ?? '备份标记',
+    )
     return reconcileRestoreMirror()
   })
 }
