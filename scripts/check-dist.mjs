@@ -42,8 +42,8 @@ for (const permission of manifest.optional_host_permissions ?? [])
   )
 assert.ok(
   manifest.optional_host_permissions?.includes('https://*/*') &&
-    manifest.optional_host_permissions?.includes('http://*/*'),
-  'Broad optional hosts support user-configured WebDAV, network nodes, and website icons; review before changing',
+    !manifest.optional_host_permissions?.includes('http://*/*'),
+  'User-configured WebDAV requires optional HTTPS host access; plaintext HTTP is not supported',
 )
 
 const { document } = new JSDOM(readFileSync(resolve(root, 'index.html'), 'utf8')).window

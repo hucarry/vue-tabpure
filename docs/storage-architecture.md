@@ -94,7 +94,7 @@ flowchart BT
 - `src/utils/backupSync.ts` 仍负责恢复计划与扩展镜像协调；localStorage 有序写入、IndexedDB 提交和失败回滚已委托给 `storageRestoreTransaction.ts`。组件写入刷新由 `storageRuntime` 提供，备份服务不再依赖 Vue composable。
 - `src/composables/useBackupSettings.ts` 的存储用量统计已委托给备份应用服务；该界面只聚合本地恢复点大小。
 - schema 版本仍集中登记在 `schemaRegistry.ts`，notes、todo 的迁移和校验已由功能目录定义并注入。应用键归属判断由 `storageCatalog.ts` 提供。
-- `src/utils/backupGroups.ts` 通过正则和键名前缀决定备份分组；`storageAdapter.ts` 也通过前缀决定哪些键属于应用数据。新增键时必须在多个文件同步更新约定。
+- `src/utils/backupGroups.ts` 现在通过 `storageCatalog.ts` 查询备份分组；目录仍保留未登记旧键的前缀兼容规则。`storageAdapter.ts` 也通过前缀决定哪些键属于应用数据。新增键应登记到目录，待真实配置审计完成后再移除旧键回退。
 - `src/main.ts` 同时知道共享写入队列、组件写入队列和恢复 generation，启动层因此了解存储内部机制。
 
 这些是依赖与职责耦合，不代表每个直接访问都是缺陷。比如备份恢复需要精确记录旧值并回滚，IndexedDB 写入 journal 也需要在页面关闭时同步落盘；这些操作应由有事务语义的存储服务封装，而不是简单改成异步通用 setter。

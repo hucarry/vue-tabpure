@@ -131,8 +131,8 @@ export function buildWebDavFileUrl(serverUrl: string, remotePath: string): strin
     throw new Error('WebDAV 服务器地址格式不正确')
   }
 
-  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-    throw new Error('WebDAV 服务器地址仅支持 http 或 https 协议')
+  if (parsed.protocol !== 'https:') {
+    throw new Error('WebDAV 服务器地址仅支持 HTTPS 协议')
   }
 
   const base = new URL(trimmedServer)
@@ -176,8 +176,8 @@ export function buildWebDavDirectoryUrl(serverUrl: string): string {
   } catch {
     throw new Error('WebDAV 服务器地址格式不正确')
   }
-  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-    throw new Error('WebDAV 服务器地址仅支持 http 或 https 协议')
+  if (parsed.protocol !== 'https:') {
+    throw new Error('WebDAV 服务器地址仅支持 HTTPS 协议')
   }
   return trimmedServer.endsWith('/') ? trimmedServer : `${trimmedServer}/`
 }

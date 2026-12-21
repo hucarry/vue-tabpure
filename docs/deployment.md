@@ -47,7 +47,7 @@ npm run verify:release
 
 ## Manifest 权限
 
-当前必需权限只有 `storage`。固定主机权限用于项目配置的壁纸来源。Manifest 另声明 `http://*/*` 和 `https://*/*` 为可选主机权限，供用户配置自定义 WebDAV 等目标。访问自定义服务器前，浏览器会要求扩展取得对应的站点访问权限。请勿将这类权限改成必需权限，也不要添加与实际功能无关的固定主机权限。
+当前必需权限只有 `storage`。固定主机权限用于项目配置的壁纸来源。Manifest 声明 `https://*/*` 为可选主机权限，供用户配置自定义 HTTPS WebDAV 目标；访问自定义服务器前，浏览器会要求扩展取得对应站点的访问权限。WebDAV 不支持明文 HTTP，以免账号密码和备份在传输途中暴露。不要将可选权限改成必需权限，也不要添加与实际功能无关的固定主机权限。
 
 相关用途和联网行为见[隐私说明](PRIVACY.md)。权限调整须同时更新 `public/manifest.json`、`scripts/check-dist.mjs` 的校验约束及相关说明。
 
@@ -65,4 +65,4 @@ GitHub Actions 在 push、PR 和手动触发时执行验证。版本 tag 或手�
 
 ## 安全注意事项
 
-不要将 `.env`、签名密钥（如 `.pem`、`.key`、`.p12`）、CRX 或历史 ZIP 放入 `dist/` 或提交到 Git。WebDAV 凭据由用户本地配置，无需构建环境变量。发布前检查源码改动和最终 ZIP，避免将密钥或个人数据打包。
+不要将 `.env`、签名密钥（如 `.pem`、`.key`、`.p12`）、CRX 或历史 ZIP 放入项目目录、`dist/` 或提交到 Git。Windows 本机签名密钥应放在 `%LOCALAPPDATA%\TabPure\signing\itablink-extension.pem`；WebDAV 凭据由用户本地配置，无需构建环境变量。发布前检查源码改动和最终 ZIP，避免将密钥或个人数据打包。

@@ -604,6 +604,23 @@ export function findStorageNamespaces(key: string) {
   return storageCatalog.filter((entry) => entry.key.test(key))
 }
 
+/** Resolve backup group in one place while old unregistered keys remain supported. */
+export function backupGroupForKey(key: string): 'settings' | 'desktop' | 'widgets' {
+  const registeredGroup = findStorageNamespace(key)?.backup
+  if (registeredGroup && registeredGroup !== 'excluded') return registeredGroup
+
+  const schemaPrefix = 'itab-schema-version:'
+  if (key.startsWith(schemaPrefix)) return backupGroupForKey(key.slice(schemaPrefix.length))
+  if (/^itab-(settings$|wallpaper-|bing-wallpapers-)/.test(key)) return 'settings'
+  if (
+    /^itab-(active-tab$|sidebar-|links-by-tab$|layout|icon-image:|widgets-by-tab$|removed-organizers$|widget-preferences$)/.test(
+      key,
+    )
+  )
+    return 'desktop'
+  return 'widgets'
+}
+
 /** Catalog-first backup policy with the legacy prefix rule as a compatibility fallback. */
 export function isBackupIncludedKey(key: string, includeSchemaVersions = false) {
   const namespace = findStorageNamespace(key)

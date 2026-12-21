@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { packBackupContainer, unpackBackupContainer } from '../utils/backupCrypto'
 import {
   buildBasicAuthHeader,
+  buildWebDavDirectoryUrl,
   buildWebDavFileUrl,
   downloadWebDavBackup,
   restoreWebDavBackup,
@@ -48,7 +49,10 @@ describe('webdavSync', () => {
     expect(buildWebDavFileUrl('https://dav.jianguoyun.com/dav', '/folder/backup.json')).toBe(
       'https://dav.jianguoyun.com/dav/folder/backup.json',
     )
-    expect(() => buildWebDavFileUrl('javascript:alert(1)', 'backup.json')).toThrow('http 或 https')
+    expect(() => buildWebDavFileUrl('javascript:alert(1)', 'backup.json')).toThrow('HTTPS')
+    expect(() => buildWebDavFileUrl('http://dav.example/dav/', 'backup.json')).toThrow('HTTPS')
+    expect(() => buildWebDavFileUrl('ftp://dav.example/dav/', 'backup.json')).toThrow('HTTPS')
+    expect(() => buildWebDavDirectoryUrl('http://dav.example/dav/')).toThrow('HTTPS')
   })
 
   it('keeps remote paths inside the configured server directory and encodes URL syntax', () => {

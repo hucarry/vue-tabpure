@@ -6,17 +6,12 @@
   "chrome_url_overrides": {
     "newtab": "index.html"
   },
-  "permissions": [
-    "storage"
-  ],
+  "permissions": ["storage"],
   "host_permissions": [
     "https://images.unsplash.com/*",
     "https://cn.bing.com/*",
     "https://www.bing.com/*",
     "https://raw.onmicrosoft.cn/*"
   ],
-  "optional_host_permissions": [
-    "https://*/*",
-    "http://*/*"
-  ]
+  "optional_host_permissions": ["https://*/*"]
 }

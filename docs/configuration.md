@@ -18,7 +18,7 @@
 
 ### WebDAV 手动备份
 
-项目无需服务端环境变量。打开「设置 → 备份恢复」，填写 WebDAV 地址、账号、应用密码、远程路径与可选加密口令，测试连接后手动上传或恢复。默认支持坚果云 https://dav.jianguoyun.com/dav/；其他域名按需请求浏览器访问权限。
+项目无需服务端环境变量。打开「设置 → 备份恢复」，填写 HTTPS WebDAV 地址、账号、应用密码、远程路径与可选加密口令，测试连接后手动上传或恢复。明文 HTTP 地址会被拒绝。默认支持坚果云 https://dav.jianguoyun.com/dav/；其他 HTTPS 域名按需请求浏览器访问权限。
 
 当前没有自动同步或冲突合并。支持本地 `.itablink` 文件导入导出，包含 localStorage 与小组件 IndexedDB 数据；WebDAV 账号配置不进入导出文件。未设置口令的容器只压缩，设置口令后使用 PBKDF2-SHA256 + AES-GCM 加密。
 
@@ -66,8 +66,7 @@ VITE_ENABLE_AUTH_DEMO=false
     "https://raw.onmicrosoft.cn/*"
   ],
   "optional_host_permissions": [
-    "https://*/*",
-    "http://*/*"
+    "https://*/*"
   ]
 }
 ```
