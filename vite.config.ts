@@ -5,7 +5,9 @@ import path from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
-import { removeConsolePlugin } from './vite-plugin-remove-console'
+import { removeConsolePlugin } from './vite-plugin-remove-console.ts'
+
+const projectRoot = fileURLToPath(new URL('.', import.meta.url))
 
 function releaseWidgets(): Plugin {
   return {
@@ -15,13 +17,13 @@ function releaseWidgets(): Plugin {
         .flatMap((chunk) => (chunk.type === 'chunk' ? Object.keys(chunk.modules) : []))
         .map((id) => id.replaceAll('\\', '/'))
       const directories = fs
-        .readdirSync(path.resolve(__dirname, 'src/widgets'), { withFileTypes: true })
+        .readdirSync(path.resolve(projectRoot, 'src/widgets'), { withFileTypes: true })
         .filter((entry) => entry.isDirectory())
         .map((entry) => entry.name)
       for (const name of directories) {
         const prefix = `/src/widgets/${name}/`
         const entry = fs.readFileSync(
-          path.resolve(__dirname, 'src/widgets', name, 'index.ts'),
+          path.resolve(projectRoot, 'src/widgets', name, 'index.ts'),
           'utf8',
         )
         const published = /^\s*status:\s*['"](?:published|experimental)['"]/m.test(entry)
@@ -51,7 +53,7 @@ function syncManifestVersionPlugin(): Plugin {
     name: 'sync-manifest-version',
     writeBundle(options) {
       const file = path.resolve(options.dir ?? 'dist', 'manifest.json')
-      const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf8'))
+      const pkg = JSON.parse(fs.readFileSync(path.resolve(projectRoot, 'package.json'), 'utf8'))
       const manifest = JSON.parse(fs.readFileSync(file, 'utf8'))
       manifest.version = pkg.version
       fs.writeFileSync(file, JSON.stringify(manifest, null, 2) + '\n')
@@ -64,7 +66,7 @@ export default defineConfig(({ mode, command }) => ({
   base: './',
   define: {
     __APP_VERSION__: JSON.stringify(
-      JSON.parse(fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf8')).version,
+      JSON.parse(fs.readFileSync(path.resolve(projectRoot, 'package.json'), 'utf8')).version,
     ),
   },
   plugins: [
@@ -92,7 +94,7 @@ export default defineConfig(({ mode, command }) => ({
     // 开发模式保留源码映射以便调试
     sourcemap: mode === 'development' ? 'inline' : false,
     // 开发模式不压缩代码
-    minify: mode === 'development' ? false : 'esbuild',
+    minify: mode === 'development' ? false : 'oxc',
     // 监听模式下更快的构建
     watch:
       mode === 'development'
