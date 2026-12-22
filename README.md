@@ -205,7 +205,7 @@ vue-tabpure/
 
 项目采用本地存储与手动 WebDAV 备份，**无需配置任何服务端环境变量即可开箱即用**。如需云备份，可在「设置 → 备份恢复」中配置 WebDAV 地址、账号与可选加密口令（`.itablink` 容器支持 gzip 压缩与 PBKDF2-SHA256 + AES-GCM 加密）。
 
-备份包含应用 localStorage 与小组件 IndexedDB 数据，导出文件排除 WebDAV 账号配置。完整恢复会移除备份中不存在的应用记录，保留非应用数据与本机 WebDAV 连接配置。localStorage 或 IndexedDB 写入失败会尝试回滚，扩展镜像失败会通过保留的标记在启动时重试。
+备份包含纳入备份策略的应用 localStorage 与小组件 IndexedDB 数据，导出文件排除 WebDAV 账号配置和历史网页登录会话凭据。完整恢复会移除备份中不存在的应用记录，保留非应用数据与本机 WebDAV 连接配置。localStorage 或 IndexedDB 写入失败会尝试回滚，扩展镜像失败会通过保留的标记在启动时重试。
 
 ---
 

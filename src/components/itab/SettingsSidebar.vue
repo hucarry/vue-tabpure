@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { SettingsTab } from './settingsTabs'
+import { isKnownMaterialIcon } from '../../data/materialIconNames'
 
 const props = defineProps<{
   activeTab: SettingsTab
@@ -52,7 +53,9 @@ const sidebarItems: { tab: SettingsTab; icon: string; label: string }[] = [
         type="button"
         @click="emit('select', item.tab)"
       >
-        <span aria-hidden="true" class="material-symbols-outlined">{{ item.icon }}</span>
+        <span aria-hidden="true" class="material-symbols-outlined">{{
+          isKnownMaterialIcon(item.icon) ? item.icon : 'apps'
+        }}</span>
         <span>{{ item.label }}</span>
       </button>
     </div>

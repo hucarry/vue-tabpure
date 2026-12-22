@@ -7,7 +7,7 @@ export default {
   id: 'component:offwork',
   title: '下班倒计时',
   description: '摸鱼达人专属的下班与发薪倒计时看板，带动态工资计算器',
-  icon: 'celebrate',
+  icon: 'celebration',
   category: 'productivity',
   network: 'offline',
   supportedSizes: ['1x1', '1x2', '2x1', '2x2', '2x4'],

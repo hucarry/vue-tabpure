@@ -12,6 +12,15 @@ async function openTab(context) {
   await page.goto('chrome://newtab/')
   await page.locator('.office-grid-item').first().waitFor()
   assert.match(page.url(), /^chrome-extension:\/\//)
+  assert.equal(
+    await page.evaluate(async () =>
+      (await document.fonts.load('16px "Material Icons"', 'search')).some(
+        (font) => font.status === 'loaded',
+      ),
+    ),
+    true,
+    'Material Icons subset should load from the extension package',
+  )
   return page
 }
 async function checkDesktopDrag(page, folders = false) {

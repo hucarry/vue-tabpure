@@ -3,6 +3,7 @@ import { computed, shallowRef } from 'vue'
 import type { AppLink } from '../../types/itab'
 import { useItabStore } from '../../stores/itab'
 import WebsiteIcon from './WebsiteIcon.vue'
+import { isKnownMaterialIcon } from '../../data/materialIconNames'
 import { websiteUrl } from '../../data/websites'
 import { safeOpenUrl } from '../../utils/url'
 
@@ -162,10 +163,12 @@ const emit = defineEmits<{
           :icon-text="safeLink.iconText"
           :symbol="safeLink.symbol"
         />
-        <span v-else-if="safeLink.symbol" class="material-symbols-outlined">{{
-          safeLink.symbol
-        }}</span>
-        <span v-else class="icon-text">{{ safeLink.iconText }}</span>
+        <span
+          v-else-if="safeLink.symbol && isKnownMaterialIcon(safeLink.symbol)"
+          class="material-symbols-outlined"
+          >{{ safeLink.symbol }}</span
+        >
+        <span v-else class="icon-text">{{ safeLink.iconText || safeLink.label.slice(0, 1) }}</span>
       </span>
       <span
         v-if="itabStore.isEditingHomepage && !safeLink.isAdd"

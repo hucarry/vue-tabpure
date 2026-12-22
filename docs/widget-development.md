@@ -14,6 +14,7 @@
 ## 组件框架约定
 
 - 注册时检查组件 ID、标题、描述、图标、组件入口、发布状态、分类、联网方式及尺寸等字段。注册失败保留原定义。生产发布仍须更新 `src/widgets/released.ts`。
+- Material Icons 使用仓库内的精简字体子集。新增源码图标后运行 `python scripts/subset-material-icons.py` 重新生成字体，再运行 `npm run check:icons` 确认图标清单完整。首次生成需要 `python -m pip install fonttools brotli`。
 - `supportedSizes` 必须包含 `defaultSize`，省略时只支持默认尺寸。预览选择的尺寸随添加操作传到桌面。三列下宽卡片占三列，逻辑尺寸仍为 `2x4`。
 - 桌面宿主向 `useWidgetStorage` 和 `useWidgetStorageState` 提供实例 ID。传入基础键即可，避免重复拼接实例后缀。跨实例共享须声明 `scope: 'global'`。独立调用时继续传入 `widgetId`。
 - 卡片预览自动隔离上述存储接口，使用内存初值。直接访问浏览器存储、网络或其他 Store 的代码需自行检查 `useWidgetContext()?.preview`。

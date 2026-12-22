@@ -242,6 +242,42 @@ async function dismissSearch(page) {
   await mask.waitFor({ state: 'detached' })
 }
 
+async function measureSearchFilter(page) {
+  return page.evaluate(async (timeout) => {
+    const input = document.querySelector('input[aria-label="搜索桌面"]')
+    const list = document.querySelector('#quick-results')
+    if (!(input instanceof HTMLInputElement) || !list)
+      throw new Error('Quick search controls are missing')
+    const initialCount = list.querySelectorAll('[role="option"]').length
+    const start = performance.now()
+    input.value = 'github'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    while (list.querySelectorAll('[role="option"]').length === initialCount) {
+      if (performance.now() - start > timeout)
+        throw new Error('Quick search query did not update the results')
+      await new Promise(requestAnimationFrame)
+    }
+    await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+    const end = performance.now()
+    const observed = globalThis.__tabpurePerf
+    if (observed?.observer)
+      observed.longTasks.push(
+        ...observed.observer.takeRecords().map((entry) => ({
+          startTime: entry.startTime,
+          duration: entry.duration,
+          name: entry.name,
+        })),
+      )
+    return {
+      durationMs: end - start,
+      longTasks:
+        observed?.longTasks.filter((entry) => entry.startTime >= start && entry.startTime <= end) ??
+        [],
+    }
+  }, timeoutMs)
+}
+
 async function collectInteractions(page, scenarioId) {
   const welcome = page.getByRole('dialog', { name: 'TabPure 使用引导' })
   if (await welcome.count()) {
@@ -249,6 +285,7 @@ async function collectInteractions(page, scenarioId) {
     await welcome.waitFor({ state: 'detached' })
   }
   const search = await interaction(page, 'search', '[role="combobox"][aria-label="搜索桌面"]')
+  const searchFilter = await measureSearchFilter(page)
   await dismissSearch(page)
   const manager = await interaction(
     page,
@@ -335,12 +372,19 @@ async function collectInteractions(page, scenarioId) {
         [],
     }
   }, timeoutMs)
-  return { search, manager, channel, notesHydrationAfterSwitchMs: notesReady, batchMove }
+  return {
+    search,
+    searchFilter,
+    manager,
+    channel,
+    notesHydrationAfterSwitchMs: notesReady,
+    batchMove,
+  }
 }
 
 function summarizeInteractions(records) {
   return Object.fromEntries(
-    ['search', 'manager', 'channel', 'batchMove'].map((key) => [
+    ['search', 'searchFilter', 'manager', 'channel', 'batchMove'].map((key) => [
       key,
       {
         durationMs: summarize(records.map((record) => record[key].durationMs)),

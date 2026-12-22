@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { AppLink } from '../../types/itab'
 import { computed, onMounted, onUnmounted, shallowRef } from 'vue'
+import { isKnownMaterialIcon } from '../../data/materialIconNames'
 
 defineProps<{
   links: AppLink[]
@@ -127,8 +128,12 @@ onUnmounted(() => {
       @contextmenu.prevent.stop="openContextMenu($event, link)"
     >
       <span class="app-icon" :class="[link.className, { 'app-icon-add': link.isAdd }]">
-        <span v-if="link.symbol" class="material-symbols-outlined">{{ link.symbol }}</span>
-        <span v-else class="icon-text">{{ link.iconText }}</span>
+        <span
+          v-if="link.symbol && isKnownMaterialIcon(link.symbol)"
+          class="material-symbols-outlined"
+          >{{ link.symbol }}</span
+        >
+        <span v-else class="icon-text">{{ link.iconText || link.label.slice(0, 1) }}</span>
       </span>
       <span class="app-label" :class="{ 'app-label-muted': link.isAdd }">{{ link.label }}</span>
     </button>

@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "test:unit": "vitest",
     "test:widgets": "vitest --run src/__tests__/widgetCatalogUpgrade.spec.ts src/__tests__/LazyWidgetHost.spec.ts src/__tests__/WidgetPreviewCard.spec.ts src/__tests__/widgetRelease.spec.ts src/__tests__/answerbookEngine.spec.ts src/__tests__/woodenFishEngine.spec.ts",
-    "verify": "npm run type-check && npm run check:storage-boundaries && npm run test:unit -- --run && npm run build-only && npm run check:dist",
+    "verify": "npm run type-check && npm run check:storage-boundaries && npm run check:icons && npm run test:unit -- --run && npm run build-only && npm run check:dist",
     "build-only": "vite build",
     "type-check": "vue-tsc --build",
     "format": "prettier --write --experimental-cli src/",
@@ -18,6 +18,7 @@
     "create-widget": "node scripts/create-widget.mjs",
     "check:dist": "node scripts/check-dist.mjs",
     "check:storage-boundaries": "node scripts/check-storage-boundaries.mjs",
+    "check:icons": "node scripts/check-material-icons.mjs",
     "test:extension": "node scripts/test-extension.mjs",
     "measure:performance": "node scripts/measure-performance.mjs",
     "verify:release": "npm run verify && npm run test:extension",
@@ -25,7 +26,6 @@
   },
   "dependencies": {
     "@floating-ui/dom": "^1.8.0",
-    "@fontsource/material-icons": "^5.2.7",
     "@vueuse/core": "^14.4.0",
     "idb-keyval": "^6.3.0",
     "pinia": "^3.0.4",
@@ -33,6 +33,7 @@
     "vue": "^3.5.47"
   },
   "devDependencies": {
+    "@fontsource/material-icons": "^5.2.7",
     "@tailwindcss/postcss": "^4.1.18",
     "@tsconfig/node24": "^24.0.4",
     "@types/jsdom": "^28.0.1",

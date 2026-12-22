@@ -5,8 +5,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('../../node_modules/@fontsource/material-icons/files/material-icons-latin-400-normal.woff2')
-    format('woff2');
+  src: url('../assets/material-icons-subset.woff2') format('woff2');
 }
 
 :root {

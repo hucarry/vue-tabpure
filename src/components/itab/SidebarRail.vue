@@ -8,6 +8,7 @@ import {
   useAttrs,
 } from 'vue'
 import type { NavItem, TabId } from '../../types/itab'
+import { isKnownMaterialIcon } from '../../data/materialIconNames'
 import { useAuthSession } from '../../composables/useAuthSession'
 import SidebarRailContextMenu from './sidebar/SidebarRailContextMenu.vue'
 import SidebarGroupEditorModal from './sidebar/SidebarGroupEditorModal.vue'
@@ -248,7 +249,9 @@ onBeforeUnmount(() => {
         @click="emit('selectTab', item.id)"
         @contextmenu.stop="openContextMenu($event, item)"
       >
-        <span class="material-symbols-outlined" aria-hidden="true">{{ item.icon }}</span>
+        <span class="material-symbols-outlined" aria-hidden="true">{{
+          isKnownMaterialIcon(item.icon) ? item.icon : 'apps'
+        }}</span>
         <span class="nav-label">{{ item.label }}</span>
       </button>
 

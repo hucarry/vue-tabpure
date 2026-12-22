@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { isKnownMaterialIcon } from '../../data/materialIconNames'
+
 defineProps<{
   show: boolean
   icon: string
@@ -19,7 +21,9 @@ defineProps<{
           </textPath>
         </text>
       </svg>
-      <span class="material-symbols-outlined banner-icon">{{ icon }}</span>
+      <span class="material-symbols-outlined banner-icon">{{
+        isKnownMaterialIcon(icon) ? icon : 'apps'
+      }}</span>
     </div>
   </Transition>
 </template>

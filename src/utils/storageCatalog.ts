@@ -472,7 +472,7 @@ export const storageCatalog: readonly StorageNamespace[] = [
     owner: 'auth-session',
     key: exact('itab-web-session'),
     driver: 'localStorage',
-    backup: 'widgets',
+    backup: 'excluded',
     extensionMirror: true,
     crossTab: 'none',
     sensitivity: 'credential',

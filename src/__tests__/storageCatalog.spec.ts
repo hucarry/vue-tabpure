@@ -3,6 +3,7 @@ import {
   auditStorageCatalog,
   findStorageNamespace,
   findStorageNamespaces,
+  isBackupIncludedKey,
   isExtensionMirrorEnabled,
   storageCatalog,
 } from '../utils/storageCatalog'
@@ -130,6 +131,15 @@ describe('shadow storage catalog', () => {
     expect(isExtensionMirrorEnabled('itab-notes')).toBe(false)
     expect(isExtensionMirrorEnabled('itab-notes', true)).toBe(true)
     expect(isExtensionMirrorEnabled('itab-unknown-legacy')).toBe(true)
+  })
+
+  it('keeps stored session credentials out of new backups', () => {
+    expect(findStorageNamespace('itab-web-session')).toMatchObject({
+      backup: 'excluded',
+      sensitivity: 'credential',
+    })
+    expect(isBackupIncludedKey('itab-web-session')).toBe(false)
+    expect(isBackupIncludedKey('itab-local-profile')).toBe(true)
   })
 
   it('keeps legacy grouping for keys outside the catalog', () => {

@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue'
 import type { AppLink } from '../../types/itab'
 import { isStoredIcon, resolveIconImage } from '../../utils/iconImages'
+import { isKnownMaterialIcon } from '../../data/materialIconNames'
 const props = defineProps<{
   image?: string
   label: string
@@ -42,7 +43,9 @@ watch(
       draggable="false"
       @error="src = ''"
     />
-    <span v-else-if="symbol" class="material-symbols-outlined">{{ symbol }}</span>
+    <span v-else-if="symbol && isKnownMaterialIcon(symbol)" class="material-symbols-outlined">{{
+      symbol
+    }}</span>
     <span v-else class="icon-text">{{ iconText || label.slice(0, 1) }}</span>
   </span>
 </template>
