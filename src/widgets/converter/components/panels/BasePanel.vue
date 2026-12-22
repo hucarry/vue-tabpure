@@ -28,7 +28,3 @@ const baseResultList = computed(() => convertBase(baseInput.value, baseInputType
     </div>
   </div>
 </template>
-
-<style scoped>
-@import './shared-styles.css';
-</style>

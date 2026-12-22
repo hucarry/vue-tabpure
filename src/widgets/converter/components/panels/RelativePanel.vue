@@ -54,8 +54,6 @@ function resetRelative() {
 </template>
 
 <style scoped>
-@import './shared-styles.css';
-
 .relative-grid-buttons {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

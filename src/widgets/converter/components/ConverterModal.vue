@@ -2,6 +2,7 @@
 import { ref, computed, defineAsyncComponent } from 'vue'
 import WidgetPanel from '../../../components/itab/WidgetPanel.vue'
 import { allToolsList } from '../converters/tools'
+import './panels/shared-styles.css'
 
 // Lazy load all panel components
 const CalculatorPanel = defineAsyncComponent(() => import('./panels/CalculatorPanel.vue'))
@@ -44,7 +45,7 @@ const filteredTools = computed(() => {
     type="horizontal"
     @update:show="emit('update:show', $event)"
   >
-    <div style="padding: 24px">
+    <div class="converter-modal" style="padding: 24px">
       <main class="modal-layout">
         <!-- Left Sidebar: Tools list -->
         <aside class="modal-sidebar">

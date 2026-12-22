@@ -27,7 +27,3 @@ const tempResultList = computed(() => convertTemperature(tempInput.value, tempTy
     </div>
   </div>
 </template>
-
-<style scoped>
-@import './shared-styles.css';
-</style>

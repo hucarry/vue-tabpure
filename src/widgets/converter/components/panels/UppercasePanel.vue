@@ -22,7 +22,3 @@ const uppercaseOutput = computed(() => numberToChinese(uppercaseInput.value))
     </div>
   </div>
 </template>
-
-<style scoped>
-@import './shared-styles.css';
-</style>

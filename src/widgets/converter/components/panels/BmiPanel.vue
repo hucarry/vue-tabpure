@@ -35,7 +35,3 @@ const bmiResult = computed(() => calculateBmi(bmiHeight.value, bmiWeight.value))
     </div>
   </div>
 </template>
-
-<style scoped>
-@import './shared-styles.css';
-</style>

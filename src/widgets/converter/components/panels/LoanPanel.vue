@@ -72,7 +72,3 @@ const loanResult = computed(() =>
     </div>
   </div>
 </template>
-
-<style scoped>
-@import './shared-styles.css';
-</style>

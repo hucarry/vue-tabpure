@@ -50,8 +50,6 @@ function swapCurrencies() {
 </template>
 
 <style scoped>
-@import './shared-styles.css';
-
 .exchange-layout-row {
   display: flex;
   align-items: center;

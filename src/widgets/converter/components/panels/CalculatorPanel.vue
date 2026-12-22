@@ -72,8 +72,6 @@ function onCalcInput(char: string) {
 </template>
 
 <style scoped>
-@import './shared-styles.css';
-
 .pane-calc {
   max-width: 460px;
   margin: 0 auto;
