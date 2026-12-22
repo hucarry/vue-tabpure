@@ -431,6 +431,10 @@ async function exercise(restart) {
       )
     await page.getByLabel('批量调整尺寸').selectOption('2x2')
     await waitForSize(true)
+    await page.waitForFunction(() => {
+      const undo = document.querySelector('button[aria-label="撤销布局调整"]')
+      return undo instanceof HTMLButtonElement && !undo.disabled
+    })
     await page.getByRole('button', { name: '撤销布局调整' }).click()
     await waitForSize(false)
     await page.keyboard.press('Control+Shift+z')
