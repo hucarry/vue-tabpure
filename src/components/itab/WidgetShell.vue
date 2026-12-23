@@ -144,6 +144,16 @@ const {
   }
 }
 
+@media (max-width: 720px) {
+  .widget-shell > :first-child {
+    cursor: default;
+  }
+
+  .widget-shell > :first-child * {
+    pointer-events: none !important;
+  }
+}
+
 /* 统一所有小组件标签的样式、垂直高度与水平居中对齐 */
 .widget-shell-label {
   position: absolute !important;

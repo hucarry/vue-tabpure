@@ -52,8 +52,12 @@ export function useWidgetClick(
 
     const isMobileOrTouch =
       event.pointerType === 'touch' || (typeof window !== 'undefined' && window.innerWidth <= 720)
+    if (isMobileOrTouch) {
+      lastClickTime = 0
+      return
+    }
     const now = Date.now()
-    if (!isMobileOrTouch && onDblClick && now - lastClickTime < 300) {
+    if (onDblClick && now - lastClickTime < 300) {
       onDblClick(event)
       lastClickTime = 0
     } else {

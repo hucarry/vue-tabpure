@@ -12,8 +12,64 @@ const props = defineProps<{
   indicator: string
 }>()
 const gridRoot = ref<HTMLElement | null>(null)
-defineEmits<{ menu: [event: MouseEvent, id: string] }>()
+const emit = defineEmits<{ menu: [event: MouseEvent, id: string] }>()
 defineSlots<{ default(props: { item: DesktopLayoutItem }): unknown }>()
+
+let longPressTimer: ReturnType<typeof setTimeout> | undefined
+let longPressStart: { x: number; y: number; id: string } | null = null
+let suppressClickUntil = 0
+
+function clearLongPress() {
+  if (longPressTimer !== undefined) {
+    clearTimeout(longPressTimer)
+    longPressTimer = undefined
+  }
+  longPressStart = null
+}
+
+function handleTouchPointerDown(event: PointerEvent, itemId: string) {
+  if (event.pointerType !== 'touch' || itemId === 'app:add' || props.dragging) return
+  const target = event.target as HTMLElement | null
+  if (target?.closest('input, textarea, select, button.delete-btn-overlay')) return
+
+  clearLongPress()
+  const { clientX, clientY } = event
+  longPressStart = { x: clientX, y: clientY, id: itemId }
+  longPressTimer = setTimeout(() => {
+    longPressTimer = undefined
+    const active = longPressStart
+    longPressStart = null
+    if (!active || props.dragging) return
+    suppressClickUntil = Date.now() + 450
+    const syntheticEvent =
+      typeof MouseEvent !== 'undefined'
+        ? new MouseEvent('contextmenu', {
+            clientX: active.x,
+            clientY: active.y,
+            bubbles: true,
+            cancelable: true,
+          })
+        : ({ clientX: active.x, clientY: active.y } as MouseEvent)
+    emit('menu', syntheticEvent, active.id)
+  }, 480)
+}
+
+function handleTouchPointerMove(event: PointerEvent) {
+  if (!longPressStart || event.pointerType !== 'touch') return
+  if (
+    props.dragging ||
+    Math.hypot(event.clientX - longPressStart.x, event.clientY - longPressStart.y) > 8
+  ) {
+    clearLongPress()
+  }
+}
+
+function handleGridClickCapture(event: MouseEvent) {
+  if (Date.now() < suppressClickUntil) {
+    event.preventDefault()
+    event.stopPropagation()
+  }
+}
 const liftedOrigin = shallowRef<DesktopLayoutItem>()
 const dragOrder = shallowRef<Map<string, number>>()
 watch(
@@ -87,6 +143,7 @@ watch(
   { flush: 'post' },
 )
 onBeforeUnmount(() => {
+  clearLongPress()
   for (const animation of itemAnimations.values()) animation.cancel()
   itemAnimations.clear()
 })
@@ -138,7 +195,13 @@ function itemStyle(item: DesktopLayoutItem) {
 }
 </script>
 <template>
-  <div ref="gridRoot" class="desktop-grid" :class="{ 'drag-active': dragging }" :style="gridStyle">
+  <div
+    ref="gridRoot"
+    class="desktop-grid"
+    :class="{ 'drag-active': dragging }"
+    :style="gridStyle"
+    @click.capture="handleGridClickCapture"
+  >
     <div
       v-if="destination && indicator && !folderTarget"
       class="drop-marker"
@@ -156,7 +219,11 @@ function itemStyle(item: DesktopLayoutItem) {
         lifted: dragging === item.i,
         companion: dragging !== item.i && group.includes(String(item.i)),
       }"
-      @contextmenu.prevent.stop="item.i !== 'app:add' && $emit('menu', $event, String(item.i))"
+      @pointerdown="handleTouchPointerDown($event, String(item.i))"
+      @pointermove="handleTouchPointerMove"
+      @pointerup="clearLongPress"
+      @pointercancel="clearLongPress"
+      @contextmenu.prevent.stop="item.i !== 'app:add' && emit('menu', $event, String(item.i))"
     >
       <div
         class="desktop-grid-surface"
@@ -197,6 +264,14 @@ function itemStyle(item: DesktopLayoutItem) {
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
   touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.office-grid-item :deep(*:not(input):not(textarea)) {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 .office-grid-item :deep(.grid-content) {
   width: 100%;
