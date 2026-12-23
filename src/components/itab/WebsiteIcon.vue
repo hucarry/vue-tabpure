@@ -2,6 +2,13 @@
 import { ref, watch } from 'vue'
 import type { AppLink } from '../../types/itab'
 import { isStoredIcon, resolveIconImage } from '../../utils/iconImages'
+import {
+  cacheRemoteIcon,
+  evictRemoteIconCache,
+  getCachedRemoteIcon,
+  getCachedRemoteIconSync,
+  isCacheableRemoteIconUrl,
+} from '../../utils/remoteIconCache'
 import { isKnownMaterialIcon } from '../../data/materialIconNames'
 const props = defineProps<{
   image?: string
@@ -12,6 +19,7 @@ const props = defineProps<{
   symbol?: string
 }>()
 const src = ref('')
+const fellBackFromCache = ref(false)
 watch(
   () => props.image,
   async (image, _, cleanup) => {
@@ -19,17 +27,48 @@ watch(
     cleanup(() => {
       cancelled = true
     })
+    fellBackFromCache.value = false
     src.value = ''
     if (!image) return
-    if (!isStoredIcon(image)) {
+    if (isStoredIcon(image)) {
+      const resolved = await resolveIconImage(image).catch(() => '')
+      if (!cancelled) src.value = resolved
+      return
+    }
+    if (!isCacheableRemoteIconUrl(image)) {
       src.value = image
       return
     }
-    const resolved = await resolveIconImage(image).catch(() => '')
-    if (!cancelled) src.value = resolved
+    const memCached = getCachedRemoteIconSync(image)
+    if (memCached) {
+      src.value = memCached
+      return
+    }
+    const cached = await getCachedRemoteIcon(image).catch(() => undefined)
+    if (cancelled) return
+    if (cached) {
+      src.value = cached
+      return
+    }
+    src.value = image
+    void cacheRemoteIcon(image)
   },
   { immediate: true },
 )
+
+function handleImageError() {
+  if (
+    !fellBackFromCache.value &&
+    src.value.startsWith('data:image/') &&
+    isCacheableRemoteIconUrl(props.image)
+  ) {
+    fellBackFromCache.value = true
+    void evictRemoteIconCache(props.image)
+    src.value = props.image
+    return
+  }
+  src.value = ''
+}
 </script>
 <template>
   <span class="site-icon" :style="{ background: imageBgColor }">
@@ -41,7 +80,7 @@ watch(
       :alt="label"
       referrerpolicy="no-referrer"
       draggable="false"
-      @error="src = ''"
+      @error="handleImageError"
     />
     <span v-else-if="symbol && isKnownMaterialIcon(symbol)" class="material-symbols-outlined">{{
       symbol

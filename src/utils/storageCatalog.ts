@@ -243,6 +243,16 @@ export const storageCatalog: readonly StorageNamespace[] = [
     sensitivity: 'personal',
   },
   {
+    id: 'remote-icon-cache',
+    owner: 'desktop-links',
+    key: prefix('itab-icon-cache:'),
+    driver: 'indexedDB',
+    backup: 'excluded',
+    extensionMirror: false,
+    crossTab: 'none',
+    sensitivity: 'ordinary',
+  },
+  {
     id: 'widget-pomodoro-state',
     owner: 'pomodoro',
     key: widget('itab-pomodoro-state'),
