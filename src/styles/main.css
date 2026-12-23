@@ -181,11 +181,11 @@ textarea {
 @media (max-width: 720px) {
   :root {
     --app-sidebar-width: 56px;
-    --app-main-padding-x: 18px;
-    --app-main-padding-top: 56px;
-    --app-main-padding-bottom: 48px;
-    --main-top-row: 12px;
-    --main-search-row: minmax(210px, 30dvh);
+    --app-main-padding-x: 12px;
+    --app-main-padding-top: 12px;
+    --app-main-padding-bottom: max(16px, env(safe-area-inset-bottom));
+    --main-top-row: 44px;
+    --main-search-row: minmax(180px, 26dvh);
     --main-footer-row: minmax(26px, 3dvh);
   }
 }

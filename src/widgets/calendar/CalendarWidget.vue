@@ -295,6 +295,7 @@ function onWidgetClick(event: MouseEvent) {
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-height: 0;
 }
 .tile-header-bar {
   display: flex;
@@ -333,6 +334,7 @@ function onWidgetClick(event: MouseEvent) {
   grid-template-rows: repeat(5, 1fr);
   gap: 2px;
   flex: 1;
+  min-height: 0;
 }
 .mini-day-cell {
   display: flex;
@@ -441,5 +443,33 @@ function onWidgetClick(event: MouseEvent) {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+@media (max-width: 720px) {
+  .tile-header-bar {
+    gap: 3px;
+    margin-bottom: 3px;
+    padding-bottom: 2px;
+  }
+
+  .tile-header-bar .date-label {
+    font-size: 11px;
+  }
+
+  .tile-header-bar .lunar-tag {
+    font-size: 9.5px;
+  }
+
+  .mini-grid-weeks {
+    font-size: 9px;
+    margin-bottom: 2px;
+  }
+
+  .mini-grid-days {
+    gap: 1px;
+  }
+
+  .mini-day-cell {
+    font-size: 9.5px;
+  }
 }
 </style>

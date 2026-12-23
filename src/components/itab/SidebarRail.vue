@@ -26,10 +26,12 @@ const props = withDefaults(
     items: NavItem[]
     autoHide?: boolean
     position?: 'left' | 'right'
+    forceRevealed?: boolean
   }>(),
   {
     autoHide: false,
     position: 'left',
+    forceRevealed: false,
   },
 )
 
@@ -59,6 +61,7 @@ const isFocusedInside = shallowRef(false)
 const isAutoHideRevealed = computed(() => {
   if (!props.autoHide) return true
   return (
+    props.forceRevealed ||
     isHovered.value ||
     isFocusedInside.value ||
     Boolean(
@@ -101,6 +104,7 @@ function closeContextMenu() {
 }
 
 function openAddPanel() {
+  if (typeof window !== 'undefined' && window.innerWidth <= 720) return
   closeContextMenu()
   isAddPanelOpen.value = true
 }
@@ -293,7 +297,12 @@ onBeforeUnmount(() => {
       >
         <span class="material-symbols-outlined" aria-hidden="true">coffee</span>
       </button>
-      <button class="nav-button" aria-label="设置" type="button" @click="emit('open-settings')">
+      <button
+        class="nav-button sidebar-settings-button"
+        aria-label="设置"
+        type="button"
+        @click="emit('open-settings')"
+      >
         <span class="material-symbols-outlined" aria-hidden="true">settings</span>
       </button>
     </div>
@@ -384,7 +393,7 @@ onBeforeUnmount(() => {
 .sidebar-rail.sidebar-auto-hide {
   position: fixed;
   top: 0;
-  z-index: 25;
+  z-index: 60;
 }
 .sidebar-rail.sidebar-auto-hide.sidebar-side-left {
   left: 0;
@@ -554,5 +563,11 @@ onBeforeUnmount(() => {
 .sidebar-add-button:hover {
   color: var(--chrome-text);
   opacity: 0.9;
+}
+@media (max-width: 720px) {
+  .sidebar-add-button,
+  .sidebar-settings-button {
+    display: none;
+  }
 }
 </style>

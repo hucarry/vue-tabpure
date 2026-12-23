@@ -15,10 +15,7 @@ defineEmits<{
 
 <template>
   <div class="top-action-cluster">
-    <StatusButton
-      :is-simple-mode="isSimpleMode"
-      @toggle-simple-mode="$emit('toggleSimpleMode')"
-    />
+    <StatusButton :is-simple-mode="isSimpleMode" @toggle-simple-mode="$emit('toggleSimpleMode')" />
     <button
       v-if="showWallpaperSwitch"
       class="wallpaper-switch-btn"
@@ -37,6 +34,7 @@ defineEmits<{
 <style scoped>
 .top-action-cluster {
   grid-row: 1;
+  grid-column: 1;
   justify-self: end;
   position: relative;
   z-index: 20;
@@ -98,16 +96,13 @@ defineEmits<{
 
 @media (max-width: 720px) {
   .top-action-cluster {
-    position: absolute;
-    top: 12px;
-    right: 12px;
     gap: 8px;
   }
 
   .top-action-cluster :deep(.status-button),
   .wallpaper-switch-btn {
-    width: 44px !important;
-    height: 44px !important;
+    width: 40px !important;
+    height: 40px !important;
   }
 
   .top-action-cluster :deep(.status-button) .material-symbols-outlined,

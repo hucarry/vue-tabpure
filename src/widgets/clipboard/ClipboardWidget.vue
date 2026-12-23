@@ -460,7 +460,7 @@ const {
 }
 .capsule-text {
   font-size: 11px;
-  color: var(--itab-text, #f8fafc);
+  color: var(--app-text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -488,16 +488,22 @@ const {
   display: flex;
   gap: 6px;
   margin: 6px 0;
+  min-width: 0;
 }
 .inline-input-modern {
   flex: 1;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  min-width: 0;
+  width: 100%;
+  background: var(--app-surface-soft);
+  border: 1px solid var(--app-border);
   border-radius: 6px;
   padding: 4px 8px;
   font-size: 11px;
-  color: var(--itab-text, #f8fafc);
+  color: var(--app-text-primary);
   outline: none;
+}
+.inline-input-modern::placeholder {
+  color: var(--app-text-muted);
 }
 .inline-add-btn-modern {
   background: #3b82f6;
@@ -537,18 +543,18 @@ const {
 .std-label-modern {
   font-size: 11px;
   font-weight: 600;
-  color: var(--itab-text, #f8fafc);
+  color: var(--app-text-primary);
 }
 .std-text-modern {
   font-size: 10px;
-  color: #94a3b8;
+  color: var(--app-text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .std-text-modern.no-label {
   font-size: 11px;
-  color: var(--itab-text, #f8fafc);
+  color: var(--app-text-primary);
 }
 
 /* 2x4 */

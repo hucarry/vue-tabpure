@@ -319,6 +319,12 @@ watch(
   }
 }
 
+@media (max-width: 720px) {
+  .tab-stage {
+    scrollbar-gutter: auto;
+  }
+}
+
 /* Tab Switching sliding transitions */
 .tab-slide-enter-active,
 .tab-slide-leave-active {

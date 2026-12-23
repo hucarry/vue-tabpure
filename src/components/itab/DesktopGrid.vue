@@ -220,6 +220,12 @@ function itemStyle(item: DesktopLayoutItem) {
   transform-origin: 35% 40%;
   transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
+
+@media (max-width: 720px) {
+  .office-grid-item[data-desktop-item='app:add'] {
+    display: none;
+  }
+}
 .office-grid-item[data-desktop-pressed] .desktop-grid-surface {
   transform: scale(0.96);
   transition-duration: 90ms;

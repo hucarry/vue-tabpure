@@ -67,7 +67,7 @@ onMounted(() => {
     @click.stop
     @contextmenu.prevent
   >
-    <button class="menu-item" type="button" role="menuitem" @click="emit('addItem')">
+    <button class="menu-item menu-item-add" type="button" role="menuitem" @click="emit('addItem')">
       <span class="material-symbols-outlined menu-icon">add_circle</span>
       <span>添加图标 / 组件</span>
     </button>
@@ -104,9 +104,14 @@ onMounted(() => {
       <span>{{ props.isSimpleMode ? '切换到桌面模式' : '切换到极简模式' }}</span>
     </button>
 
-    <div class="menu-divider"></div>
+    <div class="menu-divider menu-divider-settings"></div>
 
-    <button class="menu-item" type="button" role="menuitem" @click="emit('openSettings')">
+    <button
+      class="menu-item menu-item-settings"
+      type="button"
+      role="menuitem"
+      @click="emit('openSettings')"
+    >
       <span class="material-symbols-outlined menu-icon">settings</span>
       <span>打开设置</span>
     </button>
@@ -175,5 +180,12 @@ onMounted(() => {
 .menu-icon {
   font-size: 16px !important;
   color: rgba(255, 255, 255, 0.7);
+}
+@media (max-width: 720px) {
+  .menu-item-add,
+  .menu-divider-settings,
+  .menu-item-settings {
+    display: none;
+  }
 }
 </style>

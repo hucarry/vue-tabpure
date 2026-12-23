@@ -484,16 +484,48 @@ function selectSearchEngine(engineId: string) {
 
 @media (max-width: 720px) {
   .clock-search {
-    margin-bottom: 0;
+    margin-bottom: 4px;
   }
 
   .clock-title {
-    font-size: 72px;
+    margin-bottom: 2px;
+    font-size: 52px;
   }
 
   .date-label {
-    margin-bottom: 12px;
-    font-size: 16px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .search-shell {
+    position: relative;
+    height: 42px;
+  }
+
+  .source-picker {
+    position: static;
+  }
+
+  .source-menu {
+    left: 0;
+    right: 0;
+    top: calc(100% + 8px);
+    width: 100%;
+    max-width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-radius: 18px;
+    padding: 6px;
+    gap: 6px;
+    overflow-x: visible;
+    background: rgba(22, 26, 34, 0.92);
+  }
+
+  .source-menu-item {
+    width: 100%;
+    padding: 6px 8px;
+    font-size: 12px;
   }
 }
 

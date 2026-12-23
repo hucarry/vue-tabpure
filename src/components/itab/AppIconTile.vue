@@ -130,7 +130,13 @@ const emit = defineEmits<{
     >
       <span
         class="app-icon"
-        :class="[safeLink.className, { 'app-icon-add': safeLink.isAdd }]"
+        :class="[
+          safeLink.image && !safeLink.children ? 'icon-image' : safeLink.className,
+          {
+            'app-icon-add': safeLink.isAdd,
+            'is-circle': itabStore.settings.iconStyle === 'circle' && layoutSize === '1x1',
+          },
+        ]"
         :title="safeLink.label"
         :style="{
           '--icon-bg-color': safeLink.imageBgColor ?? 'transparent',
@@ -138,7 +144,7 @@ const emit = defineEmits<{
             itabStore.settings.iconStyle === 'circle' && layoutSize === '1x1'
               ? 'round'
               : 'squircle',
-          borderRadius: `var(--widget-radius-${layoutSize})`,
+          '--icon-radius-target': `var(--widget-radius-${layoutSize})`,
           opacity: itabStore.settings.iconOpacity,
         }"
       >
@@ -252,22 +258,24 @@ const emit = defineEmits<{
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--icon-radius);
+  border-radius: var(--icon-radius-target, var(--icon-radius));
   corner-shape: var(--icon-corner-shape, squircle);
   color: #fff;
   cursor: pointer;
   font: inherit;
   font-size: 12px;
   overflow: hidden;
+  isolation: isolate;
   list-style: none;
   list-style-type: none;
   pointer-events: auto;
   user-select: none;
   vertical-align: baseline;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.24));
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.24);
   transform-origin: center center;
   transition:
     transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms ease,
     filter 240ms ease;
 }
 
@@ -308,7 +316,14 @@ const emit = defineEmits<{
 
 .app-link:hover .app-icon {
   transform: translateY(-2px) scale(1.045);
-  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.3)) saturate(1.08);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+  filter: saturate(1.08);
+}
+
+@supports not (corner-shape: squircle) {
+  .app-icon:not(.is-circle) {
+    border-radius: min(var(--icon-radius-target, var(--icon-radius)), calc(var(--tile-w) * 0.225));
+  }
 }
 
 .app-link:active .app-icon {

@@ -64,4 +64,26 @@ const currentSlot = computed(() => props.layoutSize)
   padding: 20px;
   overflow: hidden;
 }
+
+@media (max-width: 720px) {
+  .layout-1x2 {
+    padding: 0 10px;
+    gap: 8px;
+  }
+
+  .layout-2x1 {
+    padding: 10px 0;
+    gap: 6px;
+  }
+
+  .layout-2x2 {
+    padding: 10px;
+    gap: 6px;
+  }
+
+  .layout-2x4 {
+    padding: 10px;
+    gap: 8px;
+  }
+}
 </style>

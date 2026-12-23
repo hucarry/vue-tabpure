@@ -135,6 +135,15 @@ const {
   --widget-radius: var(--widget-radius-2x4, 32px);
 }
 
+@supports not (corner-shape: squircle) {
+  .widget-shell-1x2,
+  .widget-shell-2x1,
+  .widget-shell-2x2,
+  .widget-shell-2x4 {
+    --widget-radius: min(var(--widget-radius-2x2, 32px), 20px);
+  }
+}
+
 /* 统一所有小组件标签的样式、垂直高度与水平居中对齐 */
 .widget-shell-label {
   position: absolute !important;
@@ -144,19 +153,19 @@ const {
   margin: 0 !important;
   bottom: auto !important;
   right: auto !important;
-  padding: 1px 8px !important;
+  padding: 0 7px !important;
   border-radius: 999px !important;
   background: rgba(0, 0, 0, 0.2) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border: 0 !important;
   text-align: center !important;
-  font-size: calc(var(--app-icon-text-size, 11.2px) * 0.95) !important;
+  font-size: var(--app-icon-text-size, 11.2px) !important;
   font-weight: 500 !important;
   letter-spacing: 0.03em !important;
   color: var(--app-icon-name-color, rgba(255, 255, 255, 0.88)) !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45) !important;
   white-space: nowrap !important;
   pointer-events: none !important;
-  line-height: 16px !important;
+  line-height: 17.6px !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;

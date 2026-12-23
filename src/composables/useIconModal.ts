@@ -32,6 +32,7 @@ export function useIconModal(store: IconModalStore) {
   })
 
   function openAddModal(tab: AddIconModalTab = 'widget') {
+    if (typeof window !== 'undefined' && window.innerWidth <= 720) return
     editingLink.value = null
     initialModalTab.value = tab
     isAddModalOpen.value = true

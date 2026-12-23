@@ -56,11 +56,13 @@ const itabStore = useItabStore()
 const { activeTab, isEditingHomepage } = storeToRefs(itabStore)
 useTheme(itabStore)
 const {
+  isMobile: isMobileViewport,
   colNum,
   iconSize: responsiveIconSize,
   gridSpacing,
   officeGridGap,
 } = useResponsive(() => itabStore.settings)
+const mobileSidebarOpen = shallowRef(false)
 const { contextMenu, desktopMenu, openLayoutMenu, openDesktopMenu, closeLayoutMenu } =
   useContextMenu()
 const { getAppLink, getWidgetComponent, getWidgetProps, getLayoutSize } = useGridItems(itabStore)
@@ -85,6 +87,10 @@ watch(isAddModalOpen, (isOpen) => {
 
 watch(isSettingsModalOpen, (isOpen) => {
   if (isOpen) {
+    if (isMobileViewport.value) {
+      isSettingsModalOpen.value = false
+      return
+    }
     hasLoadedSettingsModal.value = true
   }
 })
@@ -139,6 +145,23 @@ const tabOrder = computed(() => sidebarNavItems.value.map((item) => item.id))
 
 function selectTab(tabId: TabId) {
   itabStore.activeTab = tabId
+  mobileSidebarOpen.value = false
+}
+
+function openSettingsFromSidebar() {
+  mobileSidebarOpen.value = false
+  if (isMobileViewport.value) return
+  isSettingsModalOpen.value = true
+}
+
+function openQuickSearchFromSidebar() {
+  isQuickSearchOpen.value = true
+  mobileSidebarOpen.value = false
+}
+
+function openDesktopManagerFromSidebar() {
+  isDesktopManagerOpen.value = true
+  mobileSidebarOpen.value = false
 }
 
 function selectAdjacentTab(direction: 1 | -1) {
@@ -216,11 +239,12 @@ const pageStyle = computed(() => {
   const s = itabStore.settings
   const isCircle = s.iconStyle === 'circle'
   return {
-    gridTemplateColumns: s.sidebarAutoHide
-      ? 'minmax(0, 1fr)'
-      : s.sidebarPosition === 'right'
-        ? 'minmax(0, 1fr) var(--app-sidebar-width)'
-        : 'var(--app-sidebar-width) minmax(0, 1fr)',
+    gridTemplateColumns:
+      s.sidebarAutoHide || isMobileViewport.value
+        ? 'minmax(0, 1fr)'
+        : s.sidebarPosition === 'right'
+          ? 'minmax(0, 1fr) var(--app-sidebar-width)'
+          : 'var(--app-sidebar-width) minmax(0, 1fr)',
     '--app-sidebar-width': `${s.sidebarWidth}px`,
     '--widget-radius-1x1': isCircle ? '50%' : `${s.iconRadius}px`,
     '--widget-radius-1x2': isCircle ? '20px' : `${Math.round(s.iconRadius * 1.2)}px`,
@@ -235,7 +259,9 @@ const effectiveGridSpacing = gridSpacing
 const effectiveRowSpacing = computed(() =>
   itabStore.settings.syncSpacing
     ? effectiveGridSpacing.value
-    : Math.max(officeGridGap.value, itabStore.settings.iconTextSize + 12),
+    : isMobileViewport.value
+      ? Math.max(officeGridGap.value, itabStore.settings.iconTextSize + 4)
+      : Math.max(officeGridGap.value, itabStore.settings.iconTextSize + 12),
 )
 
 const effectiveRowHeight = computed(() => {
@@ -256,19 +282,27 @@ const effectiveRowHeight = computed(() => {
       :wallpaper-mask="itabStore.settings.wallpaperMask"
     />
 
+    <div
+      v-if="isMobileViewport && mobileSidebarOpen"
+      class="mobile-sidebar-backdrop"
+      aria-hidden="true"
+      @click="mobileSidebarOpen = false"
+    />
+
     <SidebarRail
       :active-tab="itabStore.activeTab"
       :items="sidebarNavItems"
-      :auto-hide="itabStore.settings.sidebarAutoHide"
+      :auto-hide="itabStore.settings.sidebarAutoHide || isMobileViewport"
+      :force-revealed="isMobileViewport && mobileSidebarOpen"
       :position="itabStore.settings.sidebarPosition"
       @select-tab="selectTab"
       @update-item="itabStore.updateSidebarNavItem"
       @delete-item="itabStore.deleteSidebarNavItem"
       @move-item="itabStore.moveChannel"
       @create-item="itabStore.createSidebarNavItem"
-      @open-settings="isSettingsModalOpen = true"
-      @open-quick-search="isQuickSearchOpen = true"
-      @open-desktop-manager="isDesktopManagerOpen = true"
+      @open-settings="openSettingsFromSidebar"
+      @open-quick-search="openQuickSearchFromSidebar"
+      @open-desktop-manager="openDesktopManagerFromSidebar"
       :style="{
         order: itabStore.settings.sidebarPosition === 'right' ? 1 : 0,
         '--sidebar-opacity': itabStore.settings.sidebarOpacity,
@@ -286,6 +320,15 @@ const effectiveRowHeight = computed(() => {
       class="main-canvas relative grid min-h-0 overflow-hidden"
       @contextmenu="handleDesktopContextMenu"
     >
+      <button
+        v-if="isMobileViewport"
+        class="mobile-menu-btn"
+        type="button"
+        aria-label="打开导航菜单"
+        @click="mobileSidebarOpen = true"
+      >
+        <span class="material-symbols-outlined">menu</span>
+      </button>
       <TopActionCluster
         :is-simple-mode="itabStore.settings.layoutMode === 'simple'"
         :show-wallpaper-switch="itabStore.settings.showWallpaperSwitch"
@@ -464,9 +507,47 @@ const effectiveRowHeight = computed(() => {
 }
 
 @media (max-width: 720px) {
-  .footer-quote {
-    padding-left: 0;
+  .main-canvas {
+    grid-template-rows:
+      44px
+      auto
+      minmax(0, 1fr);
+    gap: 6px;
   }
+
+  .footer-quote {
+    display: none;
+  }
+}
+
+.mobile-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.36);
+  backdrop-filter: blur(2px);
+}
+
+.mobile-menu-btn {
+  grid-row: 1;
+  grid-column: 1;
+  justify-self: start;
+  position: relative;
+  z-index: 20;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.88);
+  cursor: pointer;
+  backdrop-filter: blur(28px);
+}
+
+.mobile-menu-btn .material-symbols-outlined {
+  font-size: 20px;
 }
 
 @media (max-height: 820px) and (min-width: 900px) {
