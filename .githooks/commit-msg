@@ -1,0 +1,42 @@
+#!/bin/sh
+node -e "
+const fs = require('fs');
+const msgPath = process.argv[1];
+const raw = fs.readFileSync(msgPath, 'utf8');
+const lines = raw
+  .split(/\r?\n/)
+  .map((l) => l.trimEnd())
+  .filter((l) => !l.startsWith('#'));
+const subject = (lines.find((l) => l.trim().length > 0) || '').trim();
+
+if (!subject) {
+  console.error('❌ 提交信息不能为空。');
+  process.exit(1);
+}
+
+// 放行 Git 自动生成的合并、回滚与 fixup/squash 提交
+if (/^(Merge |Revert \"|fixup! |squash! )/.test(subject)) {
+  process.exit(0);
+}
+
+const types = 'feat|fix|docs|style|refactor|perf|test|chore|ci|revert';
+const pattern = new RegExp('^(' + types + ')(?:\\\\([a-z0-9._-]+\\\\))?:\\\\s+(.+)$');
+const match = subject.match(pattern);
+
+if (!match) {
+  console.error('❌ 提交信息格式不符合 docs/CONTRIBUTING.md 规范：');
+  console.error('   当前：' + subject);
+  console.error('   要求：<type>(<scope>): <中文描述>');
+  console.error('   可用 type：feat | fix | docs | style | refactor | perf | test | chore | ci | revert');
+  console.error('   示例：feat(weather): 新增天气预警功能');
+  process.exit(1);
+}
+
+const desc = match[2];
+if (!/[\u4e00-\u9fff]/.test(desc)) {
+  console.error('❌ 提交描述必须包含中文（见 docs/CONTRIBUTING.md 提交规范）：');
+  console.error('   当前：' + subject);
+  console.error('   示例：fix(calendar): 修复农历日期显示异常');
+  process.exit(1);
+}
+" "$1"

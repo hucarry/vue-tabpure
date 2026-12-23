@@ -1,0 +1,17 @@
+# <type>(<scope>): <中文描述>
+#
+# <中文正文（可选）>
+#
+# <footer>
+#
+# ------------------------------------------------------------
+# 遵循 docs/CONTRIBUTING.md 提交规范：
+#   type 必填：feat | fix | docs | style | refactor | perf | test | chore | ci | revert
+#   scope 可选：weather | calendar | store | ui | build 等
+#   subject 必填：必须使用中文描述
+#
+# 示例：
+#   feat: 支持深色模式
+#   fix(weather): 修正温度单位换算
+#   refactor(store): 拆分并简化状态管理
+# ------------------------------------------------------------
